@@ -81,7 +81,7 @@ sudo apt-get install -y fonts-noto-cjk
 - 瀏覽器會自動尋找；找不到就用環境變數 `CDP_BROWSER` 指定執行檔的完整路徑。
 - 沒有顯示卡時會改用處理器畫圖，**慢很多**。先跑不用畫圖的 `compare.py`、`balance.py`、`run.py content`；需要畫面的加上 `--jobs 1`，並放寬等待：`run.py --timeout 400`、`lost.py --slow 5`、`flow.py --slow 5`。逾時不一定是遊戲壞掉，先放寬再判斷。
 - 連不到外網時，`flow.py` 的「字型載入」會失敗，這是正常的。如果頁面一直等字型，設定 `CDP_ARGS='--host-resolver-rules="MAP * ~NOTFOUND"'`。
-- 測試跑完或被中止時，背景的瀏覽器都會自動關掉。同時跑好幾支時，每支要用不同的 `CDP_PORT`（例如 9341、9342）。
+- 測試跑完或被中止時，背景的瀏覽器都會自動關掉；被中止時留下的暫存檔，下次執行會自動清掉。同時跑好幾支時，每支要用不同的 `CDP_PORT`（例如 9341、9342）。
 
 ## 測試指令
 

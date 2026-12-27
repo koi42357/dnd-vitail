@@ -79,16 +79,40 @@ def alive():
         return False
 
 
+def busy(prof):
+    """這個暫存設定檔是不是還有瀏覽器在用。看瀏覽器自己放的鎖定檔；看不懂時一律當作還在用"""
+    if WIN:
+        return os.path.exists(os.path.join(prof, 'lockfile'))                       # 瀏覽器一結束，Windows 就會刪掉這個檔
+    try:
+        os.kill(int(os.readlink(os.path.join(prof, 'SingletonLock')).rsplit('-', 1)[-1]), 0)
+        return True
+    except (FileNotFoundError, ProcessLookupError):
+        return False
+    except (OSError, ValueError):
+        return True
+
+
+def sweep():
+    """清掉以前的測試被強制中止時留下的暫存設定檔。還在用的、兩分鐘內建立的都不動"""
+    for d in glob.glob(os.path.join(tempfile.gettempdir(), 'vitrail_prof_*')):
+        try:
+            if time.time() - os.path.getmtime(d) > 120 and not busy(d):
+                shutil.rmtree(d, ignore_errors=True)
+        except OSError:
+            pass
+
+
 def start(keep=False):
     """需要時開一個瀏覽器。預設跟著這支程式一起結束；keep=True 會留在背景，要自己執行 cdp.py stop"""
     global JOB
     if alive():
         return
-    exe = browser()
+    exe = browser(); sweep()
     prof = tempfile.mkdtemp(prefix='vitrail_prof_')
     p = subprocess.Popen([
         exe, '--headless=new', f'--remote-debugging-port={PORT}', f'--user-data-dir={prof}',
         '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--mute-audio',
+        '--disable-component-update', '--disable-background-networking', '--disable-sync',      # 不然 Edge 會在背景下載四百多 MB 用不到的元件
         '--allow-file-access-from-files', '--ignore-gpu-blocklist', '--enable-gpu', '--hide-scrollbars',
         '--disable-background-timer-throttling', '--disable-renderer-backgrounding',
         '--autoplay-policy=no-user-gesture-required', '--remote-allow-origins=*', *extra_args(), 'about:blank'],
@@ -129,7 +153,11 @@ def stop():
             except OSError: pass
         time.sleep(.5); prof = st.get('prof') or ''
         if 'vitrail_prof_' in prof:
-            shutil.rmtree(prof, ignore_errors=True)
+            for _ in range(20):                                                     # 瀏覽器關閉時還會再寫一下檔案，刪不乾淨就等一下再刪
+                shutil.rmtree(prof, ignore_errors=True)
+                if not os.path.exists(prof):
+                    break
+                time.sleep(.25)
         STATE.unlink()
 
 
