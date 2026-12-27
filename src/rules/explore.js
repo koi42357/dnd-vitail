@@ -22,14 +22,14 @@
       if (e.k === 'event' || (e.k === 'seal' && e.guard === 'puzzle')) { const d = G.get('event', e.ev), n = G.Event.node(d, e.node); return { kind: e.k, name: d.name, art: n.art || d.art, text: G.Event.text(n, run), ops: n.ops, def: d }; }
       if (e.k === 'chest') return { kind: 'chest', name: G.CHEST.name(e.kind), art: e.st === 'mimic' ? 'mimic' : G.CHEST.art(e.kind), text: G.CHEST.text(e), ops: G.CHEST.ops(run, e) };
       if (e.k === 'trap') { const t = G.get('trap', e.kind); return { kind: 'trap', name: t.name, art: t.art, text: t.seen, ops: t.ops, def: t }; }
-      if (e.k === 'secret') { const s = G.SECRET[e.kind]; return { kind: 'secret', name: '密室', art: s.art, text: s.text, ops: [{ t: '收下', go: E => { s.go(E); return '你們帶著收穫離開，牆在身後悄悄合攏。'; } }] }; }
+      if (e.k === 'secret') { const s = G.SECRET[e.kind]; return { kind: 'secret', name: '密室', art: s.art, text: s.text, ops: [{ t: '收下', go: E => { s.go(E); return '牆在你們身後悄悄合攏。'; } }] }; }
       if (e.k === 'elite' || (e.k === 'seal' && e.guard === 'fight')) {
-        const g = G.get('group', e.g), el = e.k === 'elite'; return { kind: e.k, name: el ? '菁英鎮守者' : '聖印守衛', art: e.fig, text: (g.text || g.name) + (el ? '\n牠的胸口嵌著一塊碎光聖印，正隨著呼吸明滅。' : '\n碎光聖印就在牠們身後發亮。'), ops: [
-          { t: '正面迎戰', d: el ? '強敵。勝利後獲得聖印與豐厚獎勵' : '勝利後獲得聖印', go: E => { E.fight({ gid: e.g, elite: el, then: 'seal' }); return '你們擺開陣形，走進光裡。'; } },
-          { t: '尋找破綻', d: '成功：先手突襲。失敗：遭到伏擊', check: { s: 'wis', dc: 1, tag: 'see' }, ok: E => { E.fight({ gid: e.g, elite: el, then: 'seal', ambush: 'hero' }); return `${E.name}抬起手，示意大家等一等。三、二、一。`; }, bad: E => { E.fight({ gid: e.g, elite: el, then: 'seal', ambush: 'foe' }); return '牠早就聞到你們了。'; } },
-          { t: '設下陷阱引誘', d: '成功：敵人以 85% 生命開戰', check: { s: 'dex', dc: 2, tag: 'trap' }, ok: E => { E.next1('n_weakfoe'); E.fight({ gid: e.g, elite: el, then: 'seal' }); return '轟！天花板不偏不倚地掉在牠們頭上。'; }, bad: E => { E.fight({ gid: e.g, elite: el, then: 'seal' }); return '陷阱「喀」地一聲……然後什麼也沒發生。'; } }] };
+        const g = G.get('group', e.g), el = e.k === 'elite'; return { kind: e.k, name: el ? '菁英鎮守者' : '聖印守衛', art: e.fig, text: (g.text || g.name) + (el ? '\n牠胸口嵌著一塊碎光聖印。' : '\n碎光聖印就在牠們身後。'), ops: [
+          { t: '正面迎戰', d: el ? '強敵。勝利得聖印與豐厚獎勵' : '勝利得聖印', go: E => { E.fight({ gid: e.g, elite: el, then: 'seal' }); return '你們擺開陣形，走進光裡。'; } },
+          { t: '尋找破綻', d: '成功：先手突襲。失敗：遭到伏擊', check: { s: 'wis', dc: 1, tag: 'see' }, ok: E => { E.fight({ gid: e.g, elite: el, then: 'seal', ambush: 'hero' }); return `${E.name}抬起手。三、二、一。`; }, bad: E => { E.fight({ gid: e.g, elite: el, then: 'seal', ambush: 'foe' }); return '牠早就聞到你們了。'; } },
+          { t: '設下陷阱引誘', d: '成功：敵人以 85% 生命開戰', check: { s: 'dex', dc: 2, tag: 'trap' }, ok: E => { E.next1('n_weakfoe'); E.fight({ gid: e.g, elite: el, then: 'seal' }); return '轟！天花板砸在牠們頭上。'; }, bad: E => { E.fight({ gid: e.g, elite: el, then: 'seal' }); return '陷阱「喀」一聲……沒了。'; } }] };
       }
-      if (e.k === 'gate') { const id = X.BOSS[run.biome], b = G.get('monster', id), ok = run.seals >= 3; return { kind: 'gate', name: ok ? b.name : '首領之門', sub: ok ? b.title : '', art: ok ? (b.art || id) : 'p_gate', text: ok ? b.intro : `門上有三個凹槽，已經亮起 ${run.seals} 個。\n菁英、機關與守衛各握有一塊碎光聖印。`, ops: ok ? [{ t: '推開大門', d: '與本層首領決戰', go: E => { E.fight({ boss: id }); return '門後的光，比黑暗還要冷。'; } }] : [] }; }
+      if (e.k === 'gate') { const id = X.BOSS[run.biome], b = G.get('monster', id), ok = run.seals >= 3; return { kind: 'gate', name: ok ? b.name : '首領之門', sub: ok ? b.title : '', art: ok ? (b.art || id) : 'p_gate', text: ok ? b.intro : `門上有三個凹槽，亮了 ${run.seals} 個。\n菁英、機關與守衛各有一塊碎光聖印。`, ops: ok ? [{ t: '推開大門', d: '與本層首領決戰', go: E => { E.fight({ boss: id }); return '門後的光，比黑暗還冷。'; } }] : [] }; }
       return { kind: e.k, name: '', art: null, text: '', ops: [] };
     },
     /* 由生態域資料推導：各層有哪些生態域、各自的首領 */
@@ -51,7 +51,7 @@
       const L = R.loot(run, rng, { boss: b.boss, elite: b.elite }), after = []; const E = X.ev(run, null, rng); if (b.then === 'seal') E.seal(); if (b.then === 'mimic') G.CHEST.loot.mimic(E); if (b.reward === 'escort') { E.relic(2, { luck: 1 }); run.flags.friend = 1; E.out('coin', '商店價格下降', true); } return { loot: L, log: E.log, after: E.after };
     },
     /* 100% 探索獎勵 */
-    fullOps: run => [{ t: '聖物', d: '從 3 件罕見以上的聖物中選 1 件', go: E => { E.relic(3, { min: 2 }); return '門楣上的三隻石獸同時睜開眼睛。'; } }, { t: '骰子', d: '從 3 顆高品質的骰子中選 1 顆', go: E => { E.dice(3, { luck: 2 }); return '石獸吐出三顆骰子，落在你掌心。'; } }, { t: '恢復', d: '全隊恢復 45% 生命、燈火 +40', go: E => { E.heal(.45); E.light(40); return '石獸低下頭，溫熱的光流過每個人的身體。'; } }],
+    fullOps: run => [{ t: '聖物', d: '罕見以上的聖物 3 選 1', go: E => { E.relic(3, { min: 2 }); return '三隻石獸同時睜開眼睛。'; } }, { t: '骰子', d: '高品質的骰子 3 選 1', go: E => { E.dice(3, { luck: 2 }); return '石獸吐出三顆骰子。'; } }, { t: '恢復', d: '全隊恢復 45% 生命、燈火 +40', go: E => { E.heal(.45); E.light(40); return '石獸低下頭，暖光流過每個人。'; } }],
     /* 首領戰勝利後前往下一層 */
     nextBiomes(run) { const L = X.BIO[(run.floor || 0) + 1]; return !L ? null : L.length <= 2 ? L : new G.RNG(run.seed + ':path' + run.floor).sample(L, 2); },
     afterBoss(run) { const n = R.healAll(run, .5); run.keys = run.keys; return n; }
@@ -63,7 +63,7 @@
     make(run, e, rng) { const rel = R.pickRelics(run, rng, 1, {}), gear = R.pickRelics(run, rng, 1, { slot: 'hero' }); const items = []; let g = 0; while (items.length < 4 && g++ < 40) { const i = R.pickItem(run, rng); if (!items.includes(i)) items.push(i); } if (!items.includes('potion')) items[0] = 'potion'; const v = () => rng.range(.9, 1.12); e.stock = { relics: rel.concat(gear.filter(x => !rel.includes(x))).map(id => ({ id, p: SP.RP[G.get('relic', id).rar] * v() })), dice: R.pickDice(run, rng, 3, { luck: .4 }).map(id => ({ id, p: SP.DP[G.get('die', id).rar] * v() })), items: items.map(id => ({ id, p: G.get('item', id).price * v() })), haggle: 0, healed: 0 }; return e.stock; },
     mul(run, e) { return R.num(run, 'price', 1) * (run.flags.friend ? .8 : 1) * (e.stock.haggle === 1 ? .8 : e.stock.haggle === -1 ? 1.1 : 1) * (run.asc >= 6 ? 1.15 : 1) * (1 + .12 * ((run.floor || 1) - 1)); },
     price(run, e, p) { return Math.max(1, Math.round(p * SP.mul(run, e))); },
-    services(run, e) { const S = e.stock; return [{ id: 'cut', name: '敲碎骰子', icon: 'broken', d: '從骰袋永久移除一顆骰子', p: 30 + 18 * (run.flags.cuts || 0), off: run.dice.length <= 4 }, { id: 'heal', name: '熱湯與繃帶', icon: 'heart', d: '全隊恢復 30% 生命', p: 34, off: S.healed }, { id: 'uncurse', name: '驅咒', icon: 'sun', d: '解除一個詛咒', p: 34, off: !run.curses.length }, { id: 'key', name: '無主的鑰匙', icon: 'key', d: '打開上鎖的寶箱', p: 20, off: S.key }]; },
+    services(run, e) { const S = e.stock; return [{ id: 'cut', name: '敲碎骰子', icon: 'broken', d: '永久移除一顆骰子', p: 30 + 18 * (run.flags.cuts || 0), off: run.dice.length <= 4 }, { id: 'heal', name: '熱湯與繃帶', icon: 'heart', d: '全隊恢復 30% 生命', p: 34, off: S.healed }, { id: 'uncurse', name: '驅咒', icon: 'sun', d: '解除一個詛咒', p: 34, off: !run.curses.length }, { id: 'key', name: '無主的鑰匙', icon: 'key', d: '打開上鎖的寶箱', p: 20, off: S.key }]; },
     /* 購買：kind relics/dice/items；回傳 null 成功或原因 */
     buy(run, e, kind, i, hi) { const s = e.stock[kind][i], p = SP.price(run, e, s.p); if (s.sold) return '已售出'; if (run.gold < p) return '金幣不足'; if (kind === 'items' && run.items.length >= run.itemMax) return '背包已滿'; if (kind === 'relics' && G.get('relic', s.id).slot === 'hero' && run.party[hi || 0].items.length >= R.gearMax(run)) return '裝備欄已滿'; run.gold -= p; s.sold = 1; run.stats.spent = (run.stats.spent || 0) + p; if (kind === 'items') R.addItem(run, s.id); else if (kind === 'dice') R.addDie(run, s.id); else R.addRelic(run, s.id, hi); return null; },
     serve(run, e, id) { const s = SP.services(run, e).find(x => x.id === id), p = SP.price(run, e, s.p); if (s.off) return '現在用不到'; if (run.gold < p) return '金幣不足'; run.gold -= p; run.stats.spent = (run.stats.spent || 0) + p; if (id === 'heal') { R.healAll(run, .3); e.stock.healed = 1; } if (id === 'uncurse') run.curses.shift(); if (id === 'key') { run.keys++; e.stock.key = 1; } if (id === 'cut') run.flags.cuts = (run.flags.cuts || 0) + 1; return null; },
@@ -74,10 +74,10 @@
   G.Camp = {
     ops(run) {
       const k = Math.max(0, R.fire(run, 'rest', { v: .35 * (run.asc >= 10 ? .75 : 1) }).v); return [
-        { id: 'rest', t: '圍火休息', icon: 'heart', d: `全隊恢復 ${Math.round(k * 100)}% 生命，每人癒合一道傷痕`, go: E => { E.heal(Math.min(1, k)); run.party.forEach((h, i) => { if (h.scars) E.scar(-1, i); }); return '火焰把影子拉得很長。難得地，沒有人作惡夢。'; } },
-        { id: 'train', t: '磨練技藝', icon: 'anvil', d: '從 3 個技能中強化 1 個', go: E => { E.card('up'); return '劍與咒語在火光裡一遍又一遍地重來，直到不需要思考。'; } },
-        { id: 'dice', t: '打磨骰子', icon: 'dice', d: '把一顆素玻璃骰變成隨機的特殊骰', req: { test: r => r.dice.some(d => d.type === 'plain'), text: '沒有素骰' }, go: E => { const i = run.dice.findIndex(d => d.type === 'plain'); run.dice.splice(i, 1); E.out('dice', '一顆素玻璃骰被重新打磨', true); E.dice(3, { luck: .5 }); return '砂紙、清水、耐心。渾濁的玻璃底下，藏著別的顏色。'; } },
-        { id: 'talk', t: '徹夜長談', icon: 'star', d: '靈感 +3、燈火 +40' + (run.curses.length ? '，解除一個詛咒' : ''), go: E => { E.insp(3); E.light(40); if (run.curses.length) E.uncurse(); return '說了什麼，後來誰也記不清楚。只記得天亮前，大家都笑了。'; } }];
+        { id: 'rest', t: '圍火休息', icon: 'heart', d: `全隊恢復 ${Math.round(k * 100)}% 生命，每人癒合一道傷痕`, go: E => { E.heal(Math.min(1, k)); run.party.forEach((h, i) => { if (h.scars) E.scar(-1, i); }); return '難得地，沒有人作惡夢。'; } },
+        { id: 'train', t: '磨練技藝', icon: 'anvil', d: '技能 3 選 1 強化', go: E => { E.card('up'); return '一遍又一遍，直到不需要思考。'; } },
+        { id: 'dice', t: '打磨骰子', icon: 'dice', d: '把一顆素玻璃骰變成隨機特殊骰', req: { test: r => r.dice.some(d => d.type === 'plain'), text: '沒有素骰' }, go: E => { const i = run.dice.findIndex(d => d.type === 'plain'); run.dice.splice(i, 1); E.out('dice', '一顆素玻璃骰被重新打磨', true); E.dice(3, { luck: .5 }); return '渾濁的玻璃底下，藏著別的顏色。'; } },
+        { id: 'talk', t: '徹夜長談', icon: 'star', d: '靈感 +3、燈火 +40' + (run.curses.length ? '，解除一個詛咒' : ''), go: E => { E.insp(3); E.light(40); if (run.curses.length) E.uncurse(); return '說了什麼誰也不記得，只記得大家都笑了。'; } }];
     },
     extra: run => R.fire(run, 'campExtra', { v: 0 }).v
   };
