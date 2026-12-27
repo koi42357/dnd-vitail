@@ -186,6 +186,10 @@ class Page:
                 return m['result']
             self.on_event(m)
 
+    async def calm(self, on):
+        """模擬系統的「減少動態」設定"""
+        await self.send('Emulation.setEmulatedMedia', features=[{'name': 'prefers-reduced-motion', 'value': 'reduce' if on else ''}])
+
     def on_event(self, m):
         k = m.get('method')
         if k == 'Page.loadEventFired':

@@ -1,6 +1,7 @@
 """一次開啟頁面、連續截多張圖，最後可拼成一張總覽。
 用法：python tools/multi.py <步驟.json> <輸出資料夾> [--w 1280 --h 720] [--sheet 欄數 --sw 縮圖寬]
-步驟.json：[{"page": "tools/x.html?..", "js": "程式碼", "wait": 300, "name": "檔名"}, …]；沒有 page 就沿用目前頁面。"""
+步驟.json：[{"page": "tools/x.html?..", "js": "程式碼", "wait": 300, "name": "檔名"}, …]；沒有 page 就沿用目前頁面。
+每一步可以加 "w"、"h" 指定畫面大小，加 "touch": true 模擬觸控手機，加 "calm": true 模擬系統開了「減少動態」。"""
 import asyncio, base64, io, json, sys, pathlib
 import cdp
 
@@ -11,8 +12,9 @@ async def go(steps, out, w, h):
         async with websockets.connect(tab['webSocketDebuggerUrl'], max_size=None, origin=None, ping_interval=None) as ws:
             p = cdp.Page(ws); await p.send('Page.enable'); await p.send('Runtime.enable'); await p.send('Network.enable'); await p.send('Network.setCacheDisabled', cacheDisabled=True); size = None
             for s in steps:
-                sz = (s.get('w', w), s.get('h', h))
-                if sz != size: await p.send('Emulation.setDeviceMetricsOverride', width=sz[0], height=sz[1], deviceScaleFactor=1, mobile=False); size = sz
+                sz = (s.get('w', w), s.get('h', h), bool(s.get('touch')))
+                if sz != size: await p.send('Emulation.setDeviceMetricsOverride', width=sz[0], height=sz[1], deviceScaleFactor=1, mobile=sz[2]); await p.send('Emulation.setTouchEmulationEnabled', enabled=sz[2], maxTouchPoints=5 if sz[2] else 1); size = sz
+                if 'calm' in s: await p.calm(s['calm'])
                 if s.get('page'):
                     p.loaded.clear(); await p.send('Page.navigate', url=cdp.to_url(s['page']))
                     for _ in range(600):

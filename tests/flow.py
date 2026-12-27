@@ -3,8 +3,8 @@
 用法（在專案根目錄）：
   python tests/flow.py                                              直接測 dev.html（也就是目前的 src/）
   python tests/flow.py --url https://koi42357.github.io/vitrail/    測正式網站
-  python tests/flow.py 390x844                                      只跑一種裝置：1366x768、390x844、844x390
-  --jobs 1       一次只跑一種裝置（預設 3）
+  python tests/flow.py 390x844                                      只跑一種：1366x768、390x844、844x390、font（字型網站沒有回應）
+  --jobs 1       一次只跑一種（預設 3）
   --slow 4       所有等待時間放寬 4 倍，給沒有顯示卡的環境用
   --out 資料夾   截圖放哪裡（預設 out/flow）
 「字型載入」需要能連到 Google Fonts。有失敗時，結束代碼是 1。"""
@@ -14,12 +14,13 @@ A = sys.argv[1:]; URL = cdp.to_url(cdp.opt(A, '--url', 'dev.html')); JOBS = int(
 ok = lambda n, c, x='': R.append(('OK ' if c else 'NG ') + n + ((' → ' + str(x)[:400]) if not c else ''))
 F = r'''(q=>{const vis=e=>{const r=e.getBoundingClientRect();if(r.width<2||r.height<2)return 0;const s=getComputedStyle(e);return s.visibility!=='hidden'&&s.display!=='none'&&+s.opacity>.05};let L=/^[.#\[]/.test(q)?[...document.querySelectorAll(q)]:[...document.querySelectorAll('button,[role=button]')].filter(e=>((e.innerText||'')+(e.getAttribute('aria-label')||'')).replace(/\s+/g,' ').includes(q));L=L.filter(vis);const e=L[0];if(!e)return null;const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})'''
 class P(cdp.Page):
-    def __init__(s, ws): super().__init__(ws); s.bad = []; s.bytes = {}; s.url = {}
+    def __init__(s, ws): super().__init__(ws); s.bad = []; s.bytes = {}; s.url = {}; s.held = []
     def on_event(s, m):
         super().on_event(m); k = m.get('method'); a = m.get('params', {})
         if k == 'Network.responseReceived':
             s.url[a['requestId']] = a['response']['url']
             if a['response']['status'] >= 400: s.bad.append(f"{a['response']['status']} {a['response']['url']}")
+        if k == 'Fetch.requestPaused': s.held.append(a['requestId'])
         if k == 'Network.loadingFinished': s.bytes[a['requestId']] = a['encodedDataLength']
         if k == 'Network.loadingFailed' and not a.get('canceled'): s.bad.append('載入失敗 ' + a.get('errorText', ''))
         if k == 'Log.entryAdded' and a['entry']['level'] in ('error', 'warning'): s.bad.append(a['entry']['level'] + ' ' + a['entry']['text'][:200])
@@ -61,16 +62,38 @@ async def run(tid, w, h, touch):
             await p.send('Page.reload'); await p.pump(.5); ok(n + ' 重新整理', await until('window.G&&G.app&&G.app.ready')); await p.pump(.6); await tap(w / 2, h * .8); ok(n + ' 回聖堂', await until("G.app.name==='hub'&&!G.app.going")); await p.pump(1.2); ok(n + ' 有「繼續冒險」', await press('繼續冒險')); ok(n + ' 接回迷宮', await until("G.app.name==='delve'&&G.app.dv&&!G.app.dv.lock", 20)); s1 = await p.js("{const r=G.app.dv.run;[r.seed,r.floor,r.steps,r.pos.x,r.pos.y,r.gold].join()}"); ok(n + ' 進度相同', s0 == s1, f'{s0} / {s1}'); await p.pump(1); await shot('7接續')
             e = await p.js('JSON.stringify(G.app.errs)'); x = [l for l in p.logs if 'EXCEPTION' in l or l.startswith('error')]; ok(n + ' 沒有任何錯誤', e == '[]' and not x and not p.bad, f'{e} {x[:3]} {p.bad[:4]}'); keys = await p.js('Object.keys(localStorage).join()'); font = sum(v for k, v in p.bytes.items() if 'gstatic' in p.url.get(k, '')); R.append(f'   {n} 存檔鍵 {keys}・字型下載 {font/1024:.0f} KB・載入到可執行 {load} ms・走了 {a}→{s1.split(",")[2]} 步・{time.time()-t0:.0f} 秒')
         except Exception as e: ok(n + ' 測試中斷', False, repr(e))
+async def font(tid):
+    """字型網站沒有回應時，遊戲照樣打得開；字型晚到時，標題的玻璃字會換成正確的字體"""
+    n = '字型網站沒有回應'; CHK = "document.fonts.check('900 40px \"Noto Serif TC\"','萬獸聖窗')&&!!document.querySelector('link[href*=googleapis][rel=stylesheet]').sheet"
+    async with websockets.connect(f'ws://127.0.0.1:{cdp.PORT}/devtools/page/{tid}', max_size=None, ping_interval=None) as ws:
+        p = P(ws)
+        for d in ('Page', 'Runtime', 'Network'): await p.send(d + '.enable')
+        await p.send('Emulation.setDeviceMetricsOverride', width=1366, height=768, deviceScaleFactor=1, mobile=False); await p.send('Fetch.enable', patterns=[{'urlPattern': '*fonts.googleapis.com*'}])
+        async def until(c, s):
+            e = time.time() + s * SLOW
+            while time.time() < e:
+                try:
+                    if await p.js(f'!!({c})', 3) is True: return True
+                except Exception: pass
+                await p.pump(.1)
+            return False
+        try:
+            t0 = time.time(); await p.send('Page.navigate', url=URL); ok(n + '：照樣打得開', await until('window.G&&G.app&&G.app.ready', 12)); t = time.time() - t0; ok(n + '：真的有擋住字型', p.held)
+            await p.js("window.__logo=document.querySelector('.logo');0")
+            for r in p.held: await p.send('Fetch.continueRequest', requestId=r)
+            await p.send('Fetch.disable'); ok(n + '：晚到的字型會補上', await until(CHK, 15)); ok(n + '：標題用新字型重畫', await until("document.querySelector('.logo')!==__logo", 5)); e = await p.js('JSON.stringify(G.app.errs)'); ok(n + '：沒有任何錯誤', e == '[]', e); R.append(f'   {n} {t:.1f} 秒打開')
+        except Exception as e: ok(n + '：測試中斷', False, repr(e))
 async def main():
     sys.stdout.reconfigure(encoding='utf-8'); cdp.start(); bw = json.loads(urllib.request.urlopen(f'http://127.0.0.1:{cdp.PORT}/json/version').read())['webSocketDebuggerUrl']
     async with websockets.connect(bw, max_size=None) as ws:
         B = cdp.Page(ws); T = []
-        for w, h, t in [x for x in ((1366, 768, False), (390, 844, True), (844, 390, True)) if not A or f'{x[0]}x{x[1]}' in A]: c = (await B.send('Target.createBrowserContext', disposeOnDetach=True))['browserContextId']; T.append(((await B.send('Target.createTarget', url='about:blank', browserContextId=c))['targetId'], w, h, t))
+        for k, f, x in [('1366x768', run, (1366, 768, False)), ('390x844', run, (390, 844, True)), ('844x390', run, (844, 390, True)), ('font', font, ())]:
+            if not A or k in A: c = (await B.send('Target.createBrowserContext', disposeOnDetach=True))['browserContextId']; T.append((k, f, ((await B.send('Target.createTarget', url='about:blank', browserContextId=c))['targetId'], *x)))
         sem = asyncio.Semaphore(JOBS)
-        async def one(x):
+        async def one(k, f, x):
             async with sem:
-                try: await asyncio.wait_for(run(*x), 80 * SLOW)
-                except asyncio.TimeoutError: ok(f'{x[1]}x{x[2]} {80 * SLOW:.0f} 秒內走完', False)
-        await asyncio.gather(*[one(x) for x in T])
+                try: await asyncio.wait_for(f(*x), 80 * SLOW)
+                except asyncio.TimeoutError: ok(f'{k} {80 * SLOW:.0f} 秒內走完', False)
+        await asyncio.gather(*[one(*x) for x in T])
     print('\n'.join(sorted(R, key=lambda s: s[:2] != 'NG'))); print(f'--- {sum(r[:2]=="OK" for r in R)} OK、{sum(r[:2]=="NG" for r in R)} NG'); return any(r[:2] == 'NG' for r in R)
 sys.exit(asyncio.run(main()))

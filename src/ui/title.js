@@ -9,10 +9,10 @@
   A.view = view;
   A.scr.title = function () {
     const S = G.sanctum(); S.rose('full'); const place = () => { const p = port(), P = p ? [[-1.35, 5.4], [1.35, 5.4], [0, 6.6], [-1.5, 3.4], [0, 4.4], [1.5, 3.4], [.75, 2.6], [-.75, 2.6], [0, 1.6]] : null, order = p ? ['barbarian', 'paladin', 'fighter', 'wizard', 'rogue', 'cleric', 'bard', 'warlock', 'monk'] : LINE; S.cast(order.map((id, i) => p ? { id, x: P[i][0], z: P[i][1], flip: P[i][0] > 0 ? -1 : 1 } : { id, x: (i - 4) * 1.2, z: 5.5 - Math.abs(i - 4) * .22 - (i % 2 ? .5 : 0), flip: i < 5 ? 1 : -1 })); S.to(view.title(p)); }; place();
-    const g1 = G.skin.glyphs('萬獸聖窗', { size: 150, cols: T9, cell: 26, space: 14 }); g1.className = 'logo'; g1.setAttribute('role', 'img'); g1.setAttribute('aria-label', '萬獸聖窗'); const sub = h('div.lsub', 'VITRAIL'), press = h('button.press', U.narrow() ? '輕觸任意處開始' : '點擊任意處開始'); const el = h('div.title', h('div.tlogo', g1, sub), press, h('small.ver', '第一章　碎光深淵'));
+    const logo = () => { const c = G.skin.glyphs('萬獸聖窗', { size: 150, cols: T9, cell: 26, space: 14 }); c.className = 'logo'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', '萬獸聖窗'); return c; }; let g1 = logo(); const sub = h('div.lsub', 'VITRAIL'), press = h('button.press', U.narrow() ? '輕觸任意處開始' : '點擊任意處開始'); const el = h('div.title', h('div.tlogo', g1, sub), press, h('small.ver', '第一章　碎光深淵'));
     let on = false; const go = async () => { if (on || A.going) return; on = true; G.audio.init(); A.mood(.6); A.music('title', { fade: 1.2 }); A.amb('sanctum'); U.sfx('glass_crack'); press.remove(); U.burst(g1, { n: 14, y: 50, power: 1.5, t: 1300 }); sub.remove(); setTimeout(() => U.sfx('glass_shatter_big'), 170); await A.go('hub', { first: 1 }, { by: 'shatter', pre: .34, at: [0, .32] }); };
     el.addEventListener('pointerdown', go); const off = U.keys(e => { if (!e.ctrlKey && !e.altKey && !e.metaKey && e.key.length <= 5) { go(); return true; } }); A.music('title', { fade: 1 });
-    return { el, scene: S, resize: place, leave: off };
+    return { el, scene: S, resize: place, leave: off, font() { if (on) return; const c = logo(); g1.replaceWith(c); g1 = c; } };
   };
 
   /* ---------- 據點 ---------- */

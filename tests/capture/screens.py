@@ -21,8 +21,8 @@ S=[("a1hub","tools/ui.html?go=hub","await T.rdy; G.Meta.d.tips={battle:1,delve:1
 ("b7camp",None,"await T.delve({at:'camp',seed:'s5',party:'barbarian,cleric,wizard'}); G.app.dv.act(0); await T.until(T.see('.evp')); await T.wait(1200); "+X),
 ("c1battle",None,"await T.battle({party:'fighter,wizard,cleric',seed:'n1',lvl:5,biome:'crypt',floor:1}); await T.wait(700); "+X),
 ("c2boss",None,"await T.battle({party:'fighter,wizard,cleric',seed:'n2',lvl:9,biome:'cathedral',floor:3,boss:1}); await T.wait(900); "+X),
-("c3loot",None,"{ const B=G.app.bt,C=B.C; for(const f of C.foes){f.hp=0;f.dead=true} C.win=true; C.phase='over'; B.finish(); } await T.wait(5200); "+X),
-("c4lose",None,CL+"await T.battle({party:'monk,bard,paladin',seed:'n6',lvl:4,biome:'fungal',floor:1}); { const B=G.app.bt,C=B.C; for(const h of C.heroes){h.hp=0;h.down=1} C.win=false; C.phase='over'; B.killer=C.foes[0].uid; B.finish(); } await T.until(()=>G.app.name==='end'); await T.wait(4500); "+X),
+("c3loot",None,"if(G.app.name!=='battle') await T.battle({party:'monk,bard,paladin',seed:'n6',lvl:4,biome:'fungal',floor:1}); { const B=G.app.bt,C=B.C; for(const f of C.foes){f.hp=0;f.dead=true} C.win=true; C.phase='over'; B.finish(); } await T.wait(5200); "+X),
+("c4lose","tools/ui.html?go=hub","await T.rdy; G.Meta.d.tips={battle:1,delve:1}; await T.battle({party:'monk,bard,paladin',seed:'n6',lvl:4,biome:'fungal',floor:1}); { const B=G.app.bt,C=B.C; for(const h of C.heroes){h.hp=0;h.down=1} C.win=false; C.phase='over'; B.killer=C.foes[0].uid; B.finish(); } await T.until(()=>G.app.name==='end'); await T.wait(4500); "+X),
 ("d1help",None,"await G.app.go('hub',{},{cut:1}); G.help('battle'); await T.wait(600); "+X),
 ("d2party",None,CL+"G.ui.partyModal(T.run({party:'warlock,paladin,monk',lvl:6}),0); await T.wait(600); "+X),
 ("d3set",None,CL+"G.settings&&G.settings(); await T.wait(600); "+X)]

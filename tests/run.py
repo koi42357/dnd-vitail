@@ -10,6 +10,7 @@
 import asyncio, json, pathlib, sys, time, urllib.request
 HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parent; sys.path.insert(0, str(ROOT / 'tools')); import cdp
 
+SCREENS = [(844, 390, 1), (390, 844, 1), (750, 342, 1), (667, 375, 1), (360, 640, 1), (932, 430, 1), (1024, 768, 0), (1366, 768, 0)]   # 寬、高、是不是觸控手機
 rd = lambda p: (HERE / p).read_text(encoding='utf-8')
 CHECK = "await ready;for(let i=0;i<1200&&!window.result;i++)await new Promise(r=>setTimeout(r,50));!window.result?'NG 檢查頁沒有跑完':result.bad.length?result.bad.map(x=>'NG '+JSON.stringify(x)).join('\\n'):'OK 沒有問題'"
 
@@ -21,6 +22,14 @@ def jobs():
     J['cloud'] = one('window.__src = ' + json.dumps((ROOT / 'src/ui/cloud.js').read_text(encoding='utf-8')) + ';\n' + rd('cloud.js'))   # 用假的雲端測試存檔同步
     J['coach'] = one(rd('coach.js'))                                                                              # 新手教學的流程與按鍵攔截
     for f in ('coach-sizes', 'keys', 'keys-targets'): J[f] = json.loads(rd(f'ui/{f}.json'))                       # 手機上的教學；鍵盤、解骰、隊友技能
+    for i, x in enumerate(('fighter,wizard,cleric', 'rogue,barbarian,monk', 'bard,paladin,warlock'), 1):         # 戰鬥版面：九個職業的全部技能 × 各種螢幕
+        go = "await T.rdy;G.Meta.d.tips={battle:1};await T.battle({party:'%s',seed:'n1',lvl:5});'OK 進入戰鬥'" % x
+        J[f'layout{i}'] = [dict(page='tools/ui.html', js=rd('layout.js') + go, w=844, h=390, touch=True)] + [dict(js=f"await LAY('{w}x{h}')", w=w, h=h, touch=t) for w, h, t in SCREENS]
+    for i in (0, 1):                                                                                           # 兩個通關結局、戰敗、中途折返的結算 × 各種螢幕
+        J[f'ending{i + 1}'] = [dict(page='tools/ui.html?go=hub', js=rd('ending.js') + 'await T.rdy;0', w=844, h=390, touch=True)] + [dict(js=f"await END('{w}x{h}', {i})", w=w, h=h, touch=t) for w, h, t in SCREENS]
+    J['pick'] = [dict(page='tools/ui.html?go=hub', js=rd('pick.js') + 'await T.rdy;0', w=844, h=390, touch=True)] + [dict(js=f"await PICK('{w}x{h}')", w=w, h=h, touch=t) for w, h, t in SCREENS + [(740, 320, 1), (667, 331, 1)]]   # 選卡、選英雄；最後兩個是瀏覽器有網址列的橫拿高度
+    go = "await T.rdy;G.Meta.d.tips={battle:1};await T.battle({party:'fighter,wizard,cleric',seed:'s3',lvl:3});await CALM(%d)"   # 系統開了「減少動態」時，數字與橫幅照樣看得到
+    J['calm'] = [dict(page='tools/ui.html', js=rd('calm.js') + go % c, w=844, h=390, touch=True, calm=bool(c)) for c in (1, 0)]
     return J
 
 
@@ -47,8 +56,9 @@ async def one(sem, B, name, steps, limit):
                 async def run():
                     nonlocal good, size
                     for s in steps:
-                        sz = (s.get('w', 1280), s.get('h', 720))
-                        if sz != size: await p.send('Emulation.setDeviceMetricsOverride', width=sz[0], height=sz[1], deviceScaleFactor=1, mobile=False); size = sz
+                        sz = (s.get('w', 1280), s.get('h', 720), bool(s.get('touch')))
+                        if sz != size: await p.send('Emulation.setDeviceMetricsOverride', width=sz[0], height=sz[1], deviceScaleFactor=1, mobile=sz[2]); await p.send('Emulation.setTouchEmulationEnabled', enabled=sz[2], maxTouchPoints=5 if sz[2] else 1); size = sz
+                        if 'calm' in s: await p.calm(s['calm'])
                         if s.get('page'):
                             p.loaded.clear(); await p.send('Page.navigate', url=cdp.to_url(s['page']))
                             while not p.loaded.is_set(): await p.pump(.05)

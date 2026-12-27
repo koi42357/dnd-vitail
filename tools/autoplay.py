@@ -1,6 +1,7 @@
 """同時開多個分頁自動試玩整個遊戲（真的點介面），最後列出找到的問題。
-用法：python tools/autoplay.py [--n 4] [--sec 55] [--runs 1] [--opt "{reload:.02}"] [--size 1280x720,400x860] [--shot 資料夾] [--mods example]
-opt 常用：god（不會死）、keys（亂按鍵盤的機率）、kb（改用鍵盤操作來出手的機率）、reload（重新載入的機率）、nodes（先點亮幾片花窗）、party、asc、muts、daily"""
+用法：python tools/autoplay.py [--n 4] [--sec 55] [--runs 1] [--opt "{reload:.02}"] [--size 1280x720,400x860] [--shot 資料夾] [--mods example] [--calm]
+opt 常用：god（不會死）、keys（亂按鍵盤的機率）、kb（改用鍵盤操作來出手的機率）、reload（重新載入的機率）、nodes（先點亮幾片花窗）、party、asc、muts、daily、
+         set（遊戲設定，例如 {set:{text:1.12,quality:"low"}} 是大字加低畫質）。--calm 模擬系統開了「減少動態」"""
 import asyncio, base64, json, sys, time, urllib.request, pathlib
 import cdp
 
@@ -9,7 +10,7 @@ async def job(i, a):
     req = urllib.request.Request(f'http://127.0.0.1:{cdp.PORT}/json/new?about:blank', method='PUT'); tab = json.loads(urllib.request.urlopen(req).read()); w, h = a['size'][i % len(a['size'])]
     try:
         async with websockets.connect(tab['webSocketDebuggerUrl'], max_size=None, origin=None, ping_interval=None) as ws:
-            p = cdp.Page(ws); await p.send('Page.enable'); await p.send('Runtime.enable'); await p.send('Network.enable'); await p.send('Network.setCacheDisabled', cacheDisabled=True); await p.send('Emulation.setDeviceMetricsOverride', width=w, height=h, deviceScaleFactor=1, mobile=False)
+            p = cdp.Page(ws); await p.send('Page.enable'); await p.send('Runtime.enable'); await p.send('Network.enable'); await p.send('Network.setCacheDisabled', cacheDisabled=True); await p.send('Emulation.setDeviceMetricsOverride', width=w, height=h, deviceScaleFactor=1, mobile=False); await p.calm(a['calm'])
             await p.send('Page.navigate', url=cdp.to_url('tools/ui.html?warp=50' + (f"&mods={a['mods']}" if a['mods'] else ''))); t = time.time()
             for _ in range(600):
                 if p.loaded.is_set(): break
@@ -28,7 +29,7 @@ async def job(i, a):
         except Exception: pass
 
 async def main():
-    sys.stdout.reconfigure(encoding='utf-8'); v = sys.argv[1:]; a = dict(n=int(cdp.opt(v, '--n', '4')), sec=float(cdp.opt(v, '--sec', '55')), runs=int(cdp.opt(v, '--runs', '1')), opt=cdp.opt(v, '--opt', '{}'), seed=cdp.opt(v, '--seed', 'a'), shot=cdp.opt(v, '--shot'), mods=cdp.opt(v, '--mods', ''), size=[tuple(map(int, s.split('x'))) for s in cdp.opt(v, '--size', '1280x720').split(',')]); cdp.start(); t = time.time()
+    sys.stdout.reconfigure(encoding='utf-8'); v = sys.argv[1:]; a = dict(n=int(cdp.opt(v, '--n', '4')), sec=float(cdp.opt(v, '--sec', '55')), runs=int(cdp.opt(v, '--runs', '1')), opt=cdp.opt(v, '--opt', '{}'), seed=cdp.opt(v, '--seed', 'a'), shot=cdp.opt(v, '--shot'), mods=cdp.opt(v, '--mods', ''), calm='--calm' in v, size=[tuple(map(int, s.split('x'))) for s in cdp.opt(v, '--size', '1280x720').split(',')]); cdp.start(); t = time.time()
     R = await asyncio.gather(*[job(i, a) for i in range(a['n'])], return_exceptions=True); allb = {}
     for i, r in enumerate(R):
         if isinstance(r, Exception) or 'err' in r: print(i, '失敗', repr(r)[:600]); continue

@@ -34,9 +34,10 @@ async def ready(p, ms=20000):
 async def shot(p, n): (OUT / (n + '.png')).write_bytes(base64.b64decode((await p.send('Page.captureScreenshot', format='png'))['data']))
 R = []; ok = lambda n, c, x='': R.append(('OK ' if c else 'NG ') + n + ((' → ' + str(x)[:300]) if x != '' and not c else ''))
 SEE = "(()=>{const e=document.elementFromPoint(innerWidth/2,innerHeight/2);return !!(e&&e.closest('#boot'))})()"
+SOON = "await new Promise(r=>setTimeout(r,250));"                                        # 提示只顯示 0.7 秒就重新載入，所以由頁面自己在 0.25 秒時檢查，電腦再忙也不會錯過
 
 async def title(p):
-    await p.js(LATER + 'window.__old=1;' + MAIN); await p.pump(.35); ok('標題：出現提示', await p.js(SEE)); ok('標題：自動重新載入', await ready(p)); ok('標題：回到標題', await p.js('G.app.name') == 'title')
+    ok('標題：出現提示', await p.js(LATER + 'window.__old=1;' + MAIN + ';' + SOON + SEE)); ok('標題：自動重新載入', await ready(p)); ok('標題：回到標題', await p.js('G.app.name') == 'title')
 async def soon(p):
     await p.js('window.__old=1;' + MAIN); await p.pump(2.2); ok('剛載入就遺失：不會一直重新載入', await p.js('window.__old') == 1); ok('剛載入就遺失：有提示與按鈕', '恢復畫面' in str(await p.js("document.querySelector('#boot').innerText"))); await shot(p, 'soon')
     x, y = await p.js("(()=>{const r=document.querySelector('#boot .btn').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
@@ -47,8 +48,8 @@ async def hub(p):
     for t in ('mousePressed', 'mouseReleased'): await p.send('Input.dispatchMouseEvent', type=t, x=20, y=300, button='left', clickCount=1)
     await p.pump(.6); ok('聖堂：點一下聲音就啟動', await p.js('G.audio.on') is True); ok('聖堂：標記已清掉', await p.js("sessionStorage.getItem('vitrail.back')") is None)
 async def delve(p):
-    a = await p.js(U + LATER + RUN + "let n=0;for(const d of [0,1,3,0,1,2,3,0]){if(n>=3)break;const q=run.steps;G.app.dv.act(d);await U(()=>!G.app.dv.lock||G.ui.modals.length||document.querySelector('.evp'),2500);if(run.steps>q)n++;if(G.app.dv.lock)break}if(G.ui.modals.length)G.ui.modals[0].close(null);window.__old=1;const s=[run.seed,run.floor,run.steps,run.pos.x,run.pos.y,run.pos.d,run.light,run.gold].join();" + MAIN + ";s")
-    await p.pump(.35); ok('迷宮：提示蓋在最上層', await p.js(SEE)); await shot(p, 'delve_lost'); ok('迷宮：自動重新載入', await ready(p)); ok('迷宮：自動接回', await p.js(U + "await U(()=>G.app.name==='delve'&&G.app.dv&&!G.app.dv.lock,15000)")); b = await p.js("{const r=G.app.dv.run;[r.seed,r.floor,r.steps,r.pos.x,r.pos.y,r.pos.d,r.light,r.gold].join()}"); ok('迷宮：位置與狀態相同', a == b, f'{a} / {b}'); await p.pump(.6); await shot(p, 'delve_back')
+    a, see = await p.js(U + LATER + RUN + "let n=0;for(const d of [0,1,3,0,1,2,3,0]){if(n>=3)break;const q=run.steps;G.app.dv.act(d);await U(()=>!G.app.dv.lock||G.ui.modals.length||document.querySelector('.evp'),2500);if(run.steps>q)n++;if(G.app.dv.lock)break}if(G.ui.modals.length)G.ui.modals[0].close(null);window.__old=1;const s=[run.seed,run.floor,run.steps,run.pos.x,run.pos.y,run.pos.d,run.light,run.gold].join();" + MAIN + ';' + SOON + '[s,' + SEE + ']')
+    ok('迷宮：提示蓋在最上層', see); await shot(p, 'delve_lost'); ok('迷宮：自動重新載入', await ready(p)); ok('迷宮：自動接回', await p.js(U + "await U(()=>G.app.name==='delve'&&G.app.dv&&!G.app.dv.lock,15000)")); b = await p.js("{const r=G.app.dv.run;[r.seed,r.floor,r.steps,r.pos.x,r.pos.y,r.pos.d,r.light,r.gold].join()}"); ok('迷宮：位置與狀態相同', a == b, f'{a} / {b}'); await p.pump(.6); await shot(p, 'delve_back')
 def battle(name, how):
     async def f(p):
         a = await p.js(U + LATER + RUN + "const b=G.Run.makeBattle(run,G.app.rng(run),{});run.tasks.unshift({t:'battle',b});G.app.save(run);await G.app.go('battle',{run,b},{cut:1});await U(()=>G.app.bt&&!G.app.bt.busy);window.__old=1;const s=" + FOES + "+'|'+run.party.map(h=>h.hp).join();" + how + ";s")
@@ -57,7 +58,7 @@ def battle(name, how):
 async def hidden(p):
     await p.js(U + LATER + RUN + "let hid=true;Object.defineProperty(document,'hidden',{get:()=>hid,configurable:true});window.show=()=>{hid=false;document.dispatchEvent(new Event('visibilitychange',{bubbles:true}))};document.dispatchEvent(new Event('visibilitychange',{bubbles:true}));window.__old=1;" + MAIN); await p.pump(2.5); ok('背景分頁：先不重新載入', await p.js('window.__old') == 1); ok('背景分頁：進度已存', await p.js("!!localStorage.getItem('vitrail.run')")); await p.js('show()'); ok('背景分頁：回來才恢復', await ready(p)); ok('背景分頁：接回迷宮', await p.js(U + "await U(()=>G.app.name==='delve'&&!G.app.dv.lock,15000)"))
 async def modal(p):
-    await p.js(U + LATER + RUN + "G.settings({run});await new Promise(r=>setTimeout(r,400));window.__old=1;" + MAIN); await p.pump(.35); ok('開著選單：提示仍在最上層', await p.js(SEE)); ok('開著選單：恢復', await ready(p)); ok('開著選單：接回迷宮', await p.js(U + "await U(()=>G.app.name==='delve'&&!G.app.dv.lock,15000)"))
+    ok('開著選單：提示仍在最上層', await p.js(U + LATER + RUN + "G.settings({run});await new Promise(r=>setTimeout(r,400));window.__old=1;" + MAIN + ';' + SOON + SEE) is True); ok('開著選單：恢復', await ready(p)); ok('開著選單：接回迷宮', await p.js(U + "await U(()=>G.app.name==='delve'&&!G.app.dv.lock,15000)"))
 async def nostore(p):
     await p.js(U + LATER + RUN + "Object.defineProperty(window,'sessionStorage',{get(){throw new Error('blocked')}});window.__old=1;" + MAIN); ok('無法記錄狀態：仍會重新載入', await ready(p)); ok('無法記錄狀態：回標題', await p.js('G.app.name') == 'title'); ok('無法記錄狀態：冒險還在', await p.js('!!G.Meta.loadRun()'))
 async def route(p):

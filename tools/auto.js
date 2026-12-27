@@ -7,7 +7,7 @@
   T.auto = async function (o) {
     await T.rdy; o = Object.assign({ runs: 1, seed: 'a', step: 100, noise: 0, reload: .012, tour: .5, coach: 1, skip: 6, asc: 0, god: 0, keys: 0, kb: 0 }, o); T.o = o; if (o.hosted) document.documentElement.classList.add('hosted');
     const U = G.ui, A = G.app, M = G.Meta, D = G.Dungeon, rng = new G.RNG('auto' + o.seed), now = () => performance.now(), seen = new Set(), DX = D.DX, DY = D.DY;
-    const out = T.out = { runs: [], bad: [], n: 0, cnt: {}, scr: {}, last: '' }; if (!o.coach) M.d.tips = { battle: 1, delve: 1 }; if (o.shards) M.d.shards = o.shards; if (o.nodes) for (const n of M.nodes().slice(0, o.nodes)) M.d.nodes.push(n.id); if (o.asc) M.d.asc = o.asc;
+    const out = T.out = { runs: [], bad: [], n: 0, cnt: {}, scr: {}, last: '' }; if (!o.coach) M.d.tips = { battle: 1, delve: 1 }; if (o.shards) M.d.shards = o.shards; if (o.nodes) for (const n of M.nodes().slice(0, o.nodes)) M.d.nodes.push(n.id); if (o.asc) M.d.asc = o.asc; if (o.set) { Object.assign(M.d.set, o.set); A.apply(); }
     /* 大部分影格不必真的畫出來 */
     let fc = 0; const R0 = G.Stage.prototype.render; G.Stage.prototype.render = function (...a) { if (fc++ % o.skip) return; return R0.apply(this, a); }; A.scale = .3; A.resize();
     const bad = (k, s) => { const key = k + '|' + s; if (seen.has(key)) return; seen.add(key); const r = T.r; out.bad.push(`${k}：${s}　（${A.name}${r ? ' 第' + r.floor + '層 ' + r.steps + '步' : ''}，上一步：${out.last}）`); };

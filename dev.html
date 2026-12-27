@@ -7,7 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<script>
+/* 字型不擋畫面：直接寫 link 的話，連不上字型網站時整頁會空白二十幾秒。改成這樣，app.js 開機時最多等 2.6 秒就先用系統字 */
+window.vitrailFont = new Promise(function (ok) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.onload = l.onerror = ok; l.href = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@700;900&display=swap'; document.head.appendChild(l); });
+</script>
 <link rel="stylesheet" href="css/style.css">
 <style>
 #boot{position:fixed;inset:0;z-index:99;background:radial-gradient(circle at 50% 42%,#1a1328,#08060c 70%);display:grid;place-content:center;justify-items:center;gap:1.1rem;color:#efe4cf;font-family:"Noto Serif TC","PMingLiU",serif;text-align:center;transition:opacity .8s}

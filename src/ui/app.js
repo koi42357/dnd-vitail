@@ -20,8 +20,8 @@
   const RN = new WeakMap(); A.rng = run => { let r = RN.get(run); if (!r) { r = new G.RNG(run.seed + ':play'); if (run.rs != null) r.s = run.rs; RN.set(run, r); } return r; }; A.save = run => { if (!run || run.over) return; run.rs = A.rng(run).s; M.saveRun(run); };
 
   /* ---------- 設定 ---------- */
-  A.apply = function () { const S = M.d.set; document.documentElement.style.setProperty('--ts', S.text || 1); G.audio.setVol('music', S.music); G.audio.setVol('sfx', S.sfx); G.audio.setVol('amb', S.amb == null ? .6 : S.amb); G.gfx.bright = S.bright || 1; if (S.quality === 'low') G.gfx.quality = .6; else if (S.quality === 'high') G.gfx.quality = 1; if (A.b3) { A.b3.speed = S.speed || 1; A.b3.shakeK = S.shake; A.b3.reduce = !S.shake; } };
-  A.quiet = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  A.apply = function () { const S = M.d.set; const R = document.documentElement.style, ts = String(S.text || 1); if (R.getPropertyValue('--ts') !== ts) { R.setProperty('--ts', ts); document.documentElement.classList.toggle('bigt', +ts > 1); if (A.cur) A.resize(); /* 字變大小，版面跟著動：骰子和名牌要重新對位 */ } G.audio.setVol('music', S.music); G.audio.setVol('sfx', S.sfx); G.audio.setVol('amb', S.amb == null ? .6 : S.amb); G.gfx.bright = S.bright || 1; if (S.quality === 'low') G.gfx.quality = .6; else if (S.quality === 'high') G.gfx.quality = 1; if (A.b3) { const k = A.quiet() ? 0 : S.shake; A.b3.speed = S.speed || 1; A.b3.shakeK = k; A.b3.reduce = !k; } };
+  const still = matchMedia('(prefers-reduced-motion: reduce)'); A.quiet = () => still.matches; still.addEventListener('change', () => { if (A.ready) A.apply(); });
 
   /* ---------- 音樂 ---------- */
   A.music = (t, o) => { A.track = t; G.audio.music(t, o); }; /* 音樂的緊張程度 0~1 */ A.mood = x => { if (G.audio.intensity) G.audio.intensity(x); }; A.amb = n => G.audio.ambience(n);
@@ -57,10 +57,10 @@
   A.boot = async function () {
     const rec = mark(), was = rec.scr && rec.scr !== 'title' ? rec.scr : '';
     M.load(); A.root = document.getElementById('ui'); addEventListener('contextmenu', e => { if (e.target.id === 'gl' || e.target.closest('#ui')) e.preventDefault(); }); const q = new URLSearchParams(location.search); A.dev = q.has('dev');
-    try { if (document.fonts) await Promise.race([Promise.all([document.fonts.load('900 40px "Noto Serif TC"', '萬獸聖窗'), document.fonts.load('900 40px "Cinzel"', 'VITRAIL 0123456789'), document.fonts.load('700 16px "Cinzel"', '0123456789')]), U.wait(2600)]); } catch (e) { /* 字型載入失敗就用系統字 */ }
+    let late = true; const F = document.fonts, font = F ? Promise.resolve(window.vitrailFont).then(() => Promise.all([F.load('900 40px "Noto Serif TC"', '萬獸聖窗'), F.load('900 40px "Cinzel"', 'VITRAIL 0123456789'), F.load('700 16px "Cinzel"', '0123456789')])) : Promise.resolve(); try { await Promise.race([font.then(() => { late = false; }), U.wait(2600)]); } catch (e) { /* 字型載入失敗就用系統字 */ }
     if (!G.gfx.init(cv())) { document.getElementById('boot').innerHTML = rec.scr ? '<p>繪圖功能暫時無法使用，冒險進度還在。<br>請先關掉其他分頁或 App，再重新整理這個頁面。</p>' : '<p>這個瀏覽器不支援 WebGL2，無法顯示遊戲畫面。<br>請改用較新的 Chrome、Edge、Firefox 或 Safari。</p>'; return; } G.gfx.lost = A.lost;
     await U.wait(0); G.skin.build(); A.apply(); A.resize(); addEventListener('resize', () => { clearTimeout(A.rt); A.rt = setTimeout(A.resize, 120); }); addEventListener('beforeunload', () => { try { A.cur && A.cur.save && A.cur.save(); } catch (e) { /* 關閉頁面時不再處理 */ } }); requestAnimationFrame(t => { last = t; loop(t); });
-    await A.go(q.get('go') || (was ? 'hub' : 'title'), Object.fromEntries(q), { cut: 1 }); const b = document.getElementById('boot'); b.classList.add('out'); setTimeout(() => b.remove(), 900); A.ready = true; G.cloud.start();
+    await A.go(q.get('go') || (was ? 'hub' : 'title'), Object.fromEntries(q), { cut: 1 }); const b = document.getElementById('boot'); b.classList.add('out'); setTimeout(() => b.remove(), 900); A.ready = true; G.cloud.start(); if (late) font.then(() => { if (A.cur && A.cur.font) A.cur.font(); A.resize(); }, () => {}); /* 字型晚到：畫好的玻璃字換成正確的字體，版面重新對位 */
     if (was) { for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => G.audio.init(), { once: true, capture: true }); /* 略過了標題畫面，聲音改在第一次操作時啟動 */ const run = /^(delve|battle|route)$/.test(was) && M.loadRun(); if (run) G.places.resume(run); }
   };
 })(globalThis.G);
