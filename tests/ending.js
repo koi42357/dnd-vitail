@@ -26,6 +26,8 @@ window.END = async (name, i) => {
     [...document.querySelectorAll('.endp .btn')].find(b => b.textContent.includes('回到聖堂')).click(); await T.until(() => A.name === 'hub' && !A.going); ck(`${kind}結算後回到聖堂`, A.name === 'hub' ? [] : ['停在 ' + A.name]);
   };
 
+  /* 這裡只量文字、按鈕和鏡頭位置，所以每 20 格才真的畫一次。沒有顯示卡的環境（例如雲端）每一格都畫會慢到逾時 */
+  const S0 = G.sanctum(); if (!S0.__draw) { S0.__draw = S0.render; let f = 0; S0.render = function () { if (f++ % 20 === 0) this.__draw(); }; }
   await A.go('ending', { run: mk() }, { cut: 1 }); const el = $('.ending'), cut = [], cover = []; let n = 0;
   for (; n < 20 && !el.querySelector('h1'); n++) { el.click(); each(tag => { for (const r of lines($('.endt'))) { const s = $('.endt').textContent.slice(0, 12) + tag; if (!inside(r, view())) cut.push(s); if (hit(r, box($('.tapn')))) cover.push(s); } }); await T.wait(40); }
   ck('結局每一行都在畫面裡', cut); ck('「點擊繼續」沒有蓋到字', cover); ck('走得到結局名稱', el.querySelector('h1') && n === B.ending.t.length + 1 ? [] : [`點了 ${n} 次`]);
