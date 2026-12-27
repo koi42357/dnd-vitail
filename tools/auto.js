@@ -1,4 +1,5 @@
 /* 自動試玩（介面層）：真的去點畫面上的按鈕，把 標題 → 據點 → 花窗 → 選角 → 路線 → 探索 → 戰鬥 → 結算 一路玩過去。
+   out.tr 是每次畫面改變的紀錄（虛擬毫秒、指紋、在哪裡、上一步），兩次的指紋從哪裡開始不同，就是從哪裡走岔。o.vt：最多玩到第幾虛擬秒。
    用 tools/ui.html?warp=50 開啟時，時鐘會換成虛擬時鐘，每個影格快轉 50 毫秒，一趟冒險約一分鐘就能玩完。
    會抓出：程式錯誤、卡住、跑出畫面的按鈕、出現 undefined／NaN 的文字、數值異常、存檔重載後不一致。 */
 (function () {
@@ -7,9 +8,9 @@
   T.auto = async function (o) {
     await T.rdy; o = Object.assign({ runs: 1, seed: 'a', step: 100, noise: 0, reload: .012, tour: .5, coach: 1, skip: 6, asc: 0, god: 0, keys: 0, kb: 0 }, o); T.o = o; if (o.hosted) document.documentElement.classList.add('hosted');
     const U = G.ui, A = G.app, M = G.Meta, D = G.Dungeon, rng = new G.RNG('auto' + o.seed), now = () => performance.now(), seen = new Set(), DX = D.DX, DY = D.DY;
-    const out = T.out = { runs: [], bad: [], n: 0, cnt: {}, scr: {}, last: '' }; if (!o.coach) M.d.tips = { battle: 1, delve: 1 }; if (o.shards) M.d.shards = o.shards; if (o.nodes) for (const n of M.nodes().slice(0, o.nodes)) M.d.nodes.push(n.id); if (o.asc) M.d.asc = o.asc; if (o.set) { Object.assign(M.d.set, o.set); A.apply(); }
+    const out = T.out = { runs: [], bad: [], n: 0, cnt: {}, scr: {}, last: '', fp: 0, tr: [] }; if (!o.coach) M.d.tips = { battle: 1, delve: 1 }; if (o.shards) M.d.shards = o.shards; if (o.nodes) for (const n of M.nodes().slice(0, o.nodes)) M.d.nodes.push(n.id); if (o.asc) M.d.asc = o.asc; if (o.set) { Object.assign(M.d.set, o.set); A.apply(); }
     /* 大部分影格不必真的畫出來 */
-    let fc = 0; const R0 = G.Stage.prototype.render; G.Stage.prototype.render = function (...a) { if (fc++ % o.skip) return; return R0.apply(this, a); }; A.scale = .3; A.resize();
+    let fc = 0; const R0 = G.Stage.prototype.render; G.Stage.prototype.render = function (...a) { if (fc++ % o.skip) return; return R0.apply(this, a); }; if (!WARP.fixed) A.scale = .3; A.resize();
     const bad = (k, s) => { const key = k + '|' + s; if (seen.has(key)) return; seen.add(key); const r = T.r; out.bad.push(`${k}：${s}　（${A.name}${r ? ' 第' + r.floor + '層 ' + r.steps + '步' : ''}，上一步：${out.last}）`); };
     const vis = e => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none'; };
     const txt = e => (e.innerText || e.getAttribute('aria-label') || e.className || '').trim().slice(0, 22).replace(/\s+/g, ' ');
@@ -68,9 +69,9 @@
     /* keys：不管畫面在做什麼，隨機亂按鍵盤 */
     const KEYS = 'w w w a s d q e r t y g h i m p b f 1 2 3 4 5 6 7 8 9 0 Enter Enter Escape Tab ArrowLeft ArrowRight ArrowUp ArrowDown'.split(' ').concat([' ', ' ']), press = k => { out.cnt.按鍵 = (out.cnt.按鍵 || 0) + 1; out.last = `按鍵「${k}」`; const t = document.activeElement && document.activeElement.isConnected ? document.activeElement : document.body; t.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); setTimeout(() => dispatchEvent(new KeyboardEvent('keyup', { key: k, bubbles: true })), rng.pick([30, 90, 400])); };
     let sig = '', since = now(), tp = now(); const t0 = WARP.real(), tm = out.time = {}; T.stop = 0;
-    while (out.runs.length < o.runs && !T.stop) {
+    while (out.runs.length < o.runs && !T.stop && !(now() > o.vt * 1000)) {
       await T.wait(o.step); out.n++; if (o.keys && rng.chance(o.keys)) press(rng.pick(KEYS)); { const k = A.name + (A.name === 'battle' && A.bt && A.bt.busy ? '演出' : A.name === 'delve' && A.dv && A.dv.lock && !U.modals.length && !document.querySelector('.evp') ? '移動' : ''), t = now(); tm[k] = (tm[k] || 0) + t - tp; tp = t; } out.t = Math.round(now() / 1000); out.real = Math.round(WARP.real() - t0) / 1000; for (const e of errs.splice(0).concat(A.errs.splice(0))) bad('程式錯誤', String(e).slice(0, 420));
-      const m = U.modals[U.modals.length - 1], p = $$('.evp:not(.out)')[0], bt = A.bt, r = T.r, c = G.coach && G.coach.on; const s = [A.name, U.modals.length, m && m.el.innerText.slice(0, 80), p && p.innerText.slice(0, 80), r && r.steps, r && r.pos && r.pos.d, bt && !bt.dead && [bt.C.round, bt.log.length, bt.busy, bt.sel.h], c && c.innerText.slice(0, 30), $$('.sw.on').length].join('|'); if (s !== sig) { sig = s; since = now(); inspect(); } else if (now() - since > 60000) { bad('卡住', s.replace(/\n/g, '/').slice(0, 300)); break; } if (A.going || document.querySelector('.floorcard:not(.out)')) continue; try {
+      const m = U.modals[U.modals.length - 1], p = $$('.evp:not(.out)')[0], bt = A.bt, r = T.r, c = G.coach && G.coach.on; const s = [A.name, U.modals.length, m && m.el.innerText.slice(0, 80), p && p.innerText.slice(0, 80), r && r.steps, r && r.pos && r.pos.d, bt && !bt.dead && [bt.C.round, bt.log.length, bt.busy, bt.sel.h], c && c.innerText.slice(0, 30), $$('.sw.on').length].join('|'); if (s !== sig) { sig = s; since = now(); const q = r && A.rng(r).s; out.fp = G.hash(out.fp + s + q); out.tr.push([Math.round(now()), out.fp, A.name + (r ? ` 第${r.floor}層 ${r.steps}步` : '') + (bt && !bt.dead ? ` 第${bt.C.round}回合` : ''), out.last]); inspect(); } else if (now() - since > 60000) { bad('卡住', s.replace(/\n/g, '/').slice(0, 300)); break; } if (A.going || document.querySelector('.floorcard:not(.out)')) continue; try {
         if (c) { const b = $$('.cbox .btn', c)[0]; if (rng.chance(.05)) { click($$('.leave', c)[0], '略過教學'); continue; } if (b) { click(b, '教學下一步'); continue; } } if (m) modal(m); else if (p) panel(p); else if (X[A.name]) X[A.name](); else bad('未知畫面', A.name);
       } catch (e) { bad('機器人例外', e.stack.split('\n').slice(0, 3).join(' ')); }
     } out.done = 1; out.miss = Object.keys(G.ui.miss || {}); return out;

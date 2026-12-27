@@ -30,6 +30,7 @@ def jobs():
     J['pick'] = [dict(page='tools/ui.html?go=hub', js=rd('pick.js') + 'await T.rdy;0', w=844, h=390, touch=True)] + [dict(js=f"await PICK('{w}x{h}')", w=w, h=h, touch=t) for w, h, t in SCREENS + [(740, 320, 1), (667, 331, 1)]]   # 選卡、選英雄；最後兩個是瀏覽器有網址列的橫拿高度
     go = "await T.rdy;G.Meta.d.tips={battle:1};await T.battle({party:'fighter,wizard,cleric',seed:'s3',lvl:3});await CALM(%d)"   # 系統開了「減少動態」時，數字與橫幅照樣看得到
     J['calm'] = [dict(page='tools/ui.html', js=rd('calm.js') + go % c, w=844, h=390, touch=True, calm=bool(c)) for c in (1, 0)]
+    J['sim'] = [dict(page=f'tools/ui.html?rs={rs}&draw={d}', js=rd('sim.js') + f"await SIM('{t}')") for t, rs, d in (('clock', 'a', 0), ('one', 'a', 0), ('two', 'a', 0), ('draw', 'a', 1), ('other', 'b', 0))]   # 模擬工具：種子、時鐘、跳關、不畫圖
     return J
 
 

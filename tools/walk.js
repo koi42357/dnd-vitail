@@ -41,7 +41,7 @@
     o = o || {}; const run = G.newRun({ party: G.Meta.order(party), seed: 'w' + seed, asc: o.asc || 0, meta: o.meta || [], packs: o.packs || [] }), rng = new G.RNG('walk' + seed); const st = { log: [], ops: [], camp: {}, spent: 0, noise: o.noise || 0, fast: 1, whim: o.whim }; st0.relics = 0; const T = run.tasks; run.tasks = []; S.tasks(run, T, rng, st); while (run.pending.length) S.pend(run, rng); const info = [];
     const fin = (win) => ({ win, f: run.floor, k: st.log.length ? st.log[st.log.length - 1][1] : '?', i: 0, lvl: run.lvl, p: run.party.map(h => h.cls), sub: run.party.map(h => h.sub), log: st.log, ops: st.ops, steps: run.steps, gold: run.stats.gold, spent: st.spent, relics: st0.relics, dice: run.dice.length, light: run.light, camp: st.camp, dead: st.dead, info, shards: G.Meta.score(run, win).total, biomes: run.path, falls: run.stats.falls, traps: run.stats.traps });
     for (let f = 1; f < X.BIO.length; f++) {
-      D.enterFloor(run, o.biome && o.biome[f - 1] || rng.pick(X.BIO[f])); const m = run.map; let guard = 0; const s0 = run.steps;
+      D.enterFloor(run, o.biome && o.biome[f - 1] || rng.pick(X.BIO[f])); if (o.stop && o.stop(run, 'start')) return { run }; const m = run.map; let guard = 0; const s0 = run.steps;
       while (guard++ < 900) {
         S.useItems(run); const hp = frac(run) / 3, unresolved = m.ents.filter(e => !e.done && !e.gone && e.k !== 'gate' && e.k !== 'secret' && !(e.k === 'trap' && !e.seen)); const avoid = e => e && !e.done && !e.gone && !(e.k === 'trap' && !e.seen); const RR = D.dist(m, run.pos.x, run.pos.y, (x, y) => !avoid(D.ent(m, x, y))); const at = (x, y) => { let b = 99; for (let d = 0; d < 4; d++) if (D.open(m, x, y, d)) { const v = RR[(y + DY[d]) * m.w + x + DX[d]]; if (v >= 0) b = Math.min(b, v); } return b; };
         const want = e => { const c = at(e.x, e.y); if (c > 90) return -1; let v = 30 - c; if (e.k === 'elite') v += hp > .62 ? 0 : -60; if (e.k === 'mob') v += hp > .45 ? -2 : -50; if (e.k === 'seal' && e.guard === 'fight') v += hp > .55 ? -2 : -55; if (e.k === 'camp') v += hp < .6 ? 40 : -45; if (e.k === 'shop') v += run.gold > 90 ? 10 : -40; if (e.k === 'candle') v += run.light < 70 ? 15 : -40; if (e.k === 'trap') v -= 6; return v; };
@@ -51,9 +51,16 @@
         run.pos.d = bd; const mv = D.tryMove(run, bd); if (mv.ent) { if (!S.meet(run, mv.ent, rng, st)) return fin(false); continue; } if (mv.trap) { X.trip(run, mv.trap, rng); } const r = D.moveTo(run, mv.x, mv.y, rng); for (const q of r.found) if (q.k === 'secret') { const e = m.ents.find(z => z.k === 'secret'); if (!S.meet(run, e, rng, st)) return fin(false); } if (r.hit) { r.hit.done = 1; r.hit.gone = 1; if (!S.doFight(run, X.mobBattle(run, r.hit, 'mob', rng), rng, st)) return fin(false); }
       }
       const pg = D.progress(run); if (pg.all) { run.stats.full = (run.stats.full || 0) + 1; const E = X.ev(run, null, rng), F = X.fullOps(run); const o2 = frac(run) < 1.7 ? F[2] : rng.pick([F[0], F[0], F[1]]); o2.go(E); S.tasks(run, E.after, rng, st); }
-      info.push({ steps: run.steps - s0, hp: +(frac(run) / 3).toFixed(2), light: run.light, lvl: run.lvl, gold: run.gold, dice: run.dice.length, all: pg.all, seals: run.seals, left: m.ents.filter(e => !e.done && !e.gone).map(e => e.k).join(','), insp: run.insp, curses: run.curses.length }); if (run.seals < 3) { st.stuck = 1; run.seals = 3; } S.useItems(run);
+      info.push({ steps: run.steps - s0, hp: +(frac(run) / 3).toFixed(2), light: run.light, lvl: run.lvl, gold: run.gold, dice: run.dice.length, all: pg.all, seals: run.seals, left: m.ents.filter(e => !e.done && !e.gone).map(e => e.k).join(','), insp: run.insp, curses: run.curses.length }); if (run.seals < 3) { st.stuck = 1; run.seals = 3; } S.useItems(run); if (o.stop && o.stop(run, 'boss')) return { run };
       if (!S.doFight(run, X.battleFor(run, { boss: X.BOSS[run.biome] }, rng), rng, st)) return fin(false); X.afterBoss(run);
     } return fin(true);
+  };
+  /* 真的打到某一層的開頭（start）或首領門前（boss），回傳那一刻的冒險。中途全滅就換下一個種子重來 */
+  S.reach = function (party, seed, o) {
+    const bio = []; if (o.biome) { if (!X.BIO[o.floor] || !X.BIO[o.floor].includes(o.biome)) throw Error(`第 ${o.floor} 層沒有 ${o.biome}，只有 ${X.BIO[o.floor]}`); bio[o.floor - 1] = o.biome; }
+    if (!o.floor) return G.newRun({ party: G.Meta.order(party), seed: 'w' + seed, asc: o.asc || 0 });
+    for (let i = 0; i < 30; i++) { const r = S.walk(party, seed + (i ? '~' + i : ''), { asc: o.asc, biome: bio, stop: (run, w) => run.floor === o.floor && w === o.when }); if (r.run) return JSON.parse(JSON.stringify(r.run)); }
+    throw Error('這個隊伍三十次都打不到那裡');
   };
   S.walks = function (n, o, W) { const cl = G.all('class').map(c => c.id), rows = [], Q = new G.RNG('wk' + (o.seed || '') + W); for (let i = 0; i < n; i++) { const p = o.party || Q.sample(cl, 3); try { rows.push(S.walk(p, (o.seed || 's') + W + '_' + i, o)); } catch (e) { rows.push({ err: e.stack.split('\n').slice(0, 5).join(' | '), p }); } } return rows; };
   /* 事件收益表：在各樓層以平均隊伍評估每個選項 */

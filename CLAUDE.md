@@ -24,5 +24,6 @@
 - 金鑰、`.env`、`node_modules` 不要進版控。
 - 只改介面或演出時，`python tests/compare.py` 的「不同」必須是 0。改版面後跑 `python tests/run.py layout pick ending`。
 - 修好一個地方後，檢查問題有沒有被移到旁邊。例如把標籤往上推，就壓到了上面那一列。
+- 要重現問題、跳到某一層、快轉或大量試玩，用 `tools/play.py`（說明在 `HANDOFF.md` 的「模擬遊戲的工具」）。這些是開發用的，不要放進遊戲給玩家。
 - 沒有親自測過的，照實說沒測過。真手機和音效只能請專案主人試。
 - 做完後更新 `HANDOFF.md` 的測試進度與下一步。

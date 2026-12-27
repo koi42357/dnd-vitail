@@ -44,7 +44,7 @@
       const H = this.living('hero').sort((a, b) => a.u.i - b.u.i); let x = -1.35; H.forEach((n, i) => { if (i) x -= Math.max(1.36, (H[i - 1].w + n.w) * .5 * 1.2); put(n, x, [.45, -.4, .4, -.4][i]); });
       const F = this.living('foe'), B = F.find(n => n.u.boss); if (B) { put(B, 2.9, -.55); const m = F.filter(n => n !== B); m.forEach((n, i) => put(n, [1.15, 4.75, 1.9, 4.1][i], [.75, .7, 1.25, 1.3][i])); } else { const fr = F.filter(n => !n.u.row).sort((a, b) => a.u.slot - b.u.slot), bk = F.filter(n => n.u.row).sort((a, b) => a.u.slot - b.u.slot); if (!fr.length) fr.push(...bk.splice(0, bk.length)); 
         /* 前排在左、後排在右，依輪廓寬度排開；放不下時一起縮緊。敵人面向左邊，所以同一排由右邊的站前面，才不會擋到臉 */
-        const row = fr.concat(bk), X = []; let q = 0; row.forEach((n, i) => { if (i) q += spacing(row[i - 1], n, i !== fr.length, .13); X.push(q); });
+        const row = fr.concat(bk), X = []; if (!row.length) return; /* 最後一個敵人剛消失時也可能重排（旋轉手機、自動降畫質） */ let q = 0; row.forEach((n, i) => { if (i) q += spacing(row[i - 1], n, i !== fr.length, .13); X.push(q); });
         const last = row[row.length - 1], x0 = Math.max(P ? .85 : 1.3, (P ? .15 : .5) + row[0].L), lim = this.limit(P), k = q ? Math.min(1, Math.max(.45, (lim - x0 - last.R) / q)) : 1;
         const zf = (f, j) => f ? .45 - (fr.length - 1 - j) * .22 : -.55 - (bk.length - 1 - j) * .2;
         if (!P || !bk.length) { row.forEach((n, i) => { const f = i < fr.length; put(n, (x0 + X[i] * k) / kx, zf(f, f ? i : i - fr.length)); }); return; }
