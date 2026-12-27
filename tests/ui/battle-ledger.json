@@ -1,0 +1,5 @@
+[
+  {"page": "tools/ui.html", "js": "await T.rdy;G.Meta.d.tips.battle=1;await T.battle({party:'paladin,monk,warlock',seed:'s8',lvl:5,biome:'foundry',floor:2});window.B=G.app.bt;window.C=B.C;window.K=(k,o)=>dispatchEvent(new KeyboardEvent('keydown',Object.assign({key:k,code:/^[a-z]$/.test(k)?'Key'+k.toUpperCase():/^\\d$/.test(k)?'Digit'+k:k,bubbles:true,cancelable:true},o||{})));const x=C.dice.find(d=>C.usable(d));C.setFace(x,20);await B.flow();K('1');B.over(C.live()[0].uid);C.live().map(f=>f.name)+' '+C.heroes.map(h=>h.skills.map(s=>s.def.name))", "name": "a", "wait": 400},
+  {"js": "K('Escape');K('e');K('1');null", "name": "b", "wait": 300},
+  {"js": "K('Escape');K('e');K('1');null", "name": "c", "wait": 300}
+]

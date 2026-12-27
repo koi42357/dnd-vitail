@@ -1,0 +1,9 @@
+[
+  {"page": "tools/ui.html", "js": "await T.rdy;G.Meta.d.tips.battle=1;await T.battle({party:'fighter,rogue,cleric',seed:'s5',lvl:6,g:null});window.B=G.app.bt;window.K=(k,c)=>dispatchEvent(new KeyboardEvent('keydown',{key:k,code:c||(/^[a-z]$/.test(k)?'Key'+k.toUpperCase():/^\\d$/.test(k)?'Digit'+k:k),bubbles:true,cancelable:true}));window.C=B.C;for(const f of C.live()){C.stack(f,'exposed',2);C.stack(f,'burn',4);C.stack(f,'weak',1);C.stack(f,'poison',3);C.block(f,6)}C.stack(C.heroes[0],'fear',1);C.stack(C.heroes[0],'might',2);C.stack(C.heroes[1],'might',3);C.stack(C.heroes[1],'bleed',2);await B.flow();K('1');null", "name": "s0", "wait": 500},
+  {"js": "K('Escape');const d=C.dice.find(x=>C.usable(x));C.setFace(d,20);await B.flow();K('e');K('1');null", "name": "s3", "wait": 300},
+  {"js": "dispatchEvent(new Event('resize'));null", "name": "m1", "w": 390, "h": 844, "wait": 600},
+  {"js": "dispatchEvent(new Event('resize'));null", "name": "m2", "w": 844, "h": 390, "wait": 600},
+  {"js": "dispatchEvent(new Event('resize'));null", "name": "m3", "w": 1024, "h": 768, "wait": 600},
+  {"js": "dispatchEvent(new Event('resize'));null", "name": "m4", "w": 1920, "h": 1080, "wait": 600},
+  {"js": "dispatchEvent(new Event('resize'));await T.wait(500);K('1');await T.idle();errs.concat(G.app.errs)", "name": "s4", "w": 1366, "h": 768, "wait": 350}
+]

@@ -5,11 +5,12 @@
   /* 讓 n 顆骰子陷入異常；一定會留下至少兩顆能用的骰子，不會把玩家鎖死 */
   P.hexDice = function (n, id, sort) { let L = this.dice.filter(d => this.usable(d) && !d.st[id] && !G.get('die', d.type).solid); if (id === 'web' || id === 'stone') n = Math.min(n, this.dice.filter(d => this.usable(d)).length - 2); L = sort ? L.slice().sort(sort) : this.rng.shuffle(L); let k = 0; for (const d of L) { if (k >= n) break; if (this.dieSt(d, id)) k++; } return k; };
   P.top = function () { return this.dice.filter(d => this.usable(d)).sort((a, b) => b.face - a.face)[0]; };
-  /* 扯開蛛網／敲碎石殼：花 1 個行動點（由剩餘行動點最多的英雄支付） */
-  P.freeDie = function (id) { const d = this.dice.find(x => x.id === id); if (!d || this.phase !== 'player' || !(d.st.web || d.st.stone) || d.used || d.stolenBy) return false; const h = this.up().filter(x => x.acts > 0).sort((a, b) => b.acts - a.acts)[0]; if (!h) return false; h.acts--; delete d.st.web; delete d.st.stone; this.ev('dieFree', { id, u: h.uid }); return true; };
+  /* 扯開蛛網／敲碎石殼：花 1 個行動點。uid 指定由誰支付；沒指定就由剩餘行動點最多的英雄支付 */
+  P.locked = d => !!d && !d.used && !d.stolenBy && !!(d.st.web || d.st.stone);
+  P.freeDie = function (id, uid) { const d = this.dice.find(x => x.id === id); if (this.phase !== 'player' || !this.locked(d)) return false; const L = this.up().filter(x => x.acts > 0), h = uid ? L.find(x => x.uid === uid) : L.sort((a, b) => b.acts - a.acts)[0]; if (!h) return false; h.acts--; const st = d.st.stone ? 'stone' : 'web'; delete d.st.web; delete d.st.stone; this.ev('dieFree', { id, u: h.uid, st, acts: h.acts }); return true; };
   P.flee = function (f) { if (f.dead) return; f.dead = true; f.fled = true; for (const d of this.dice) if (d.stolenBy === f.uid) d.stolenBy = null; this.ev('flee', { u: f.uid }); this.src = this.src.filter(s => s.owner !== f); this.idx = null; };
-  G.DIE_ST = { web: ['蛛網', '#d8e0e8', '被蛛絲黏住。點它花 1 行動點扯開。'], stone: ['石化', '#a8a090', '變成石頭。點它花 1 行動點敲開。'], frozen: ['凍結', '#8fd8ff', '點數無法改變；使用者受到 3 點寒冰傷害。'], veil: ['遮蔽', '#8a80a0', '看不到點數，使用時才揭曉。'], molten: ['熔融', '#ff7a2a', '點數 +4，但使用者受到 5 點火焰傷害。'] };
-  G.baseRules = { hooks: {
+  G.DIE_ST = { web: ['蛛網', '#d8e0e8', '被蛛絲黏住，不能用。選一位英雄花 1 行動點，就能扯開。', '扯開蛛網'], stone: ['石化', '#c8bca0', '變成石頭，不能用。選一位英雄花 1 行動點，就能敲開。', '敲開石殼'], frozen: ['凍結', '#8fd8ff', '點數無法改變；使用者受到 3 點寒冰傷害。'], veil: ['遮蔽', '#8a80a0', '看不到點數，使用時才揭曉。'], molten: ['熔融', '#ff7a2a', '點數 +4，但使用者受到 5 點火焰傷害。'] };
+  G.baseRules = { name: '黑暗', icon: 'torch', c: '#9a86c8', hooks: {
     dieUse(C, e) { if (e.die.st.molten) e.a.val += 4; if (e.die.st.veil) { delete e.die.st.veil; C.ev('dieFace', { id: e.die.id, face: e.die.face }); } },
     dieUsed(C, e) { const k = C.tier; if (e.die.st.molten && !e.u.down) C.damage(null, e.u, 3 + k, 'fire', { dot: 1 }); if (e.die.st.frozen && !e.u.down) C.damage(null, e.u, 1 + k, 'cold', { dot: 1 }); },
     /* 燈火越暗，敵人越強（獎勵也越好，見 run.js） */

@@ -40,7 +40,7 @@
     desc: '聖窗是他吹出來的。聽見它碎掉的那一天，他把自己也丟進了爐子，想從頭再來。', trait: ['澆鑄', '把你最高的骰子變成熔融：點數 +4，但會燙傷使用者。第二階段全場高溫。'], tip: '寒冰傷害是關鍵；熔融骰交給生命多的人。', say: { phase: ['「溫度不夠。再燒。連我一起燒。」'], down: '「裂了。沒關係，裂了就再熔一次。」', win: '「不是這一片。也不是這一片。」', death: '「啊……就是這個顏色。我找到了。」' },
     intro: '巨人把手伸進熔爐，像伸進一盆溫水。「別動。我只差最後一片。」',
     moves: {
-      hammer: { name: '鍛鎚', w: 4, d: [2, 10, 3], type: 'blunt', anim: 'heavy', fx: 'heavy', on: (C, f, h) => C.stack(h, 'burn', 3), text: '附加燃燒' },
+      hammer: { name: '鍛鎚', w: 4, d: [2, 10, 3], type: 'blunt', anim: 'heavy', fx: 'smash', on: (C, f, h) => C.stack(h, 'burn', 3), text: '附加燃燒' },
       pour: { name: '澆鑄', w: 3, cd: 3, tg: 'all', kind: 'curse', d: [1, 6, 2], vs: 'ref', half: 1, type: 'fire', anim: 'cast', fx: 'fire', use(C, f) { f.mem.pour = 2; }, text: '下回合你最高的 2 顆骰子變成熔融' },
       forge: { name: '鍛甲', w: 2, cd: 3, tg: 'self', kind: 'guard', anim: 'buff', fx: 'guard', use(C, f) { C.block(f, 24); C.stack(f, 'might', 2); }, text: '護盾與傷害提升' },
       furnace: { name: '爐門大開', big: 1, w: 3, cd: 2, tg: 'all', d: [2, 6, 2], vs: 'ref', half: 1, type: 'fire', anim: 'cast', fx: 'breath', on: (C, f, h) => C.stack(h, 'burn', 3), text: '附加燃燒' },

@@ -1,0 +1,6 @@
+[
+  {"page": "tools/ui.html", "js": "await T.rdy; G.Meta.d.tips.battle=1; await T.battle({party:'cleric,rogue,wizard',biome:'crypt',floor:1,lvl:2,seed:'h'}); await T.idle(); window.md=G.help('dmg'); await T.wait(700); errs.concat(G.app.errs)", "name": "hC0", "w": 844, "h": 390, "wait": 300},
+  {"js": "document.querySelector('.tab[data-k=key]').click(); await T.wait(200); 1", "name": "hC1", "w": 844, "h": 390, "wait": 200},
+  {"js": "document.querySelector('.tab[data-k=battle]').click(); await T.wait(200); 1", "name": "hC2", "w": 844, "h": 390, "wait": 200},
+  {"js": "document.querySelector('.tab[data-k=dmg]').click(); await T.wait(900); const b=document.querySelector('.hlp'); b.scrollTop=9999; [b.scrollHeight,b.clientHeight,b.scrollWidth,b.clientWidth]", "name": "hC3", "w": 844, "h": 390, "wait": 200}
+]

@@ -1,0 +1,7 @@
+[
+  {"page": "tools/ui.html", "js": "await T.rdy;G.Meta.d.tips.battle=1;await T.battle({party:'fighter,rogue,cleric',seed:'s3',lvl:3,g:null});window.B=G.app.bt;window.K=(k,c)=>dispatchEvent(new KeyboardEvent('keydown',{key:k,code:c||(/^[a-z]$/.test(k)?'Key'+k.toUpperCase():/^\\d$/.test(k)?'Digit'+k:k),bubbles:true,cancelable:true}));B.C.live().map(f=>f.name)", "name": "a0", "wait": 500},
+  {"js": "K('1');B.sel", "name": "a1", "wait": 400},
+  {"js": "B.over(B.C.live()[1].uid);[B.sel,B.tgt]", "name": "a2", "wait": 300},
+  {"js": "K('d');K('d');B.sel", "name": "a3", "wait": 400},
+  {"js": "K('Escape');K('e');K('1');errs.concat(G.app.errs)", "name": "a4", "wait": 400}
+]

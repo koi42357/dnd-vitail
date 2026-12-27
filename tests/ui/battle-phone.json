@@ -1,0 +1,12 @@
+[
+  {"page": "tools/ui.html", "js": "await T.rdy;G.Meta.d.tips.battle=1;await T.battle({party:'fighter,rogue,cleric',seed:'s3',lvl:3});window.B=G.app.bt;window.K=(k,c)=>dispatchEvent(new KeyboardEvent('keydown',{key:k,code:c||(/^[a-z]$/.test(k)?'Key'+k.toUpperCase():/^\\d$/.test(k)?'Digit'+k:k),bubbles:true,cancelable:true}));null", "name": "p0", "w": 390, "h": 844, "wait": 600},
+  {"js": "B.over(B.C.live()[0].uid);null", "name": "p1", "w": 390, "h": 844, "wait": 300},
+  {"js": "B.over(null);K('1');null", "name": "p2", "w": 390, "h": 844, "wait": 400},
+  {"js": "K('Escape');K('2');null", "name": "p3", "w": 390, "h": 844, "wait": 300},
+  {"js": "K('Escape');const d=B.C.dice.filter(x=>B.C.usable(x));d[0].st.web=1;d[1].st.stone=1;B.slots();B.refresh();B.tapDie(d[0].id);null", "name": "p4", "w": 390, "h": 844, "wait": 400},
+  {"js": "await T.wait(400);B.tapDie(B.ul.id);dispatchEvent(new Event('resize'));null", "name": "q0", "w": 844, "h": 390, "wait": 700},
+  {"js": "B.over(B.C.live()[0].uid);null", "name": "q1", "w": 844, "h": 390, "wait": 300},
+  {"js": "B.over(null);K('1');null", "name": "q2", "w": 844, "h": 390, "wait": 300},
+  {"js": "K('Escape');K('2');null", "name": "q3", "w": 844, "h": 390, "wait": 300},
+  {"js": "K('Escape');K('f');errs.concat(G.app.errs)", "name": "q4", "w": 844, "h": 390, "wait": 300}
+]

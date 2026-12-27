@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>萬獸聖窗：聲音試聽</title>
+<style>
+  :root{--bg:#0e0c14;--pn:#17141f;--ln:#2c2738;--tx:#e9e3d6;--dim:#9c93a8;--gd:#ffcf6b;--bl:#8fd8ff}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 "Noto Sans TC","Microsoft JhengHei",sans-serif}
+  header{position:sticky;top:0;z-index:2;background:#0e0c14f2;border-bottom:1px solid var(--ln);padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+  h1{font-size:17px;margin:0;letter-spacing:.1em}h2{font-size:13px;font-weight:600;color:var(--gd);margin:0 0 8px}
+  label{display:flex;align-items:center;gap:7px;color:var(--dim);font-size:13px;white-space:nowrap}label b{color:var(--tx);font-weight:500;min-width:2.4em;font-variant-numeric:tabular-nums}
+  input[type=range]{width:104px;accent-color:var(--gd)}
+  button{font:inherit;color:var(--tx);background:#211d2c;border:1px solid #393248;border-radius:6px;padding:5px 11px;cursor:pointer}button:hover{border-color:var(--bl)}button:active{background:#322b43}button:focus-visible{outline:2px solid var(--bl);outline-offset:1px}
+  button.on{border-color:var(--gd);color:var(--gd);background:#2d2519}button.go{background:var(--gd);border-color:var(--gd);color:#221a08;font-weight:600}
+  button small{color:var(--dim);margin-left:6px;font-size:11px}button.on small{color:#c9a96a}
+  main{padding:18px 20px 60px;display:grid;gap:16px;max-width:1500px;margin:auto}section{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:13px 15px}.r{display:flex;flex-wrap:wrap;gap:6px}
+  #st{color:var(--dim);font-size:12.5px;font-variant-numeric:tabular-nums;min-height:1.5em}canvas{width:100%;height:84px;display:block;background:#0a0910;border-radius:5px;margin-top:8px}
+  pre{white-space:pre-wrap;margin:10px 0 0;font:12px/1.55 Consolas,monospace;color:#cfc8d8;max-height:460px;overflow:auto}
+</style></head><body>
+<header>
+  <h1>聲音試聽</h1><button class="go" id="start">啟動聲音</button>
+  <label>總音量<input type="range" id="v_master" min="0" max="1" step=".01" value=".8"><b></b></label>
+  <label>音樂<input type="range" id="v_music" min="0" max="1" step=".01" value=".6"><b></b></label>
+  <label>音效<input type="range" id="v_sfx" min="0" max="1" step=".01" value=".8"><b></b></label>
+  <label>環境<input type="range" id="v_amb" min="0" max="1" step=".01" value=".6"><b></b></label>
+  <label>音樂強度<input type="range" id="x" min="0" max="1" step=".01" value=".45"><b></b></label>
+  <label>交叉淡化<input type="range" id="fade" min=".1" max="6" step=".1" value="1.5"><b></b></label>
+  <button id="duck">壓低音樂</button><button id="stop">全部停止</button>
+</header>
+<main>
+  <section><h2>曲目</h2><div class="r" id="mus"></div><canvas id="cv" width="1400" height="168"></canvas><div id="st">尚未啟動。按任一個按鈕就會開始。</div></section>
+  <section><h2>環境音</h2><div class="r" id="amb"></div></section>
+  <section><h2>音效播放參數</h2><div class="r" style="gap:18px"><label>音量<input type="range" id="o_vol" min="0" max="1.5" step=".01" value="1"><b></b></label><label>速度<input type="range" id="o_rate" min=".5" max="2" step=".01" value="1"><b></b></label><label>左右<input type="range" id="o_pan" min="-1" max="1" step=".01" value="0"><b></b></label></div></section>
+  <div id="sfx" style="display:grid;gap:16px"></div>
+  <section><h2>離線檢查</h2><div class="r"><button id="t1">完整檢查（約四分鐘）</button><button id="t2">快速檢查</button></div><pre id="log">把每個音效與曲子離線算出來，檢查峰值、響度、爆音與分層。</pre></section>
+</main>
+<script src="../src/core/ns.js"></script><script src="../src/audio/dsp.js"></script><script src="../src/audio/sfx.js"></script><script src="../src/audio/music.js"></script><script src="../src/audio/tracks.js"></script><script src="../src/audio/engine.js"></script>
+<script>
+const A = G.audio, $ = id => document.getElementById(id), el = (t, p, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+const MUS = 'title:標題 sanctum:據點 crypt:地窖 fungal:蕈菇溶洞 foundry:熔窯 frost:冰霜修道院 cathedral:無光聖堂 garden:血薔薇園 battle1:戰鬥一 battle2:戰鬥二 battle3:戰鬥三 elite:精英 boss:首領 finalboss:最終首領 camp:營火 merchant:商人 victory:勝利 defeat:失敗';
+const AMBS = 'crypt:地窖 fungal:溶洞 foundry:熔窯 frost:冰霜 cathedral:聖堂 garden:花園 sanctum:據點';
+const SFX = {
+  '介面': 'ui_hover:滑過 ui_click:點擊 ui_back:返回 ui_open:開啟 ui_close:關閉 ui_error:錯誤 ui_confirm:確認 page:翻頁',
+  '探索': 'step_stone:石地 step_dirt:泥地 step_metal:鐵格 step_ice:冰面 step_marble:大理石 step_grass:草地 turn:轉身 bump:撞牆 door_open:開門 secret:密室 candle_light:點燭 light_low:燭火將盡 shard_get:聖窗碎片 seal_get:封印 gate_open:開啟大門 stairs:下樓 map:地圖',
+  '寶箱與陷阱': 'chest_open:開箱 chest_locked:上鎖 unlock:解鎖 lock_fail:開鎖失敗 chest_curse:詛咒寶箱 trap_spikes:地刺 trap_blade:巨刃 trap_gas:毒霧 trap_rune:符文 trap_arrow:箭孔 trap_pit:深坑 trap_web:巨網 trap_glass:碎光 disarm:解除',
+  '獎勵': 'coin:金幣 item:道具 relic:聖物 levelup:升級 reward:獎勵 card_pick:選卡 buy:購買 sell:賣出',
+  '骰子': 'die_roll:擲一顆 die_roll_multi:擲五顆 die_land:落定 die_pick:拿起 die_change:變點 die_flip:翻面 die_swap:交換 reroll:重擲 nat20:大成功 nat1:大失敗 success:成功 fail:失敗',
+  '戰鬥：武器': 'slash:斬擊 heavy:重擊 stab:刺擊 punch:拳擊 blunt:鈍擊 sweep:橫掃 whoosh:揮空 throw:投擲 arrow:箭矢 miss:落空 block:格擋 guard:護盾 crit:爆擊 counter:反擊',
+  '戰鬥：出手': 'sw_blade:劍 sw_wide:橫掃 sw_spin:旋轉 sw_heavy:躍劈 sw_beast:野獸 sw_thrust:突刺 sw_fence:花劍 sw_smoke:遁影 sw_step:衝撞 sw_slide:滑鏟 sw_swing:錘 sw_fist:拳 sw_leap:飛踢 sw_whip:鞭 sw_wing:振翅 sw_bow:弓',
+  '戰鬥：命中（武器）': 'fx_slash:斬擊 fx_sweep:橫掃 fx_whirl:旋風斬 fx_heavy:重劈 fx_execute:處決 fx_lust:嗜血 fx_stab:突刺 fx_rapier:花劍 fx_backstab:背刺 fx_envenom:淬毒 fx_impact:盾擊 fx_trip:絆摔 fx_mace:日輪錘 fx_smash:蠻力重擊 fx_hammer:審判之鎚 fx_wrath:制裁 fx_dive:俯衝 fx_punch:拳 fx_kick:踢 fx_palm:掌勁 fx_flurry:連打 fx_claw:爪 fx_bite:咬 fx_whip:鞭 fx_knife:飛刀 fx_fan:刀扇 fx_arrow:箭 fx_axe:擲斧',
+  '戰鬥：命中（法術）': 'fx_missile:飛彈 fx_eldritch:魔能爆 fx_beam:光束 fx_prism:稜光 fx_wave:氣勁 fx_nova:震波 fx_fireball:火球 fx_breath:吐息 fx_guide:導引箭 fx_brand:聖印 fx_souls:靈魂 fx_whisper:低語 fx_sound:嘲諷 fx_stone:石化 fx_smoke:煙霧 fx_dust:沙塵 fx_petal:花瓣 fx_crow:鴉群 fx_acid:酸液 fx_engulf:吞沒',
+  '戰鬥：法術與狀態': 'fire:火 ice:冰 bolt:雷 poison:毒 holy:聖光 shadow:暗影 arcane:奧術 mind:心靈 song:戰歌 roar:咆哮 quake:震地 drain:吸取 bless:祝福 curse:詛咒 heal:治療 buff:強化 debuff:弱化 stun:暈眩 freeze:冰封 summon:召喚',
+  '戰鬥：玻璃與演出': 'glass_crack:龜裂 glass_shatter:碎裂 glass_shatter_big:全螢幕碎裂 hero_down:英雄倒下 revive:復活 turn_player:我方回合 turn_enemy:敵方回合 boss_intro:首領登場 foe_growl:低吼 foe_shriek:尖嘯 foe_clank:鎧甲 foe_squish:黏液 foe_hiss:嘶聲 foe_chant:誦唱',
+  '其他': 'bell:鐘聲 camp_fire:營火 merchant_hi:商人招呼 keeper:守窗人 mystery:謎團 whisper:低語 dread:恐懼'
+};
+const ALLSFX = Object.values(SFX).flatMap(s => s.split(' ').map(x => x.split(':')[0]));
+const extra = A.names().sfx.filter(n => !ALLSFX.includes(n)); if (extra.length) SFX['補充（清單以外）'] = extra.map(n => n + ':').join(' ');
+
+/* ---------- 介面 ---------- */
+let an = null; const start = () => { A.init(); if (!an && A.on) { an = A._.ctx().createAnalyser(); an.fftSize = 4096; an.smoothingTimeConstant = .6; A.tap(an); $('start').textContent = '聲音已啟動'; $('start').classList.remove('go'); } };
+const bind = (id, fn, fmt) => { const i = $(id), b = i.parentNode.querySelector('b'), f = () => { b.textContent = fmt ? fmt(+i.value) : Math.round(i.value * 100) + '%'; fn && fn(+i.value); }; i.oninput = f; f(); };
+for (const k of ['master', 'music', 'sfx', 'amb']) bind('v_' + k, v => A.setVol(k, v)); bind('x', v => A.intensity(v)); bind('fade', null, v => v.toFixed(1) + '秒'); bind('o_vol'); bind('o_rate', null, v => v.toFixed(2)); bind('o_pan', null, v => v.toFixed(2));
+$('start').onclick = start; $('duck').onclick = () => { start(); A.duck(.7, 1.5); }; $('stop').onclick = () => { A.stop(); mark('mus', null); mark('amb', null); };
+const mark = (g, id) => { for (const b of $(g).children) b.classList.toggle('on', b.dataset.id === id); };
+for (const s of MUS.split(' ')) { const [id, n] = s.split(':'), b = el('button', { onclick: () => { start(); A.music(id, { fade: +$('fade').value }); mark('mus', id); } }, n, el('small', {}, id)); b.dataset.id = id; $('mus').append(b); }
+$('mus').append(el('button', { onclick: () => { A.music(null, { fade: +$('fade').value }); mark('mus', null); } }, '淡出'));
+for (const s of AMBS.split(' ')) { const [id, n] = s.split(':'), b = el('button', { onclick: () => { start(); A.ambience(id); mark('amb', id); } }, n, el('small', {}, id)); b.dataset.id = id; $('amb').append(b); }
+$('amb').append(el('button', { onclick: () => { A.ambience(null); mark('amb', null); } }, '關閉'));
+for (const g in SFX) $('sfx').append(el('section', {}, el('h2', {}, g), el('div', { className: 'r' }, ...SFX[g].split(' ').map(x => { const [id, n] = x.split(':'); return el('button', { onclick: () => { start(); A.sfx(id, { vol: +$('o_vol').value, rate: +$('o_rate').value, pan: +$('o_pan').value }); } }, n || id, n ? el('small', {}, id) : ''); }))));
+const g2 = $('cv').getContext('2d'); (function draw() {
+  requestAnimationFrame(draw); if (!an) return; const W = 1400, H = 168, d = new Uint8Array(an.frequencyBinCount); an.getByteFrequencyData(d); g2.fillStyle = '#0a0910'; g2.fillRect(0, 0, W, H);
+  for (let i = 0; i < 140; i++) { const f = 40 * Math.pow(350, i / 140), k = Math.min(d.length - 1, Math.round(f / (an.context.sampleRate / an.fftSize))), v = d[k] / 255; g2.fillStyle = 'hsl(' + (210 + i * 1.3) + ' 80% ' + (30 + v * 45) + '%)'; g2.fillRect(i * 10, H - v * H, 8, v * H); }
+  const s = A.state(); $('st').textContent = s.state === 'off' ? '' : '曲目 ' + (s.track || '（無）') + (s.section ? '　段落 ' + s.section + '　第 ' + s.bars + ' 小節' : '') + '　同時發聲：音樂 ' + s.music + '、音效 ' + s.sfx + '　快取 ' + s.cache + ' 個波形、' + s.mb + ' MB' + (s.pending ? '　合成中 ' + s.pending : '') + (s.worker ? '' : '　（未使用背景執行緒）');
+})();
+
+/* ---------- 離線檢查 ---------- */
+const dB = v => 10 * Math.log10(Math.max(1e-12, v)), med = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
+/* K 加權響度（BS.1770 做法）：I＝整體、M＝最響的 400 毫秒；另外回報峰值、NaN、頭尾電平、短時響度起伏 */
+function measure(buf) {
+  const F = A._.getBank().C.filt, sr = buf.sampleRate, n = buf.length, e = new Float64Array(n); let pk = 0, nan = 0, head = 0, tail = 0;
+  for (let c = 0; c < buf.numberOfChannels; c++) { const x = buf.getChannelData(c); for (let i = 0; i < n; i++) { const a = Math.abs(x[i]); if (!(a <= 9)) nan++; else if (a > pk) pk = a; } head = Math.max(head, Math.abs(x[0])); tail = Math.max(tail, Math.abs(x[n - 1])); const y = F(F(Float32Array.from(x), 'hs', 1500, .707, 4, sr), 'hp', 38, .5, 0, sr); for (let i = 0; i < n; i++) e[i] += y[i] * y[i]; }
+  const W = Math.round(.4 * sr), H = W >> 2, b = []; for (let i = 0; i + W <= n; i += H) { let s = 0; for (let k = i; k < i + W; k++) s += e[k]; b.push(s / W); }
+  const mean = a => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length), g = b.filter(v => dB(v) > -70), m = mean(g), g3 = g.filter(v => dB(v) > dB(m) - 10), st = []; for (let i = 0; i + 30 <= b.length; i += 10) st.push(dB(mean(b.slice(i, i + 30))));
+  return { peak: dB(pk * pk), nan, head, tail, I: dB(mean(g3)) - .69, M: dB(Math.max(...b)) - .69, range: st.length > 2 ? Math.max(...st.slice(1)) - Math.min(...st.slice(1)) : 0 };
+}
+/* 頻譜重心隨時間的變化（音色有沒有起伏） */
+function centroid(buf) { const x = buf.getChannelData(0), sr = buf.sampleRate, S = Math.round(3 * sr), o = []; for (let s = S; s + S <= x.length; s += S) { let a = 0, b = 0; for (let i = s + 1; i < s + S; i++) { const d = x[i] - x[i - 1]; a += d * d; b += x[i] * x[i]; } o.push(Math.sqrt(a / Math.max(1e-12, b)) * sr / 6.283); } return o; }
+/* o.only：只檢查名稱符合這個正規式的音效，例如 testAll({ only: '^fx_' }) */
+window.testAll = async function (o = {}) {
+  const out = [], bad = [], say = s => { out.push(s); $('log').textContent = out.join('\n'); }, f1 = v => v.toFixed(1), N = A.names(), T0 = performance.now(), R = window.testResult = { sfx: {}, music: {}, ambience: {} };
+  /* 一、啟動前呼叫要安全 */
+  if (!A.on) { try { A.sfx('ui_click'); A.music('sanctum'); A.intensity(.5); A.ambience('crypt'); A.duck(); A.setVol('sfx', .8); A.stop(); say('啟動前呼叫所有函式：安全'); } catch (e) { bad.push('啟動前呼叫丟出錯誤 ' + e); } }
+  const miss = ALLSFX.filter(n => !N.sfx.includes(n)), mm = MUS.split(' ').map(s => s.split(':')[0]).filter(n => !N.music.includes(n)), ma = AMBS.split(' ').map(s => s.split(':')[0]).filter(n => !N.ambience.includes(n)); say('清單：音效 ' + ALLSFX.length + '、曲目 ' + N.music.length + '、環境音 ' + N.ambience.length + '；缺少 ' + (miss.concat(mm, ma).join('、') || '無')); if (miss.length + mm.length + ma.length) bad.push('缺少項目');
+  /* 二、音效 */
+  const X = A._.getBank().X, all = [], pick = o.only ? ALLSFX.filter(n => new RegExp(o.only).test(n)) : ALLSFX; for (const n of pick) { const D = X[n], V = o.quick ? 1 : D.v || 3, L = []; for (let v = 0; v < V; v++) { const q = await A.render({ sfx: n, variant: v, seed: v, secs: D.d + 3 }), m = measure(q.buf); L.push(m); if (m.nan) bad.push(n + ' 有 NaN'); if (m.peak < -12.5 || m.peak > -.9) bad.push(n + ' 峰值 ' + f1(m.peak)); if (m.head > 1e-3 || m.tail > 3e-3) bad.push(n + ' 頭尾不乾淨'); } R.sfx[n] = L; all.push(...L); if (all.length % 40 < V) $('log').textContent = out.join('\n') + '\n音效檢查中 ' + n; }
+  const pk = all.map(m => m.peak), lm = pick.map(n => R.sfx[n].reduce((s, m) => s + m.M, 0) / R.sfx[n].length); say('音效 ' + all.length + ' 個變體：峰值 ' + f1(Math.min(...pk)) + '～' + f1(Math.max(...pk)) + ' dBFS；瞬時響度 ' + f1(Math.min(...lm)) + '～' + f1(Math.max(...lm)) + '，中位 ' + f1(med(lm)) + ' LUFS');
+  for (const g in SFX) if (!g.startsWith('補充')) { const v = SFX[g].split(' ').map(x => x.split(':')[0]), a = v.map(n => lm[pick.indexOf(n)]).filter(x => x != null); if (a.length) say('　' + g + '：' + f1(Math.min(...a)) + '～' + f1(Math.max(...a)) + '（相差 ' + f1(Math.max(...a) - Math.min(...a)) + ' dB）');  }
+  if (Math.max(...lm) - Math.min(...lm) > 9.5) bad.push('音效響度差過大'); if (o.only) { say(pick.map((n, i) => n + ' ' + f1(lm[i])).join('　')); say((bad.length ? '需要注意：' + bad.join('；') : '全部通過') + '（' + Math.round((performance.now() - T0) / 1000) + ' 秒）'); return out.join('\n'); }
+  /* 三、曲目 */
+  for (const id of N.music) {
+    const short = G.audioMusic.tracks[id].loop === false, secs = short ? 14 : 42, r = R.music[id] = {}; let line = '　' + id.padEnd(10);
+    for (const x of o.quick ? [.5] : [0, .5, 1]) { const q = await A.render({ music: id, secs, intensity: x, seed: 3, sec: short ? 0 : 1 }), m = measure(q.buf), c = centroid(q.buf); r[x] = Object.assign(m, { len: q.len, top: q.top, miss: q.miss, drop: q.drop, cpu: q.ms / secs / 10, cmin: Math.min(...c), cmax: Math.max(...c) }); if (m.nan) bad.push(id + ' 有 NaN'); if (q.miss) bad.push(id + ' 有取樣缺漏'); if (m.peak > -.9) bad.push(id + ' 峰值過高'); if (m.head > 1e-3) bad.push(id + ' 開頭不乾淨'); }
+    const h = r[.5]; line += ' 響度 ' + f1(h.I) + '（比音效低 ' + f1(med(lm) - h.I) + '）峰值 ' + f1(h.peak) + (short ? ' 長度 ' + f1(h.len) + ' 秒' : ' 起伏 ' + f1(h.range) + ' dB') + ' 頻譜重心 ' + Math.round(h.cmin) + '～' + Math.round(h.cmax) + ' Hz 發聲 ' + h.top + ' 負載 ' + f1(h.cpu) + '%'; if (r[0]) { line += '｜強度0→1：' + f1(r[0].I) + '→' + f1(r[1].I) + '（+' + f1(r[1].I - r[0].I) + '，最高 ' + r[1].top + ' 聲）'; if (!short && r[1].I - r[0].I < 3) bad.push(id + ' 強度差異不足'); } say(line);
+  }
+  /* 四、環境音 */
+  for (const n of N.ambience) { const q = await A.render({ ambience: n, secs: 20 }), m = R.ambience[n] = measure(q.buf); if (m.nan) bad.push(n + ' 環境音有 NaN'); say('　環境 ' + n.padEnd(10) + ' 響度 ' + f1(m.I) + ' 峰值 ' + f1(m.peak)); }
+  say((bad.length ? '需要注意：' + bad.join('；') : '全部通過') + '（' + Math.round((performance.now() - T0) / 1000) + ' 秒）'); return out.join('\n');
+};
+const runT = q => async () => { for (const b of [$('t1'), $('t2')]) b.disabled = true; try { await testAll({ quick: q }); } catch (e) { $('log').textContent += '\n' + e.stack; } for (const b of [$('t1'), $('t2')]) b.disabled = false; }; $('t1').onclick = runT(false); $('t2').onclick = runT(true);
+</script></body></html>

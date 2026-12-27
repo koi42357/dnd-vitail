@@ -1,0 +1,9 @@
+[
+  {"page": "tools/ui.html", "js": "await T.rdy; G.Meta.d.tips={delve:1}; window.box=()=>{const c=document.querySelector('.coach');return c&&c.style.display!=='none'?c.innerText:''}; await T.battle({party:'cleric,rogue,wizard',biome:'crypt',floor:1,lvl:2,seed:'h'}); await T.until(()=>box()); await T.wait(300); box().slice(0,60)", "name": "cC1", "w": 844, "h": 390, "wait": 200},
+  {"js": "dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true})); await T.wait(300); box().replace(/\\n/g,' ').slice(0,70)", "name": "cC2", "w": 844, "h": 390, "wait": 150},
+  {"js": "dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true})); await T.wait(300); box().replace(/\\n/g,' ').slice(0,70)", "name": "cC3", "w": 844, "h": 390, "wait": 150},
+  {"js": "dispatchEvent(new KeyboardEvent('keydown',{key:'1',code:'Digit1',bubbles:true,cancelable:true})); await T.wait(500); box().replace(/\\n/g,' ').slice(0,70)", "name": "cC4", "w": 844, "h": 390, "wait": 150},
+  {"js": "dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true})); await T.wait(400); box().replace(/\\n/g,' ').slice(0,70)", "name": "cC5", "w": 844, "h": 390, "wait": 150},
+  {"js": "dispatchEvent(new KeyboardEvent('keydown',{key:'1',code:'Digit1',bubbles:true,cancelable:true})); await T.until(()=>/6／7/.test(box())); await T.wait(300); box().replace(/\\n/g,' ').slice(0,80)", "name": "cC6", "w": 844, "h": 390, "wait": 150},
+  {"js": "dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true})); await T.wait(300); box().replace(/\\n/g,' ').slice(0,70)", "name": "cC7", "w": 844, "h": 390, "wait": 150}
+]

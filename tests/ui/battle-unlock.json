@@ -1,0 +1,12 @@
+[
+  {"page": "tools/ui.html", "js": "await T.rdy;G.Meta.d.tips.battle=1;await T.battle({party:'fighter,rogue,cleric',seed:'s3',lvl:3});window.B=G.app.bt;window.K=(k,c)=>dispatchEvent(new KeyboardEvent('keydown',{key:k,code:c||(/^[a-z]$/.test(k)?'Key'+k.toUpperCase():/^\\d$/.test(k)?'Digit'+k:k),bubbles:true,cancelable:true}));B.over(B.C.live()[0].uid);null", "name": "c0", "wait": 600},
+  {"js": "K('1');null", "name": "c1", "wait": 400},
+  {"js": "B.tapUnit(B.C.live()[1].uid);await T.wait(900);null", "name": "c2", "wait": 10},
+  {"js": "await T.idle();null", "name": "c3", "wait": 300},
+  {"js": "K('2');null", "name": "c4", "wait": 300},
+  {"js": "K('2');await T.idle();const d=B.C.dice.filter(x=>B.C.usable(x));d[0].st.web=1;d[1].st.stone=1;B.slots();B.refresh();null", "name": "c5", "wait": 900},
+  {"js": "K('f');null", "name": "c6", "wait": 400},
+  {"js": "K('e');null", "name": "c7", "wait": 300},
+  {"js": "await T.wait(200);K('f');await T.wait(200);null", "name": "c8", "wait": 10},
+  {"js": "await T.idle();K('q');errs.concat(G.app.errs)", "name": "c9", "wait": 400}
+]

@@ -8,9 +8,9 @@
   /* 只在「自己」是當事人時觸發 */
   H.mine = fn => function (C, e, o, s) { if (e.u === o) return fn.call(this, C, e, o, s); };
   /* 預覽時取平均、實戰時真的擲 */
-  G.Combat.prototype.rl = function (e, D) { return e.pre ? this.avg(D) : this.roll(D); };
+  G.Combat.prototype.rl = function (e, D) { this.rlD = D; return e.pre ? this.avg(D) : this.roll(D); };
   /* 純檢定（不造成傷害）：回傳是否成功 */
-  G.Combat.prototype.contest = function (a, t, vs) { const e = this.fire('attack', { u: a.src, t, a, plus: 0, crit: 99 }); const tot = a.val + e.plus + this.atkBonus(a.src, a.skill.stat), def = this.defense(t, vs), hit = e.force === 'hit' || a.face === 20 || (a.face > 1 && tot >= def); this.ev('atk', { src: a.src.uid, tg: t.uid, res: hit ? 'hit' : 'resist', total: tot, def, vs }); return hit; };
+  G.Combat.prototype.contest = function (a, t, vs) { const K = this.silent ? null : this.led(a.src, t, vs), A = { u: a.src, t, a, plus: 0, crit: 99 }, e = K ? this.trace('attack', A, { plus: K.hit }) : this.fire('attack', A); const tot = a.val + e.plus + this.atkBonus(a.src, a.skill.stat, K && K.hit), def = this.defense(t, vs), hit = e.force === 'hit' || a.face === 20 || (a.face > 1 && tot >= def); if (K) Object.assign(K, { face: a.face, val: a.val, bon: tot - a.val, total: tot, def, res: hit ? 'hit' : 'resist', crit: 99, need: e.force === 'hit' ? 1 : null }); this.ev('atk', { src: a.src.uid, tg: t.uid, res: hit ? 'hit' : 'resist', total: tot, def, vs, K }); return hit; };
   /* 額外的直接攻擊（反擊、追擊），不需要骰子 */
   G.Combat.prototype.counter = function (u, t, D, type, label) { if (!t || t.dead || t.down || u.down || u.dead) return 0; this.ev('counter', { src: u.uid, tg: t.uid, name: label || '反擊' }); return this.damage(u, t, this.roll(D) + Math.max(0, this.mod(u, u.def.main)), type || 'slash', { a: { src: u, counter: true } }); };
   /* 傷害文字：1d10+3 */

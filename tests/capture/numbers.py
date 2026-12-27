@@ -1,0 +1,8 @@
+"""把 11 種傷害數字的樣式排在同一個畫面，看彼此分不分得出來。用法：python tests/capture/numbers.py　圖在 out/numbers/。"""
+import json, pathlib, subprocess, sys
+ROOT = pathlib.Path(__file__).resolve().parents[2]; out = ROOT / 'out/numbers'; out.mkdir(parents=True, exist_ok=True)
+JS = """await T.rdy; G.Meta.d.tips.battle = 1; await T.battle({ party: 'fighter,rogue,wizard', biome: 'crypt', floor: 2, lvl: 3 }); await T.idle(); await T.wait(300); const bt = G.app.bt, F = [...bt.u.values()].filter(x => !x.hero), H = [...bt.u.values()].find(q => q.hero), ty = Object.keys(G.DTYPES);
+window.show = t0 => { bt.eF.innerHTML = ''; ty.forEach((t, i) => { const x = F[i % F.length]; x.stk = 0; x.stt = 0; bt.num({ tg: x.uid, src: H.uid, type: t, n: [14, 9, 23, 18, 11, 27, 6, 20, 16, 12, 8][i], crit: i === 2 }, x); const e = bt.eF.lastChild; e.style.left = (120 + (i % 6) * 200) + 'px'; e.style.top = (160 + Math.floor(i / 6) * 130) + 'px'; });
+  bt.num({ tg: H.uid, src: F[0].uid, type: 'slash', n: 7 }, H); bt.eF.lastChild.style.left = '1120px'; bt.eF.lastChild.style.top = '290px'; for (const a of document.getAnimations()) if (bt.eF.contains(a.effect.target)) { a.pause(); a.currentTime = t0; } }; show(70); errs.concat(G.app.errs)"""
+st = [dict(page='tools/ui.html', js=JS, name='n0', w=1366, h=768, wait=150)] + [dict(js=f'show({t});1', name=f'n{i}', w=1366, h=768, wait=120) for i, t in enumerate((160, 300, 600), 1)]
+(out / 'steps.json').write_text(json.dumps(st, ensure_ascii=False), encoding='utf-8'); subprocess.run([sys.executable, str(ROOT / 'tools/multi.py'), str(out / 'steps.json'), str(out), '--sheet', '2', '--sw', '900'], check=True)

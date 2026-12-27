@@ -37,7 +37,7 @@
   monster('gargoyle', {
     name: '石像鬼', tier: 2, cr: 1.2, hp: 50, ac: 15, fort: 16, ref: 11, will: 12, atk: 8, weak: ['blunt', 'bolt'], resist: ['slash', 'pierce', 'fire'], immune: ['poison', 'bleed'], tags: ['construct'], voice: ['foe_growl', .85],
     desc: '白天牠是屋簷，晚上牠是屋簷上少掉的那一塊。地底沒有白天。', trait: ['石化姿態', '縮成石像時護盾不會消失、傷害減半並恢復生命。'], tip: '牠縮起來時，改打別隻。',
-    moves: { dive: { name: '俯衝', w: 3, d: [2, 7, 1], type: 'blunt', anim: 'heavy', fx: 'impact' }, talon: { name: '石爪', w: 2, d: [1, 8, 1], hits: 1, tg: 'two', type: 'slash', fx: 'claw' }, stone: { name: '石化姿態', w: 2.2, cd: 3, tg: 'self', kind: 'guard', anim: 'block', fx: 'guard', use(C, f) { C.stack(f, 'fortify', 1); C.block(f, 6 + 3 * C.tier); C.heal(f, f.max * .15, f); }, text: '大幅減傷並恢復生命' } }
+    moves: { dive: { name: '俯衝', w: 3, d: [2, 7, 1], type: 'blunt', anim: 'heavy', fx: 'dive' }, talon: { name: '石爪', w: 2, d: [1, 8, 1], hits: 1, tg: 'two', type: 'slash', fx: 'claw' }, stone: { name: '石化姿態', w: 2.2, cd: 3, tg: 'self', kind: 'guard', anim: 'block', fx: 'guard', use(C, f) { C.stack(f, 'fortify', 1); C.block(f, 6 + 3 * C.tier); C.heal(f, f.max * .15, f); }, text: '大幅減傷並恢復生命' } }
   });
   monster('frostspirit', {
     name: '霜靈', tier: 2, cr: 1.1, hp: 35, ac: 14, fort: 11, ref: 16, will: 14, atk: 7, row: 1, weak: ['fire'], resist: ['cold', 'pierce'], immune: ['chill', 'poison', 'bleed'], tags: ['spirit'], voice: ['foe_shriek', 1.15],

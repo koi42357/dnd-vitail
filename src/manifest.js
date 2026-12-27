@@ -11,10 +11,10 @@
       'art/monsters/seraph', 'art/monsters/chorister', 'art/monsters/roseeye', 'art/monsters/goldknight', 'art/monsters/thorndancer', 'art/monsters/medusa', 'art/monsters/maneater', 'art/monsters/raven',
       'art/bosses/tombking', 'art/bosses/sporemother', 'art/bosses/glasssmith', 'art/bosses/abbot', 'art/bosses/vitrail', 'art/bosses/rosequeen',
       'art/props/chests', 'art/props/shrines', 'art/props/curios', 'art/props/npcs', 'art/props/traps'],
-    gfx: ['gfx/gl', 'gfx/materials', 'gfx/world', 'gfx/anim', 'gfx/stage', 'gfx/fx', 'gfx/arena', 'gfx/dungeon3d', 'gfx/battlefx', 'gfx/battle3d', 'gfx/dice3d', 'gfx/trans'],
+    gfx: ['gfx/gl', 'gfx/materials', 'gfx/world', 'gfx/anim', 'gfx/stage', 'gfx/fx', 'gfx/arena', 'gfx/dungeon3d', 'gfx/battlefx', 'gfx/battle3d', 'gfx/strikes', 'gfx/dice3d', 'gfx/trans'],
     content: ['content/biomes', 'content/status', 'content/dice', 'content/classes/_help', 'content/classes/a', 'content/classes/b', 'content/classes/c', 'content/items', 'content/traits', 'content/relics', 'content/packs', 'content/monsters/_base', 'content/monsters/t1', 'content/monsters/t2', 'content/monsters/t3', 'content/monsters/bosses', 'content/monsters/affixes', 'content/monsters/groups', 'content/events/hazards', 'content/events/general', 'content/events/biome', 'content/events/packs', 'content/meta', 'content/banter', 'content/barks'],
     audio: ['audio/dsp', 'audio/sfx', 'audio/music', 'audio/tracks', 'audio/engine'],
-    ui: ['ui/icons', 'ui/skin', 'ui/core', 'ui/parts', 'ui/app', 'ui/sanctum', 'ui/title', 'ui/rose', 'ui/select', 'ui/codex', 'ui/cloud', 'ui/settings', 'ui/help', 'ui/say', 'ui/tasks', 'ui/scene', 'ui/places', 'ui/battle', 'ui/delve', 'ui/end'],
+    ui: ['ui/icons', 'ui/skin', 'ui/core', 'ui/parts', 'ui/app', 'ui/sanctum', 'ui/title', 'ui/rose', 'ui/select', 'ui/codex', 'ui/cloud', 'ui/settings', 'ui/help', 'ui/say', 'ui/tasks', 'ui/scene', 'ui/places', 'ui/ledger', 'ui/battle', 'ui/battlekeys', 'ui/delve', 'ui/end'],
     /* 擴充包：最後載入，可以增加或覆寫任何內容。放一個檔案到 mods/，在這裡加一行『../mods/檔名』（用單引號）就會生效。
        寫法見 mods/example.js 與 docs/MODDING.md；還沒決定要不要加進來時，可以先用 dev.html?mods=example 試玩 */
     mods: []

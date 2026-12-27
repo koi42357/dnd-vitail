@@ -1,0 +1,10 @@
+[
+  {"page": "tools/ui.html", "js": "await T.rdy;G.Meta.d.tips.battle=1;await T.battle({party:'barbarian,bard,wizard',seed:'q9',lvl:4,biome:'garden',floor:3,g:null});window.B=G.app.bt;window.K=(k,c)=>dispatchEvent(new KeyboardEvent('keydown',{key:k,code:c||(/^[a-z]$/.test(k)?'Key'+k.toUpperCase():/^\\d$/.test(k)?'Digit'+k:k),bubbles:true,cancelable:true}));B.C.live().map(f=>f.name)", "name": "r0", "w": 844, "h": 390, "wait": 500},
+  {"js": "K('1');null", "name": "r1", "w": 844, "h": 390, "wait": 300},
+  {"js": "K('Escape');K('e');K('1');null", "name": "r2", "w": 844, "h": 390, "wait": 300},
+  {"js": "K('Escape');K('e');K('2');dispatchEvent(new Event('resize'));null", "name": "r3", "w": 1366, "h": 768, "wait": 700},
+  {"js": "K('Escape');K('q');K('q');K('1');null", "name": "r4", "w": 1366, "h": 768, "wait": 300},
+  {"js": "K('Escape');K('3');null", "name": "r5", "w": 1366, "h": 768, "wait": 300},
+  {"js": "dispatchEvent(new Event('resize'));null", "name": "r6", "w": 390, "h": 844, "wait": 500},
+  {"js": "K('Escape');K('e');K('4');errs.concat(G.app.errs)", "name": "r7", "w": 390, "h": 844, "wait": 300}
+]

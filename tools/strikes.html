@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#111}#c{position:absolute;left:-9999px;width:1000px;height:562px}#o{display:block}</style></head><body><canvas id="c"></canvas><canvas id="o"></canvas>
+<script src="../src/manifest.js"></script>
+<script>
+/* 打法連環圖：把一招拆成連續幾格並排，用來比較各種攻擊看起來有沒有差別。
+   ?s=f_slash,r_stab,skeleton.slash  技能 id，或「怪物.招式」
+   &n=8 每招幾格  &dt=.09 每格相隔幾秒  &t0=0 從第幾秒開始  &w=240 每格寬  &foes=skeleton,goblin,imp  &res=crit 指定結果；s=@fighter 或 s=@skeleton 看那個職業／怪物的反擊  &kill=1 打死目標  &solo=1 不裁切 */
+const q=new URLSearchParams(location.search),num=(k,d)=>q.get(k)==null?d:+q.get(k);window.errs=[];window.onerror=(m,u,l)=>{errs.push(m+' @'+u+':'+l)};window.onunhandledrejection=e=>{errs.push(String(e.reason&&e.reason.stack||e.reason))};
+const W=1000,H=562,cx=document.getElementById('c'),ox=document.getElementById('o'),tick=async()=>{for(let i=0;i<6;i++)await Promise.resolve()};
+/* 用真正的規則引擎出招，換種子直到每一下都是想要的結果 */
+function make(id,res){if(id[0]==='@')return riposte(id.slice(1));const M=id.includes('.')?id.split('.'):null,d=M?null:G.get('skill',id),cls=d?d.cls:'fighter',rest=['fighter','cleric','wizard','rogue'].filter(c=>c!==cls),party=M?['fighter','rogue','cleric']:[cls,rest[0],rest[1]];let last=null;
+  for(let k=0;k<400;k++){const run=G.newRun({party,seed:'k'+k});run.floor=num('floor',1);run.biome=q.get('biome')||'crypt';const boss=M&&G.get('monster',M[0]).boss,g=(M?boss?[M[0]]:[M[0],'skeleton'].slice(0,M[0]==='skeleton'?1:2):(q.get('foes')||'skeleton,ghoul,imp').split(',')).map(i=>({id:i}));if(boss)run.biome=G.get('monster',M[0]).biome||run.biome;
+    const C=new G.Combat(run,g,{tier:1,boss,rng:new G.RNG('z'+k)});C.bt={boss};C.start();C.take();
+    if(M){const f=C.foes.find(f=>f.def.id===M[0]),m=f.def.moves[M[1]];f.intent={id:M[1],m,face:12,plus:8,tg:[]};C.aim(f);if(res==='crit')f.intent.face=20;const snap=C.clone();C.foeAct(f);const E=C.take();last={C:snap,run,E};if(E.filter(e=>e.t==='atk').every(e=>e.res===(res||'hit')))return last}
+    else{const h=C.heroes[0];h.skills=[{id,lv:1,cd:0,uses:0,def:d}];h.res=h.resMax;h.acts=2;const T=C.targets(h,h.skills[0]),t=T[Math.min(T.length-1,num('t',0))];if(q.get('kill'))for(const f of C.foes)f.hp=1;const die=C.dice[0];die.face=d.invert?7:res==='crit'?20:15;die.st={};const snap=C.clone();const ok=C.act(h,0,die.id,t&&t.uid);if(!ok)continue;const E=C.take();last={C:snap,run,E};if(E.filter(e=>e.t==='atk').every(e=>e.res===(res||'hit')))return last}}
+  return last}
+function riposte(id){const H=G.all('class').some(c=>c.id===id),party=H?[id,...['fighter','cleric','wizard'].filter(c=>c!==id).slice(0,2)]:['fighter','rogue','cleric'],run=G.newRun({party,seed:'r'});run.floor=1;run.biome='crypt';const C=new G.Combat(run,[{id:H?'skeleton':id},{id:'ghoul'}],{tier:1,rng:new G.RNG('r')});C.bt={};C.start();C.take();const a=H?C.heroes[0]:C.foes[0],t=H?C.foes[0]:C.heroes[0],snap=C.clone();C.counter(a,t,[1,8,0],'slash','反擊');return{C:snap,run,E:C.take()}}
+async function film(id,n,dt,t0){const {C,run,E}=make(id,q.get('res'));const b3=new G.Battle3D();window.b3=b3;b3.setup(C,run,{});for(let i=0;i<30;i++)b3.update(.016);const fr=[];b3.play(E);let t=0;const st=.01;for(let i=0;i<n;i++){const T=t0+i*dt;while(t<T-1e-6){b3.update(st);await tick();t+=st}b3.render();const k=document.createElement('canvas'),cw=num('w',240),ch=Math.round(cw*.5);k.width=cw;k.height=ch;const s=num('solo',0)?[0,0,W,W*.5]:[W*.2,num('y',.06)*H,W*num('cw',.7),0];s[3]=s[2]*.5;k.getContext('2d').drawImage(cx,s[0],s[1],s[2],s[3],0,0,cw,ch);fr.push(k)}
+  return fr}
+window.ready=new Promise(r=>vitrailLoad(['core','rules','content','art','gfx'],'../',r)).then(async()=>{G.gfx.init(cx);G.gfx.resize(W,H);Object.defineProperty(window,'innerWidth',{value:W,configurable:true});Object.defineProperty(window,'innerHeight',{value:H,configurable:true});
+  const L=(q.get('s')||'f_slash').split(','),n=num('n',8),cw=num('w',240),ch=Math.round(cw*.5)+14;ox.width=cw*n;ox.height=ch*L.length;const x=ox.getContext('2d');x.font='11px sans-serif';for(let r=0;r<L.length;r++){const F=await film(L[r],n,num('dt',.09),num('t0',.18));F.forEach((f,i)=>x.drawImage(f,i*cw,r*ch+14));x.fillStyle='#ffe08a';if(L[r][0]==='@'){x.fillText(L[r]+' 反擊',4,r*ch+11);continue}const d=L[r].includes('.')?G.get('monster',L[r].split('.')[0]).moves[L[r].split('.')[1]]:G.get('skill',L[r]);x.fillText(L[r]+' '+d.name+' ['+(d.anim||'attack')+'/'+d.fx+'/'+d.type+']',4,r*ch+11)}
+  return errs.join('\n')});
+</script></body></html>

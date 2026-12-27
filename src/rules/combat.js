@@ -7,7 +7,7 @@
   G.mod5e = mod;
   G.STATS = { str: '力量', dex: '敏捷', con: '體質', int: '智力', wis: '感知', cha: '魅力' };
   G.DEFS = { ac: '護甲', fort: '強韌', ref: '反射', will: '意志' };
-  G.DTYPES = { slash: ['斬擊', '#d8dee8'], pierce: ['穿刺', '#cfd8d0'], blunt: ['鈍擊', '#d8c8a8'], fire: ['火焰', '#ff8a3a'], cold: ['寒冰', '#8fd8ff'], bolt: ['雷電', '#ffe95a'], poison: ['劇毒', '#8fe04a'], holy: ['神聖', '#ffe9a0'], shadow: ['暗影', '#b46bff'], arcane: ['奧術', '#9aa8ff'], mind: ['心靈', '#ff8ad0'] };
+  G.DTYPES = { slash: ['斬擊', '#ff9c92', 'sword'], pierce: ['穿刺', '#7fe6cc', 'dagger'], blunt: ['鈍擊', '#e6b074', 'hammer'], fire: ['火焰', '#ff8a3a', 'flame'], cold: ['寒冰', '#8fd8ff', 'snow'], bolt: ['雷電', '#ffe95a', 'bolt'], poison: ['劇毒', '#8fe04a', 'drop'], holy: ['神聖', '#ffe9a0', 'sun'], shadow: ['暗影', '#b46bff', 'skull'], arcane: ['奧術', '#9aa8ff', 'star'], mind: ['心靈', '#ff8ad0', 'eye'] };
   G.prof = lvl => 2 + Math.floor((lvl - 1) / 4);
   /* 平衡旋鈕（依樓層）：hp 生命、dmg 傷害、atk 命中；由 tools/sim.html 大量模擬校準 */
   /* 各層的平衡表：索引是樓層。第四層以後沒有填的話，會從最後一層往上推算 */
@@ -37,6 +37,16 @@
       const H = G.statusHooks[name]; if (H) for (let k = 0; k < H.length; k++) { const id = H[k], S2 = G.reg.status[id]; for (const L of [this.heroes, this.foes]) for (let j = 0; j < L.length; j++) { const u = L[j], n = u.st[id]; if (n && !u.down && !u.dead) S2.hooks[name].call(S2, this, e, u, n); } }
       return e;
     }
+    /* 同 fire，另外記下每個來源把數字改了多少，讓介面能說明「這個傷害是怎麼來的」。
+       map：{ 欄位: 要記進哪個陣列 }；mul 記倍率，其他記差值。只有真的會被看到的那一擊才用，模擬時不走這裡 */
+    trace(name, e, map) {
+      const ks = Object.keys(map), run = (who, fn) => { const b = ks.map(k => e[k]); this.rlD = null; fn(); ks.forEach((k, i) => { if (e[k] !== b[i]) map[k].push(Object.assign({ v: k === 'mul' ? e[k] / (b[i] || 1) : e[k] - b[i], D: k === 'base' ? this.rlD : null }, who())); }); };
+      const I = this.list(name), S = this.src; for (let k = 0; k < I.length; k++) { const s = S[I[k]], o = s.owner; if (o && (o.down || o.dead) && !s.def.hooks.whenDown) continue; run(() => G.srcName(s, e), () => s.def.hooks[name].call(s.def, this, e, o, s)); }
+      const H = G.statusHooks[name]; if (H) for (let k = 0; k < H.length; k++) { const id = H[k], S2 = G.reg.status[id]; for (const L of [this.heroes, this.foes]) for (let j = 0; j < L.length; j++) { const u = L[j], n = u.st[id]; if (n && !u.down && !u.dead) run(() => ({ n: S2.name, i: S2.icon, c: S2.c }), () => S2.hooks[name].call(S2, this, e, u, n)); } }
+      return e;
+    }
+    /* 一次攻擊的帳本。hit：命中加值的來源；base：加進骰子裡（重擊會一起加倍）；mul：重擊、擦傷與招式倍率；add：固定加傷；fin：最後的倍率 */
+    led(u, t, vs) { return { u: u.uid, t: t.uid, vs, hit: [], base: [], mul: [], add: [], fin: [], post: [] }; }
     /* 複製整場戰鬥（給 AI 試算用；不影響原本的戰鬥） */
     clone() {
       const c = Object.create(Combat.prototype), m = new Map(); Object.assign(c, this); c.silent = true; c.sim = true; c.ev_ = [];
@@ -45,7 +55,7 @@
       c.heroes = this.heroes.map(cu); c.foes = this.foes.map(cu); c.dice = this.dice.map(d => Object.assign({}, d, { st: Object.assign({}, d.st) })); c.src = this.src.map(s => ({ def: s.def, owner: s.owner ? m.get(s.owner) : null, data: flat(s.data) }));
       c.flags = flat(this.flags); c.flags.hitBy = flat(this.flags.hitBy || {}); c.stats = Object.assign({}, this.stats); c.bag = this.bag.slice(); c.disc = this.disc.slice(); c.rng = new G.RNG(1); c.rng.s = (this.rng.s ^ 0x5bd1e995) >>> 0; c.run = Object.assign({}, this.run, { items: (this.run.items || []).slice() }); return c;
     }
-    q(u, key, v) { const e = { u, v, key }; this.fire('q_' + key, e); return e.v; }
+    q(u, key, v, log) { const e = { u, v, key }; if (log) this.trace('q_' + key, e, { v: log }); else this.fire('q_' + key, e); return e.v; }
     units() { return this.heroes.filter(h => !h.down).concat(this.foes.filter(f => !f.dead)); }
     live() { return this.foes.filter(f => !f.dead); }
     up() { return this.heroes.filter(h => !h.down); }
@@ -61,7 +71,7 @@
 
     /* ---------- 數值 ---------- */
     mod(u, stat) { return u.side === 'hero' ? mod(u.stats[stat]) + this.q(u, 'mod_' + stat, 0) : 0; }
-    atkBonus(u, stat) { return this.q(u, 'atk', u.side === 'hero' ? G.prof(this.lvl) + this.mod(u, stat || u.def.main) : u.atk); }
+    atkBonus(u, stat, log) { const p = u.side === 'hero' ? G.prof(this.lvl) : u.atk, m = u.side === 'hero' ? this.mod(u, stat || u.def.main) : 0; if (log && u.side === 'hero') log.push({ n: '熟練', v: p }, { n: G.STATS[stat || u.def.main], v: m }); return this.q(u, 'atk', p + m, log); }
     defense(u, vs) {
       let v; if (u.side === 'hero') { const c = u.def, p = G.prof(this.lvl); v = vs === 'ac' ? c.ac + (c.acDex ? Math.min(c.acDex, this.mod(u, 'dex')) : 0) + Math.floor((p - 2)) : 8 + p + this.mod(u, vs === 'fort' ? 'con' : vs === 'ref' ? 'dex' : 'wis') + ((c.saves || []).includes(vs) ? 2 : 0); } else v = u[vs];
       return this.q(u, 'def', this.q(u, vs, v));
@@ -141,7 +151,7 @@
       const c = this.cost(h, s); h.acts -= c.acts; if (c.res) this.gain(h, -c.res); const cd = this.lf(s, 'cd', 0); if (cd) s.cd = Math.max(0, this.q(h, 'cd', cd)) + 1; s.uses++; s.turn = (s.turn || 0) + 1; const p = this.skillP(s);
       const a = { src: h, u: h, s, skill: d, p, die, face: die ? die.face : 0, tgt: tg, x, cost: c, paid: c.res }; a.val = die ? this.val(die, h) : 0; if (die && d.invert) { a.face = 21 - die.face; a.val = a.face + die.plus + this.q(h, 'val', 0); }
       const uses = die && d.die !== 0 && !d.keepDie; if (uses) { this.flags.used++; h.usedTurn++; a.order = this.flags.used; this.fire('dieUse', { u: h, die, a }); die.used = true; }
-      this.ev('act', { src: h.uid, skill: d.id, anim: d.anim || 'attack', fx: d.fx, tg: tg ? [tg.uid] : d.target === 'foes' ? this.targets(h, s).map(f => f.uid) : d.target === 'allies' ? this.up().map(f => f.uid) : [h.uid], die: die && die.id, uses, val: a.val, name: d.name }); if (c.hp) this.lose(h, c.hp, '代價');
+      this.ev('act', { src: h.uid, skill: d.id, anim: d.anim || 'attack', fx: d.fx, tg: tg ? [tg.uid] : d.target === 'foes' ? this.targets(h, s).map(f => f.uid) : d.target === 'allies' ? this.up().map(f => f.uid) : [h.uid], die: die && die.id, uses, val: a.val, name: d.name, paid: { acts: c.acts, res: c.res }, acts: h.acts }); if (c.hp) this.lose(h, c.hp, '代價');
       d.use(this, a, p); if (uses) { const T = G.get('die', die.type); if (T.used) T.used(this, a, die); this.fire('dieUsed', { u: h, die, a }); } this.fire('afterAct', a); if (h.st.hidden && (d.vs || d.offense) && !d.keepHidden) this.clear(h, 'hidden'); this.acted++; this.cleanup(); this.checkEnd(); return true;
     }
     /* 戰鬥中使用消耗品：每回合一次，不花行動點 */
@@ -153,13 +163,14 @@
     }
     /* 攻擊檢定＋傷害。o:{d,type,vs,stat,mul,noGraze} */
     strike(a, t, o) {
-      o = o || {}; if (!t || t.dead || t.down) return { hit: false, dmg: 0 }; const s = a.skill, u = a.src, p = a.p || {}, vs = o.vs || s.vs || 'ac', stat = o.stat || s.stat || u.def.main, type = o.type || p.type || s.type || 'slash', D = o.d || p.d || s.d; const r = { t, vs, crit: false, hit: false, dmg: 0, a };
-      const e = this.fire('attack', { u, t, a, plus: 0, crit: this.critAt(u, a), force: null }); const tot = a.val + e.plus + this.atkBonus(u, stat); r.total = tot; r.def = this.defense(t, vs); const auto = s.auto || o.auto;
+      o = o || {}; if (!t || t.dead || t.down) return { hit: false, dmg: 0 }; const s = a.skill, u = a.src, p = a.p || {}, vs = o.vs || s.vs || 'ac', stat = o.stat || s.stat || u.def.main, type = o.type || p.type || s.type || 'slash', D = o.d || p.d || s.d; const r = { t, vs, crit: false, hit: false, dmg: 0, a }; const K = this.silent ? null : this.led(u, t, vs);
+      const A = { u, t, a, plus: 0, crit: this.critAt(u, a), force: null }, e = K ? this.trace('attack', A, { plus: K.hit }) : this.fire('attack', A); const tot = a.val + e.plus + this.atkBonus(u, stat, K && K.hit); r.total = tot; r.def = this.defense(t, vs); const auto = s.auto || o.auto;
       if (t.st.evade && !auto) { this.stack(t, 'evade', -1); r.dodge = true; } else { r.crit = !auto && !e.noCrit && (a.face >= e.crit || e.force === 'crit'); r.hit = auto || r.crit || (a.face > 1 && tot >= r.def) || e.force === 'hit'; }
       this.flags.hitBy[t.uid] = this.flags.hitBy[t.uid] || []; r.first = !this.flags.hitBy[t.uid].length; r.ally = this.flags.hitBy[t.uid].some(x => x !== u.uid); if (!this.flags.hitBy[t.uid].includes(u.uid)) this.flags.hitBy[t.uid].push(u.uid);
-      let base = 0; if (D) { base = this.roll(D) + (o.flat || 0) + (s.noMod || o.noMod ? 0 : Math.max(0, this.mod(u, stat))); } const T = a.die && G.get('die', a.die.type); const x = this.fire('strike', { u, t, a, r, base, mul: (o.mul || 1) * (s.pmul ? s.pmul(this, a, t) : 1), type }); base = x.base; r.type = x.type; let mul = x.mul; if (T && T.hit && r.hit) T.hit(this, a, a.die, t, x); mul = x.mul; base = x.base;
-      const miss = r.hit ? 0 : this.missK(u, s.half || o.half); if (r.crit) { mul *= this.q(u, 'critMul', 2); this.stats.crits++; } else if (r.dodge) mul = 0; else if (miss) mul *= miss; r.kind = r.crit ? 'crit' : r.hit ? 'hit' : r.dodge ? 'miss' : (s.half || o.half) ? 'half' : 'graze'; this.ev('atk', { src: u.uid, tg: t.uid, res: r.kind, dodge: !!r.dodge, total: tot, def: r.def, vs });
-      if (D && mul > 0) r.dmg = this.damage(u, t, base * mul, r.type, { a, r, crit: r.crit, graze: miss }); if (r.crit) this.fire('crit', { u, t, a, r }); this.fire(r.hit ? 'hit' : 'missed', { u, t, a, r }); return r;
+      let base = 0, dr = 0, dm = 0; if (D) { dr = this.roll(D); dm = s.noMod || o.noMod ? 0 : Math.max(0, this.mod(u, stat)); base = dr + (o.flat || 0) + dm; } const T = a.die && G.get('die', a.die.type), pm = s.pmul ? s.pmul(this, a, t) : 1; const X = { u, t, a, r, base, mul: (o.mul || 1) * pm, type }, x = K ? this.trace('strike', X, { base: K.base, mul: K.mul }) : this.fire('strike', X); base = x.base; r.type = x.type; let mul = x.mul; const b0 = x.base; if (T && T.hit && r.hit) T.hit(this, a, a.die, t, x); mul = x.mul; base = x.base; if (K && base !== b0) K.base.push({ n: T.name, v: base - b0, c: T.c });
+      const miss = r.hit ? 0 : this.missK(u, s.half || o.half); if (r.crit) { mul *= this.q(u, 'critMul', 2); this.stats.crits++; } else if (r.dodge) mul = 0; else if (miss) mul *= miss; r.kind = r.crit ? 'crit' : r.hit ? 'hit' : r.dodge ? 'miss' : (s.half || o.half) ? 'half' : 'graze'; this.ev('atk', { src: u.uid, tg: t.uid, res: r.kind, dodge: !!r.dodge, total: tot, def: r.def, vs, K });
+      if (K) { if (pm !== 1) K.mul.unshift({ n: s.name, i: s.icon, v: pm }); if (o.mul && o.mul !== 1) K.mul.unshift({ n: '餘波', v: o.mul }); if (r.crit) K.mul.push({ n: '重擊', i: 'star', c: '#ffd35a', v: this.q(u, 'critMul', 2) }); else if (miss) K.mul.push({ n: s.half || o.half ? '半傷' : '擦傷', c: '#b8b0a8', v: miss }); Object.assign(K, { D, roll: dr, mod: dm, stat, type: r.type, face: a.face, val: a.val, bon: tot - a.val, total: tot, def: r.def, res: r.kind, dodge: !!r.dodge, auto: !!auto, half: !!(s.half || o.half), need: e.force === 'hit' ? 1 : null, crit: e.noCrit ? 99 : e.crit }); }
+      if (D && mul > 0) r.dmg = this.damage(u, t, base * mul, r.type, { a, r, crit: r.crit, graze: miss, K }); if (r.crit) this.fire('crit', { u, t, a, r }); this.fire(r.hit ? 'hit' : 'missed', { u, t, a, r }); return r;
     }
     /* 沒命中時仍造成的傷害比例：一般是擦傷 30%，「成功者減半」的招式是 50% */
     missK(u, half) { return half ? this.q(u, 'half', .5) : this.q(u, 'graze', .3); }
@@ -168,10 +179,10 @@
     /* 碎光共鳴：第 8 回合起，雙方造成的傷害每回合 +15%。讓拖太久的戰鬥自然收尾 */
     reso() { return Math.max(0, this.round - 7) * .15; }
     /* 傷害修正（預覽與實際共用，hook 不可有副作用） */
-    dmgCalc(u, t, n, type, o) { const e = this.fire('dmg', { u, t, n, type, o: o || {}, add: 0, mul: 1 }); let k = e.mul; const d = t.def; if (u) k *= 1 + this.reso(); if (t.side === 'foe') { if ((d.weak || []).includes(type)) k *= 1.5; if ((d.resist || []).includes(type)) k *= .5; } return Math.max(0, (e.n + e.add * (o && o.graze || 1)) * k); }
+    dmgCalc(u, t, n, type, o, K) { const E = { u, t, n, type, o: o || {}, add: 0, mul: 1 }, e = K ? this.trace('dmg', E, { add: K.add, mul: K.fin }) : this.fire('dmg', E); let k = e.mul; const d = t.def, w = t.side === 'foe' && (d.weak || []).includes(type), z = t.side === 'foe' && (d.resist || []).includes(type); if (u) k *= 1 + this.reso(); if (w) k *= 1.5; if (z) k *= .5; if (K) { if (u && this.reso()) K.fin.push({ n: '碎光共鳴', v: 1 + this.reso() }); if (w) K.fin.push({ n: '弱點', i: 'target', c: '#ffb04a', v: 1.5 }); if (z) K.fin.push({ n: '抗性', i: 'shield', c: '#9aa8b8', v: .5 }); } return Math.max(0, (e.n + e.add * (o && o.graze || 1)) * k); }
     damage(u, t, n, type, o) {
-      o = o || {}; if (t.dead || t.down) return 0; n = Math.round(this.dmgCalc(u, t, n, type, o)); const e = this.fire('damaged', { u, t, n, type, o, pierce: !!o.pierce }); n = Math.max(0, Math.round(e.n)); let bl = 0; if (t.block > 0 && !e.pierce) { bl = Math.min(t.block, n); t.block -= bl; } const hpBefore = t.hp; t.hp = Math.max(0, t.hp - (n - bl)); const real = hpBefore - t.hp;
-      if (t.side === 'foe') { this.stats.dealt += real; if (n - bl > (this.stats.best || 0)) { this.stats.best = n - bl; this.stats.bestBy = u && u.uid; } } else this.stats.taken += real; const d = t.def; this.ev('dmg', { src: u && u.uid, tg: t.uid, n: n - bl, bl, type, hp: t.hp, block: t.block, crit: o.crit, dot: o.dot, weak: t.side === 'foe' && (d.weak || []).includes(type), resist: t.side === 'foe' && (d.resist || []).includes(type) });
+      o = o || {}; if (t.dead || t.down) return 0; const K = o.K; n = Math.round(this.dmgCalc(u, t, n, type, o, K)); const W = { u, t, n, type, o, pierce: !!o.pierce }, e = K ? this.trace('damaged', W, { n: K.post }) : this.fire('damaged', W); n = Math.max(0, Math.round(e.n)); let bl = 0; if (t.block > 0 && !e.pierce) { bl = Math.min(t.block, n); t.block -= bl; } const hpBefore = t.hp; t.hp = Math.max(0, t.hp - (n - bl)); const real = hpBefore - t.hp;
+      if (t.side === 'foe') { this.stats.dealt += real; if (n - bl > (this.stats.best || 0)) { this.stats.best = n - bl; this.stats.bestBy = u && u.uid; } } else this.stats.taken += real; const d = t.def; this.ev('dmg', { src: u && u.uid, tg: t.uid, n: n - bl, bl, type, hp: t.hp, block: t.block, crit: o.crit, dot: o.dot, weak: t.side === 'foe' && (d.weak || []).includes(type), resist: t.side === 'foe' && (d.resist || []).includes(type), K });
       if (real > 0) this.fire('hurt', { u, t, n: real, type, o }); if (t.hp <= 0) { this.lastType = type; this.kill(t, u); } return n - bl;
     }
     lose(t, n, why) { n = Math.round(n); t.hp = Math.max(1, t.hp - n); this.ev('dmg', { tg: t.uid, n, bl: 0, type: 'shadow', hp: t.hp, block: t.block, cost: true }); this.fire('hurt', { u: null, t, n, type: 'cost', o: { cost: true } }); }
@@ -207,8 +218,8 @@
       this.fire('foeAct', { u: f, a }); if (m.d) { for (let k = 0; k < (m.hits || 1); k++) for (const h of a.tg) { if (f.dead) break; if (!h.down) this.foeHit(a, h, m); } } if (m.use && !f.dead) m.use(this, f, a, m); this.fire('foeActed', { u: f, a });
     }
     foeHit(a, h, m) {
-      const f = a.src, h1 = this.fire('foeTarget', { u: f, t: h, m }).t; if (h1 !== h) { this.ev('text', { u: h1.uid, s: '代受！', c: '#ffd35a' }); h = h1; } const o = this.outcome(f, h, m, a.val, a.face), pre = this.fire('foeStrike', { u: f, t: h, a, m, hit: o.hit, crit: o.crit }), ev = h.st.evade; let hit = pre.hit, crit = pre.crit && hit; if (ev) { this.stack(h, 'evade', -1); hit = crit = false; } const half = m.half && !ev; this.ev('atk', { src: f.uid, tg: h.uid, res: crit ? 'crit' : hit ? 'hit' : half ? 'half' : 'miss', dodge: !!ev, total: a.val + this.atkBonus(f), def: o.def, vs: m.vs || 'ac', foe: true });
-      if (hit || half) { const n = this.roll(m.d) * f.dk * (crit ? 1.5 : 1) * (hit ? 1 : .5); const d = this.damage(f, h, n, m.type || 'blunt', { a, crit, move: m }); if (hit) { if (m.on && !h.down) m.on(this, f, h, d, m); this.fire('foeHit', { u: f, t: h, n: d, a, m, crit }); } } if (!hit) this.fire('foeMiss', { u: f, t: h, a, m });
+      const f = a.src, h1 = this.fire('foeTarget', { u: f, t: h, m }).t; if (h1 !== h) { this.ev('text', { u: h1.uid, s: '代受！', c: '#ffd35a' }); h = h1; } const o = this.outcome(f, h, m, a.val, a.face), pre = this.fire('foeStrike', { u: f, t: h, a, m, hit: o.hit, crit: o.crit }), ev = h.st.evade; let hit = pre.hit, crit = pre.crit && hit; if (ev) { this.stack(h, 'evade', -1); hit = crit = false; } const half = m.half && !ev; const K = this.silent ? null : this.led(f, h, m.vs || 'ac'), bon = this.atkBonus(f), res = crit ? 'crit' : hit ? 'hit' : half ? 'half' : 'miss'; if (K) { K.foe = 1; if (crit) K.mul.push({ n: '重擊', i: 'star', c: '#ffd35a', v: 1.5 }); if (!hit && half) K.mul.push({ n: '半傷', c: '#b8b0a8', v: .5 }); Object.assign(K, { D: m.d, type: m.type || 'blunt', face: a.face, val: a.val, bon, total: a.val + bon, def: o.def, res, dodge: !!ev, half, crit: 20 }); } this.ev('atk', { src: f.uid, tg: h.uid, res, dodge: !!ev, total: a.val + bon, def: o.def, vs: m.vs || 'ac', foe: true, K });
+      if (hit || half) { const rv = this.roll(m.d) * f.dk, n = rv * (crit ? 1.5 : 1) * (hit ? 1 : .5); if (K) K.roll = Math.round(rv * 10) / 10; const d = this.damage(f, h, n, m.type || 'blunt', { a, crit, move: m, K }); if (hit) { if (m.on && !h.down) m.on(this, f, h, d, m); this.fire('foeHit', { u: f, t: h, n: d, a, m, crit }); } } if (!hit) this.fire('foeMiss', { u: f, t: h, a, m });
     }
     endRound() {
       for (const u of this.units()) { for (const id of Object.keys(u.st)) { const S = G.get('status', id); if (S.tick) S.tick(this, u, u.st[id]); if (u.dead || u.down) break; } } if (this.checkEnd()) return; for (const u of this.units()) for (const id of Object.keys(u.st)) { const S = G.get('status', id); if (u.fresh && u.fresh[id]) { delete u.fresh[id]; if (S.dur) continue; } if (id === 'stun' && u.side === 'foe') continue; if (S.dur) this.stack(u, id, -1); else if (S.decay) this.stack(u, id, -Math.max(1, Math.ceil(u.st[id] * S.decay))); }
@@ -218,13 +229,17 @@
     finish(win) { this.phase = 'over'; this.win = win; if (this.sim) return true; if (win) this.fire('victory', {}); for (const h of this.heroes) { h.ref.hp = h.down ? 0 : h.hp; h.ref.fell = h.down; } this.ev('end', { win }); return true; }
 
     /* ---------- 介面用預覽 ---------- */
-    preview(h, si, die, t) {
-      const s = h.skills[si], d = s.def, p = this.skillP(s), r = {}; if (!d.vs && !d.auto) return r; const face = die ? (d.invert ? 21 - die.face : die.face) : 0, a = { src: h, u: h, s, skill: d, p, die, face, tgt: t, val: die ? face + die.plus + this.q(h, 'val', 0) : 0, pre: true, order: this.flags.used + 1 }; const e = this.fire('attack', { u: h, t, a, plus: 0, crit: this.critAt(h, a), pre: true }); const bon = this.atkBonus(h, d.stat) + e.plus, def = this.defense(t, d.vs || 'ac'); r.def = def; r.need = d.auto ? 1 : G.clamp(def - bon, 2, 20); if (die) { r.crit = !d.auto && !e.noCrit && (face >= e.crit || e.force === 'crit'); r.hit = d.auto || r.crit || e.force === 'hit' || (face > 1 && a.val + bon >= def); r.total = a.val + bon; } const ev = d.auto ? 0 : t.st.evade || 0; if (ev && die && (p.d || d.d)) r.dodge = true;
-      const D = p.d || d.d; if (D) { const all = (typeof d.hits === 'function' ? d.hits(this, a, p) : p.hits || d.hits) || 1, hits = Math.max(0, all - ev), m = d.noMod ? 0 : Math.max(0, this.mod(h, d.stat || h.def.main)); const x = this.fire('strike', { u: h, t, a, r: { hit: r.hit, crit: r.crit, ally: (this.flags.hitBy[t.uid] || []).some(q => q !== h.uid) }, base: 0, mul: d.pmul ? d.pmul(this, a, t) : 1, type: p.type || d.type || 'slash', pre: true }); const T = die && G.get('die', die.type); if (T && T.hit && r.hit && T.pure) T.hit(this, a, die, t, x); const k = x.mul * (r.crit ? this.q(h, 'critMul', 2) : r.hit === false ? this.missK(h, d.half) : 1); const f = n => Math.round(this.dmgCalc(h, t, (n + m + x.base) * k, x.type, { a, graze: r.hit === false ? this.missK(h, d.half) : 0 })); r.min = f(D[0] + (D[2] || 0)) * hits; r.max = f(D[0] * D[1] + (D[2] || 0)) * hits; r.hits = hits; if (hits) r.dodge = false; } if (r.dodge) r.hit = r.crit = false;
+    /* 傳入 K（this.led 的帳本）時，順便填好每一項數字的來源 */
+    preview(h, si, die, t, K) {
+      const s = h.skills[si], d = s.def, p = this.skillP(s), r = {}; if (!d.vs && !d.auto) return r; const face = die ? (d.invert ? 21 - die.face : die.face) : 0, a = { src: h, u: h, s, skill: d, p, die, face, tgt: t, val: die ? face + die.plus + this.q(h, 'val', 0) : 0, pre: true, order: this.flags.used + 1 }; const A = { u: h, t, a, plus: 0, crit: this.critAt(h, a), pre: true }, e = K ? this.trace('attack', A, { plus: K.hit }) : this.fire('attack', A); const bon = this.atkBonus(h, d.stat, K && K.hit) + e.plus, def = this.defense(t, d.vs || 'ac'); r.def = def; r.need = d.auto ? 1 : G.clamp(def - bon, 2, 20); r.critAt = d.auto || e.noCrit ? 99 : e.force === 'crit' ? 1 : e.crit; if (die) { r.crit = !d.auto && !e.noCrit && (face >= e.crit || e.force === 'crit'); r.hit = d.auto || r.crit || e.force === 'hit' || (face > 1 && a.val + bon >= def); r.total = a.val + bon; } const ev = d.auto ? 0 : t.st.evade || 0; if (ev && die && (p.d || d.d)) r.dodge = true;
+      const D = p.d || d.d; if (D) { const all = (typeof d.hits === 'function' ? d.hits(this, a, p) : p.hits || d.hits) || 1, hits = Math.max(0, all - ev), m = d.noMod ? 0 : Math.max(0, this.mod(h, d.stat || h.def.main)); const pm = d.pmul ? d.pmul(this, a, t) : 1, X = { u: h, t, a, r: { hit: r.hit, crit: r.crit, ally: (this.flags.hitBy[t.uid] || []).some(q => q !== h.uid) }, base: 0, mul: pm, type: p.type || d.type || 'slash', pre: true }, x = K ? this.trace('strike', X, { base: K.base, mul: K.mul }) : this.fire('strike', X); const T = die && G.get('die', die.type), b0 = x.base; if (T && T.hit && r.hit && T.pure) T.hit(this, a, die, t, x); if (K && x.base !== b0) K.base.push({ n: T.name, v: x.base - b0, c: T.c }); const k = x.mul * (r.crit ? this.q(h, 'critMul', 2) : r.hit === false ? this.missK(h, d.half) : 1); const O = { a, graze: r.hit === false ? this.missK(h, d.half) : 0 }, f = n => Math.round(this.dmgCalc(h, t, (n + m + x.base) * k, x.type, O)); if (K) { if (pm !== 1) K.mul.unshift({ n: d.name, i: d.icon, v: pm }); if (r.crit) K.mul.push({ n: '重擊', i: 'star', c: '#ffd35a', v: this.q(h, 'critMul', 2) }); else if (r.hit === false) K.mul.push({ n: d.half ? '半傷' : '擦傷', c: '#b8b0a8', v: this.missK(h, d.half) }); this.dmgCalc(h, t, 0, x.type, O, K); Object.assign(K, { D, mod: m, stat: d.stat || h.def.main, type: x.type, hits, k }); } r.min = f(D[0] + (D[2] || 0)) * hits; r.max = f(D[0] * D[1] + (D[2] || 0)) * hits; r.hits = hits; if (hits) r.dodge = false; } if (r.dodge) r.hit = r.crit = false;
+      if (K) Object.assign(K, { pre: true, auto: !!d.auto, half: !!d.half, face, val: a.val, bon, total: r.total, def, need: e.force === 'hit' ? 1 : r.need, crit: r.critAt, res: !die && d.die !== 0 ? null : r.dodge ? 'miss' : r.crit ? 'crit' : r.hit ? 'hit' : d.half ? 'half' : 'graze', dodge: !!r.dodge, min: r.min, max: r.max });
       return r;
     }
   }
   G.Combat = Combat; G.statusHooks = {};
+  /* 帳本上要寫的名字：職業寫被動的名稱、怪物寫特性的名稱，其餘寫自己的名稱 */
+  G.srcName = (s, e) => { const d = s.def, o = s.owner; if (d === G.diceRules) { const T = e.a && e.a.die && G.get('die', e.a.die.type); return { n: T ? T.name : '骰子', c: T && T.c }; } if (o && o.def === d) return o.side === 'hero' ? { n: d.passive[0], i: d.res.icon, c: d.res.c } : { n: d.trait ? d.trait[0] : d.name, i: 'skull', c: '#ff9a80' }; return { n: d.name || '其他', i: d.icon, c: d.c }; };
   /* 每場戰鬥開始前會檢查狀態數量，新增狀態時不必自己呼叫 */
   G.indexStatuses = function () { G.statusHooks = {}; G.statusN = G.all('status').length; for (const s of G.all('status')) for (const k in s.hooks || {}) (G.statusHooks[k] = G.statusHooks[k] || []).push(s.id); };
 })(globalThis.G);
