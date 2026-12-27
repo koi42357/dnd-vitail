@@ -1,0 +1,12 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{width:100%;height:100%;display:block}</style></head><body><canvas id="c"></canvas>
+<script src="../src/manifest.js"></script>
+<script>
+/* 戰鬥演出檢視：?party=&biome=&floor=&g=編隊id&boss=1&lv= ；window.b3 / C 可直接操作；play(n) 用機器人打 n 個動作 */
+const q=new URLSearchParams(location.search);window.errs=[];window.onerror=(m,u,l)=>{errs.push(m+' @'+u+':'+l)};window.onunhandledrejection=e=>{errs.push(String(e.reason&&e.reason.stack||e.reason))};
+window.ready=new Promise(r=>vitrailLoad(['core','rules','content','art','gfx'],'../',r)).then(()=>{G.gfx.init(c);G.gfx.resize(innerWidth,innerHeight);const party=(q.get('party')||'fighter,wizard,cleric').split(',');const run=window.run=G.newRun({party,seed:q.get('seed')||'demo'});run.floor=+q.get('floor')||1;run.biome=q.get('biome')||'crypt';const rng=new G.RNG(q.get('seed')||'demo');
+const b=q.get('boss')?G.Explore.battleFor(run,{boss:G.Explore.BOSS[run.biome]},rng):q.get('g')?G.Explore.battleFor(run,{gid:q.get('g')},rng):G.Run.makeBattle(run,rng,{elite:!!q.get('elite')});const t0=performance.now();window.C=G.Run.startBattle(run,b);const b3=window.b3=new G.Battle3D();b3.setup(C,run);C.take();const t1=performance.now();
+window.step=(n,dt)=>{for(let i=0;i<n;i++)b3.update(dt||.016);b3.render()};step(20);G.gfx.gl.finish();const t2=performance.now();b3.render();G.gfx.gl.finish();console.log('setup',Math.round(t1-t0),'frame',(performance.now()-t2).toFixed(1),'foes',C.foes.map(f=>f.name).join('/'));
+/* 以固定時間步進播放，方便截圖：回傳播放期間的時間（秒） */
+window.adv=async(sec,dt=.016)=>{for(let t=0;t<sec;t+=dt){b3.update(dt);await Promise.resolve();await Promise.resolve();await Promise.resolve()}b3.render()};
+window.doBest=()=>{const a=G.Bot.best(C,{});if(!a){C.endTurn()}else G.Bot.do(C,a);return a}});
+</script></body></html>

@@ -1,0 +1,12 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{width:100%;height:100%;display:block}#e{position:fixed;left:8px;top:8px;color:#fff;font:12px monospace;white-space:pre}</style></head><body><canvas id="c"></canvas><div id="e"></div>
+<script src="../src/core/ns.js"></script><script src="../src/art/glass.js"></script><script src="../src/art/windows.js"></script><script src="../src/gfx/gl.js"></script><script src="../src/gfx/materials.js"></script><script src="../src/gfx/world.js"></script><script src="../src/gfx/anim.js"></script><script src="../src/gfx/stage.js"></script><script src="../src/gfx/fx.js"></script><script src="../src/gfx/arena.js"></script><script src="../src/content/biomes.js"></script>
+<script>
+const q=new URLSearchParams(location.search),load=(q.get('load')||'heroes/tiger').split(',');
+window.ready=(async()=>{for(const f of load)await new Promise(r=>{const s=document.createElement('script');s.src='../src/art/'+f+'.js';s.onload=s.onerror=r;document.body.append(s)});
+if(!G.gfx.init(c)){e.textContent='no gl';return}G.gfx.resize(innerWidth,innerHeight);const st=window.st=new G.Stage();st.fx=new G.FX();const t0=performance.now();G.buildArena(st,G.get('biome',q.get('biome')||'crypt'),q.get('seed')||'1',{boss:q.get('boss')});const t1=performance.now();
+const H=(q.has('h')?q.get('h'):'fighter').split(',').filter(Boolean),F=(q.get('f')||'').split(',').filter(Boolean),bs=+(q.get('fs')||1);
+H.forEach((id,i)=>st.actors.push(new G.Actor(id,{x:12-1.7-i*1.35,z:4.1+(i%2?-.7:.25),scale:1})));F.forEach((id,i)=>st.actors.push(new G.Actor(id,{x:12+1.7+i*1.4*bs,z:4.1+(i%2?-.8:.2),flip:-1,scale:1})));
+st.cam={p:[12,1.75,4.1+9.6],yaw:0,pitch:-.03,roll:0,fov:32*Math.PI/180,sx:0,sy:-.16};st.lamp={p:[12,3.2,8],c:st.theme.lamp.map(v=>v*.9),r:13};
+const t2=performance.now();st.update(.016);st.render();G.gfx.gl.finish();console.log('arena',Math.round(t1-t0),'actors',Math.round(t2-t1),'first',Math.round(performance.now()-t2));
+window.step=(n,dt)=>{for(let i=0;i<n;i++)st.update(dt||.016);st.render()};window.run=()=>{let l=performance.now();(function f(n){st.update(Math.max(0,Math.min(.05,(n-l)/1000)));l=n;st.render();requestAnimationFrame(f)})(l)};if(!q.get('still'))run();})();
+</script></body></html>

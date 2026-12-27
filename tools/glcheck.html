@@ -1,0 +1,5 @@
+<!DOCTYPE html><meta charset="utf-8"><body style="background:#112;color:#fff;font:28px 'Noto Serif TC'">萬獸聖窗 WebGL 檢查<pre id=o></pre><script>
+const c=document.createElement('canvas'),g=c.getContext('webgl2');
+const i=g&&g.getExtension('WEBGL_debug_renderer_info');
+o.textContent=g?[g.getParameter(g.VERSION),i&&g.getParameter(i.UNMASKED_RENDERER_WEBGL),'float buf '+!!g.getExtension('EXT_color_buffer_float'),'half linear '+!!g.getExtension('OES_texture_float_linear'),'maxtex '+g.getParameter(g.MAX_TEXTURE_SIZE)].join('\n'):'no webgl2';
+</script>

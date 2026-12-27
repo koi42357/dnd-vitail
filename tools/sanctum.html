@@ -1,0 +1,8 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{width:100%;height:100%;display:block}</style></head><body><canvas id="c"></canvas>
+<script src="../src/manifest.js"></script>
+<script>
+const q=new URLSearchParams(location.search);window.errs=[];window.onerror=(m,u,l)=>{errs.push(m+' @'+u+':'+l)};
+VITRAIL_FILES.t=['ui/sanctum'];
+window.ready=new Promise(r=>vitrailLoad(['core','rules','content','art','gfx','t'],'../',r)).then(()=>{G.gfx.init(c);G.gfx.resize(innerWidth,innerHeight);if(q.get('n'))G.Meta.d.nodes=G.Meta.nodes().slice(0,+q.get('n')).map(n=>n.id);const t0=performance.now();const s=window.S=G.sanctum();const t1=performance.now();s.rose(q.get('m')||'cur',true);const t2=performance.now();
+window.step=(n,dt)=>{for(let i=0;i<n;i++)s.update(dt||.016);s.render()};window.line=(L)=>s.cast(L);console.log('build',Math.round(t1-t0),'rose',Math.round(t2-t1))});
+</script></body></html>

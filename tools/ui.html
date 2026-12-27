@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><link rel="stylesheet" href="../css/style.css"></head><body><canvas id="gl"></canvas><div id="ui"></div><div id="boot"></div>
+<script src="../src/manifest.js"></script><script>
+/* 介面測試頁：載入整個遊戲但不讀寫玩家的存檔；window.T 提供常用捷徑 */
+window.errs=[];
+/* ?warp=毫秒：把時鐘換成虛擬時鐘，每個影格快轉固定時間（自動試玩用）。WARP.slow() 之後改回真實速度，可以快轉到某處再慢慢看 */
+(()=>{const k=+new URLSearchParams(location.search).get('warp'),real=performance.now.bind(performance);window.WARP={real,on:k>0};if(!(k>0))return;let t=1000,id=1,slow=0,last=0;const D0=Date.now(),wait0=setTimeout.bind(window),tm=new Map(),rf=new Map();performance.now=()=>t;Date.now=()=>D0+t;
+window.setTimeout=(f,ms,...a)=>{const i=id++;tm.set(i,{t:t+Math.max(0,+ms||0),f,a});return i};window.setInterval=(f,ms,...a)=>{const i=id++;tm.set(i,{t:t+(+ms||1),f,a,ev:Math.max(1,+ms||1)});return i};window.clearTimeout=window.clearInterval=i=>{tm.delete(i)};window.requestAnimationFrame=f=>{const i=id++;rf.set(i,f);return i};window.cancelAnimationFrame=i=>{rf.delete(i)};
+const err=e=>{errs.push(String(e&&e.stack||e))},ch=new MessageChannel();ch.port1.onmessage=()=>{if(slow){const n=real();t+=Math.min(50,n-last);last=n}else t+=k;for(const [i,x] of [...tm].filter(q=>q[1].t<=t).sort((a,b)=>a[1].t-b[1].t)){if(!tm.has(i))continue;if(x.ev)x.t=t+x.ev;else tm.delete(i);try{x.f(...x.a)}catch(e){err(e)}}const R=[...rf.values()];rf.clear();for(const f of R)try{f(t)}catch(e){err(e)}slow?wait0(()=>ch.port2.postMessage(0),8):ch.port2.postMessage(0)};ch.port2.postMessage(0);
+const st=document.createElement('style');st.textContent='*,*::before,*::after{animation:none!important;transition:none!important}';document.head.append(st);WARP.slow=()=>{slow=1;last=real();st.disabled=true;if(T.o)T.o.skip=1;G.app.scale=1;G.app.resize()}})();
+onerror=(m,u,l)=>{errs.push(m+' @'+u+':'+l)};onunhandledrejection=e=>errs.push(String(e.reason&&e.reason.stack||e.reason));
+const LS={};try{Object.defineProperty(window,'localStorage',{value:{getItem:k=>k in LS?LS[k]:null,setItem:(k,v)=>{LS[k]=String(v)},removeItem:k=>{delete LS[k]},clear(){for(const k in LS)delete LS[k]}}})}catch(e){}
+const U_=()=>G.ui.modals.length;window.T={rdy:new Promise(r=>{const t=setInterval(()=>{if(window.G&&G.app&&G.app.ready){clearInterval(t);r()}},30)}),wait:ms=>new Promise(r=>setTimeout(r,ms)),
+run(o){o=o||{};const run=G.newRun({party:(o.party||'fighter,wizard,cleric').split(','),seed:o.seed||'demo'});run.floor=o.floor||1;run.biome=o.biome||'crypt';if(o.lvl)for(let i=1;i<o.lvl;i++){run.lvl++;const c=G.Run.rewardCards(run,new G.RNG('l'+i),3)[0];if(c)G.Run.applyCard(run,c,0)}for(const h of run.party)h.hp=G.heroMaxHp(run,h);return run},
+async battle(o){o=o||{};await T.rdy;const run=T.r=T.run(o),rng=new G.RNG(run.seed);const b=o.boss?G.Explore.battleFor(run,{boss:G.Explore.BOSS[run.biome]},rng):o.g?G.Explore.battleFor(run,{gid:o.g},rng):G.Run.makeBattle(run,rng,{elite:!!o.elite});if(o.ambush)b.ambush=o.ambush;await G.app.go('battle',{run,b},{cut:1});return T.idle()},
+async delve(o){o=o||{};await T.rdy;const run=T.r=T.run(Object.assign({},o,{floor:0}));run.floor=(o.floor||1)-1;G.Dungeon.enterFloor(run,o.biome||'crypt');if(o.at){const f=typeof o.at==='function'?o.at:e=>e.k===o.at;if(!run.map.ents.filter(f).some(e=>T.near(e)))errs.push('沒有可站的位置')}if(o.set)o.set(run);await G.app.go('delve',{run},{cut:1});await T.free();return run},
+async until(f,ms){for(let i=0;i<(ms||9000)/40;i++){if(f())return true;await T.wait(40)}errs.push('until timeout '+String(f).slice(0,80))},see:s=>()=>{const e=document.querySelector(s);return e&&e.getBoundingClientRect().width>0},
+ent(k){return T.r.map.ents.find(e=>typeof k==='function'?k(e):e.k===k)},near(e){const D=G.Dungeon,m=T.r.map;for(let d=0;d<4;d++)if(D.open(m,e.x,e.y,d)){const x=e.x+D.DX[d],y=e.y+D.DY[d],c=D.at(m,x,y);if(c&&c.r!==0&&!D.blocks(D.ent(m,x,y))){T.r.pos={x,y,d:(d+2)%4};c.v=1;D.look(T.r);return true}}return false},
+async free(){for(let i=0;i<300;i++){if(G.app.dv&&!G.app.dv.lock||U_()||document.querySelector('.evp'))return;await T.wait(40)}errs.push('free timeout')},
+async idle(){for(let i=0;i<400;i++){if(G.app.bt&&(!G.app.bt.busy||G.app.bt.fin))return;await T.wait(40)}errs.push('idle timeout')}};
+vitrailLoad(['core','rules','content','art','gfx','audio','ui'],'../',()=>G.app.boot());
+</script><script src="auto.js"></script></body></html>

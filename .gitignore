@@ -1,0 +1,18 @@
+# 網站輸出：由 tools/site.py 產生，它自己是另一個公開 repo（koi42357/vitrail）
+/site/
+
+# 測試與截圖的輸出
+/out/
+__pycache__/
+*.pyc
+/tools/_job.js
+
+# 金鑰與本機環境，永遠不要進版控
+.env
+.env.*
+*.pem
+*.key
+node_modules/
+
+.DS_Store
+Thumbs.db

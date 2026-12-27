@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>彩繪玻璃圖示總覽</title>
+<style>
+  body { margin: 0; padding: 10px; background: #12101a; color: #b9b2c8; font: 11px/1.3 "Microsoft JhengHei", sans-serif; }
+  #list { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--cell, 136px), 1fr)); gap: 6px 2px; }
+  .c { text-align: center; }
+  .r { display: flex; align-items: center; justify-content: center; gap: 5px; }
+  .ic { display: block; flex: none; }
+</style>
+</head>
+<body>
+<div id="list"></div>
+<script src="../src/core/ns.js"></script>
+<script src="../src/ui/icons.js"></script>
+<script>
+/* 參數（皆選填）：?only=sword,axe 只看指定圖示；&from=0&n=40 只看其中一段；&px=64,32,20 顯示尺寸；&c=ff8a3a 全部換成同一主色；&bg=3a3348 換底色 */
+const q = new URLSearchParams(location.search), sizes = (q.get('px') || '64,32,20').split(',').map(Number), list = document.getElementById('list');
+let names = q.get('only') ? q.get('only').split(',') : G.iconNames;
+if (q.get('n')) names = names.slice(+q.get('from') || 0, (+q.get('from') || 0) + +q.get('n'));
+if (q.get('bg')) document.body.style.background = '#' + q.get('bg');
+list.style.setProperty('--cell', sizes.reduce((a, b) => a + b + 5, 0) + 'px');
+for (const name of names) {
+  const cell = document.createElement('div'), row = document.createElement('div');
+  cell.className = 'c'; row.className = 'r';
+  for (const s of sizes) { row.insertAdjacentHTML('beforeend', G.icon(name, q.get('c') ? '#' + q.get('c') : undefined)); row.lastChild.style.width = row.lastChild.style.height = s + 'px'; }
+  cell.append(row, name); list.append(cell);
+}
+const big = G.iconNames.map(n => [n, G.icon(n).length]).sort((a, b) => b[1] - a[1]);
+document.title = `彩繪玻璃圖示總覽（${G.iconNames.length}）`;
+console.log(`共 ${G.iconNames.length} 個圖示；最大 ${big.slice(0, 5).map(b => b.join(' ')).join('、')}；平均 ${Math.round(big.reduce((a, b) => a + b[1], 0) / big.length)} 字元`);
+</script>
+</body>
+</html>

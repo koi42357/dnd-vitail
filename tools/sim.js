@@ -1,0 +1,39 @@
+/* 平衡模擬工具（開發用，不會被遊戲載入） */
+(function (G) {
+  const S = window.Sim = {
+    /* 建立指定等級的隊伍：依照遊戲規則隨機升級 */
+    party(cls, lvl, seed, o) { o = o || {}; const rng = new G.RNG(seed + ':p'); const run = G.newRun({ party: cls, seed: String(seed) }); while (run.lvl < lvl) { G.Run.gainXp(run, G.xpNeed(run.lvl) - run.xp); while (run.pending.length) S.pend(run, rng); } run.floor = o.floor || (lvl <= 6 ? 1 : lvl <= 12 ? 2 : 3); const nd = o.dice == null ? Math.floor(lvl / 2.4) : o.dice; for (let i = 0; i < nd; i++) G.Run.addDie(run, G.Run.pickDie(run, rng)); for (const h of run.party) h.hp = G.heroMaxHp(run, h); return run; },
+    pend(run, rng) { const p = run.pending.shift(); if (p === 'sub') { const L = G.Run.subCards(run); if (L.length) { G.Run.applyCard(run, rng.pick(L)); return; } } const L = G.Run.rewardCards(run, rng); if (L.length) G.Run.applyCard(run, S.pick(run, L, rng)); },
+    pick(run, L, rng) { const v = c => (c.t === 'up' ? 3 : c.t === 'talent' ? 3 : c.t === 'skill' ? (run.party[c.h].skills.length < 5 ? 3 : 1.6) : 2.2) + rng.next() * 1.5; return L.slice().sort((a, b) => v(b) - v(a))[0]; },
+    fight(run, b, o) { const C = G.Run.startBattle(run, b, { silent: true }); G.Bot.battle(C, o); return C; },
+    trace(cls, gid, lvl, seed) { const run = S.party(cls, lvl, seed); const rng = new G.RNG(seed); const b = G.Run.makeBattle(run, rng, { g: gid && G.get('group', gid) }); run.fights++; const C = new G.Combat(run, b.group, { rng: new G.RNG(seed + 'x'), tier: b.tier, pow: b.pow }).start(); const out = [b.name + ' pow ' + b.pow.toFixed(2)]; let n = 0; const names = u => { const x = C.get(u); return x ? (x.side === 'hero' ? x.name : x.name + x.slot) : u; }; const flush = () => { for (const e of C.take()) { if (e.t === 'round') out.push('— 第 ' + e.n + ' 回合'); else if (e.t === 'dice') out.push('  骰 ' + C.dice.map(d => d.face + (d.stolenBy ? '偷' : '') + Object.keys(d.st).join('')).join(' ') + ' | ' + C.up().map(h => h.name + h.hp + '/' + h.max + ' ' + h.res).join(' ') + ' | ' + C.live().map(f => names(f.uid) + f.hp + '→' + (f.intent ? f.intent.m.name + '(' + C.foeRoll(f) + ')' + f.intent.tg.map(names).join('') : '')).join('；')); else if (e.t === 'act') out.push('  ' + names(e.src) + '【' + e.name + '】' + (e.val || '') + ' → ' + e.tg.map(names).join(',')); else if (e.t === 'foeAct') out.push('  ＊' + names(e.src) + '【' + e.name + '】' + e.roll + ' → ' + e.tg.map(names).join(',')); else if (e.t === 'dmg') out.push('      ' + names(e.tg) + ' -' + e.n + (e.bl ? '(擋' + e.bl + ')' : '') + (e.crit ? ' 重擊' : '') + (e.dot ? ' dot' : '') + ' 剩' + e.hp); else if (e.t === 'heal') out.push('      ' + names(e.tg) + ' +' + e.n); else if (e.t === 'status') out.push('      ' + names(e.tg) + ' ' + G.get('status', e.id).name + e.v); else if (e.t === 'text') out.push('      「' + e.s + '」'); else if (e.t === 'die') out.push('      ☠ ' + names(e.u)); else if (e.t === 'down') out.push('      倒下 ' + names(e.u)); else if (e.t === 'item') out.push('  道具 ' + G.get('item', e.id).name + ' → ' + e.tg.map(names)); else if (e.t === 'end') out.push(e.win ? '勝利' : '失敗'); } }; flush(); while (C.phase !== 'over' && n++ < 30) { G.Bot.turn(C); flush(); } return out.join('\n'); },
+    /* 某隊伍在某等級對上某類編隊的表現 */
+    test(cls, lvl, o) { o = o || {}; const N = o.n || 20; let win = 0, loss = 0, rounds = 0, downs = 0, t0 = performance.now(); const per = {}; for (let i = 0; i < N; i++) { const run = S.party(cls, lvl, (o.seed || 'a') + i, o); const rng = new G.RNG('t' + i + lvl); run.biome = o.biome || rng.pick(run.floor === 1 ? ['crypt', 'fungal'] : run.floor === 2 ? ['foundry', 'frost'] : ['cathedral', 'garden']); run.floorFights = o.k == null ? 3 : o.k; const b = o.boss ? G.Run.makeBattle(run, rng, { boss: o.boss }) : G.Run.makeBattle(run, rng, { elite: o.elite }); const max = G.sum(run.party.map(h => G.heroMaxHp(run, h))); const C = S.fight(run, b, { noise: o.noise }); const hp = G.sum(C.heroes.map(h => h.down ? 0 : h.hp)); if (C.win) win++; loss += (max - hp) / max; rounds += C.round; downs += C.heroes.filter(h => h.down).length; } return { win: win / N, loss: +(loss / N).toFixed(3), rounds: +(rounds / N).toFixed(1), downs: +(downs / N).toFixed(2), ms: Math.round((performance.now() - t0) / N) }; }
+  };
+})(globalThis.G);
+/* 簡化的整趟模擬：每層 5 戰＋1 菁英＋首領，中間穿插營地、寶箱與商店的平均收益 */
+(function (G) {
+  const S = window.Sim, BIO = G.Explore.BIO, BOSS = G.Explore.BOSS;
+  S.relic = (run, rng, o) => { const id = G.Run.pickRelic(run, rng, o); if (!id) return; const d = G.get('relic', id); let hi = 0; if (d.slot === 'hero') { const L = run.party.map((h, i) => ({ h, i })).filter(x => x.h.items.length < 3); if (!L.length) return; const m = d.stats && Object.keys(d.stats)[0]; hi = (L.find(x => m && G.get('class', x.h.cls).main === m) || rng.pick(L)).i; } G.Run.addRelic(run, id, hi); };
+  S.campaign = function (cls, seed, o) {
+    o = o || {}; const run = G.newRun({ party: cls, seed: 'c' + seed, asc: o.asc || 0, meta: o.meta }), rng = new G.RNG('cc' + seed), log = []; const tot = () => G.sum(run.party.map(h => h.hp)) / G.sum(run.party.map(h => G.heroMaxHp(run, h)));
+    for (let f = 1; f <= 3; f++) {
+      run.floor = f; run.biome = rng.pick(BIO[f]); run.floorFights = 0; G.Run.light(run, 40); G.Run.fire(run, 'floor'); const seq = ['n', 'n', 'n', 'e', 'n', 'n', 'b'];
+      for (let i = 0; i < seq.length; i++) {
+        const k = seq[i]; const b = G.Run.makeBattle(run, rng, k === 'b' ? { boss: BOSS[run.biome] } : { elite: k === 'e' }); const before = tot(); const C = S.fight(run, b, { noise: o.noise }); const ok = G.Run.endBattle(run, C); log.push({ f, i, k, lvl: run.lvl, before, after: ok ? tot() : 0, r: C.round, down: C.heroes.filter(h => h.down).length, n: b.name, win: ok }); if (!ok) return { win: false, f, i, k, lvl: run.lvl, log, run };
+        const L = G.Run.loot(run, rng, { boss: k === 'b', elite: k === 'e' }); G.Run.gold(run, L.gold); G.Run.gainXp(run, L.xp); for (const x of L.items) G.Run.addItem(run, x); if (L.dice) G.Run.addDie(run, L.dice[0]); if (L.relics && L.relics.length) { if (k === 'b') G.Run.addRelic(run, L.relics[0], 0); else S.relic(run, rng); } while (run.pending.length) S.pend(run, rng);
+        G.Run.light(run, -8); G.Run.insp(run, rng.chance(.4) ? 1 : 0);
+        if (i === 1 || i === 4) S.relic(run, rng); if (i === 2) { if (run.gold > 60) { run.gold -= 60; S.relic(run, rng); } if (run.gold > 26 && G.Run.addItem(run, 'potion')) run.gold -= 26; } if (i === 3 || i === 5) { const e = G.Run.fire(run, 'rest', { v: .35 }); G.Run.healAll(run, e.v); for (const h of run.party) h.scars = Math.max(0, h.scars - 1); }
+        if (rng.chance(.5)) G.Run.healAll(run, .1); else for (const h of run.party) G.Run.hurt(run, h, G.heroMaxHp(run, h) * .06, 'trap');
+        for (let q = 0; q < run.items.length; q++) if (['potion', 'ration', 'herb', 'elixir'].includes(run.items[q])) { const h = run.party.slice().sort((a, b) => a.hp / G.heroMaxHp(run, a) - b.hp / G.heroMaxHp(run, b))[0]; if (h.hp < G.heroMaxHp(run, h) * .4) { G.get('item', run.items[q]).field(run, h); run.items.splice(q--, 1); } }
+      }
+      G.Run.healAll(run, .5);
+    }
+    return { win: true, f: 3, lvl: run.lvl, log, run };
+  };
+  /* 彙整多趟結果 */
+  S.many = function (n, o, W, N) {
+    const cl = G.all('class').map(c => c.id), rows = [], R = new G.RNG('many' + (o.seed || '') + W); for (let i = 0; i < n; i++) { const p = o.party || R.sample(cl, 3); try { rows.push(Object.assign(S.campaign(p, (o.seed || 's') + W + '_' + i, o), { p })); } catch (e) { rows.push({ err: e.stack.split('\n').slice(0, 4).join(' | '), p }); } } return rows;
+  };
+  S.brief = rows => rows.map(r => r.err ? { err: r.err, p: r.p } : { win: r.win, f: r.f, i: r.i, k: r.k, lvl: r.lvl, p: r.p, sub: r.run.party.map(h => h.sub), log: r.log.map(l => [l.f, l.k, l.i, +l.before.toFixed(2), +l.after.toFixed(2), l.r, l.down, l.n]) });
+})(globalThis.G);

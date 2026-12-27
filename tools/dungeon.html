@@ -1,0 +1,10 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{width:100%;height:100%;display:block}</style></head><body><canvas id="c"></canvas>
+<script src="../src/manifest.js"></script>
+<script>
+/* 迷宮場景檢視：?biome=&seed=&light=&at=k 站到第一個 k 類實體前面；window.dg / run 可直接操作 */
+const q=new URLSearchParams(location.search);
+window.ready=new Promise(r=>vitrailLoad(['core','rules','content','art','gfx'],'../',r)).then(()=>{G.gfx.init(c);G.gfx.resize(innerWidth,innerHeight);const party=(q.get('party')||'fighter,wizard,cleric').split(',');const run=window.run=G.newRun({party,seed:q.get('seed')||'demo'});run.floor=(+q.get('floor')||1)-1;const t0=performance.now();G.Dungeon.enterFloor(run,q.get('biome')||'crypt');if(q.has('light'))run.light=+q.get('light');
+const dg=window.dg=new G.Dungeon3D();for(const f of dg.figs(run))G.atlasTex(f,1);const t1=performance.now();dg.load(run);const t2=performance.now();
+window.stand=k=>{const m=run.map,e=typeof k==='string'?m.ents.find(e=>e.k===k):k;if(!e)return null;for(let d=0;d<4;d++){const x=e.x-G.DX[d],y=e.y-G.DY[d];if(G.Dungeon.at(m,x,y)&&G.Dungeon.open(m,x,y,d)&&G.Dungeon.at(m,x,y).r!==0){if(e.k==='trap'){e.seen=1;dg.addEnt(e)}Object.assign(run.pos,{x,y,d});dg.place();return e}}return null};if(q.get('at'))stand(q.get('at'));dg.lampK=run.light/100;
+window.step=(n,dt)=>{for(let i=0;i<n;i++)dg.update(dt||.016);dg.render()};step(40);const t3=performance.now();dg.render();G.gfx.gl.finish();console.log('atlas',Math.round(t1-t0),'load',Math.round(t2-t1),'frame',(performance.now()-t3).toFixed(1),'cells',G.Dungeon.walk(run.map).length,'actors',dg.st.actors.length)});
+</script></body></html>
