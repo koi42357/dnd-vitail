@@ -59,7 +59,7 @@
 - **時間**：`WARP` 可以暫停、單步、走到某個時刻或某個條件成立（`tools/clock.js`）。
 - **跳關**：`T.jump({at:'2-boss'})`（`tools/ui.html`）。會先用規則模擬從第一層真的打到那裡，所以等級、裝備、傷勢都合理。中途全滅就換下一個種子重來。
 - **不畫圖**：`?draw=0` 連貼圖都不做。結果和有畫圖時完全相同，但看不出美術或繪圖的問題，那些要用 `shot` 或實際看畫面。
-- **給專案主人試玩的版本**：`python tools/playtest/make.py` 會做出帶控制面板的單一檔案，放在 `out/playtest/`。只直接傳給專案主人，不要上傳。改了 `T.jump`、`auto.js`、`walk.js` 之後要重做一份，確認面板還能用。
+- **給專案主人試玩的版本**：`python tools/playtest/make.py` 會做出帶控制面板的單一檔案，放在 `out/playtest/`。做好後更新 claude.ai 上的「萬獸聖窗・試玩版」：<https://claude.ai/artifact/2jbsDAGiG7sjhFHNeABEbP>（只有專案主人看得到，沒有雲端存檔，進度和正式版分開），不要放進 repo 或正式網站。改了 `T.jump`、`auto.js`、`walk.js` 之後要重做一份，確認面板還能用。
 - **十種介面版本（等專案主人挑）**：樣式在 `tools/playtest/ui.css`，鏡頭調整與切換在 `tools/playtest/ui.js`，只存在試玩版，遊戲本體還沒改。1 單列、2 手牌、3 圓盤、4 指令窗、5 骰台、6 無框、7 羊皮書、8 大磚、9 尖窗、10 側欄。都共用同一套精簡（同一件事只說一次、拿掉副標籤）。重新排版只做了桌機與平板；手機只換顏色材質，排列要等選定後再做。選定後：把那一版搬進 `css/style.css`、鏡頭搬進 `battle3d.js` 的 `frame`，其餘刪掉，再跑 layout。
 - `tests/run.py sim` 檢查以上的保證。`tools/autoplay.py` 用真實秒數截止，也不固定亂數，適合隨機找問題；找到後要重現就用 `play.py`。
 - 模擬時地圖會和玩家用同一個種子玩到的不同，因為排序法換掉了（見「還沒修的問題」第 1 項）。

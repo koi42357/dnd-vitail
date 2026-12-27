@@ -2,7 +2,8 @@
 window.errs = []; addEventListener('error', e => errs.push(e.message)); addEventListener('unhandledrejection', e => errs.push(String(e.reason && e.reason.stack || e.reason)));
 (() => {
   /* 存檔和正式版分開 */
-  const L = window.localStorage, P = 'playtest:', S = { getItem: k => L.getItem(P + k), setItem: (k, v) => L.setItem(P + k, v), removeItem: k => L.removeItem(P + k), clear() {} }; try { Object.defineProperty(window, 'localStorage', { configurable: true, value: S }); } catch (e) { /* 換不掉就算了 */ }
+  let L; try { L = window.localStorage; L.getItem('x'); } catch (e) { const m = new Map(); L = { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => { m.set(k, String(v)); }, removeItem: k => { m.delete(k); } }; } /* 檢視器擋掉儲存時先記在記憶體 */
+  const P = 'playtest:', S = { getItem: k => L.getItem(P + k), setItem: (k, v) => L.setItem(P + k, v), removeItem: k => L.removeItem(P + k), clear() {} }; try { Object.defineProperty(window, 'localStorage', { configurable: true, value: S }); } catch (e) { /* 換不掉就算了 */ }
   const real = performance.now.bind(performance), raf = requestAnimationFrame.bind(window), tm = new Map(), rf = new Map(), ch = new MessageChannel(); let t = real(), id = 1, last = real(), rate = 1, owe = 0, q = [];
   const W = window.WARP = { real, on: true, fixed: false, live: true, draw: true, play() {}, pause() {}, get rate() { return rate; }, set(r) { rate = r; pace(); }, step() { owe++; }, sleep: ms => new Promise(r => wait0(r, ms)) }; const wait0 = setTimeout.bind(window);
   performance.now = () => t;

@@ -25,6 +25,6 @@
 - 只改介面或演出時，`python tests/compare.py` 的「不同」必須是 0。改版面後跑 `python tests/run.py layout pick ending`。
 - 修好一個地方後，檢查問題有沒有被移到旁邊。例如把標籤往上推，就壓到了上面那一列。
 - 要重現問題、跳到某一層、快轉或大量試玩，用 `tools/play.py`（說明在 `HANDOFF.md` 的「模擬遊戲的工具」）。這些是開發用的，不要放進遊戲給玩家。
-- 專案主人說要試玩時，執行 `python tools/playtest/make.py`，把 `out/playtest/` 裡的單一檔案直接傳給他們。這個版本有控制面板（種子、時間、跳關、自動玩、模擬），**做好的檔案不要上傳**到網站、repo 或任何地方。
+- 試玩版與原型都放到專案主人自己的 claude.ai artifact，方便他們查看和留言。試玩版：執行 `python tools/playtest/make.py`，再用 `out/playtest/` 的檔案更新 `HANDOFF.md` 記的那一個 artifact（同一個連結，不要另開），做好就可以更新，不用再問。它只給專案主人看：不要分享出去，不要放進 repo 或正式網站，也不要蓋到標題是「萬獸聖窗」的正式版 artifact。
 - 沒有親自測過的，照實說沒測過。真手機和音效只能請專案主人試。
 - 做完後更新 `HANDOFF.md` 的測試進度與下一步。
