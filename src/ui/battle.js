@@ -223,6 +223,6 @@
     leave() { this.dead = 1; G.say.clear(); for (const f of this.offs) f(); clearTimeout(this.tt); clearTimeout(this.liveH); G.Dice.clear(); this.b3.on = () => { }; }
   }
   const C0 = S => S.b.name ? [(S.b.elite ? '菁英・' : '') + S.b.name, S.b.elite ? S.b.text : ''] : null;
-  A.scr.battle = async function (o) { const S = A.bt = new BattleUI(o.run, o.b); return { el: S.el, scene: S.b3, resize: () => { S.b3.layout(true); S.b3.frame(true); S.place(true); S.slots(); S.ctl(); }, leave: () => S.leave(), enter: () => S.begin() }; };
+  A.scr.battle = async function (o) { const S = A.bt = new BattleUI(o.run, o.b); return { el: S.el, scene: S.b3, resize: () => { S.el.classList.add('rsz'); /* 按鈕還在變形時量到的位置是錯的，先停掉過場再算 */ S.b3.layout(true); S.b3.frame(true); S.place(true); S.slots(); S.ctl(); S.dicePos(true); S.el.classList.remove('rsz'); }, leave: () => S.leave(), enter: () => S.begin() }; };
   G.BattleUI = BattleUI;
 })(globalThis.G);
