@@ -208,7 +208,7 @@
       this.secs = this.form.map(k => { const b = d.sec[k.replace(/\*/g, '')]; if (!b) throw new Error('沒有段落 ' + k); n[k] = (n[k] || 0) + 1; return Object.assign({ name: k, n: 8, occ: n[k] - 1 }, b, { sel: null }); });
       if (this.secI >= this.secs.length) this.secI = 0;
     }
-    emit(e) { if (e.d <= 0 || e.v <= 0) return; e.p0 = this.def.parts[e.p]; e.i = e.i || e.p0.i; if (e.p0.oct) e.m += 12 * e.p0.oct; this.q.push(e); this.dirty = true; if (this.rig.bank) this.rig.bank.want(e.i, e.m); if (this.log) this.log.push(e); }
+    emit(e) { if (e.d <= 0 || e.v <= 0) return; e.p0 = this.def.parts[e.p]; e.i = e.i || e.p0.i; if (!M.rec && G.audioSamples && G.audioSamples[e.i]) e.i = G.audioSamples[e.i].alt; /* 混音台還不會播錄音（沒把 M.rec 設成 true）時，直接用替身的合成音 */ if (e.p0.oct) e.m += 12 * e.p0.oct; this.q.push(e); this.dirty = true; if (this.rig.bank) this.rig.bank.want(e.i, e.m); if (this.log) this.log.push(e); }
     /* 往前作曲到至少 n 小節 */
     compose(n) {
       for (let k = 0; k < n && !this.fin; k++) {
