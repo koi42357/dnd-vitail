@@ -5,7 +5,8 @@
 ## 先看這裡
 
 - 專案主人 2026-12-29 決定**全部放在這一個 repo**，網站也是：`gh-pages` 分支就是網站的檔案，已經是 1.1.0。舊網站 `koi42357.github.io/vitrail/` 已經打不開（404），`koi42357/vitrail` 也看不到了，不要再用。
-- 新網址是 <https://koi42357.github.io/dnd-vitail/>，**還沒打開**：這個 repo 是私人的，免費帳號只有公開的 repo 能開網站。要專案主人自己在 GitHub 上設定，步驟在「正式網站」。1.1.0 上線已經同意，不用再問。
+- 新網址是 <https://koi42357.github.io/dnd-vitail/>，專案主人 2026-12-29 **已經打開**，任何人都能玩，線上是 1.1.0。之後每次更新網站都要先問。
+- **這個 repo 現在是公開的**：推上來的程式、文件、commit 訊息，不管在哪個分支，任何人都看得到。不要寫進個人資料或金鑰。
 - **1.1.0 已經合併進 `main`**，claude.ai 上標題是「萬獸聖窗」的正式版也是 1.1.0。根目錄的 `index.html` 就是打包好的 1.1.0，版本號在 `src/core/ns.js`。
 - 對外說的是「測試版」：標題和聖堂都寫著「暫不提供登入　存檔可能會重置」。要真的重置存檔，還是先問過專案主人。
 - 1.1.0 有兩部分：五項改善與手機版面修正，加上新介面「彩窗」。
@@ -29,7 +30,7 @@
 
 ### 手機版面與特殊設定的修正
 
-前三項的初版來自 `claude/mobile-layout-fixes` 分支（雲端工作階段做的，已經合併進 `main`，不要再接著它做），合併時重新量過再補強；後面幾項是合併後查出來的。標 ★ 的在正式站 v1.0.1 也有。
+前三項的初版來自 `claude/mobile-layout-fixes` 分支（雲端工作階段做的，已經合併進 `main`，不要再接著它做），合併時重新量過再補強；後面幾項是合併後查出來的。標 ★ 的在 v1.0.1 也有。
 
 | 問題 | 做法 |
 |---|---|
@@ -114,6 +115,7 @@
 | `tests/run.py` 全部項目 | 1,593 項全過 |
 | `tests/compare.py` 新舊規則比對 | 48 趟、666 場戰鬥、129,160 個事件，不同 0 |
 | `tests/flow.py --url index.html` 用打包檔從頭玩 | 1366×768、390×844、844×390 與字型網站沒有回應，62 項全過 |
+| `tests/flow.py --url https://koi42357.github.io/dnd-vitail/` 在正式網站從頭玩 | 三種尺寸與字型網站沒有回應，62 項全過；網站上的每個檔案都和 `gh-pages` 分支（`b0aced3`）完全相同 |
 | `tests/lost.py --url index.html` 繪圖資源遺失 | 10 種情境、43 項全過 |
 | `tools/play.py auto` 自動試玩 | 定案版 1366×768、390×844、844×390、768×1024 共 6 趟（1 趟通關），問題 0；前一輪另外跑過觸控的 360×640、667×375 |
 | 玩到一半的 1.0.1 存檔換成 1.1.0 | 真的用網站上的 1.0.1 玩進迷宮再換檔，4 趟都接得回去（3 趟在迷宮、1 趟在戰鬥開頭），位置、金幣、道具、生命、碎片、設定都相同 |
@@ -160,7 +162,6 @@ sudo apt-get install -y fonts-noto-cjk
 - 沒有顯示卡時會改用處理器畫圖，**慢很多**。先跑不用畫圖的 `compare.py`、`balance.py`、`run.py content`；需要畫面的加上 `--jobs 1`，並放寬等待：`run.py --timeout 400`、`lost.py --slow 4 --jobs 1`、`flow.py --slow 5 --jobs 1`（分別約 5 分鐘與 15 分鐘；同時開好幾個畫面會慢到逾時）。逾時不一定是遊戲壞掉，先放寬再判斷。上面那台電腦改用處理器畫圖時的參考時間：`layout` 一項約 30 秒、`calm` 與 `ending` 一項約 1 分鐘、`pick` 約 2 分鐘，都通過。
 - 沒有接滑鼠的機器（例如雲端容器），瀏覽器會回報自己是觸控裝置，快捷鍵就不會顯示。`tools/cdp.py` 已經固定當成有滑鼠的電腦，步驟裡寫 `touch` 的才是手機。
 - 連不到外網時，`flow.py` 的「字型載入」和「晚到的字型會補上」會失敗，這是正常的。遊戲本身最多等字型 2.6 秒。
-- 正式站還是 v1.0.1 的時候，用 `flow.py --url` 去測它，「字型網站沒有回應」會不過；更新到 1.1.0 之後就會過。
 - 測試跑完或被中止時，背景的瀏覽器都會自動關掉；被中止時留下的暫存檔，下次執行會自動清掉。同時跑好幾支時，每支要用不同的 `CDP_PORT`（例如 9341、9342）。
 
 ## 測試指令
@@ -216,8 +217,7 @@ sudo apt-get install -y fonts-noto-cjk
 
 ## 接下來的順序
 
-1. 專案主人打開網站之後（「正式網站」那一節），用 `python tests/flow.py --url https://koi42357.github.io/dnd-vitail/ --slow 6 --jobs 1` 對著真的網站走一遍，再改掉這份文件開頭寫的「還沒打開」。
-2. 請專案主人用自己的手機玩一輪、聽聽看音效，有問題就修。
+1. 請專案主人用自己的手機玩一輪、聽聽看音效，有問題就修。
 
 ## 同時開好幾個對話
 
@@ -240,10 +240,7 @@ sudo apt-get install -y fonts-noto-cjk
 
 網站的檔案在這個 repo 的 `gh-pages` 分支。推上去就等於公開更新，**每次都要先得到專案主人同意**；合併進 `main` 不會動到網站。
 
-第一次打開（只有專案主人能做）：
-
-1. repo 的 Settings → General 最下面的 Danger Zone → Change visibility，改成公開。公開後程式碼、這份文件和所有紀錄大家都看得到。
-2. Settings → Pages → Source 選 Deploy from a branch，Branch 選 `gh-pages`、`/ (root)`，按 Save。大約一分鐘後 <https://koi42357.github.io/dnd-vitail/> 就會打開。
+現在的設定（只有專案主人能改）：repo 是公開的，Settings → Pages 的 Source 是 Deploy from a branch，Branch 是 `gh-pages`、`/ (root)`。免費帳號的 repo 一改回私人，網站就會跟著關掉。
 
 更新網站：
 
@@ -252,6 +249,8 @@ git fetch origin gh-pages && git worktree add site gh-pages       # 第一次才
 python tools/site.py https://koi42357.github.io/dnd-vitail/ --art     # 標題畫面沒改過就不用加 --art
 git -C site add -A && git -C site commit -m "這次改了什麼" && git -C site push origin gh-pages
 ```
+
+推上去約半分鐘後會換成新版。換好之後對著真的網站走一遍：`python tests/flow.py --url https://koi42357.github.io/dnd-vitail/ --slow 6 --jobs 1`。
 
 先改版本號、寫更新日誌，順序見 `docs/MODDING.md` 的「放上網站」。玩家的進度跟著 `koi42357.github.io` 走，從舊網址換到新網址還在。
 
