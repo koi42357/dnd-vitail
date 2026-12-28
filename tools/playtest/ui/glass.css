@@ -35,11 +35,12 @@ html[data-ui="glass"]{--pb:var(--noise),linear-gradient(#1a1328f5,#0b0814fa);--b
 /* 事件：窗排在右邊，左邊整片留給場景。角色窗的亮暗交界是柔的，亮到哪裡就有幾成把握 */
 @property --lv{syntax:'<number>';inherits:true;initial-value:0}
 html[data-ui="glass"]{
-  & .evp:not(.shop){inset:2.4u 2.6u 1.6u auto;width:max-content;max-width:min(54vw,47u);max-height:none;transform:none;justify-content:center;gap:0;&::before{content:'';position:absolute;inset:-20vh -5vw -20vh -9vw;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#0000,#05030a99 30%,#05030ad0)}}
+  & .evp:not(.shop){inset:2.4u var(--pr,3vw) 1.6u var(--pl,auto);width:max-content;max-width:min(62vw,47u);max-height:none;transform:none;justify-content:center;gap:0;&::before{content:'';position:absolute;inset:-20vh -100vw -20vh -8vw;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#0000,#05030a99 14vw,#05030ac4 30vw);transition:opacity .4s}}
+  & .evp.glide{transition:left .5s cubic-bezier(.3,0,.2,1),opacity .3s;& .wn{transition:opacity .3s,translate .5s cubic-bezier(.3,0,.2,1)}}
   & .evp header h2{font-size:2.2u;line-height:1.25;text-shadow:var(--ol)}& .evp header,& .evp .etx,& .wn,& .fot{transition:opacity .3s}
-  & .etx{font-size:1.16t;line-height:1.6;flex:none;max-height:9.4u;width:0;min-width:100%;&:has(.talk){max-height:17u}}
+  & .etx{font-size:1.16t;line-height:1.6;flex:none;max-height:var(--eh,none);width:0;min-width:100%}
   & .solo{align-items:center;& .etx{width:23u;max-width:92vw;min-width:0;max-height:none;text-align:center;text-wrap:balance}& .fot{justify-content:center}}
-  & .wins{display:flex;gap:.9u;padding-top:1.2u;--n:3;--w:min(10.6u,calc(46vw/var(--n) - .9u),calc(38vh/1.5667))}& .n1{--n:1}& .n2{--n:2}& .n4{--n:4}& .n5{--n:5}& .n6{--n:6}
+  & .wins{display:flex;gap:.9u;padding-top:1.2u;--n:3;--m:13u;--w:calc(min(var(--m),calc(56vw/var(--n) - .9u),calc(46vh/1.5667))*var(--wk,1))}& .n1{--n:1;--m:14.6u}& .n2{--n:2;--m:14.2u}& .n4{--n:4;--m:10.8u}& .n5{--n:5;--m:8.7u}& .n6{--n:6;--m:7.4u}
   & .wn{position:relative;width:var(--w)}& .wn .op{width:100%}
   & .gl{position:relative;display:block;width:var(--w);height:calc(var(--w)*1.5667);transition:translate .3s cubic-bezier(.3,.9,.3,1),filter .3s;& canvas{position:absolute;max-width:none;max-height:none;pointer-events:none}
     & .ga,& .gb{inset:0;width:100%;height:100%}& .gb{-webkit-mask:linear-gradient(0deg,#000 calc(var(--lv)*100% - 3.5%),#0000 calc(var(--lv)*100% + 3.5%));mask:linear-gradient(0deg,#000 calc(var(--lv)*100% - 3.5%),#0000 calc(var(--lv)*100% + 3.5%));transition:--lv .5s cubic-bezier(.3,.9,.3,1)}
@@ -47,7 +48,7 @@ html[data-ui="glass"]{
   & .bnd{position:absolute;left:5%;right:5%;bottom:2%;height:19%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:calc(var(--w)*.02)}
   & .pc{white-space:nowrap;font:900 calc(var(--w)*.255)/1 var(--num)!important;color:#ffd35a!important;text-shadow:var(--ol);& small{display:inline;font:inherit;font-size:.5em;color:inherit;margin-left:.05em}&.hi{color:#8ff5c0!important}&.lo{color:#ff9a88!important}}
   & .bnd>:is(.ok,.no){display:flex;flex-wrap:wrap;gap:calc(var(--w)*.01) calc(var(--w)*.03);justify-content:center;font:900 calc(var(--w)*.09)/1 var(--num)}& .bnd .hn{display:flex;align-items:center;gap:.05u;color:#d8f5c8;text-shadow:var(--ol);& .ic{font-size:calc(var(--w)*.155);filter:drop-shadow(0 0 .1u #000)}& i{font-style:normal}}& .bnd .no .hn{color:#ffb0a0;& .ic{font-size:calc(var(--w)*.135)}}& .bnd :has(.hn+.hn) .hn .ic{font-size:calc(var(--w)*.125)}
-  & .bnd:not(.fre) .hn:has(i){flex-direction:column;gap:0;& i{line-height:.95}}
+  & .bnd:not(.fre) .hn:has(i){flex-direction:column;gap:0;translate:0 -.35em;& i{line-height:.95}}
   & .bnd.fre{display:flex;justify-content:center;gap:calc(var(--w)*.05);&>*{flex:none;flex-wrap:nowrap}& .hn .ic{font-size:calc(var(--w)*.17)!important}}& .bnd.fre:is(:has(.hn+.hn),:has(.csts):has(.ok .hn):has(.no .hn)){left:4%;right:4%;gap:calc(var(--w)*.03);& .hn .ic{font-size:calc(var(--w)*.135)!important}& .csts{font-size:calc(var(--w)*.125);& .ic{font-size:calc(var(--w)*.14)}}&:has(.csts,.no)>:is(.ok,.no){font-size:calc(var(--w)*.08);gap:calc(var(--w)*.02)}&:has(.csts,.no) .hn .ic{font-size:calc(var(--w)*.12)!important}}
   & .bnd .csts{font-size:calc(var(--w)*.15);& .ic{font-size:calc(var(--w)*.17)}}
   & .gl>.stt{position:absolute;left:50%;bottom:27.66%;translate:-50% 50%;z-index:2;display:flex;align-items:center;gap:.15u;padding:.05u .7u .05u .4u;border-radius:2u;background:#0d0a16;box-shadow:0 0 0 .1u #c9a45a,0 .1u .5u #000;font:900 calc(var(--w)*.1)/1.3 var(--serif);color:#f6e6c4;& .ic{font-size:calc(var(--w)*.14)}}
@@ -65,10 +66,10 @@ html[data-ui="glass"]{
   & .wn.foc{z-index:2;& .gl{translate:0 -.35u;filter:drop-shadow(0 0 1u color-mix(in srgb,var(--hc) 45%,#ffcf6a))}& .hro{clip-path:var(--c1)}& .gw .wb{opacity:1;clip-path:circle(75% at 50% 42%)}& .t{color:#fff0c8!important}& .hs{opacity:1;pointer-events:auto}}
   & .wn .off .gl{filter:none;translate:none;& canvas{filter:grayscale(.85) brightness(.45)}& .bnd,& .stt{filter:grayscale(.8) brightness(.6)}}& .wn .off .t{color:#a79c88!important}& .wn .off .gw .wb{opacity:0}
   /* 擲骰：人從窗裡走進場景，只留下光；其他的退到暗處 */
-  & .dim>header,& .dim>.etx{opacity:.25}& .dim .wn:not(.go){opacity:.08}& .dim .leave,& .dim .hs{visibility:hidden}& .go .hro{opacity:0;translate:-26% 0}& .solo .go .hro{opacity:.3;translate:none}
+  & .dim>header,& .dim>.etx{opacity:.25}& .dim .wn:not(.go){opacity:.08}& .glide>header,& .glide>.etx,& .glide .wn:not(.go){opacity:0}& .glide::before{opacity:.45}& .dim .leave,& .dim .hs{visibility:hidden}& .go .hro{opacity:0;translate:-26% 0}& .solo .go .hro{opacity:.3;translate:none}
   & .wn.win .gl{animation:lit2 .9s}& .wn.lose .gl .gb{opacity:0;transition:opacity .25s}& .wn.lose .gl .ga{filter:brightness(.5)}& .wn .again{position:absolute;left:50%;top:100%;translate:-50% 0;width:max-content;z-index:4;animation:up .3s backwards}& .wn:first-child:not(:last-child) .again{left:0;translate:none}& .wn:last-child:not(:first-child) .again{left:auto;right:0;translate:none}
   /* 結果：右邊窄窄一欄 */
-  & .evp.told:not(.shop){width:min(27u,31vw);max-width:none}
+  & .evp.told:not(.shop){width:max-content;min-width:14u;max-width:min(27u,31vw)}
   & .res{display:flex;flex-direction:column;gap:.9u;& h2{font-size:3.7u;line-height:1.15;letter-spacing:.06em;color:#ffe08a;text-shadow:var(--ol),0 0 1.4u #ffb03a88;animation:up .4s backwards}&.no h2{color:#ff9a88;text-shadow:var(--ol),0 0 1.4u #c0203088}& .etx{font-size:1.24t;max-height:36vh;width:auto}& .lgs{flex-direction:column;align-items:flex-start;gap:.35u}}
   & .lut{position:absolute;left:0;top:0;z-index:14;pointer-events:none;font-size:3.6u;line-height:1;filter:drop-shadow(0 0 .15u #000) drop-shadow(0 0 .9u #ffc040);&.bad{filter:drop-shadow(0 0 .15u #000) drop-shadow(0 0 .9u #ff4030)}& .ic{display:block}}
 }
@@ -133,7 +134,7 @@ html[data-ui="glass"]{
   & .prow{gap:1.4u;padding:1.2u 1.2u}& .pcard,& .four .pcard{flex:none;width:min(94vw,27u);gap:1.1u;align-items:center}& .pi{width:7.2u;height:9u}& .four .pi{width:5.8u;height:7.25u}
   & .menu{inset:auto 1u 1.2u 1u;gap:.5u}& .hm{flex:1 1 0;width:auto;height:auto;aspect-ratio:3/5;padding:0 .3u;&.pri{flex:1.28 1 0;width:auto;height:auto}&>div,&.pri>div{height:22%;margin-bottom:3%}& b{font-size:1t}&.pri b{font-size:1.24t}& em{top:18%}}
   & .bubble{left:1u;right:1u;width:auto;top:4.6u;bottom:auto}
-  & .evp:not(.shop){inset:auto 0 0;width:auto;max-width:none;max-height:84vh;padding:3.6u max(.9u,calc(50vw - 17u)) .9u;justify-content:flex-start;overflow:hidden auto;background:none;&::before{inset:0;background:linear-gradient(#0000,#07050fcc 3.6u,#07050ff2)}}& .evp.told:not(.shop){width:auto}
+  & .evp:not(.shop){inset:auto 0 0;width:auto;max-width:none;max-height:84vh;padding:3.6u max(.9u,calc(50vw - 17u)) .9u;justify-content:flex-start;overflow:hidden auto;background:none;&::before{inset:0;background:linear-gradient(#0000,#07050fcc 3.6u,#07050ff2)}}& .evp.told:not(.shop){width:auto;min-width:0;max-width:none}
   & .wins{justify-content:center;gap:.6u;--w:min(8.6u,calc((100vw - 1.8u - .6u*(var(--n) - 1))/var(--n)))}& .n4{--w:min(7.4u,calc((100vw - 1.8u - 1.8u)/4))}& .n5,& .n6{flex-wrap:wrap;--w:min(6.4u,calc((100vw - 3u)/3))}
   & .wn .t{font-size:1.06t!important}& .wn:first-child:not(:last-child) .hs{left:0;translate:none}& .wn:last-child:not(:first-child) .hs{left:auto;right:0;translate:none}& .hfc{width:3u;height:3u}& .fot{margin-top:4.4u}
   & .res{gap:.6u;& h2{font-size:2.7u}& .etx{font-size:1.14t;max-height:9u}& .lgs{flex-direction:row}}
