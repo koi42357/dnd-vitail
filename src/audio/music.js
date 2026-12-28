@@ -176,7 +176,7 @@
     /* 鐘聲：敲目前和弦的低音 */
     toll(p, lo, b = 0, v = 1, d = 4) { const c = this.chAt(b); this.note(p, b, lo + ((c.b - lo) % 12 + 12) % 12, d, v); return this; }
     /* 換段落前的玻璃倒帶微光：結尾剛好落在小節線 */
-    rise(p, v = 1, o = {}) { const d = (o.d || 2.2), e = this.T + this.m * this.spb; this.P.emit({ t: e - d, p, m: 0, d, v: v * this.dyn, i: 'rise', opt: 1 }); return this; }
+    rise(p, v = 1, o = {}) { const d = (o.d || 2.2), e = this.T + this.m * this.spb; this.P.emit({ t: e - d, p, m: 0, d, v: v * this.dyn, i: this.P.def.parts[p].i, opt: 1 }); return this; }
     /* 回聲：把上一句旋律延遲 b 拍後在另一個聲部重說 */
     echo(p, s, b, o = {}) { const L = line(s), ns = L[(this.i + (o.off || 0)) % L.length]; for (const n of ns) this.note(p, n.b + b, pitch(n, this.key, this.sc) + (o.o || 0) * 12, n.d, (o.v || .5), o.i ? { i: o.i } : null); return this; }
   }
