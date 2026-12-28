@@ -3,7 +3,7 @@
   'use strict';
   const F = root.VITRAIL_FILES = {
     core: ['core/ns'],
-    rules: ['rules/combat', 'rules/run', 'rules/dungeon', 'rules/events', 'rules/explore', 'rules/meta', 'rules/bot'],
+    rules: ['rules/combat', 'rules/run', 'rules/dungeon', 'rules/events', 'rules/explore', 'rules/meta', 'rules/bot', 'rules/advice'],
     art: ['art/glass', 'art/windows',
       'art/heroes/tiger', 'art/heroes/fox', 'art/heroes/bear', 'art/heroes/wolf', 'art/heroes/stag', 'art/heroes/lion', 'art/heroes/goat', 'art/heroes/dragon', 'art/heroes/hare',
       'art/monsters/skeleton', 'art/monsters/ghoul', 'art/monsters/cube', 'art/monsters/wraith', 'art/monsters/goblin', 'art/monsters/myconid', 'art/monsters/moth', 'art/monsters/spider', 'art/monsters/mimic',

@@ -6,7 +6,7 @@ let sd = 1; Math.random = () => { sd = (sd * 16807) % 2147483647; return sd / 21
 document.write('<script src="' + root + 'src/manifest.js"><\/script>');
 </script>
 <script>
-window.ready = new Promise(r => vitrailLoad(['core', 'rules', 'content'], root, () => { const s = document.createElement('script'); s.src = '../tools/sim.js'; s.onload = r; document.head.appendChild(s); }));
+window.ready = new Promise(r => vitrailLoad(['core', 'rules', 'content'], root, () => { const add = L => { if (!L.length) return r(); const s = document.createElement('script'); s.src = L[0]; s.onload = () => add(L.slice(1)); document.head.appendChild(s); }; add(['../src/rules/bot.js', '../tools/sim.js']); }));   // 兩版都用現在的機器人來玩，機器人改聰明時不算規則不同
 /* 只影響說明與演出的欄位，不列入比對：K 傷害帳本、paid／acts 花費與剩餘行動點、fx／anim／c 特效動作顏色 */
 const DROP = new Set(['K', 'paid', 'acts', 'fx', 'anim', 'c', 'name']);   /* 只給畫面用的欄位；改名字不算規則不同，招式與怪物仍用編號比對 */
 const clean = e => JSON.stringify(e, (k, v) => DROP.has(k) ? undefined : v && typeof v === 'object' && v.uid && k ? v.uid : v);
