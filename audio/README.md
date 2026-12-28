@@ -26,11 +26,21 @@
 | `xTai` | 大鼓 | VCSL：Bass Drum 1、Tom 1 |
 | `xShk` | 沙鈴 | VCSL：Shaker, Small |
 | `xRise` | 吊鈸漸強 | VCSL：Suspended Cymbal 1 |
+| `xLow` | 低音弦樂長音 | VSCO：ContrabassSusVB、CelloEnsSusVib |
+| `xTrem` | 弦樂顫弓 | VSCO：CelloEnsTrem、ViolaEnsTrem、ViolinEnsTrem |
+| `xPiz` | 弦樂撥奏 | VSCO：ContrabassPizz、CelloEnsPizz、ViolaEnsPizz、ViolinEnsPizz |
+| `xBra` | 長音銅管 | VSCO：TubaSus、TromboneSus、TrumpetSus |
 | `xTimp` | 定音鼓 | VSCO：Timpani |
 | `xHps` | 大鍵琴 | VCSL：Harpsichord, French |
 | `xOrgS`、`xOrgF` | 管風琴（輕、響） | VCSL：Pipe Organ Quiet、Loud |
+| `xLut` | 撥弦琴（史特拉姆琴，替代魯特琴） | VCSL：Strumstick |
+| `xMar` | 馬林巴木琴 | VCSL：Marimba |
+| `xKal` | 拇指琴 | VCSL：Kalimba, Tanzania |
 | `xAnv` | 鐵砧 | VCSL：Anvil |
+| `xWood`、`xStk` | 木魚、響棒 | VCSL：Woodblock、Claves |
+| `xTam` | 鈴鼓 | VCSL：Tambourine 1 |
+| `xCym` | 鈸 | VCSL：Clash Cymbals 1 |
 
-合唱沒有找到授權清楚的錄音，戰鬥曲改用法國號與長號。
+合唱（`choirA`、`choirO`）沒有找到授權清楚的錄音，仍是 `src/audio/dsp.js` 合成的；碎玻璃（`crash`）也是。
 
 每一段用了哪個原始檔，寫在 `tools/samples/make.py` 的 `battle1()` 和 `others()`。
