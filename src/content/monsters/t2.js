@@ -42,7 +42,7 @@
   monster('frostspirit', {
     name: '霜靈', tier: 2, cr: 1.1, hp: 35, ac: 14, fort: 11, ref: 16, will: 14, atk: 7, row: 1, weak: ['fire'], resist: ['cold', 'pierce'], immune: ['chill', 'poison', 'bleed'], tags: ['spirit'], voice: ['foe_shriek', 1.15],
     desc: '修道院最後一個冬天，學會了走路。', trait: ['凍結命運', '凍住你下回合的骰子：點數無法改變，使用時會受寒冰傷害。'], tip: '照原點數用掉就好。',
-    moves: { spike: { name: '冰錐', w: 3, d: [2, 5, 1], type: 'cold', vs: 'ref', ranged: 1, anim: 'cast', fx: 'frost', on: (C, f, h) => C.stack(h, 'chill', 2), text: '附加冰寒' }, freeze: { name: '凍結命運', w: 2, cd: 2, tg: 'all', kind: 'curse', anim: 'cast', fx: 'frost', use(C, f) { f.mem.fr = 3; }, text: '下回合凍結 3 顆骰子' }, nova: { name: '霜爆', w: 1.6, cd: 3, tg: 'all', d: [1, 6, 1], vs: 'fort', half: 1, type: 'cold', anim: 'cast', fx: 'nova', on: (C, f, h) => C.stack(h, 'chill', 1), text: '附加冰寒' } },
+    moves: { spike: { name: '冰錐', w: 3, d: [2, 5, 1], type: 'cold', vs: 'ref', ranged: 1, anim: 'cast', fx: 'frost', on: (C, f, h) => C.stack(h, 'chill', 2), text: '附加冰寒' }, freeze: { name: '凍結命運', w: 2, cd: 2, tg: 'all', kind: 'curse', anim: 'cast', fx: 'frost', show: { fx: 'freeze' }, use(C, f) { f.mem.fr = 3; }, text: '下回合凍結 3 顆骰子' }, nova: { name: '霜爆', w: 1.6, cd: 3, tg: 'all', d: [1, 6, 1], vs: 'fort', half: 1, type: 'cold', anim: 'cast', fx: 'nova', on: (C, f, h) => C.stack(h, 'chill', 1), text: '附加冰寒' } },
     hooks: { roundStart(C, e, o) { if (o.mem.fr) { C.hexDice(o.mem.fr, 'frozen'); o.mem.fr = 0; } } }
   });
   monster('mirror', {
