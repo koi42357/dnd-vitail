@@ -131,7 +131,7 @@
     prop: { sx: .5, k: 1.14 },
     /* ---------- 事件 ---------- */
     ask(k) {
-      make(); UI.keyHello(); const q = k.exit; if (q) q.append(h('kbd.kbd', 'Esc')); const wins = h('div.wins.n' + k.M.length, k.M.map(m => wall(k, m))); U.put(U.clear(k.p), [h('header', h('h2', k.sc.name)), k.story, wins, k.foot = h('div.fot', k.ds = h('div.dsc'), q)]); if (k.o.solo) return; K = k; k.m = null; fit(k); const s = set(); if (s) s.a ? home(s, 'ask') : shot(s.dg, .4, 'ask');
+      make(); UI.keyGlass(); const q = k.exit; if (q) q.append(h('kbd.kbd', 'Esc')); const wins = h('div.wins.n' + k.M.length, k.M.map(m => wall(k, m))); U.put(U.clear(k.p), [h('header', h('h2', k.sc.name)), k.story, wins, k.foot = h('div.fot', k.ds = h('div.dsc'), q)]); if (k.o.solo) return; K = k; k.m = null; fit(k); const s = set(); if (s) s.a ? home(s, 'ask') : shot(s.dg, .4, 'ask');
     },
     focus(k, m) { for (const x of k.M) x.box.classList.toggle('foc', x === m); U.put(U.clear(k.ds), m.d ? h('span', { html: U.rich(m.d) }) : null); }, hero(k, m) { paint(m); }, nudge(k, m) { U.shake(m.hr); },
     /* 骰子從窗頂沉下去，碰得到光就成功；同時窗裡的人已經走進場景動手 */
@@ -194,9 +194,9 @@
 
 
     /* ---------- 戰鬥 ---------- */
-    cam: [-.09, 1.07], top: bt => U.narrow() ? bt.hudY : Math.min(bt.eTray.getBoundingClientRect().top, innerHeight - 14.4 * UI.rem()),
+    top: bt => U.narrow() ? bt.hudY : Math.min(bt.eTray.getBoundingClientRect().top, innerHeight - 14.4 * UI.rem()),
     dom(bt) {
-      make(); UI.keyHello(); const out = [], C = bt.C, tray = bt.eTray.closest('.tray'), rt = bt.bEnd.parentNode;
+      make(); UI.keyGlass(); const out = [], C = bt.C, tray = bt.eTray.closest('.tray'), rt = bt.bEnd.parentNode;
       for (const hr of C.heroes) { const t = bt['tab_' + hr.uid], v = t.vx = { f: h('div.bst', U.fig(hr.cls, 900)), a: h('div.hal'), q: h('div.oap'), n: h('div.onm') }; for (const [k, x] of Object.entries(head(hr.cls))) t.style.setProperty(k, x); t.append(v.f, v.a, v.q, v.n); out.push(...Object.values(v)); }
       /* 道具攤在骰子左邊，重擲和建議在右邊 */
       bt.eIt = h('div.its'); bt.itSig = ''; const tl = h('div.tls', bt.bRe, bt.bHint); tray.prepend(bt.eIt); tray.append(tl); const deco = (b, k, o) => { const w = pair(UI.roundel(k, o)), e = h('div.rdw', ...w); b.classList.add('gw'); b.prepend(e); return e; }, x = [deco(bt.bRe, 'tool:re', { icon: 'refresh', c: '#8a6a1c' }), deco(bt.bHint, 'tool:hint', { icon: 'feather', c: '#2a5a9a' })], e = pair(UI.lancet('end', Object.assign({ icon: 'moon', c: '#2c3a7a' }, SW))); bt.bEnd.classList.add('gw'); bt.bEnd.prepend(...e);

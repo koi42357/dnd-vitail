@@ -1,89 +1,24 @@
-/* 快捷鍵的四種寫法：都不擋圖示，也不用圓圈。用 html[data-key] 切換；觸控裝置沒有鍵盤，一律不顯示 */
+/* 快捷鍵：鍵是窗的一部分，寫在窗頂的金色拱心石上。拱心石是「拿這個」，箭頭是「往這邊換」。不擋圖示，也不用圓圈；觸控裝置沒有鍵盤，一律不顯示 */
 @media (hover:none){html[data-ui="glass"] .evp .hs>kbd{display:none}}
 @media not all and (hover:none){
-html[data-ui="glass"][data-key]{
-  /* 先去掉鍵帽的底和框，只留下字 */
-  & :where(.bt :is(.skb,.itm,.tb,.btn.end,.tw,.hts),.evp :is(.wn .t,.hs,.fot .leave,.wn .again .btn))>kbd{display:grid;place-items:center;position:absolute;inset:auto;left:50%;translate:-50% 0;min-width:0;width:auto;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font:900 1.1t/1 var(--num);letter-spacing:0;color:var(--kc,#ffd98a);text-shadow:var(--ol);opacity:1;z-index:3;white-space:nowrap;pointer-events:none;transition:opacity .2s,color .2s,filter .2s}
-  & .bt .tw>kbd,& .evp :is(.hs,.fot .leave,.wn .again .btn)>kbd{position:static;translate:none;flex:none}& .evp :is(.fot .leave,.wn .again .btn)>kbd{display:inline-grid;margin-left:.4em}& .evp .hs{align-items:center}
-  & .hts>.kq{left:.35u;bottom:3.4u;translate:none}& .hts>.ke{left:20.4u;bottom:3.4u;translate:none}& .hts>kbd.off{opacity:0}& .tw>kbd{margin:0 .45u}
-  & .evp .dim :is(.t,.hs)>kbd,& .evp.dim :is(.t,.hs)>kbd{opacity:0}
-}
-
-/* 一、拱尖：鍵是窗的一部分，寫在窗頂的金色拱心石上。拱心石是「拿這個」，箭頭是「往這邊換」 */
-html[data-ui="glass"][data-key="tip"]{--kc:#2a1503;
-  & :where(.bt :is(.skb,.itm,.tb,.btn.end,.tw,.hts),.evp :is(.wn .t,.hs,.fot .leave,.wn .again .btn))>kbd{background:var(--kt) center/100% 100% no-repeat;text-shadow:0 .06em 0 #ffeebb99;filter:brightness(.94) saturate(.94)}
+html[data-ui="glass"]{
+  & :where(.bt :is(.skb,.itm,.tb,.btn.end,.tw,.hts),.evp :is(.wn .t,.hs,.fot .leave,.wn .again .btn))>kbd{display:grid;place-items:center;position:absolute;inset:auto;left:50%;translate:-50% 0;min-width:0;width:auto;height:auto;margin:0;padding:0;border:0;border-radius:0;background:var(--kt) center/100% 100% no-repeat;box-shadow:none;font:900 1.1t/1 var(--num);letter-spacing:0;color:#2a1503;text-shadow:0 .06em 0 #ffeebb99;filter:brightness(.94) saturate(.94);opacity:1;z-index:3;white-space:nowrap;pointer-events:none;transition:opacity .2s,color .2s,filter .2s}
   & :is(.skb,.itm,.tb,.btn.end):is(:hover,.on,.glow,.ask)>kbd,& .evp .wn.foc .t>kbd{filter:drop-shadow(0 0 .5u #ffc24a)}
-  & .skb>kbd,& .btn.end>kbd{top:-.4u;width:2.6u;height:2.08u;padding-top:.16u;font-size:1.1t}& .btn.end>kbd{top:-.4u;width:4.1u;height:2u;padding:0;font-size:.94t;background-image:var(--kw)}
+  & .skb>kbd,& .btn.end>kbd{top:-.4u;width:2.6u;height:2.08u;padding-top:.16u;font-size:1.1t}& .btn.end>kbd{width:4.1u;height:2u;padding:0;font-size:.94t;background-image:var(--kw)}
   & .itm>kbd,& .tb>kbd{top:-.98u;width:1.95u;height:1.56u;padding-top:.12u;font-size:.92t}
-  & .tw>kbd,& .hts>kbd,& .evp .hs>kbd{width:1.85u;height:1.7u;font-size:1t;background-image:var(--kr);padding-right:.3u}& .tw>.ka,& .hts>.kq,& .evp .hs>kbd:first-child{background-image:var(--kl);padding:0 0 0 .3u}
-  & .tw>kbd{margin:0 .28u}
-  & .hts>.kq{left:.1u;bottom:3.1u}& .hts>.ke{left:19.75u;bottom:3.1u}
-  & .evp .wn .t>kbd{top:-.3u;width:2.75u;height:2.2u;padding-top:.16u}& .evp .wn.foc .who~.t>kbd{opacity:0}
-  & .evp :is(.fot .leave,.wn .again .btn)>kbd{background-image:var(--kw);width:auto;min-width:2.1u;height:1.5u;padding:0 .7u;font-size:.9t}
-}
-
-/* 二、留白：只有字。有名字的寫在名字旁邊，沒名字的寫在正下方的暗處 */
-html[data-ui="glass"][data-key="ink"]{--kc:#ffc95a;
-  & .skb>kbd{display:none}& .sn b>kbd{display:inline;font:inherit;font-family:var(--num);font-size:1.1em;color:var(--kc);text-shadow:inherit;margin:0 .32em 0 0;padding:0;border:0;background:none;box-shadow:none}& .skb .sn b{font-size:min(1.06t,19cqw)}
-  & .itm>kbd{top:calc(100% + .1u)}
-  & .tb>kbd{top:calc(100% + .42u)}
-  & :is(.tw,.hts)>kbd{font-size:1.45t}
-  & .evp .wn .t>kbd{display:inline;position:static;translate:none;margin-right:.34em;font-size:1.12em}& .evp .hs>kbd{font-size:1.2t}
-}
-
-html[data-ui="glass"]:is([data-key="ink"],[data-key="sill"]){& .bt .tb.gw>span{translate:calc(-50% - .55em) 0}& .tb>kbd{left:calc(50% + 1.25em);translate:-50% -.04em}}
-
-/* 三、窗台：所有的窗站在同一條窗台上，鍵全部刻在窗台，連成一直線 */
-html[data-ui="glass"][data-key="sill"]{--kc:#d9b468;--sh2:0 -.07em 0 #000,0 .05em 0 #ffffff26;
-  & :where(.bt :is(.skb,.itm,.tb,.btn.end,.tw,.hts),.evp :is(.wn .t,.hs,.fot .leave,.wn .again .btn))>kbd{text-shadow:var(--sh2)}
-  & :is(.skb,.itm,.tb,.btn.end):is(:hover,.on,.glow,.ask)>kbd,& .evp .wn.foc .t>kbd{color:#fff2c0;text-shadow:0 0 .5em #ffb43a,0 0 .2em #ffb43a}
-  /* 窗會往上抬，字留在窗台上 */
-  & .evp .wn .t>kbd{display:inline;position:static;translate:none;margin-right:.34em;font-size:1.12em}
-  & .skb>kbd,& .btn.end>kbd{top:calc(100% + .42u)}& .skb.gw:hover>kbd{translate:-50% .3u}& .skb.gw.on>kbd{translate:-50% .5u}& .btn.end>kbd{font:900 1t/1.1 var(--serif)}
-  /* 換人、選骰的兩個鍵刻上方向，和旁邊的道具字母分得開 */
-  & :is(.tw,.hts)>kbd{grid-auto-flow:column;gap:.24em}& :is(.ka,.kq)::before,& :is(.kd,.ke)::after{content:'';width:.44em;height:.66em;background:currentColor;clip-path:polygon(0 50%,100% 0,100% 100%);filter:drop-shadow(0 -.07em 0 #000)}& :is(.kd,.ke)::after{clip-path:polygon(100% 50%,0 0,0 100%)}
-}
-
-/* 四、隨手：平常整個畫面沒有鍵；碰到鍵盤，或滑到那一扇窗，才亮起來 */
-html[data-ui="glass"][data-key="ask"]{--kc:#fff4cf;
-  & :where(.bt :is(.skb,.itm,.tb,.btn.end,.tw,.hts),.evp :is(.wn .t,.hs,.fot .leave,.wn .again .btn))>kbd{font-size:1.5t;opacity:0;scale:.55;text-shadow:var(--ol),0 0 .4em #ffae2e,0 0 .9em #ff9a1e;transition:opacity .22s,scale .32s cubic-bezier(.3,1.7,.5,1)}
-  &.kon :where(.bt :is(.skb,.itm,.tb,.btn.end,.tw,.hts),.evp :is(.wn .t,.hs,.fot .leave,.wn .again .btn))>kbd:not(.off),& :is(.skb,.itm,.tb,.btn.end):hover>kbd,& .evp .wn.foc .t>kbd{opacity:1;scale:1}
-  & .skb>kbd{top:.1u;font-size:1.3t}& .btn.end>kbd{top:-1.35u;font-size:1.15t}& .itm>kbd,& .tb>kbd{top:-1.5u;font-size:1.3t}
-  & .evp .wn .t>kbd{top:1u}& .evp .wn.foc .who~.t>kbd{opacity:0}& .evp :is(.fot .leave,.wn .again .btn,.hs)>kbd{font-size:1.2t}
+  & .bt .tw>kbd,& .hts>kbd,& .evp .hs>kbd{width:1.85u;height:1.7u;font-size:1t;background-image:var(--kr);padding-right:.3u}& .bt .tw>.ka,& .hts>.kq,& .evp .hs>kbd:first-child{background-image:var(--kl);padding:0 0 0 .3u}
+  & .bt .tw>kbd{position:static;translate:none;flex:none;margin:0 .28u}
+  & .hts>.kq{left:.1u;bottom:3.1u;translate:none}& .hts>.ke{left:19.75u;bottom:3.1u;translate:none}& .hts>kbd.off{opacity:0}
+  & .evp .wn .t>kbd{top:-.3u;width:2.75u;height:2.2u;padding-top:.16u}& .evp .wn.foc .who~.t>kbd,& .evp .dim :is(.t,.hs)>kbd,& .evp.dim :is(.t,.hs)>kbd{opacity:0}
+  & .evp .hs{align-items:center}& .evp :is(.hs,.fot .leave,.wn .again .btn)>kbd{position:static;translate:none;flex:none}
+  & .evp :is(.fot .leave,.wn .again .btn)>kbd{display:inline-grid;margin-left:.4em;background-image:var(--kw);width:auto;min-width:2.1u;height:1.5u;padding:0 .7u;font-size:.9t}
 }
 }
-
-/* 橫的畫面 */
-@media (min-width:761px) and (min-aspect-ratio:951/1000),(min-aspect-ratio:1301/1000){@media not all and (hover:none){
-  html[data-ui="glass"][data-key="ink"]{
-    /* 結束回合的名字比較長，窗寬一點，鍵才放得進同一行 */
-    & .rt .btn.end{width:7.7u}& .btn.end>kbd{left:7%;top:auto;bottom:4%;height:18%;translate:none;font:900 .92t/1 var(--serif)}& .btn.end.gw:not(.ask)>span{left:34%;right:4%}& .btn.end.ask>kbd{display:none}
-  }
-  html[data-ui="glass"][data-key="sill"]{
-    /* 下面一條從左到右貼著畫面底；上面一條托著道具、骰子和重擲 */
-    & .bf::after,& .tray::after{content:'';position:absolute;background:var(--ks) 0 0/auto 100%;box-shadow:0 -.1u .7u #000a;pointer-events:none}& .bf::after{inset:auto 0 0;height:1.75u;z-index:1}& .tray::after{left:-.6u;right:0;top:calc(100% + .05u);height:1.55u;z-index:-1;-webkit-mask:linear-gradient(90deg,#0000,#000 2u,#000 calc(100% - 3u),#0000);mask:linear-gradient(90deg,#0000,#000 2u,#000 calc(100% - 3u),#0000)}
-    & .bf{background:linear-gradient(#0000 60%,#07050ff2 88%)}& .sks,& .rt .btn.end{bottom:1.8u;z-index:2}& .ht:not(.on){bottom:1.6u}& .hts>.kq,& .hts>.ke{bottom:.32u;translate:-50% 0}& .hts>.kq{left:3.7u}& .hts>.ke{left:17.9u}
-    & .tray{bottom:12.6u}& .its,& .tls{padding-bottom:.1u}& .its{margin-right:1.1u}& .tls{margin-left:1u}& .hint{bottom:17.2u}
-    & .itm>kbd{top:calc(100% + .56u)}& .itm.gw:hover>kbd{translate:-50% .3u}& .itm.gw.on>kbd{translate:-50% .6u}
-    & .tray .tw>kbd{align-self:flex-end;translate:0 calc(100% + .92u);margin:0 .2u}
-    & .tls .tb.gw>span{top:calc(100% + .52u)}& .tb>kbd{top:calc(100% + .52u)}
-    & .evp .wins{position:relative;&::after{content:'';position:absolute;left:-.8u;right:-.8u;top:calc(1.2u + var(--w)*1.5667);height:1.6u;background:var(--ks) 0 0/auto 100%;box-shadow:0 -.1u .7u #000a;transition:opacity .3s;z-index:-1}}& .evp:is(.dim,.glide) .wins::after{opacity:0}
-    & .evp .wn .t{margin-top:2.1u;&>kbd{display:grid;position:absolute;translate:-50% 0;margin:0;top:calc(var(--w)*1.5667 + .42u);font-size:1.1t}}
-  }
-}}
 /* 矮的視窗：字有最小的大小，玻璃片和窗要跟著放大 */
 @media (max-height:560px) and (min-aspect-ratio:13/10){@media not all and (hover:none){
-  html[data-ui="glass"][data-key="tip"]{& .skb>kbd,& .btn.end>kbd{width:3.4u;height:2.6u;top:-.35u}& .btn.end>kbd{width:5.6u;height:2.7u}& .itm>kbd,& .tb>kbd{width:2.9u;height:2.2u;top:-1.5u}& .tb>kbd{top:-2.85u}& .tw>kbd,& .hts>kbd,& .evp .hs>kbd{width:2.3u;height:2.2u}& .hts>.ke{left:19.4u}& .evp .wn .t>kbd{width:3.6u;height:2.7u;top:-.3u}& .evp :is(.fot .leave,.wn .again .btn)>kbd{height:2u}}
-  html[data-ui="glass"][data-key="ink"]{& .rt .btn.end{width:8.3u}& .btn.end>kbd{left:50%;top:-1.5u;bottom:auto;height:auto;translate:-50% 0}& .btn.end.gw:not(.ask)>span{left:3%;right:3%}& .tb>kbd{top:calc(100% - .5u)}& .itm>kbd{top:calc(100% - .1u)}}
-  html[data-ui="glass"][data-key="sill"]{& .skb{flex:0 1 7.2u}& .rt .btn.end{width:7.2u}& .tray{bottom:13u}& .tls .tb.gw>span,& .tb>kbd{top:calc(100% + .3u)}& .itm>kbd{top:calc(100% + .36u)}& .tray .tw>kbd{translate:0 calc(100% + .7u)}& .btn.end>kbd{top:calc(100% + .12u)}& .skb>kbd{top:calc(100% + .2u)}}
-  html[data-ui="glass"][data-key="ask"]{& .itm>kbd,& .tb>kbd{top:-1.9u}& .btn.end>kbd{top:-1.7u}}
+  html[data-ui="glass"]{& .skb>kbd{width:3.4u;height:2.6u;top:-.35u}& .btn.end>kbd{width:5.6u;height:2.7u;top:-.35u}& .itm>kbd,& .tb>kbd{width:2.9u;height:2.2u;top:-1.5u}& .tb>kbd{top:-2.85u}& .bt .tw>kbd,& .hts>kbd,& .evp .hs>kbd{width:2.3u;height:2.2u}& .hts>.ke{left:19.4u}& .evp .wn .t>kbd{width:3.6u;height:2.7u;top:-.3u}& .evp :is(.fot .leave,.wn .again .btn)>kbd{height:2u}}
 }}
 /* 直的視窗：A、D 放在骰子和重擲、建議之間的空隙 */
 @media (max-width:760px) and (max-aspect-ratio:13/10),(max-aspect-ratio:95/100){@media not all and (hover:none){
-  html[data-ui="glass"][data-key]{& .hts>.kq{left:-.4u;bottom:2.5u}& .hts>.ke{left:14.3u;bottom:2.5u}& .bt .tw>kbd{position:absolute;top:1.35u;margin:0;font-size:1.1t;translate:-50% 0}& .tw>.ka{left:.05u}& .tw>.kd{left:calc(100% - .05u)}}
-  html[data-ui="glass"][data-key="tip"]{& .bt .tw>kbd{top:1.2u;width:1.35u;height:1.4u;padding-right:.2u}& .bt .tw>.ka{padding:0 0 0 .2u}& .hts>.ke{left:13.9u}}
-  html[data-ui="glass"]:is([data-key="ink"],[data-key="sill"],[data-key="ask"]){& .btn.end>kbd{top:calc(100% + .18u);font-size:1t}}
-  html[data-ui="glass"]:is([data-key="ink"],[data-key="sill"]){& .tb>kbd{top:auto;bottom:.02u;left:calc(50% + 1.1em)}& .bt .tb.gw>span{translate:-.55em 0}}
-  html[data-ui="glass"][data-key="sill"]{& .bf{padding-bottom:1.85u;&::after{content:'';position:absolute;inset:auto 0 0;height:1.75u;background:var(--ks) 0 0/auto 100%;box-shadow:0 -.1u .7u #000a;pointer-events:none;z-index:0}}& .sks{z-index:1}& .itm>kbd{top:calc(100% + .1u)}}
-  html[data-ui="glass"][data-key="ask"]{& .itm>kbd{top:calc(100% + .1u)}& .skb>kbd{top:-.2u;font-size:1.2t}}
+  html[data-ui="glass"]{& .hts>.kq{left:-.4u;bottom:2.5u}& .hts>.ke{left:13.9u;bottom:2.5u}& .bt .tw>kbd{position:absolute;top:1.2u;width:1.35u;height:1.4u;margin:0;padding-right:.2u;translate:-50% 0}& .bt .tw>.ka{left:.05u;padding:0 0 0 .2u}& .bt .tw>.kd{left:calc(100% - .05u)}}
 }}

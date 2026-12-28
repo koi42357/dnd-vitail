@@ -1,9 +1,9 @@
 /* 介面版本的共用底子：版本登記、事件一步完成的流程、戰鬥與標題的掛點。每一版自己的畫法放在同資料夾的其他檔案。
    事件：選項、人選、擲骰全在同一塊畫面。指著（或點第一下）是選取，再點一下才動手，和戰鬥的規則一樣。 */
 (() => {
-  const U = G.ui, h = U.h, A = G.app, SC = G.scene, CK = G.Check, D = document.documentElement, B = G.Battle3D.prototype, P = G.BattleUI.prototype, now = () => performance.now();
+  const U = G.ui, h = U.h, A = G.app, SC = G.scene, CK = G.Check, D = document.documentElement, P = G.BattleUI.prototype, now = () => performance.now();
   const UI = window.UIV = { all: {}, list: [], add(id, name, v) { UI.all[id] = Object.assign(v, { id, name }); UI.list.push(v); } }, V = UI.now = () => UI.all[D.dataset.ui] || null;
-  let nw = 0; UI.flat = () => innerHeight <= 560 && !U.narrow(); UI.rem = () => { const f = parseFloat(getComputedStyle(D).fontSize), W = innerWidth, H = innerHeight; return UI.flat() ? Math.min(f * .68, H * .0222, W * .0122) : U.narrow() ? Math.min(f, W * .0355, H * .0175) : Math.min(f, W * .0122, H * .0212); }; UI.pc = p => Math.round(p * 100) + '%';
+  UI.flat = () => innerHeight <= 560 && !U.narrow(); UI.rem = () => { const f = parseFloat(getComputedStyle(D).fontSize), W = innerWidth, H = innerHeight; return UI.flat() ? Math.min(f * .68, H * .0222, W * .0122) : U.narrow() ? Math.min(f, W * .0355, H * .0175) : Math.min(f, W * .0122, H * .0212); }; UI.pc = p => Math.round(p * 100) + '%';
 
   /* ---------- 事件的資料：每個選項要用哪個屬性、誰去、幾成把握、骰面幾點以上 ---------- */
   const cost = o => { const u = o.use || {}, L = []; if (u.gold) L.push({ i: 'coin', n: u.gold }); if (u.item) { const d = G.get('item', u.item); L.push({ i: d.icon, c: d.c, n: d.name }); } if (u.insp) L.push({ i: 'star', n: u.insp }); if (u.key) L.push({ i: 'key', n: '' }); return L; };
@@ -80,8 +80,8 @@
   };
   G.tasks.hero = (run, o) => { if (SC._who != null) { const k = SC._who; SC._who = null; return Promise.resolve(k); } return hero(run, o); };
   const open = SC.open; SC.open = async function (dv, e) { SC._res = SC._who = null; try { return await open.call(SC, dv, e); } finally { G.Dice.drop('check'); } };
-  /* 每一版的事件畫面留給立牌的位置不同 */
-  const D3 = G.Dungeon3D && G.Dungeon3D.prototype; if (D3) { const f = D3.focus; D3.focus = function (e, o) { const v = V(), q = v && !(o && o.sx) && v.prop || {}; if (q.top && !U.narrow()) nw = 1; /* 當成直的畫面取景：立牌放在上半部中央 */ try { return f.call(this, e, Object.assign({}, q, o)); } finally { nw = 0; } }; }
+  /* 事件的立牌站在中央偏左、稍微退後，跟選項窗靠成一組 */
+  const D3 = G.Dungeon3D && G.Dungeon3D.prototype; if (D3) { const f = D3.focus; D3.focus = function (e, o) { const v = V(); return f.call(this, e, Object.assign({}, v && !(o && o.sx) && v.prop || {}, o)); }; }
   /* 檢定用的大骰子 */
   UI.die = () => G.Dice.get('check', { type: 'gilded', face: 20 });
 
@@ -92,11 +92,6 @@
   UI.cost = (bt, look) => { const C = bt.C, hr = C.get(bt.sel.h); if (!hr) return null; const i = look != null ? look : bt.sel.s, sk = i != null ? hr.skills[i] : null, c = sk ? C.cost(hr, sk) : { acts: 0, res: 0, hp: 0 }, pay = bt.ul && bt.ul.uid === hr.uid ? 1 : 0, acts = c.acts + pay; return { hr, sk, R: hr.def.res, acts, res: c.res, hp: c.hp, have: hr.acts, max: Math.max(hr.acts, hr.def.acts || 2, acts), n: hr.res, nm: Math.max(hr.resMax, c.res) }; };
   hook('actor', function (v, look) { const k = UI.cost(this, look); if (k && v.actor) v.actor(this, k, look); });
   const dp = P.dicePos; P.dicePos = function (n) { const v = V(); if (v && v.lay) v.lay(this, n); return dp.call(this, n); };
-  /* 鏡頭：[往下移, 放大, 往左讓出幾成寬]，介面讓出來的空間交給戰場 */
-  const cam = () => { const v = V(), c = v && !U.narrow() ? v.cam : null; return c && UI.flat() ? [c[0] - .055, c[1] * .93, c[2]] : c; }, tick = B.tick; B.tick = function (dt) { tick.call(this, dt); const c = cam(), k = this.st.cam; if (!c || !this.base) return; const s = c[1] * (1 - (c[2] || 0)); k.fov = 2 * Math.atan(Math.tan(k.fov / 2) / s); k.sy = k.sy * s + c[0]; k.sx = c[2] || 0; };
-  const iw = Object.getOwnPropertyDescriptor(window, 'innerWidth'); Object.defineProperty(window, 'innerWidth', { configurable: true, get: () => nw || iw.get.call(window) });
-  const scr = B.screen; B.screen = function (u, k) { const o = nw; nw = 0; const r = scr.call(this, u, k); nw = o; return r; };
-  const place = P.place; P.place = function (f) { const c = cam(); nw = c && c[2] ? innerWidth * (1 - c[2]) : 0; try { return place.call(this, f); } finally { nw = 0; } };
   hook('hudTop', function (v) { if (v.top) this.hudY = v.top(this); });
 
   /* ---------- 標題與聖堂 ---------- */

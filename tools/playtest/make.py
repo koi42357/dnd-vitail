@@ -3,7 +3,7 @@
 用法：python tools/playtest/make.py"""
 import pathlib, re, subprocess, sys, shutil, tempfile
 sys.stdout.reconfigure(encoding='utf-8')
-UI = ['base', 'pane', 'glass', 'keys', 'hall']  # 試玩中的新介面：base 是流程，pane 畫玻璃，glass 是「彩窗」版，keys 是快捷鍵的四種寫法，hall 是它的聖堂場景。專案主人確定之後才搬進 src/ 與 css/
+UI = ['base', 'pane', 'glass', 'keys', 'hall']  # 試玩中的新介面：base 是流程，pane 畫玻璃，glass 是「彩窗」版，keys 是快捷鍵的玻璃片，hall 是它的聖堂場景。專案主人確定之後才搬進 src/ 與 css/
 H = pathlib.Path(__file__).resolve().parent; ROOT = H.parent.parent; rd = lambda p: p.read_text(encoding='utf-8')
 with tempfile.TemporaryDirectory() as d:                       # 在副本裡打包，才不會動到 repo 的 index.html
     d = pathlib.Path(d)
