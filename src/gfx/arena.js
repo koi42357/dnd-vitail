@@ -1,4 +1,4 @@
-/* 戰鬥舞台：七間寬、兩間深的側廊，後牆是發光的花窗 */
+/* 戰鬥舞台：七間寬、兩間深的側廊，後牆是發光的花窗，柱子之間放這個地方專屬的擺設（scenery.js） */
 (function (G) {
   'use strict';
   const OX = 12, OZ = 4.1; /* 舞台原點：單位座標 (x,z) 對應世界 (OX+x, OZ+z) */
@@ -13,10 +13,12 @@
   G.buildArena = function (st, th, seed, o) {
     o = o || {}; const R = new G.RNG('arena' + seed), H = 6, map = { w: 7, h: H, has: (x, y) => x >= 0 && y >= 0 && x < 7 && y < H, open: (x, y, d) => { const a = x + G.DX[d], b = y + G.DY[d]; return a >= 0 && a < 7 && b >= 0 && b < H || y > 0; } };
     st.panes = []; st.decals = []; st.shafts = []; st.flames = []; const lights = [], wl = th.light;
-    const wins = o.boss ? [3] : R.pick([[1, 3, 5], [0, 2, 4, 6], [2, 4], [1, 2, 4, 5], [1, 3, 5]]); st.setTheme(th);
-    for (const x of wins) { const big = o.boss ? 1.9 : 1.5; G.addWindow(st, th, [x * 4, 0, -2], [0, 0, 1], { w: big, y: o.boss ? .2 : .8, k: 1, front: OZ - 1.5 }); lights.push({ p: [x * 4, 2.6, -.6], c: wl.map(v => v * 2.6), r: 7.5 }); lights.push({ p: [x * 4, .5, 1.6], c: wl.map(v => v * 1.0), r: 4.5 }); }
-    for (let i = 0; i < 8; i++) if (R.chance(.62)) { const x = i * 4 - 2, z = 2 + .42; st.flames.push({ p: [x + .02, 1.62, z], w: .34, h: .62, c: th.flame, s: R.next() }); lights.push({ p: [x, 1.9, z + .5], c: th.flame.map(v => v * 1.9), r: 5.2 }); st.sconce = st.sconce || []; }
-    const w = G.buildWorld(map, { seed, lights, rough: th.rough || 0, noVault: (x, y) => y > 0, noPier: (gx, gy) => gy > 1, flatWall: (x, y, d) => d === 0 && y === 0 && wins.includes(x), wallAlt: (x, y, d) => !wins.includes(x) && d === 0, floorAlt: (x, y) => (x + y) % 2 === 0 && !(th.rough) ? 1 : 0, extra: b => { for (const f of st.flames) { b.box(f.p[0] - .13, 1.42, f.p[2] - .3, f.p[0] + .13, 1.52, f.p[2] + .13, 3, .8); } } });
+    const wins = o.boss ? [2, 5] : R.pick([[1, 3, 5], [0, 2, 4, 6], [2, 4], [1, 2, 4, 5], [1, 3, 5]]); st.setTheme(th);
+    for (const x of wins) { G.addWindow(st, th, [x * 4, 0, -2], [0, 0, 1], { w: 1.5, y: .8, k: 1, front: OZ - 1.5 }); lights.push({ p: [x * 4, 2.6, -.6], c: wl.map(v => v * 2.6), r: 7.5 }); lights.push({ p: [x * 4, .5, 1.6], c: wl.map(v => v * 1.0), r: 4.5 }); }
+    /* 首領的房間：中間兩間打通，讓給背後那件大東西 */ const hall = x => o.boss && (x === 3 || x === 4), torch = [];
+    for (let i = 0; i < 8; i++) if (R.chance(.62) && !(o.boss && i === 4)) { torch.push(i); const x = i * 4 - 2, z = 2 + .42; st.flames.push({ p: [x + .02, 1.62, z], w: .34, h: .62, c: th.flame, s: R.next() }); lights.push({ p: [x, 1.9, z + .5], c: th.flame.map(v => v * 1.9), r: 5.2 }); st.sconce = st.sconce || []; }
+    st.sets = G.placeSets(th.id, seed, { boss: o.boss, wins, torch }); for (const e of st.sets) if (e.c) { const y = e.hang ? e.y + .4 : Math.min(2.2, e.h * .5), k = e.boss ? 1.5 : .9; lights.push({ p: [e.x, y, e.z + .7], c: e.c.map(v => v * k), r: e.boss ? 9 : 5 }); if (e.boss) for (const d of [-3.4, 3.4]) lights.push({ p: [e.x + d, 2.6, e.z], c: e.c.map(v => v * .9), r: 6.5 }); }
+    const w = G.buildWorld(map, { seed, lights, rough: th.rough || 0, noVault: (x, y) => y > 0 || hall(x), noPier: (gx, gy) => gy > 1 || (o.boss && gx === 4), flatWall: (x, y, d) => d === 0 && y === 0 && wins.includes(x), wallAlt: (x, y, d) => !wins.includes(x) && d === 0, floorAlt: (x, y) => (x + y) % 2 === 0 && !(th.rough) ? 1 : 0, extra: b => { if (o.boss) b.grid([10, 0, -2], [8, 0, 0], [0, 5.4, 0], [0, 0, 1], 16, 10, 4, (u, v) => [u * 4, -v * 2.7], (u, v) => .5 + .5 * Math.min(1, v * 6), null); for (const f of st.flames) { b.box(f.p[0] - .13, 1.42, f.p[2] - .3, f.p[0] + .13, 1.52, f.p[2] + .13, 3, .8); } } });
     st.setWorld(w); st.origin = [OX, 0, OZ]; st.arena = true;
   };
   G.ARENA = { OX, OZ };
