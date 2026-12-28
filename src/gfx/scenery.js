@@ -19,15 +19,17 @@
   /* 決定戰場的擺設。用自己的亂數，不影響其他東西。wins 是有花窗的間，torch 是有火把的柱子 */
   G.placeSets = function (id, seed, o) {
     const s = SETS[id], L = [], R = new G.RNG('sets' + seed); if (!s) return L; const add = (q, p) => { const e = make(q, p); if (e) L.push(e); };
-    if (o.boss) { if (s.boss) add(s.boss, { x: 14.3, z: 1.5, flip: 1, boss: 1 }); return L; }
+    if (o.boss) { if (s.boss) add(s.boss, { x: 14.3, z: 1.5, flip: 1, boss: 1, px: 13 }); return L; }
     const tall = R.shuffle([].concat(s.big || [], s.hang || [])), low = s.low || [], less = G.gfx.quality < .5; let n = R.int(0, 1), m = 0;
     for (let x = 1; x < 6; x++) {
       if (!o.wins.includes(x)) { if (tall.length) { const q = tall[n++ % tall.length]; add(q, { x: x * 4 + R.range(-.35, .35), z: G.art.figures[q[0]].hang ? .6 : .1, flip: R.chance(.5) ? 1 : -1 }); if (G.art.figures[q[0]].hang && low.length && !less) add(R.pick(low), { x: x * 4 + R.range(-.6, .6), z: -.6, flip: R.chance(.5) ? 1 : -1 }); } }
       else if (low.length && !less && (m++ + n) % 2 === 0) add(R.pick(low), { x: x * 4 + (R.chance(.5) ? 1.35 : -1.35), z: -.9, flip: R.chance(.5) ? 1 : -1 });
     }
-    if (s.pier) for (let i = 1; i < 7; i++) if (!o.torch.includes(i) && R.chance(.8)) add(R.pick(s.pier), { x: i * 4 - 2, z: 2.3, flip: R.chance(.5) ? 1 : -1 });
+    if (s.pier) for (let i = 1; i < 7; i++) if (!o.torch.includes(i) && R.chance(.8)) add(R.pick(s.pier), { x: i * 4 - 2, z: 2.3, flip: R.chance(.5) ? 1 : -1, pier: 1 });
     return L;
   };
-  /* 把擺設放上舞台。back 壓暗，才不會搶走角色的注意 */
-  G.dressSets = (st, L) => { for (const e of L || []) { const a = new G.Actor(e.fig, { x: e.x, y: e.y, z: e.z, scale: e.scale, flip: e.flip, S: G.setS(), back: e.boss ? .62 : .5, idleAmp: 1, noShadow: e.hang }); a.set = 1; st.actors.push(a); } };
+  /* 把擺設放上舞台。back 壓暗，才不會搶走角色的注意。
+     直拿的手機上敵人站得很後面：擺設退到牆邊，包柱子的藤收起來，首領背後那件往左移才看得到。轉方向時會跟著換 */
+  const upright = () => innerWidth / innerHeight < .95, step = G.Actor.prototype.update;
+  G.dressSets = (st, L) => { for (const e of L || []) { const a = new G.Actor(e.fig, { x: e.x, y: e.y, z: e.z, scale: e.scale, flip: e.flip, S: G.setS(), back: e.boss ? .62 : .5, idleAmp: 1, noShadow: e.hang }); a.update = function (dt) { const p = upright(); this.x = p && e.px ? e.px : e.x; this.z = p && !e.boss ? Math.min(e.z, -1.2) : e.z; this.hidden = p && !!e.pier; step.call(this, dt); }; st.actors.push(a); } };
 })(globalThis.G);
