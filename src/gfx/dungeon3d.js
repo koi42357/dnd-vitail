@@ -4,11 +4,13 @@
   'use strict';
   const D = G.Dungeon, DX = D.DX, DY = D.DY, S = 4, BACK = 1.05, EYE = 1.6, Q = Math.PI / 2, opp = d => (d + 2) % 4, sm = G.smooth, out3 = t => 1 - Math.pow(1 - t, 3);
   /* 完成後會離開的角色；其餘物件會移到牆邊留在原地 */
-  const LEAVE = new Set(['p_ghost', 'p_smith', 'p_gambler', 'p_keeper', 'p_merchant', 'p_shard', 'p_cage', 'p_barrels']);
+  const LEAVE = new Set(['p_ghost', 'p_smith', 'p_gambler', 'p_keeper', 'p_merchant', 'p_shard', 'p_cage', 'p_barrels', 'p_widow', 'p_monk', 'p_masked', 'p_stall', 'p_hedge', 'p_furball']);
   /* 會說話的角色：有英雄上前時轉過去看他 */
-  const TALK = new Set(['p_smith', 'p_gambler', 'p_keeper', 'p_merchant', 'p_ghost']);
-  const SCALE = { p_gate: 1.5, p_stairs: 1.5, p_chest: .92, p_chest_open: .92, p_chest_empty: .92, p_chest_gold: 1, p_chest_cursed: .95, p_lamp: .86, p_lamp_off: .86, p_shard: .8, p_door: 1.2, p_organ: 1.25, p_forge: 1.05, p_statue: 1.1, p_fountain: 1.1, p_tree: 1.1, p_pool: 1.15 };
-  const LIGHT = { p_camp: [2.6, 1.3, .5], p_lamp: [2.0, 1.45, .8], p_forge: [2.6, 1.1, .4], p_merchant: [1.5, 1.05, .6], p_gate: [1.6, .35, .3], p_stairs: [.7, .8, 2.2], p_shard: [1.5, 1.3, 1.9], p_altar: [1.6, 1.1, .5], p_fountain: [.4, 1.0, 1.5], p_chest_gold: [1.5, 1.1, .4], p_chest_cursed: [.9, .3, 1.4], p_ghost: [.4, .8, 1.3], p_pool: [.6, .5, 1.5], p_tree: [.5, 1.2, .8], p_lectern: [1.4, 1.1, .5], p_trap_rune: [1.7, .5, .2], p_trap_gas: [.4, 1.4, .3], p_trap_glass: [1.0, .5, 1.6], p_keeper: [1.5, 1.1, .6], p_smith: [1.5, .8, .3], p_gambler: [.6, 1.1, .7], p_mirror: [.5, .7, 1.2] };
+  const TALK = new Set(['p_smith', 'p_gambler', 'p_keeper', 'p_merchant', 'p_ghost', 'p_widow', 'p_monk', 'p_masked']);
+  const SCALE = { p_gate: 1.5, p_stairs: 1.5, p_chest: .92, p_chest_open: .92, p_chest_empty: .92, p_chest_gold: 1, p_chest_cursed: .95, p_lamp: .86, p_lamp_off: .86, p_shard: .8, p_door: 1.2, p_organ: 1.25, p_forge: 1.05, p_statue: 1.1, p_fountain: 1.1, p_tree: 1.1, p_pool: 1.15,
+    p_bigrose: 1.05, p_furball: 1.05, p_hedge: 1.08, p_snowmen: .95, p_guests: 1.02, p_chess: 1.05, p_headless: .98, p_banners: 1.05, p_widow: .92, p_monk: .92, p_masked: .92, p_teaparty: .92, p_feast: .95, p_stall: .95, p_stalactites: 1.18, p_puppets: .95, p_bigdie: 1.05 };
+  const LIGHT = { p_camp: [2.6, 1.3, .5], p_lamp: [2.0, 1.45, .8], p_forge: [2.6, 1.1, .4], p_merchant: [1.5, 1.05, .6], p_gate: [1.6, .35, .3], p_stairs: [.7, .8, 2.2], p_shard: [1.5, 1.3, 1.9], p_altar: [1.6, 1.1, .5], p_fountain: [.4, 1.0, 1.5], p_chest_gold: [1.5, 1.1, .4], p_chest_cursed: [.9, .3, 1.4], p_ghost: [.4, .8, 1.3], p_pool: [.6, .5, 1.5], p_tree: [.5, 1.2, .8], p_lectern: [1.4, 1.1, .5], p_trap_rune: [1.7, .5, .2], p_trap_gas: [.4, 1.4, .3], p_trap_glass: [1.0, .5, 1.6], p_keeper: [1.5, 1.1, .6], p_smith: [1.5, .8, .3], p_gambler: [.6, 1.1, .7], p_mirror: [.5, .7, 1.2],
+    p_bigrose: [1.7, .5, .5], p_hedge: [1.5, 1.2, .5], p_blindangel: [1.0, 1.1, 1.4], p_guests: [1.3, 1.1, .5], p_chess: [.8, .7, 1.5], p_headless: [1.2, 1.1, .8], p_banners: [1.4, 1.2, .7], p_widow: [.7, .6, 1.3], p_monk: [.7, .9, 1.4], p_masked: [1.4, .5, .6], p_teaparty: [1.4, .9, 1.0], p_feast: [.8, 1.4, .5], p_stall: [1.5, 1.1, .5], p_stalactites: [.4, 1.2, 1.6], p_puppets: [1.8, 1.1, .4], p_bigdie: [1.6, .7, .5], p_furball: [1.3, .9, .5], p_snowmen: [.8, 1.0, 1.4] };
   const DUST = { crypt: 'dust', fungal: 'spore', foundry: 'ember', frost: 'snow', cathedral: 'gold', garden: 'petal' };
 
   class Dungeon3D {
