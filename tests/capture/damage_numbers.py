@@ -1,4 +1,4 @@
-"""把 11 種傷害數字的樣式排在同一個畫面，看彼此分不分得出來。用法：python tests/capture/numbers.py　圖在 out/numbers/。"""
+"""把 11 種傷害數字的樣式排在同一個畫面，看彼此分不分得出來。用法：python tests/capture/damage_numbers.py　圖在 out/numbers/。"""
 import json, pathlib, subprocess, sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]; out = ROOT / 'out/numbers'; out.mkdir(parents=True, exist_ok=True)
 JS = """await T.rdy; G.Meta.d.tips.battle = 1; await T.battle({ party: 'fighter,rogue,wizard', biome: 'crypt', floor: 2, lvl: 3 }); await T.idle(); await T.wait(300); const bt = G.app.bt, F = [...bt.u.values()].filter(x => !x.hero), H = [...bt.u.values()].find(q => q.hero), ty = Object.keys(G.DTYPES);

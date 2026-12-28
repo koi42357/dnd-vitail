@@ -176,7 +176,7 @@
     /* 鐘聲：敲目前和弦的低音 */
     toll(p, lo, b = 0, v = 1, d = 4) { const c = this.chAt(b); this.note(p, b, lo + ((c.b - lo) % 12 + 12) % 12, d, v); return this; }
     /* 換段落前的玻璃倒帶微光：結尾剛好落在小節線 */
-    rise(p, v = 1, o = {}) { const d = (o.d || 2.2), e = this.T + this.m * this.spb; this.P.emit({ t: e - d, p, m: 0, d, v: v * this.dyn, i: 'rise', opt: 1 }); return this; }
+    rise(p, v = 1, o = {}) { const d = (o.d || 2.2), e = this.T + this.m * this.spb; this.P.emit({ t: e - d, p, m: 0, d, v: v * this.dyn, i: this.P.def.parts[p].i, opt: 1 }); return this; }
     /* 回聲：把上一句旋律延遲 b 拍後在另一個聲部重說 */
     echo(p, s, b, o = {}) { const L = line(s), ns = L[(this.i + (o.off || 0)) % L.length]; for (const n of ns) this.note(p, n.b + b, pitch(n, this.key, this.sc) + (o.o || 0) * 12, n.d, (o.v || .5), o.i ? { i: o.i } : null); return this; }
   }
@@ -208,7 +208,7 @@
       this.secs = this.form.map(k => { const b = d.sec[k.replace(/\*/g, '')]; if (!b) throw new Error('沒有段落 ' + k); n[k] = (n[k] || 0) + 1; return Object.assign({ name: k, n: 8, occ: n[k] - 1 }, b, { sel: null }); });
       if (this.secI >= this.secs.length) this.secI = 0;
     }
-    emit(e) { if (e.d <= 0 || e.v <= 0) return; e.p0 = this.def.parts[e.p]; e.i = e.i || e.p0.i; if (e.p0.oct) e.m += 12 * e.p0.oct; this.q.push(e); this.dirty = true; if (this.rig.bank) this.rig.bank.want(e.i, e.m); if (this.log) this.log.push(e); }
+    emit(e) { if (e.d <= 0 || e.v <= 0) return; e.p0 = this.def.parts[e.p]; e.i = e.i || e.p0.i; if (!M.rec && G.audioSamples && G.audioSamples[e.i]) e.i = G.audioSamples[e.i].alt; /* 混音台還不會播錄音（沒把 M.rec 設成 true）時，直接用替身的合成音 */ if (e.p0.oct) e.m += 12 * e.p0.oct; this.q.push(e); this.dirty = true; if (this.rig.bank) this.rig.bank.want(e.i, e.m); if (this.log) this.log.push(e); }
     /* 往前作曲到至少 n 小節 */
     compose(n) {
       for (let k = 0; k < n && !this.fin; k++) {

@@ -72,7 +72,7 @@
       for (const e of m.ents) {
         if (e.k === 'event') { let L = evs.filter(x => w(x) > 0); if (!L.length) L = evs; if (!L.length) continue; const x = rng.weighted(L, w); e.ev = x.id; run.seen.events.push(x.id); }
         else if (e.k === 'chest') e.kind = rng.weighted([{ v: 'plain', w: 3 }, { v: 'locked', w: 3 }, { v: 'trapped', w: 2 }, { v: 'gold', w: 1.2 }, { v: 'cursed', w: 1.2 }, { v: 'mimic', w: m.ents.some(z => z.kind === 'mimic') ? 0 : 1 }]).v;
-        else if (e.k === 'trap') e.kind = rng.pick(G.all('trap').filter(t => !t.biome || t.biome.includes(run.biome)).map(t => t.id)) || 'spikes';
+        else if (e.k === 'trap') { /* 這一趟出現最少次的先出：全部輪過一遍才會重複。舊存檔沒有這份紀錄，從零開始記 */ const sn = run.seen.traps || (run.seen.traps = []), L = G.all('trap').filter(t => !t.biome || t.biome.includes(run.biome)).map(t => t.id), n = id => sn.filter(x => x === id).length, lo = Math.min(...L.map(n)); e.kind = rng.pick(L.filter(id => n(id) === lo)) || 'spikes'; sn.push(e.kind); }
         else if (e.k === 'secret') e.kind = rng.weighted([{ v: 'relic', w: 3 }, { v: 'dice', w: 3 }, { v: 'spring', w: 2 }, { v: 'gold', w: 2 }]).v;
         else if (e.k === 'seal') { if (e.guard === 'puzzle') { const L = G.all('event').filter(x => x.special === 'seal'); e.ev = (rng.weighted(L, x => (run.seen.events.includes(x.id) ? 1e-9 : 1) * (old[rec[x.id] || 0] || 1)) || {}).id; } if (e.ev) run.seen.events.push(e.ev); }
         if (e.k === 'mob' || e.k === 'elite' || (e.k === 'seal' && e.guard === 'fight')) { const g = G.Run.pickGroup(run, rng, { elite: e.k === 'elite' }); run.seen.groups.push(g.id); e.g = g.id; const lead = g.m[0]; e.fig = G.get('monster', lead).art || lead; if (e.ai === 'patrol') D.patrol(m, e, rng); }

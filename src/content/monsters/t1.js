@@ -10,13 +10,13 @@
   });
   monster('ghoul', {
     name: '食屍鬼', tier: 1, cr: 1.1, hp: 28, ac: 12, fort: 12, ref: 12, will: 9, atk: 5, weak: ['fire', 'holy'], resist: ['shadow'], immune: ['poison'], tags: ['undead'], voice: 'foe_growl',
-    desc: '牠曾是尋寶的人。餓了三百年，只記得「吃」。', trait: ['嗜血', '對生命低於一半的英雄傷害 +40%。撕咬會麻痺，下回合少 1 個行動點。'], tip: '讓受傷的人隱匿，或讓熊嘲諷牠。',
+    desc: '牠曾是尋寶的人。餓了三百年，只記得「吃」。', trait: ['嗜血', '對生命低於一半的英雄傷害 +40%。撕咬會麻痺，下回合少 1 個行動點。'], tip: '讓受傷的人隱匿，或讓虎、龍嘲諷牠。',
     moves: { claw: { name: '利爪', w: 3, d: [1, 6, 1], hits: 1, type: 'slash', fx: 'claw' }, bite: { name: '麻痺撕咬', w: 2, cd: 2, d: [1, 8], type: 'pierce', vs: 'fort', fx: 'bite', on: (C, f, h) => C.stack(h, 'numb', 1), text: '命中時麻痺' }, frenzy: { name: '亂爪', w: 1, cd: 3, d: [1, 4, 1], hits: 2, type: 'slash', fx: 'claw' } },
     hooks: { dmg(C, e, o) { if (e.u === o && e.t.side === 'hero' && e.t.hp < e.t.max / 2 && !e.o.dot) e.mul *= 1.4; } }
   });
   monster('cube', {
     name: '凝膠方塊', tier: 1, cr: 1.5, hp: 44, ac: 9, fort: 14, ref: 7, will: 14, atk: 5, weak: ['cold', 'bolt'], resist: ['slash', 'pierce'], immune: ['bleed', 'fear', 'exposed'], tags: ['ooze'], voice: ['foe_squish', .8],
-    desc: '一整格走廊都是牠。裡頭還漂著上一支隊伍。', trait: ['吞沒', '把一名英雄吞進體內：無法行動，每回合結束受到毒素傷害。對牠累積造成 14 點以上（隨樓層提高）的傷害就能救出。'], tip: '多用寒冰與雷電，少用斬擊與穿刺。',
+    desc: '一整格走廊都是牠。裡頭還漂著上一支隊伍。', trait: ['吞沒', '把一名英雄吞進體內：無法行動，每回合結束受到毒素傷害。依樓層對牠累積造成 14／18／22 點傷害，就能救出。'], tip: '多用寒冰與雷電，少用斬擊與穿刺。',
     moves: { slam: { name: '酸液拍擊', w: 3, d: [1, 6, 2], type: 'poison', fx: 'acid' }, engulf: { name: '吞沒', w: 3, cd: 4, d: [1, 4], type: 'poison', vs: 'ref', fx: 'engulf', when: (C, f) => !f.mem.eng && C.up().filter(h => !h.st.engulf).length > 1, on(C, f, h) { if (!C.up().some(x => x !== h && !x.st.engulf)) return; /* 不吞最後一個還能動的人 */ f.mem.eng = h.uid; f.mem.took = 0; C.stack(h, 'engulf', 1); C.ev('text', { u: h.uid, s: '被吞沒！', c: '#5ad8b0' }); }, text: '命中時吞沒：無法行動並持續受傷' }, ooze: { name: '腐蝕', w: 1, cd: 3, tg: 'two', vs: 'fort', kind: 'curse', type: 'poison', anim: 'cast', fx: 'poison', d: [1, 4], on: (C, f, h) => C.stack(h, 'poison', 2), text: '附加中毒' } },
     hooks: {
       whenDown: 1, hurt(C, e, o) { if (e.t !== o || !o.mem.eng) return; o.mem.took = (o.mem.took || 0) + e.n; if (o.mem.took >= 10 + 4 * C.tier) { const h = C.get(o.mem.eng); o.mem.eng = null; if (h) { C.clear(h, 'engulf'); C.ev('text', { u: h.uid, s: '脫困！', c: '#8affe0' }); } } },

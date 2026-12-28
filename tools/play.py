@@ -39,7 +39,7 @@ async def tab(url, fn, w=1280, h=720, touch=False):
     req = urllib.request.Request(f'http://127.0.0.1:{cdp.PORT}/json/new?about:blank', method='PUT'); t = json.loads(urllib.request.urlopen(req).read())
     try:
         async with websockets.connect(t['webSocketDebuggerUrl'], max_size=None, origin=None, ping_interval=None) as ws:
-            p = cdp.Page(ws); await p.send('Page.enable'); await p.send('Runtime.enable'); await p.send('Network.enable'); await p.send('Network.setCacheDisabled', cacheDisabled=True)
+            p = cdp.Page(ws); await p.send('Inspector.enable'); await p.send('Page.enable'); await p.send('Runtime.enable'); await p.send('Network.enable'); await p.send('Network.setCacheDisabled', cacheDisabled=True)
             await p.send('Emulation.setDeviceMetricsOverride', width=w, height=h, deviceScaleFactor=1, mobile=touch)
             if touch: await p.send('Emulation.setTouchEmulationEnabled', enabled=True, maxTouchPoints=5)
             await p.send('Page.navigate', url=cdp.to_url(url))

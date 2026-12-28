@@ -4,7 +4,7 @@
 會先重新打包 index.html，再加上網站才需要的東西：搜尋與分享用的說明、分享預覽圖、分頁圖示、加入手機主畫面的設定。
 產生後把 site/ 裡的檔案原封不動傳上去就能玩，放在子目錄也沒問題。圖片只有第一次會畫；美術改過之後加 --art 重畫。
 網址只用在分享預覽圖（社群網站規定要寫完整網址），遊戲本身搬到哪裡都能跑。"""
-import asyncio, base64, io, json, pathlib, re, subprocess, sys
+import asyncio, base64, io, json, pathlib, re, shutil, subprocess, sys
 import cdp
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'site'
@@ -55,12 +55,15 @@ README = """# {full}
 - 手機、平板：直接用手指點，直拿橫拿都可以；從瀏覽器選單「加入主畫面」就能全螢幕玩。
 - 進度存在你自己的瀏覽器裡，不會上傳。換裝置或清除瀏覽資料前，請先到「設定」複製存檔碼。
 
-所有插圖、特效、音樂與音效都由程式即時產生，整個遊戲就是一個 `index.html`。
+{made}
 
 ## 更新日誌
 
 {news}
 """
+
+
+MADE = ('所有插圖、特效、音樂與音效都由程式即時產生，整個遊戲就是一個 `index.html`。', '所有插圖、特效、音效與曲譜都由程式即時產生。音樂用的樂器錄音全部是 CC0，來源列在 [audio/README.md](audio/README.md)。')
 
 
 def news():
@@ -77,10 +80,12 @@ def main():
     if art or not all((OUT / f).exists() for f in ('cover.jpg', 'favicon.png', 'icon-180.png', 'icon-192.png', 'icon-512.png')): cdp.start(); asyncio.run(draw())
     html = (ROOT / 'index.html').read_text(encoding='utf-8'); i = html.index('<meta name="claude:search"'); j = html.index('\n', i)  # 這一行是給 claude.ai 用的，換成一般網站的說明
     html = html[:i] + head(url) + html[j:]; html = html.replace(f'<title>{NAME}</title>', f'<title>{FULL}</title>', 1); write = lambda f, s: (OUT / f).write_text(s, encoding='utf-8', newline='\n')
-    write('index.html', html); write('README.md', README.format(full=FULL, desc=DESC, url=url, news=news())); write('.nojekyll', '')
+    write('index.html', html); write('README.md', README.format(full=FULL, desc=DESC, url=url, news=news(), made=MADE[(ROOT / 'audio').is_dir()])); write('.nojekyll', '')
+    shutil.rmtree(OUT / 'audio', ignore_errors=True)   # 樂器錄音：進遊戲後才載入，放在 index.html 旁邊
+    if (ROOT / 'audio').is_dir(): shutil.copytree(ROOT / 'audio', OUT / 'audio')
     write('manifest.webmanifest', json.dumps({'name': FULL, 'short_name': NAME, 'description': DESC, 'lang': 'zh-Hant-TW', 'start_url': './', 'scope': './', 'display': 'fullscreen', 'display_override': ['fullscreen', 'standalone'], 'orientation': 'any', 'background_color': '#08060c', 'theme_color': '#08060c', 'categories': ['games'],
                                                'icons': [{'src': f'icon-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png', 'purpose': p} for n in (192, 512) for p in ('any', 'maskable')]}, ensure_ascii=False, indent=1))
-    print('site/ 完成：' + '、'.join(f'{f.name} {f.stat().st_size / 1024:.0f} KB' for f in sorted(OUT.iterdir())))
+    print('site/ 完成：' + '、'.join(f'{f.name} {f.stat().st_size / 1024:.0f} KB' for f in sorted(OUT.iterdir()) if f.is_file()))
 
 
 main()

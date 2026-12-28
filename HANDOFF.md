@@ -203,7 +203,7 @@ sudo apt-get install -y fonts-noto-cjk
 | `python tests/capture/screens.py --size 390x844` | 遊戲的 20 種畫面各截一張 |
 | `python tests/capture/strikes.py melee f_slash,r_stab,skeleton.slash` | 招式連環圖，比較各種攻擊的差別 |
 | `python tests/capture/slow.py smash barbarian,cleric,wizard 0 b_smash` | 在戰鬥介面慢動作連拍一招 |
-| `python tests/capture/numbers.py` | 11 種傷害數字的樣式 |
+| `python tests/capture/damage_numbers.py` | 11 種傷害數字的樣式 |
 | `python tests/capture/perf.py --part 1/3` | 每一招的粒子數與耗時 |
 | `python tests/capture/spectro.py blunt fx_mace,fx_punch` | 音效的頻譜圖 |
 | `python tools/cdp.py eval tools/audio.html "await testAll({only:'^fx_'})"` | 音效的響度 |
@@ -276,7 +276,11 @@ claude.ai 上另有一份只有專案主人看得到的版本，標題是「萬�
 - 介面上的 `transition` 不要寫成「全部屬性」。骰子畫在另一張畫布上，位置是量按鈕算出來的，尺寸有過場就會量錯。
 - `dev.html` 的字型不要改回直接寫 `<link rel="stylesheet">`，否則連不上字型網站的人會看到二十幾秒的空白頁。
 - 新增「出現後會自己消失」的文字時，要同時在 `css/style.css` 的 `prefers-reduced-motion` 區塊給它停留時間，否則開了「減少動態」的人會看不到。
-- 所有插圖、特效、音樂、音效都由程式產生，不放外部素材，也不使用受版權保護的 D&D 專有怪物與名稱。
+- 插圖、特效、音效和曲譜都由程式產生，也不使用受版權保護的 D&D 專有怪物與名稱。外部素材只有一種例外：**音樂用的樂器單音錄音**（專案主人 2026-12-29 同意）。
+  - 只收 CC0，整首做好的音樂不收。每一包的名稱、官方網址、授權寫在哪、用了哪些檔案，都記在 `audio/README.md`，沒有記的不能進版控。
+  - 壓好的錄音放在 `audio/`，每個樂器一個 `.mp3`；原始錄音不進版控。合計 10 MB 以內，任何一首曲子要用到的 2 MB 以內。
+  - 錄音不打包進 `index.html`，進遊戲後才在背景載入。還沒載到、載不到或解不開時，一律用原本的合成音，遊戲不能等它，也不能出錯。所以每個錄音樂器都要指定一個合成樂器當替身。
+  - 直接雙擊 `index.html` 時瀏覽器會擋住讀檔，這時全程是合成音，屬於正常情況。
 - 遊戲文字用繁體中文、台灣用語。專案主人最重視美術與代入感。
 - 加內容看 `docs/MODDING.md`，設計理由看 `docs/DESIGN.md`，畫圖看 `docs/ART.md`。
 
