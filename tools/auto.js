@@ -33,7 +33,7 @@
     };
     const panel = p => {
       const q = s => $$(s, p).filter(vis); let L; if (p.classList.contains('shop')) { L = q('.goods .good:not(.sold):not(.poor)'); if (L.length && shopN < 7 && rng.chance(.7)) { shopN++; return click(rng.pick(L), '購買'); } const b = q('.eok .btn'), hb = b.find(x => /殺價/.test(x.innerText)); if (hb && shopN < 9 && rng.chance(.5)) { shopN++; return click(hb, '殺價'); } shopN = 0; return click(b[b.length - 1], '離開商店'); }
-      /* 試玩版的介面：重擲、派誰去都在同一塊畫面 */ if ((L = q('.again .btn')).length && rng.chance(.4)) return click(L[0], '檢定重擲'); const wh = q('.op.wh.foc')[0]; if (wh && rng.chance(.6)) { const i = $$('.op', p).indexOf(wh), w = q('[data-m]').filter(b => !b.classList.contains('off') && [String(i), 'all'].includes(b.dataset.m)); if (w.length) return click(rng.pick(w), '派英雄去'); }
+      /* 試玩版的介面：重擲、派誰去都在同一塊畫面。點人只是選人，要再點一次那個選項才出發 */ if ((L = q('.again .btn')).length) return rng.chance(.4) ? click(L[0], '檢定重擲') : click(L[L.length - 1], '接受結果'); const wh = q('.op.foc:not(.off),.foc>.op:not(.off)')[0]; if (wh && rng.chance(.5)) { const i = $$('.op', p).indexOf(wh), w = q('[data-m]').filter(b => !b.classList.contains('off') && [String(i), 'all'].includes(b.dataset.m)); if (w.length) return click(rng.pick(w), '派英雄去'); } if (wh && rng.chance(.7)) return click(wh, '出發');
       if ((L = q('.eok .btn')).length) return click(L[L.length - 1], '看完結果'); if ((L = q('.op:not(.off)')).length) { const lv = q('.leave'); if (lv.length && rng.chance(.04)) return click(lv[0], '先離開'); return click(rng.pick(L), '選項'); } if ((L = q('.leave')).length) return click(L[0], '離開');
     };
     const X = {

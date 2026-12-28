@@ -54,7 +54,7 @@ html[data-ui] .shake{animation:nope .28s}
 /* 橫拿的手機：算式放最上面，不蓋血條；首領戰上面是血條，往左下讓 */
 @media (max-height:560px) and (min-aspect-ratio:13/10){html[data-ui]{--q:min(.68rem,2.22vh,1.22vw);--tr:0rem;& .slot .rtag,& .slot small{font-size:.72rem}
   & .bt .bf .hint{position:fixed;top:.45rem;bottom:auto;left:50%;width:max-content;max-width:min(52vw,34rem);z-index:7}& .hasboss .bf .hint{top:4.2rem;left:.6rem;translate:none}
-  &:not([data-ui="ruler"]) .bt .tw{margin-bottom:.5rem}
+  & .bt .tw{margin-bottom:.5rem}
   & .talk{gap:.2rem;margin:.15rem 0}& .talk .face{width:1.75rem;height:1.75rem}& .talk p{font-size:.92rem;line-height:1.35;padding-top:.25rem;padding-bottom:.25rem}
 }}
 

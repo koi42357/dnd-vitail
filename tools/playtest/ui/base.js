@@ -3,7 +3,7 @@
 (() => {
   const U = G.ui, h = U.h, A = G.app, SC = G.scene, CK = G.Check, D = document.documentElement, B = G.Battle3D.prototype, P = G.BattleUI.prototype, now = () => performance.now();
   const UI = window.UIV = { all: {}, list: [], add(id, name, v) { UI.all[id] = Object.assign(v, { id, name }); UI.list.push(v); } }, V = UI.now = () => UI.all[D.dataset.ui] || null;
-  let nw = 0; const wide = UI.wide = () => !U.narrow() && innerHeight > 560; UI.flat = () => innerHeight <= 560 && !U.narrow(); UI.rem = () => { const f = parseFloat(getComputedStyle(D).fontSize), W = innerWidth, H = innerHeight; return UI.flat() ? Math.min(f * .68, H * .0222, W * .0122) : U.narrow() ? Math.min(f, W * .0355, H * .0175) : Math.min(f, W * .0122, H * .0212); }; UI.pc = p => Math.round(p * 100) + '%';
+  let nw = 0; UI.flat = () => innerHeight <= 560 && !U.narrow(); UI.rem = () => { const f = parseFloat(getComputedStyle(D).fontSize), W = innerWidth, H = innerHeight; return UI.flat() ? Math.min(f * .68, H * .0222, W * .0122) : U.narrow() ? Math.min(f, W * .0355, H * .0175) : Math.min(f, W * .0122, H * .0212); }; UI.pc = p => Math.round(p * 100) + '%';
 
   /* ---------- 事件的資料：每個選項要用哪個屬性、誰去、幾成把握、骰面幾點以上 ---------- */
   const cost = o => { const u = o.use || {}, L = []; if (u.gold) L.push({ i: 'coin', n: u.gold }); if (u.item) { const d = G.get('item', u.item); L.push({ i: d.icon, c: d.c, n: d.name }); } if (u.insp) L.push({ i: 'star', n: u.insp }); if (u.key) L.push({ i: 'key', n: '' }); return L; };
@@ -12,7 +12,6 @@
     if (c || m.who) m.hs = run.party.map((hr, k) => ({ k, hr, cls: hr.cls, c: G.get('class', hr.cls).color, off: hr.hp <= 0, p: c ? CK.chance(run, k, c) : null, need: c ? G.clamp(dc - CK.bonus(run, k, c), 2, 20) : null }));
     if (c) { m.best = m.hi = CK.best(run, c); m.stat = G.STATS[c.s] || '運氣'; m.si = G.STATS[c.s] ? 'stat_' + c.s : 'dice20'; } m.icon = o.icon || (m.cost.length ? m.cost[0].i : 'right'); return m;
   });
-  UI.sides = (run, m) => { const c = m.c; if (!c) return null; const L = CK.mods(run, m.hi, c); return `<div class="tt"><h4>${m.stat}　${CK.dc(run, c)}</h4>${L.map(x => `<p>${x.n}　<b>${U.sign(x.v)}</b></p>`).join('')}</div>`; };
   const TAGI = { force: 'hammer', guard: 'shield', smith: 'anvil', lock: 'key', trap: 'gear', stealth: 'mask', endure: 'heart', wild: 'claw', arcane: 'orb', lore: 'book', puzzle: 'gear', holy: 'sun', heal: 'heart', insight: 'eye', charm: 'bell', music: 'lute', lie: 'mask', occult: 'eye', curse: 'curse', see: 'eye' }; UI.tagIcon = m => m.c && m.c.tag && TAGI[m.c.tag] || m.icon;
 
   /* 選項在做什麼 → 鑲進窗裡的圖樣（好處壞處另外畫，這裡只講動作） */
@@ -22,11 +21,10 @@
   /* 說明文字講的好處與壞處，換成圖示：看圖就知道會拿到什麼、會賠掉什麼；完整的字選取時才出現 */
   const HK = [[/金幣|值錢/, 'coin', '#ffd35a'], [/燈火/, 'torch', '#ffb04a'], [/生命|受傷|炸傷|更重/, 'heart', '#ff7a7a'], [/傷痕/, 'broken', '#ff7a7a', 1], [/詛咒|厄咒/, 'curse', '#e070d0', 1], [/中毒/, 'leaf', '#9ad84a', 1], [/流血/, 'drop', '#ff5a5a', 1], [/伏擊|戰鬥|打起來|打一場|菁英戰|決戰/, 'battle', '#ff8a70', 1], [/聖物/, 'chalice', '#ffd98a'], [/裝備/, 'gauntlet', '#cfe0ff'], [/骰/, 'dice20', '#cfe0ff'], [/藥水/, 'potion_red'], [/道具|乾糧/, 'bag'], [/靈感/, 'star', '#ffe9a0'], [/碎片/, 'shard', '#8fe0ff'], [/經驗|成長|屬性|技能|技藝/, 'up', '#a8f0b8'], [/標示|標記/, 'map']];
   UI.hints = m => { const R = { ok: [], bad: [] }; let fail = 0; for (let s of String(m.d || '').split(/[，。；但]|(?=失敗)/).filter(Boolean)) { if (/^失敗/.test(s)) fail = !/也拿|仍會/.test(s); else if (/^成功/.test(s)) fail = 0; if (/換/.test(s)) s = s.replace(/^.*換/, ''); else if (m.cost.length && /^\d+ 金幣/.test(s)) s = s.replace(/^\d+ 金幣[：:]?/, ''); const n = (/([+-]?\d+%?)/.exec(s.replace(/\d+ 選 \d+/, '')) || [])[1] || '', cut = /失去|-\d|罰|變暗|永久|受傷|炸傷|更重/.test(s), good = /癒合|解除|獲勝|先手|突襲/.test(s); for (const [r, i, c, b] of HK) { if (!r.test(s)) continue; const bad = !good && (fail || b || cut), L = bad ? R.bad : R.ok; if (L.some(x => x.i === i && x.n === n)) continue; /* 癒合傷痕、解除詛咒是好事：變綠色，並寫出少了幾個 */ if (b && /癒合|解除/.test(s)) { L.push({ i, c: '#9af0b8', n: /所有|全部/.test(s) ? '0' : '-1' }); continue; } L.push({ i, c, n: /^\d+%?$/.test(n) ? (/%/.test(n) || cut ? (bad ? '-' : '+') + n : '') : n }); } } return R; };
-  UI.hint = (L, cls) => L.map(x => h('span.hn' + (cls || ''), U.icon(x.i, x.c || '#ffe6b0'), x.n ? h('i', x.n.replace('-', '–')) : null));
 
   /* 二十塊玻璃拼成的色條，一種結果一種顏色；放在 CSS 變數 --s-* 給各版取用 */
   const Art = G.art, TONE = { d: ['#1c1828', '#262036', '#312a44', '#211b30'], hi: ['#1f9a62', '#2cb574', '#52d898', '#8ff5c0'], mi: ['#c9811a', '#e8a22c', '#ffc650', '#ffe6a0'], lo: ['#a3243a', '#c93a4a', '#ee6a68', '#ffb09a'], hit: ['#c9541e', '#e8743a', '#ff9a5a', '#ffd0a0'], crit: ['#f0b020', '#ffd35a', '#fff0b0', '#ffc23a'], gr: ['#463d5c', '#5b5174', '#766a92', '#51476a'], use: ['#1e6a8a', '#2f8fb4', '#5ac0dc', '#a8ecff'] };
-  UI.TONE = TONE; UI.tone = p => p >= .7 ? 'hi' : p >= .45 ? 'mi' : 'lo';
+  UI.tone = p => p >= .7 ? 'hi' : p >= .45 ? 'mi' : 'lo';
   UI.strip = (k, n) => Art.pane(`strip:${k}:${n}`, 60 * n, 72, 1, {}, g => { const c = TONE[k], cut = ['a20:2', 'v2', 'a-25:2', 'h2', 'a40:3', 'a-15:2', 'x26'], lit = k === 'd' ? 0 : .5; for (let i = 0; i < n; i++) g.s(c[1], [[i * 60, 0, 1], [i * 60 + 60, 0, 1], [i * 60 + 60, 72, 1], [i * 60, 72, 1]], { cut: cut[(i * 5 + n) % 7], lead: 5, inner: 2.2, jit: .24, glow: lit, hexFn: (x, y, R) => R.pick([c[0], c[1], c[1], c[2], c[3]]) }); });
   let glazed = 0; UI.glass = () => { if (glazed) return; glazed = 1; for (const k in TONE) D.style.setProperty('--s-' + k, `url(${UI.strip(k, 20).toDataURL()})`); };
   UI.css = (n, c) => D.style.setProperty('--' + n, `url(${c.toDataURL()})`);
@@ -107,7 +105,7 @@
 
   /* ---------- 切換 ---------- */
   window.setUI = id => {
-    if (!UI.all[id]) id = ''; const b = A.bt, live = A.name === 'battle' && b && !b.dead; if (live) { (b.vx || []).forEach(e => e.remove ? e.remove() : e()); b.vx = []; } if (id) D.dataset.ui = id; else delete D.dataset.ui; localStorage.setItem('ui', id);
+    if (!UI.all[id]) id = ''; const b = A.bt, live = A.name === 'battle' && b && !b.dead; if (live) { (b.vx || []).forEach(e => e.remove ? e.remove() : e()); b.vx = []; } if (id) D.dataset.ui = id; else delete D.dataset.ui; localStorage.setItem('ui2', id);
     if (live) { const v = V(); b.vx = v && v.dom && v.dom(b) || []; b.el.classList.add('rsz'); for (const x of b.u.values()) x.ph = 0; b.heroes(); b.skills(); b.slots(); if (!b.busy) b.refresh(); requestAnimationFrame(() => { if (b.dead) return; b.place(true); b.dicePos(true); b.el.classList.remove('rsz'); }); }
     const p = document.querySelector('.evp'); if (p && p._redo) p._redo(); if (['title', 'hub', 'select'].includes(A.name) && !A.going) A.go(A.name, A.name === 'select' ? UI.arg : {}, { cut: 1 });
   };

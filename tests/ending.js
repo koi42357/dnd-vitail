@@ -23,7 +23,7 @@ window.END = async (name, i) => {
       for (const b of p.querySelectorAll('.btn')) { const r = box(b), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!inside(r, view()) || !b.contains(t)) tap.push(`「${b.textContent}」${tag}`); }
     });
     ck(`${kind}結算都在畫面裡`, bad); if (innerWidth / innerHeight < .95) ck(`${kind}結算看得到角色`, hide); ck(`${kind}結算的按鈕按得到`, tap); ck(`${kind}結算的標題`, $('.endp h1').textContent === word ? [] : [$('.endp h1').textContent]);
-    [...document.querySelectorAll('.endp .btn')].find(b => b.textContent.includes('回到聖堂')).click(); await T.until(() => A.name === 'hub' && !A.going); ck(`${kind}結算後回到聖堂`, A.name === 'hub' ? [] : ['停在 ' + A.name]);
+    await T.until(() => !A.going); /* 轉場中按了不會有反應，電腦慢的時候要等 */ [...document.querySelectorAll('.endp .btn')].find(b => b.textContent.includes('回到聖堂')).click(); await T.until(() => A.name === 'hub' && !A.going); ck(`${kind}結算後回到聖堂`, A.name === 'hub' ? [] : ['停在 ' + A.name]);
   };
 
   /* 這裡只量文字、按鈕和鏡頭位置，所以每 20 格才真的畫一次。沒有顯示卡的環境（例如雲端）每一格都畫會慢到逾時 */
