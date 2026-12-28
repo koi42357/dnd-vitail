@@ -8,7 +8,7 @@ document.write('<script src="' + root + 'src/manifest.js"><\/script>');
 <script>
 window.ready = new Promise(r => vitrailLoad(['core', 'rules', 'content'], root, () => { const s = document.createElement('script'); s.src = '../tools/sim.js'; s.onload = r; document.head.appendChild(s); }));
 /* 只影響說明與演出的欄位，不列入比對：K 傷害帳本、paid／acts 花費與剩餘行動點、fx／anim／c 特效動作顏色 */
-const DROP = new Set(['K', 'paid', 'acts', 'fx', 'anim', 'c']);
+const DROP = new Set(['K', 'paid', 'acts', 'fx', 'anim', 'c', 'name']);   /* 只給畫面用的欄位；改名字不算規則不同，招式與怪物仍用編號比對 */
 const clean = e => JSON.stringify(e, (k, v) => DROP.has(k) ? undefined : v && typeof v === 'object' && v.uid && k ? v.uid : v);
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 /* 跑第 part、part+parts、part+2×parts… 趟。每場記下：事件數、事件指紋、勝負、回合數、剩餘生命、亂數狀態 */
