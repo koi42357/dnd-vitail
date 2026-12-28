@@ -142,13 +142,13 @@
   /* ---------- 環境音層：無縫噪音床＋隨機點綴 ----------
      g 床音量、sp 音效殘響倍率（空間感）、ev [[音效, 平均間隔秒, 音量, 左右寬度], …] */
   const AMB = {
-    crypt: { g: .152, sp: 1, ev: [['_drip', 3.2, .29, .8], ['_stone', 13, .21, .9], ['_moan', 21, .17, .7]] },
-    fungal: { g: .135, sp: 1, ev: [['_drip', 1.7, .25, .9], ['_spore', 3.8, .23, .9], ['_gurgle', 9, .22, .7]] },
-    foundry: { g: .172, sp: .75, ev: [['_clank', 5.5, .19, .9], ['_steam', 9, .19, .8], ['_ember', 2.2, .19, .8]] },
-    frost: { g: .172, sp: 1.25, ev: [['_ice', 5.5, .22, .9], ['_chime', 11, .13, .8], ['_gust', 14, .19, .6]] },
-    cathedral: { g: .152, sp: 1.4, ev: [['_whisper', 11, .17, .9], ['_farbell', 26, .2, .5], ['_stone', 15, .18, .9]] },
-    garden: { g: .158, sp: .5, ev: [['_leaf', 4, .22, .9], ['_insect', 5, .18, .9], ['_heart', 10, .2, .1]] },
-    sanctum: { g: .14, sp: .8, ev: [['_ember', 1.4, .2, .35], ['_chime', 13, .13, .7]] }
+    crypt: { g: .205, sp: 1, ev: [['_drip', 3.2, .29, .8], ['_stone', 13, .21, .9], ['_moan', 21, .17, .7]] },
+    fungal: { g: .178, sp: 1, ev: [['_drip', 1.7, .25, .9], ['_spore', 3.8, .23, .9], ['_gurgle', 9, .22, .7]] },
+    foundry: { g: .228, sp: .75, ev: [['_clank', 5.5, .19, .9], ['_steam', 9, .19, .8], ['_ember', 2.2, .19, .8]] },
+    frost: { g: .228, sp: 1.25, ev: [['_ice', 5.5, .22, .9], ['_chime', 11, .13, .8], ['_gust', 14, .19, .6]] },
+    cathedral: { g: .205, sp: 1.4, ev: [['_whisper', 11, .17, .9], ['_farbell', 26, .2, .5], ['_stone', 15, .18, .9]] },
+    garden: { g: .235, sp: .5, ev: [['_leaf', 4, .22, .9], ['_insect', 5, .18, .9], ['_heart', 10, .2, .1]] },
+    sanctum: { g: .205, sp: .8, ev: [['_ember', 1.4, .2, .35], ['_chime', 13, .13, .7]] }
   };
   class Amb {
     constructor(rig, name, seed) { this.rig = rig; this.name = name; this.D = AMB[name]; this.r = new G.RNG(G.hash('amb' + name + (seed || 0))); this.g = rig.gain(0); this.g.connect(rig.amb); this.nx = this.D.ev.map(e => this.r.range(.3, 1) * e[1]); this.t0 = null; rig.bank.need(['b', name], 1); for (const e of this.D.ev) { const x = rig.bank.X[e[0]]; if (x) for (let v = 0; v < (x.v || 3); v++) rig.bank.need(['s', e[0], v], 2); } }
@@ -160,6 +160,11 @@
     fadeOut(now, d) { this.out = now + d; const g = this.g.gain; if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(now); else { g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); } g.linearRampToValueAtTime(0, now + d); if (this.s) this.s.stop(now + d + .05); }
     dispose() { if (this.s) this.s.disconnect(); this.g.disconnect(); }
   }
+
+  /* ---------- 戰鬥的受傷聲：誰挨打、被什麼持續傷害、上了什麼狀態，聽得出來 ---------- */
+  const PITCH = { barbarian: .84, paladin: .9, fighter: .93, cleric: .99, warlock: 1, monk: 1.06, wizard: 1.09, bard: 1.14, rogue: 1.18 };   // 英雄受傷聲的音高
+  const DOT = { fire: 'dot_fire', poison: 'dot_poison', slash: 'dot_bleed', cold: 'dot_cold' };
+  G.ST_SOUND = { burn: 'dot_fire', poison: 'dot_poison', bleed: 'dot_bleed', chill: 'dot_cold', stun: 'stun' };
 
   /* ---------- 別名：畫面程式用的簡稱與招式特效名（fx_…）→ [音效, 播放速度] ---------- */
   const ALIAS = {
@@ -233,6 +238,12 @@
       if (ctx.state !== 'running' && performance.now() - born > 900) return;          // 瀏覽器還沒放行聲音時不要累積，免得一放行就全部爆出來
       const t = now() + .004 + Math.max(0, +o.delay || 0), l = rig.lastT[name]; if (l != null && Math.abs(t - l) < .028) return; rig.lastT[name] = t;     // 同一音效 28ms 內不重疊
       if (!rig.sfx(name, o, t)) late.push([name, o, t]);
+    },
+    /* 扣血時呼叫：e＝規則的 dmg 事件，u＝受傷的單位，side＝'hero'|'foe'，share＝這一下佔生命上限幾成 */
+    damage(e, u, side, share, pan) {
+      if (!(e.n > 0) || e.cost) return;
+      if (e.dot) A.sfx(DOT[e.type] || 'dot_dark', { pan });
+      else if (side === 'hero') A.sfx(e.crit || share > .28 ? 'hurt_big' : 'hurt', { pan, rate: PITCH[u.cls] || 1 });
     },
     music(track, o = {}) {
       track = track || null; const fade = Math.max(.05, o && o.fade != null ? +o.fade : 1.5); if (track && !T()[track]) { warn('m' + track, '沒有這首曲子：' + track); return; }

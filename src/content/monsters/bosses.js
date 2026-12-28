@@ -9,7 +9,7 @@
   const called = f => { f.mem.sum = (f.mem.sum || 0) + 1; };
 
   boss('tombking', {
-    name: '萬骨墓王', title: '奧斯維恩', tier: 1, hp: 240, ac: 15, fort: 15, ref: 11, will: 14, atk: 6, weak: ['holy', 'blunt'], resist: ['shadow', 'pierce'], immune: ['poison', 'bleed', 'fear', 'charm'], tags: ['undead'], voice: ['foe_growl', .7],
+    name: '萬骨墓王', title: '奧斯維恩', tier: 1, hp: 240, ac: 15, fort: 15, ref: 11, will: 14, atk: 6, weak: ['holy', 'blunt'], resist: ['shadow', 'pierce'], immune: ['poison', 'bleed', 'fear', 'charm'], tags: ['undead'], voice: 'boss_bonelord',
     desc: '他下令一整座城陪葬。如今他們都站起來了。', trait: ['不朽王權', '生命低於一半後，有僕從存活時受到的傷害 -30%。會多次喚起骸骨。'], tip: '第二階段先清骨兵；鎚子能阻止骨兵重組。', say: { phase: ['「起來。誰准你們躺下？」'], down: '「又一位臣民。退下。」', win: '「退朝。」', death: '「……終於，准我退位了。」' },
     intro: '王座上的骨頭坐直了。「終於有人來朝見了。」',
     moves: {
@@ -22,7 +22,7 @@
   });
 
   boss('sporemother', {
-    name: '孢子聖母', title: '萬蕈之夢', tier: 1, hp: 215, ac: 12, fort: 16, ref: 8, will: 14, atk: 6, weak: ['fire', 'slash'], resist: ['blunt', 'poison'], immune: ['poison', 'bleed', 'charm'], tags: ['plant'], voice: ['foe_chant', .8],
+    name: '孢子聖母', title: '萬蕈之夢', tier: 1, hp: 215, ac: 12, fort: 16, ref: 8, will: 14, atk: 6, weak: ['fire', 'slash'], resist: ['blunt', 'poison'], immune: ['poison', 'bleed', 'charm'], tags: ['plant'], voice: 'boss_mother',
     desc: '她不覺得在吃人，只是把大家接回同一個夢。', trait: ['共生', '吸收英雄身上所有的中毒來治療自己。第二階段會用菌絲黏住骰子。'], tip: '淨化中毒，或在她「共生」前壓低血量。', say: { phase: ['「別哭，孩子。媽媽抱著你。」'], down: '「睡著了？真乖。」', win: '「都回家了。真好。」', death: '「天亮了嗎……原來是這個顏色。」' },
     intro: '傘蓋下睜開一雙溫柔得過分的眼睛。',
     moves: {
@@ -36,7 +36,7 @@
   });
 
   boss('glasssmith', {
-    name: '熔窯匠主', title: '最後的吹玻璃人', tier: 2, hp: 320, ac: 15, fort: 17, ref: 11, will: 14, atk: 8, weak: ['cold'], resist: ['fire', 'blunt'], immune: ['burn', 'fear', 'charm'], tags: ['construct'], voice: ['foe_clank', .55],
+    name: '熔窯匠主', title: '最後的吹玻璃人', tier: 2, hp: 320, ac: 15, fort: 17, ref: 11, will: 14, atk: 8, weak: ['cold'], resist: ['fire', 'blunt'], immune: ['burn', 'fear', 'charm'], tags: ['construct'], voice: 'boss_smith',
     desc: '聖窗是他吹的。它碎掉那天，他也跳進了爐子。', trait: ['澆鑄', '把你最高的骰子變成熔融：點數 +4，但會燙傷使用者。第二階段每回合灼傷全隊。'], tip: '多用寒冰；熔融骰交給生命多的人。', say: { phase: ['「溫度不夠。連我一起燒。」'], down: '「裂了就再熔一次。」', win: '「也不是這一片。」', death: '「啊……就是這個顏色。」' },
     intro: '巨人把手伸進熔爐。「別動，只差最後一片。」',
     moves: {
@@ -50,7 +50,7 @@
   });
 
   boss('abbot', {
-    name: '凜冬院長', title: '賽拉芬', tier: 2, hp: 325, ac: 14, fort: 14, ref: 13, will: 18, atk: 8, weak: ['fire'], resist: ['cold', 'holy'], immune: ['chill', 'charm', 'silence'], tags: ['undead'], voice: ['foe_chant', .75],
+    name: '凜冬院長', title: '賽拉芬', tier: 2, hp: 325, ac: 14, fort: 14, ref: 13, will: 18, atk: 8, weak: ['fire'], resist: ['cold', 'holy'], immune: ['chill', 'charm', 'silence'], tags: ['undead'], voice: 'boss_abbot',
     desc: '他祈求一個沒有人死去的冬天，卻忘了說「活著」。', trait: ['凍結時刻', '凍住你全部的骰子，並讓下回合少一顆。生命低於一半時獲得護盾，並召來修士。'], tip: '多用火焰；凍結時照原點數分配。', say: { phase: ['「彌撒還沒結束，不可以離席。」'], down: '「安靜了。很好。」', win: '「願冬天與你們同在。」', death: '「春天來了嗎……好久。」' },
     intro: '老人合上經書，書頁碎成雪。「安靜。」',
     moves: {
@@ -64,7 +64,7 @@
   });
 
   boss('rosequeen', {
-    name: '血薔薇女王', title: '羅莎蒙德', tier: 3, hp: 430, ac: 15, fort: 15, ref: 15, will: 17, atk: 11, weak: ['fire', 'cold'], resist: ['slash', 'mind'], immune: ['bleed', 'charm', 'poison'], tags: ['fey', 'plant'], voice: ['foe_hiss', .8],
+    name: '血薔薇女王', title: '羅莎蒙德', tier: 3, hp: 430, ac: 15, fort: 15, ref: 15, will: 17, atk: 11, weak: ['fire', 'cold'], resist: ['slash', 'mind'], immune: ['bleed', 'charm', 'poison'], tags: ['fey', 'plant'], voice: 'boss_queen',
     desc: '她喝到的第一口雨是紅的，以為世界本來就這樣。', trait: ['血之花園', '吸收流血來治療自己。第二階段荊棘會纏住你的骰子。'], tip: '流血時少用骰子；多用火與冰。', say: { phase: ['「裙子髒了。那就再染紅一點。」'], down: '「別怕。你會開得很漂亮。」', win: '「今年的花，開得真好。」', death: '「原來白色……是這個樣子。」' },
     intro: '花園全都轉過頭。王座上的女人微笑著。',
     moves: {
@@ -85,7 +85,7 @@
     violet: { name: '紫之律', c: '#b46bff', type: 'shadow', ban: '偶數', text: '用偶數骰，會受暗影傷害', bad: f => !(f & 1) }
   };
   boss('vitrail', {
-    name: '碎光之龍', title: '維特拉爾', tier: 3, hp: 500, ac: 16, fort: 17, ref: 14, will: 17, atk: 11, weak: ['blunt'], resist: ['arcane'], immune: ['poison', 'bleed', 'charm', 'fear'], tags: ['dragon', 'construct'], voice: ['foe_growl', .6],
+    name: '碎光之龍', title: '維特拉爾', tier: 3, hp: 500, ac: 16, fort: 17, ref: 14, will: 17, atk: 11, weak: ['blunt'], resist: ['arcane'], immune: ['poison', 'bleed', 'charm', 'fear'], tags: ['dragon', 'construct'], voice: 'boss_dragon',
     desc: '聖窗最憤怒的碎片，拼成了一條龍。牠只想知道自己原本是哪幅畫。', trait: ['色之律法', '每回合公布一條骰子律法，觸犯者受罰。整回合用掉 3 顆以上的骰子又沒觸犯，龍就露出破綻。生命低於三分之一後，每回合結束灼傷全隊。'], tip: '先看律法再分配骰子。', say: { phase: ['「紅的不是我，藍的也不是。我是誰？」', '「別再把我拼回去了！」'], down: '「你也碎了。明白了嗎？」', win: '「你們，也拼不起來。」', death: '「我想起來了。我是……清晨。」' },
     marks: [.66, .33], intro: '碎光拼成翅膀與利爪，最後拼出一隻眼睛。',
     moves: {
