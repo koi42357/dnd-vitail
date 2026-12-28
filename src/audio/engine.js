@@ -73,7 +73,7 @@
       for (const i in this.R) { const r = this.R[i]; if (r.st === 2 && !keep.has(i) && now - r.u > 45000) old.push({ u: r.u, b: r.b, go: () => { for (const k of r.keys) this.m.delete(k); delete this.R[i]; } }); }
       for (const x of old.sort((a, b) => a.u - b.u)) { if (this.bytes < MEM * .8) break; x.go(); this.bytes -= x.b; }
     }
-    info(i) { const r = this.R[i]; return this.S[i] ? { z: r.zs, a: this.S[i].a, r: this.S[i].r } : this.C.I[i]; }
+    info(i) { const r = this.R[i]; return this.S[i] ? { z: r.zs, a: this.S[i].a, r: this.S[i].r, ring: this.S[i].ring } : this.C.I[i]; }
     zone(i, m) { const t = this.zt[i]; return t ? t[Math.max(0, Math.min(127, Math.round(m)))] : 0; }
     want(i, m, pri = 1) { if (this.S[i]) { this.record(i); return; } const z = this.zone(i, m), k = 'i:' + i + ':' + z + ':0', h = this.m.get(k); if (h) { h.u = Date.now(); return; } const w = this.wait.get(k); if (w && w.pri <= pri) return; const n = this.C.I[i].v || 1; for (let v = 0; v < n; v++) this.need(['i', i, z, v], pri); }
     has(i, m) { if (this.S[i]) return !!this.R[i] && this.R[i].st === 2; return this.m.has('i:' + i + ':' + this.zone(i, m) + ':0'); }

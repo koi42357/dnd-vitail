@@ -13,7 +13,7 @@
   const SH = { x: ['shaker', .9], s: ['shaker', .42], T: ['tamb', .85], t: ['tamb', .42] };                                                 // 沙鈴、鈴鼓
   const AN = { A: ['anvil', .9], a: ['anvil', .45], b: ['anvil', .6, -5], c: ['anvil', .4, 7], W: ['wood', .9], w: ['wood', .45] };           // 鐵砧、木魚
   /* 樂器錄音版的鼓組（x 開頭＝錄音，見 samples.js） */
-  const XFD = { D: ['xDum', 1], d: ['xDum', .62], T: ['xTak', .8], t: ['xTak', .42], K: ['xKah', .8], k: ['xKah', .42] }, XTK = { O: ['xTai', 1], o: ['xTai', .62], u: ['xTai', .36] }, XSH = { x: ['xShk', .9], s: ['xShk', .42] };
+  const XFD = { D: ['xDum', 1], d: ['xDum', .62], T: ['xTak', .8], t: ['xTak', .42], K: ['xKah', .8], k: ['xKah', .42] }, XTK = { O: ['xTai', 1], o: ['xTai', .62], u: ['xTai', .36] }, XSH = { x: ['xShk', .9], s: ['xShk', .42] }, XAN = { A: ['xAnv', .9], a: ['xAnv', .45], b: ['xAnv', .6, -5] };
   const solo = { viol: 'xVln', low: 'xVc', flute: 'xFl', glass: 'xGls' };   // 主旋律：小提琴低八度時換大提琴
   /* 鼓組：平常輪播 g，段落最後一小節用 f（過門） */
   const groove = (b, p, S, o) => b.hit(p, b.last && S.f ? b.pick('f' + p, S.f) : S.g[b.i % S.g.length], o);
@@ -301,10 +301,10 @@
 
   /* ==================== 戰鬥二：112 BPM，大鍵琴與 3+3+2 金屬律動 ==================== */
   D('battle2', {
-    bpm: 112, m: 4, key: 64, sc: 'minor', gain: .720, fresh: 1,
+    bpm: 112, m: 4, key: 64, sc: 'minor', gain: .675, fresh: 1,
     parts: {
-      pad: { i: 'str', g: .16, wet: .28, pr: 2, lp: 2400 }, lead: { i: 'viol', g: .54, wet: .24, pr: 2, pan: .12 }, hps: { i: 'hpsi', g: .36, wet: .14, pan: -.26, lv: .12, damp: 1, r: .14 }, gls: { i: 'gbell', g: .28, wet: .4, pan: .36, ring: 1 }, bass: { i: 'bass', g: .62, wet: .05, lv: .2, pr: 2, damp: 1 }, ost: { i: 'strS', g: .44, wet: .12, lv: .36, pan: -.1 },
-      fd: { i: 'dum', g: .7, wet: .14, lv: .26, pr: 2, kit: FD }, anv: { i: 'anvil', g: .16, wet: .3, lv: .54, pan: .45, kit: AN }, shk: { i: 'shaker', g: .2, wet: .1, lv: .46, pan: -.42, kit: SH }, cho: { i: 'choirA', g: .19, wet: .6, dry: .6, lv: .5 }, chs: { i: 'choirS', g: .32, wet: .45, lv: .64 }, tai: { i: 'taiko', g: .56, wet: .2, lv: .66, kit: TK }, brs: { i: 'brS', g: .38, wet: .28, lv: .7, pan: .1 }, shim: { i: 'rise', g: .22, wet: .5 }, bell: { i: 'bell', g: .24, wet: .7, dry: .5 }
+      pad: { i: 'xPad', g: .165, wet: .32, pr: 2, lp: 5200 }, lead: { i: 'xVln', g: .72, wet: .28, pr: 2, pan: .12 }, hps: { i: 'xHps', g: .36, wet: .18, pan: -.26, lv: .12, damp: 1, r: .16 }, gls: { i: 'xGlk', g: .19, wet: .4, pan: .36, ring: 1.2 }, bass: { i: 'xBass', g: .62, wet: .09, lv: .2, pr: 2, damp: 1 }, ost: { i: 'xOst', g: .44, wet: .2, lv: .36, pan: -.1 },
+      fd: { i: 'xDum', g: .7, ring: .45, wet: .18, lv: .26, pr: 2, kit: XFD }, anv: { i: 'xAnv', g: .16, wet: .3, lv: .48, pan: .45, kit: XAN }, shk: { i: 'xShk', g: .2, wet: .12, lv: .44, pan: -.42, kit: XSH }, cho: { i: 'xHn', g: .19, wet: .45, lv: .42, pan: -.2 }, chs: { i: 'xBrs', g: .42, ring: .55, wet: .4, lv: .42, pan: -.16 }, tai: { i: 'xTai', g: .56, ring: .8, wet: .28, lv: .42, kit: XTK }, brs: { i: 'xBrs', g: .42, ring: .55, wet: .32, lv: .46, pan: .14 }, shim: { i: 'xRise', g: .17, wet: .4 }, bell: { i: 'xBell', g: .24, wet: .5 }
     },
     sec: {
       I: { n: 2, ch: 'Em|Em', dyn: [.85, 1] },
@@ -319,7 +319,7 @@
     bar(b) {
       const S = b.S, who = b.pick('who', ['viol', 'viol', 'flute', 'glass']), O = who === 'viol' && b.pick('lo', [0, 1, 0]) ? -1 : 0;
       b.pad('pad', { n: 4, lo: 52, hi: 74, v: .95 });
-      if (S.ld) { b.mel('lead', S.ld, { i: who, o: O, orn: b.pass || b.occ ? .18 : 0 }); if (b.pick('db', [1, 0, 1])) b.mel('gls', S.ld, { o: O < 0 ? 0 : 1, v: .6 }); }
+      if (S.ld) { b.mel('lead', S.ld, { i: solo[O ? 'low' : who], o: O, orn: b.pass || b.occ ? .18 : 0 }); if (b.pick('db', [1, 0, 1])) b.mel('gls', S.ld, { o: O < 0 ? 0 : 1, v: .6 }); }
       const hp = S.q ? b.pick('hq', ['0 . 2 . 3 . 2 .', '0 . 3 . 4 . 3 .']) : b.pick('hp', ['0 2 3 0 2 3 0 2', '0 3 2 0 3 2 4 3', '0 2 4 3 2 4 3 2', '0 . 3 0 . 3 0 4']); b.arp('hps', hp, { bass: 52, v: .72, ln: .6, acc: 3 });
       b.bass('bass', S.q ? 'r---r---' : b.pick('bs', ['r--r--r-', 'r-.r-.o.', 'r--f--o-', 'r.rr.rf.']), { lo: 28 });
       if (S.rf) b.mel('ost', b.i % 2 ? '1:.5 1:.25 1:.25 b2:.5 1:.5 4:.5 1:.5 3:.5 b2:.5' : '1:.5 1:.25 1:.25 3:.5 1:.5 4:.5 1:.5 b5:.5 4:.5', { o: -2, tr: b.ch[0].c.r === 5 ? 1 : 0, par: [12], dv: .7, leg: .5 });
@@ -334,10 +334,10 @@
 
   /* ==================== 戰鬥三：126 BPM，管風琴、合唱與急促弦樂 ==================== */
   D('battle3', {
-    bpm: 126, m: 4, key: 60, sc: 'minor', gain: .637, fresh: 1,
+    bpm: 126, m: 4, key: 60, sc: 'minor', gain: .6, fresh: 1,
     parts: {
-      pad: { i: 'organS', g: .15, wet: .34, pr: 2 }, lead: { i: 'viol', g: .62, wet: .24, pr: 2, pan: .12 }, gls: { i: 'gbell', g: .32, wet: .4, pan: .38, ring: .8 }, org: { i: 'organF', g: .1, wet: .32, lv: .4, lp: 4800, pan: -.1 }, hps: { i: 'hpsi', g: .32, wet: .14, pan: -.3, lv: .14, damp: 1, r: .12 }, bass: { i: 'bass', g: .62, wet: .05, lv: .2, pr: 2, damp: 1 }, ost: { i: 'strS', g: .44, wet: .12, lv: .34, pan: -.08 },
-      fd: { i: 'dum', g: .68, wet: .14, lv: .26, pr: 2, kit: FD }, shk: { i: 'shaker', g: .19, wet: .1, lv: .46, pan: .44, kit: SH }, cho: { i: 'choirA', g: .22, wet: .6, dry: .6, lv: .48 }, chs: { i: 'choirS', g: .32, wet: .45, lv: .66 }, tai: { i: 'taiko', g: .56, wet: .2, lv: .62, kit: TK }, timp: { i: 'timp', g: .5, wet: .25, lv: .56 }, brs: { i: 'brS', g: .38, wet: .28, lv: .7 }, shim: { i: 'rise', g: .22, wet: .5 }, bell: { i: 'bell', g: .28, wet: .7, dry: .5 }
+      pad: { i: 'xOrgS', g: .15, wet: .34, pr: 2 }, lead: { i: 'xVln', g: .82, wet: .28, pr: 2, pan: .12 }, gls: { i: 'xGlk', g: .22, wet: .4, pan: .38, ring: .8 }, org: { i: 'xOrgF', g: .1, r: .18, wet: .32, lv: .4, lp: 4800, pan: -.1 }, hps: { i: 'xHps', g: .32, wet: .18, pan: -.3, lv: .14, damp: 1, r: .14 }, bass: { i: 'xBass', g: .62, wet: .08, lv: .2, pr: 2, damp: 1 }, ost: { i: 'xOst', g: .44, wet: .2, lv: .34, pan: -.08 },
+      fd: { i: 'xDum', g: .68, ring: .45, wet: .18, lv: .26, pr: 2, kit: XFD }, shk: { i: 'xShk', g: .19, wet: .12, lv: .44, pan: .44, kit: XSH }, cho: { i: 'xHn', g: .22, wet: .45, lv: .42, pan: -.2 }, chs: { i: 'xBrs', g: .3, ring: .55, wet: .4, lv: .42, pan: -.16 }, tai: { i: 'xTai', g: .56, ring: .8, wet: .28, lv: .42, kit: XTK }, timp: { i: 'xTimp', g: .5, ring: .6, wet: .28, lv: .42 }, brs: { i: 'xBrs', g: .42, ring: .55, wet: .32, lv: .46, pan: .14 }, shim: { i: 'xRise', g: .17, wet: .4 }, bell: { i: 'xBell', g: .28, wet: .5 }
     },
     sec: {
       I: { n: 2, ch: 'Cm|Ab:2 G:2', dyn: [.9, 1] },
@@ -353,7 +353,7 @@
     bar(b) {
       const S = b.S, who = b.pick('who', ['viol', 'viol', 'flute']), O = who === 'viol' && b.pick('lo', [0, 0, 1]) ? -1 : 0;
       b.pad('pad', { n: 4, lo: 55, hi: 75, v: .95 }); if (!S.q) b.pad('org', { n: 4, lo: 55, hi: 79, v: .9, leg: .92, tie: false });
-      if (S.ld) { b.mel('lead', S.ld, { i: S.q ? 'glass' : who, o: S.q ? 0 : O, orn: b.pass || b.occ ? .16 : 0 }); if (S.q || b.pick('db', [1, 0, 1])) b.mel('gls', S.ld, { o: O < 0 ? 0 : 1, v: .6 }); }
+      if (S.ld) { b.mel('lead', S.ld, { i: solo[S.q ? 'glass' : O ? 'low' : who], o: S.q ? 0 : O, orn: b.pass || b.occ ? .16 : 0 }); if (S.q || b.pick('db', [1, 0, 1])) b.mel('gls', S.ld, { o: O < 0 ? 0 : 1, v: .6 }); }
       if (S.arp) b.arp('hps', b.pick('h1', ['4 3 2 3 4 3 5 4 6 5 4 5 4 3 2 1', '0 2 3 4 5 4 3 2 3 4 5 6 5 4 3 2', '5 4 3 5 4 3 2 4 3 2 1 3 2 1 0 2']), { st: .25, lo: 60, v: .68, ln: .4, acc: 4 }); else b.arp('hps', b.pick('hp', ['0 2 3 0 2 3 4 2', '0 3 4 3 2 3 4 3', '0 . 3 4 . 3 2 .']), { bass: 48, v: S.q ? .55 : .7, ln: .6 });
       b.bass('bass', S.q ? 'r---r-r-' : b.pick('bs', ['r.rr.rf.', 'r-r-o-r-', 'rrr.rrf.', 'r--r--o-']), { lo: 29 });
       if (S.rf) b.mel('ost', b.i % 2 ? '1:.5 1:.25 1:.25 3:.5 1:.5 4:.5 1:.5 #4:.5 5:.5' : '1:.5 1:.25 1:.25 3:.5 1:.5 5:.5 1:.5 6:.5 5:.5', { o: -2, tr: b.ch[0].c.r === 8 ? -4 : b.ch[0].c.r === 7 ? -5 : b.ch[0].c.r === 5 ? 5 : 0, par: [12], dv: .7, leg: .5 });
