@@ -5,7 +5,6 @@
   python tools/balance.py --asc 6 --meta all  指定刻度與局外成長（none／half／all）
   其他：--seed 種子　--sec 每份跑幾秒（預設 46）　--n 份數（預設 7，請勿超過處理器核心數減一）
         --pre 檔案.js　模擬前先執行的程式，用來試改數值，例如 G.BAL.dmg[3] = 3.2
-        --bot ahead   改用會多想一步的機器人（tools/bot-ahead.js）：會先改骰子再出手，較接近真人，約慢三倍
         --mods example　把 mods/example.js 也算進去（多個用逗號分開）"""
 import sys, json, collections, math, os
 import psim_core
@@ -15,7 +14,6 @@ PRO, AVG = dict(noise=0, whim=0), dict(noise=30, whim=45)
 SETS = [dict(name='高手', asc=asc, meta=meta, **PRO), dict(name='一般', asc=asc, meta=meta, **AVG)]
 if '--curve' in a: SETS = [dict(name=f'{w}・刻度 {k}・局外 {m}', asc=k, meta=m, **t) for w, t in (('高手', PRO), ('一般', AVG)) for k, m in ((0, 'none'), (0, 'all'), (5, 'all'), (10, 'all'))]
 pre = open(opt('--pre', ''), encoding='utf-8').read() + '\n;' if '--pre' in a else ''
-if opt('--bot', '') == 'ahead': pre += open(os.path.join(HERE, 'bot-ahead.js'), encoding='utf-8').read() + '\n;'
 job = os.path.join(HERE, '_job.js')
 try:
     open(job, 'w', encoding='utf-8').write(pre + f'const SETTINGS = {json.dumps(SETS, ensure_ascii=False)}, SEED = {json.dumps(seed)}, LIM = {sec * 1000};\n' + open(os.path.join(HERE, 'balance.js'), encoding='utf-8').read())
