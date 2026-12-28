@@ -20,7 +20,7 @@ def jobs():
     J = {'content': one(CHECK, 'tools/check.html'), 'content-mod': one(CHECK, 'tools/check.html?mods=example')}   # 內容有沒有打錯字、缺插圖、卡關的選項
     for n in (1, 2, 3): J[f'rules{n}'] = one(rd(f'rules{n}.js'))                                                  # 技能、狀態、聖物的規則細節
     J['cloud'] = one('window.__src = ' + json.dumps((ROOT / 'src/ui/cloud.js').read_text(encoding='utf-8')) + ';\n' + rd('cloud.js'))   # 用假的雲端測試存檔同步
-    J['coach'] = one(rd('coach.js'))                                                                              # 新手教學的流程與按鍵攔截
+    J['coach'] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('coach.js').replace('await T.rdy;', 'await T.rdy;WARP.play();', 1))]                                                                              # 新手教學的流程與按鍵攔截
     for f in ('coach-sizes', 'keys', 'keys-targets'): J[f] = json.loads(rd(f'ui/{f}.json'))                       # 手機上的教學；鍵盤、解骰、隊友技能
     for i, x in enumerate(('fighter,wizard,cleric', 'rogue,barbarian,monk', 'bard,paladin,warlock'), 1):         # 戰鬥版面：九個職業的全部技能 × 各種螢幕
         go = "await T.rdy;G.Meta.d.tips={battle:1};await T.battle({party:'%s',seed:'n1',lvl:5});'OK 進入戰鬥'" % x
@@ -30,6 +30,7 @@ def jobs():
         J[f'ending{i + 1}'] = [dict(page='tools/ui.html?go=hub', js=rd('ending.js') + 'await T.rdy;0', w=844, h=390, touch=True)] + [dict(js=f"await END('{w}x{h}', {i})", w=w, h=h, touch=t) for w, h, t in SCREENS]
     J['pick'] = [dict(page='tools/ui.html?go=hub', js=rd('pick.js') + 'await T.rdy;0', w=844, h=390, touch=True)] + [dict(js=f"await PICK('{w}x{h}')", w=w, h=h, touch=t) for w, h, t in SCREENS + [(740, 320, 1), (667, 331, 1)]]   # 選卡、選英雄；最後兩個是瀏覽器有網址列的橫拿高度
     for k in ('hub', 'title'): J[k] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('hub.js') + "await T.rdy;WARP.play();'OK 準備好了'", w=844, h=390, touch=True)] + [dict(js=f"await {k.upper()}('{w}x{h}')", w=w, h=h, touch=t) for w, h, t in SCREENS + [(740, 320, 1), (568, 320, 1), (320, 568, 1), (720, 405, 0), (768, 1024, 1), (1920, 1080, 0)]]   # 聖堂的上排、小字、對白和選單有沒有互相蓋到；標題的小字與更新日誌
+    J['shop'] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('shop.js') + "await T.rdy;WARP.play();G.Meta.d.tips={battle:1,delve:1};'OK 準備好了'", w=844, h=390, touch=True)] + [dict(js=f"await SHOP('{w}x{h}')", w=w, h=h, touch=t) for w, h, t in SCREENS + [(740, 320, 1), (667, 331, 1)]]   # 商店的服務固定看得到
     more = SCREENS + [(740, 320, 1), (568, 320, 1), (768, 1024, 1), (800, 900, 0), (1920, 1080, 0)]; warp = "await T.rdy;WARP.play();G.Meta.d.tips={battle:1,delve:1};'OK 準備好了'"
     for i, call in enumerate(("EVENT('%s', 'wizard,bard,cleric', 1)", "EVENT('%s', 'barbarian,warlock,paladin', 0)", "RESULT('%s', 'fighter,rogue,monk')")):        # 事件、寶箱、陷阱、菁英：東西帶滿時的選項、身無分文時上鎖的選項、每個選項成功與失敗的結果
         for k in range(n := (2, 2, 4)[i]): J[f'event{i * 2 + k + 1}'] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('event.js') + warp, w=844, h=390, touch=True)] + [dict(js='await ' + call % f'{w}x{h}', w=w, h=h, touch=t) for w, h, t in more[k::n]]

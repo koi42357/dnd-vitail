@@ -1,0 +1,9 @@
+/* 商店的服務、殺價、離開固定看得到，貨品自己捲動：由 tests/run.py 的 shop 項目呼叫，每換一個螢幕大小呼叫一次 */
+window.SHOP = async name => {
+  const out = [], bad = []; await T.delve({ party: 'fighter,rogue,wizard', seed: 's4', floor: 1, biome: 'crypt', at: 'shop', set: r => { r.gold = 82; } }); G.app.dv.act(0); await T.until(T.see('.evp.shop')); await T.wait(900);
+  const g = document.querySelector('.shop .goods'), box = e => e.getBoundingClientRect(), all = () => [...document.querySelectorAll('.shop .desk .good, .shop .eok .btn')], shown = () => all().every(e => { const r = box(e), q = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && q && e.contains(q); });
+  if (all().length !== 6) bad.push('應該有四項服務和兩個按鈕，實際 ' + all().length); if (!shown()) bad.push('服務或按鈕沒有完整露出來'); g.scrollTop = 1e5; await T.wait(80); if (!shown()) bad.push('捲動貨品後服務不見了'); const last = [...g.querySelectorAll('.good')].pop(); if (box(last).bottom > box(g).bottom + 2) bad.push('最後一件貨品捲不到'); if (g.clientHeight < 90) bad.push('貨品只剩 ' + g.clientHeight + ' px 高');
+  for (const e of all()) for (const c of e.querySelectorAll('b, .pr')) if (box(c).left < box(e).left - 1 || box(c).right > box(e).right + 1) bad.push('「' + c.textContent + '」超出格子');
+  const gold = T.r.gold, top = g.scrollTop; [...document.querySelectorAll('.shop .desk .good')].find(e => /繃帶/.test(e.innerText)).click(); await T.wait(300); if (T.r.gold >= gold) bad.push('點服務沒有買到'); if (Math.abs(document.querySelector('.shop .goods').scrollTop - top) > 2) bad.push('買完以後貨品跳回最上面');
+  out.push(bad.length ? 'NG ' + name + '：' + bad.join('、') : 'OK ' + name); if (errs.length) out.push('NG 錯誤 ' + errs.splice(0)[0]); [...document.querySelectorAll('.shop .eok .btn')].pop().click(); await T.wait(400); return out.join('\n');
+};
