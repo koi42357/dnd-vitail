@@ -50,7 +50,7 @@
   /* ============ 熔晶窯爐 ============ */
   V('living_forge', { name: '未熄的熔爐', art: 'p_forge', biome: ['foundry'], text: '爐火燒了三百年。爐門刻著：「投入什麼，就成為什麼。」', ops: [
     { t: '投入 35 金幣', d: '高品質骰子 3 選 1', req: { gold: 35 }, use: { gold: 35 }, go: E => { E.dice(3, { luck: 2 }); return '金水凝固，變成二十個面。'; } },
-    { t: '投入兩顆素骰', d: '換一顆更好的', req: { test: r => r.dice.filter(d => d.type === 'plain').length >= 2 && r.dice.length > 5, text: '要有 6 顆以上骰子，含 2 顆素骰' }, go: E => { for (let i = 0; i < 2; i++) E.run.dice.splice(E.run.dice.findIndex(d => d.type === 'plain'), 1); E.out('dice', '兩顆素骰熔化了', true); E.dice(3, { luck: 2.5 }); return '兩顆骰子再也分不開。'; } },
+    { t: '投入兩顆素骰', d: '兩顆素骰換一顆更好的', req: { test: r => r.dice.filter(d => d.type === 'plain').length >= 2 && r.dice.length > 5, text: '要有 6 顆以上骰子，含 2 顆素骰' }, go: E => { for (let i = 0; i < 2; i++) E.run.dice.splice(E.run.dice.findIndex(d => d.type === 'plain'), 1); E.out('dice', '兩顆素骰熔化了', true); E.dice(3, { luck: 2.5 }); return '兩顆骰子再也分不開。'; } },
     { t: '把手伸進去', check: { s: 'con', dc: 1, tag: 'endure' }, ok: E => { E.stat('con', 2); return `${E.name}面不改色。`; }, bad: E => { E.hurt(.25, E.hi); E.next1('n_might'); return '很燙，但你們氣勢洶洶。'; } }] });
   V('glass_mold', { name: '空的模具', art: 'p_forge', biome: ['foundry'], text: '人形模具正好像你們其中一人。內側的筆跡很溫柔。', ops: [
     { t: '躺進去', d: '最大生命 +9，或主屬性 +2 但留下傷痕', who: 1, go: E => { if (E.rng.chance(.6)) { E.maxHp(9, E.hi); return `${E.name}身上多了一層薄光。`; } E.scar(1, E.hi); E.stat(G.get('class', E.h.cls).main, 2); return `${E.name}有些地方變硬了。`; } },
@@ -98,8 +98,8 @@
     { t: '點亮蠟燭', d: '燈火 -40', req: { test: r => r.light >= 40, text: '燈火不足' }, go: E => { E.light(-40); E.relic(2, { min: 2 }); E.shard(5); return '影子們點了點頭，消失了。'; } }] });
   V('reliquary', { name: '聖物櫃', art: 'p_chest_gold', biome: ['cathedral'], text: '規則寫著：「取一件者受祝福。取兩件者受審判。取三件者──」後面被血蓋住了。', ops: [
     { t: '取一件', d: '聖物三選一，恢復少許生命', go: E => { E.relic(3); E.heal(.12); return '櫃門像在說：做得好。'; } },
-    { t: '取兩件', d: '失敗也拿得到，但受到兩個詛咒', check: { s: 'dex', dc: 2, tag: 'stealth' }, ok: E => { E.relic(2); E.relic(1); return '櫃門沒有發現。'; }, bad: E => { E.relic(2); E.relic(1); E.curse(); E.curse(); return '兩件聖物，兩個詛咒。很公平。'; } },
-    { t: '三件全拿', d: '受到詛咒，並遭菁英伏擊', go: E => { E.relic(1); E.relic(1); E.relic(1); E.curse(); E.fight({ biome: 'cathedral', elite: 1, ambush: 'foe', note: '第三條規則' }); return '血跡下寫著：「請接招。」'; } }] });
+    { t: '取兩件', d: '兩件聖物。失敗也拿得到，但受到兩個詛咒', check: { s: 'dex', dc: 2, tag: 'stealth' }, ok: E => { E.relic(2); E.relic(1); return '櫃門沒有發現。'; }, bad: E => { E.relic(2); E.relic(1); E.curse(); E.curse(); return '兩件聖物，兩個詛咒。很公平。'; } },
+    { t: '三件全拿', d: '三件聖物，但受到詛咒，並遭菁英伏擊', go: E => { E.relic(1); E.relic(1); E.relic(1); E.curse(); E.fight({ biome: 'cathedral', elite: 1, ambush: 'foe', note: '第三條規則' }); return '血跡下寫著：「請接招。」'; } }] });
   V('fallen_window', { name: '墜落的聖窗', art: 'p_shard', biome: ['cathedral'], text: '窗裡的聖人正在拼回自己：「能不能……幫我遞一下左手？」', ops: [
     { t: '幫他拼好', check: { s: 'int', dc: 0, tag: 'puzzle' }, ok: E => { E.relic(2, { min: 2 }); E.shard(5); return '「輪到我幫你們了。」'; }, bad: E => { E.shard(5); E.xp(5); return '左手裝到右邊了。他說沒關係。'; } },
     { t: '問他當年', check: { s: 'cha', dc: 1, tag: 'insight' }, ok: E => { E.shard(12); E.insp(2); return '「裂縫是從畫裡面開始的。」'; }, bad: E => { E.light(-8); return '他嘴邊那塊玻璃正好缺了。'; } },

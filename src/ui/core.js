@@ -54,7 +54,7 @@
   U.modals = []; U.modal = function (o) {
     U.hideTip();
     const back = U.h('div.mback' + (o.cls ? '.' + o.cls : '')), box = U.h('div.modal' + (o.wide ? '.wide' : ''), { role: 'dialog', 'aria-modal': 'true', 'aria-label': o.title || '' }); let res; const M = { el: box, back, done: new Promise(r => { res = r; }), close(v) { if (M.dead) return; M.dead = 1; off(); back.classList.add('out'); U.hideTip(); const i = U.modals.indexOf(M); if (i >= 0) U.modals.splice(i, 1); if (o.dice) G.Dice.layer(U.modals.some(q => q.dice)); setTimeout(() => back.remove(), 180); if (o.onclose) o.onclose(v); res(v); } }; M.dice = o.dice;
-    U.put(box, [o.title ? U.h('header.mh', o.icon ? U.icon(o.icon, o.ic) : null, U.h('h2', o.title), o.sub ? U.h('small', o.sub) : null) : null, o.body, o.buttons ? U.h('footer.mf', o.buttons.map(b => U.btn(b.t, () => { if (b.go) { const v = b.go(M); if (v === false) return; } M.close(b.v); }, { cls: b.cls, icon: b.icon }))) : null, o.x === false ? null : U.h('button.mx', { 'aria-label': '關閉', onclick: () => { U.sfx('back'); M.close(null); } }, '×')]);
+    U.put(box, [o.title ? U.h('header.mh', o.icon ? U.icon(o.icon, o.ic) : null, U.h('h2', o.title)) : null, o.body, o.buttons ? U.h('footer.mf', o.buttons.map(b => U.btn(b.t, () => { if (b.go) { const v = b.go(M); if (v === false) return; } M.close(b.v); }, { cls: b.cls, icon: b.icon }))) : null, o.x === false ? null : U.h('button.mx', { 'aria-label': '關閉', onclick: () => { U.sfx('back'); M.close(null); } }, '×')]);
     back.append(box); if (o.x !== false) back.addEventListener('pointerdown', e => { if (e.target === back) { U.sfx('back'); M.close(null); } }); D.body.append(back); U.modals.push(M); if (o.dice) G.Dice.layer(true); const off = U.keys(e => { if (o.key && o.key(e, M) === true) return true; if (e.key === 'Escape' && o.x !== false) { U.sfx('back'); M.close(null); return true; } if ((e.key === 'Enter' || e.key === ' ') && D.activeElement && back.contains(D.activeElement) && D.activeElement.tagName === 'BUTTON') return 'stop'; return e.key === 'Tab' ? 'stop' : true; }); U.sfx('open'); const f = U.$('.mf .btn:last-child', box) || U.$('button', box); if (f) f.focus({ preventScroll: true }); return M;
   };
   U.confirm = (title, text, yes, no, cls) => U.modal({ title, body: U.p(text, 'mp'), buttons: [{ t: no || '取消', v: false, cls: 'ash' }, { t: yes || '確定', v: true, cls: cls || 'ruby' }] }).done;
@@ -63,4 +63,8 @@
   U.count = function (el, to, ms) { const from = parseInt(el.textContent) || 0, t0 = performance.now(), d = ms || 500; if (from === to) { el.textContent = to; return; } const id = el._c = (el._c || 0) + 1; (function f(t) { if (el._c !== id) return; const k = Math.min(1, (t - t0) / d); el.textContent = Math.round(G.lerp(from, to, 1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); })(t0); };
   U.sign = n => (n > 0 ? '+' : '') + n;
   U.narrow = () => { const r = innerWidth / innerHeight; return r < .95 || (innerWidth < 760 && r < 1.3); }; /* 與 css 的窄畫面條件一致 */
+  U.flat = () => innerHeight <= 560 && !U.narrow(); /* 橫拿的手機 */
+  /* 版面的一格有幾像素，和 css 的 --q 同一種算法 */
+  U.q = () => { const f = parseFloat(getComputedStyle(document.documentElement).fontSize), W = innerWidth, H = innerHeight; return U.flat() ? Math.min(f * .68, H * .0222, W * .0122) : U.narrow() ? Math.min(f, W * .0355, H * .0175) : Math.min(f, W * .0122, H * .0212); };
+  U.shake = el => { if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); };
 })(globalThis.G);

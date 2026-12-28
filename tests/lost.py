@@ -70,10 +70,15 @@ async def main():
     async with websockets.connect(bw, max_size=None) as ws:
         B = cdp.Page(ws); tg = {}
         for k, (f, w, h) in T.items(): c = (await B.send('Target.createBrowserContext', disposeOnDetach=True))['browserContextId']; tg[k] = (await B.send('Target.createTarget', url='about:blank', browserContextId=c))['targetId']
-        sem = asyncio.Semaphore(JOBS)
+        sem = asyncio.Semaphore(JOBS); lk = asyncio.Lock()
         async def one(k):
+            async with sem:
+                try: await play(k)
+                except Exception as e: ok(k + '：測試中斷', False, repr(e))
+                async with lk: await B.send('Target.closeTarget', targetId=tg[k])   # 跑完就關掉，不然它會在背景繼續畫，拖慢後面的
+        async def play(k):
             f, w, h = T[k]
-            async with sem, websockets.connect(f'ws://127.0.0.1:{cdp.PORT}/devtools/page/{tg[k]}', max_size=None, ping_interval=None) as ws2:
+            async with websockets.connect(f'ws://127.0.0.1:{cdp.PORT}/devtools/page/{tg[k]}', max_size=None, ping_interval=None) as ws2:
                 p = P(ws2)
                 for d in ('Page', 'Runtime', 'Network', 'Log'): await p.send(d + '.enable')
                 await p.send('Emulation.setDeviceMetricsOverride', width=w, height=h, deviceScaleFactor=1, mobile=w < 800); await p.send('Page.navigate', url=URL)
@@ -81,7 +86,7 @@ async def main():
                     if not await ready(p): ok(k + '：第一次載入', False); return
                     await asyncio.wait_for(f(p), 50 * SLOW)   # 每個情境最多 50 秒，卡住就記為失敗
                 except (Exception, asyncio.TimeoutError) as e: ok(k + '：測試中斷', False, repr(e))
-                e = await p.js('JSON.stringify(G.app.errs)', 8); x = [l for l in p.logs if 'EXCEPTION' in l or l.startswith('error')] + p.bad; ok(k + '：沒有錯誤訊息', e == '[]' and not x, f'{e} {x[:4]}')
+                e = await p.js('JSON.stringify(G.app.errs)', 8 * SLOW); x = [l for l in p.logs if 'EXCEPTION' in l or l.startswith('error')] + p.bad; ok(k + '：沒有錯誤訊息', e == '[]' and not x, f'{e} {x[:4]}')
         await asyncio.gather(*[one(k) for k in T])
     print('\n'.join(sorted(R, key=lambda s: s[:2] != 'NG'))); print(f'--- {sum(r[:2]=="OK" for r in R)} OK、{sum(r[:2]=="NG" for r in R)} NG（{time.time()-t0:.0f} 秒）'); return any(r[:2] == 'NG' for r in R)
 sys.exit(asyncio.run(main()))

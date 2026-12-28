@@ -1,10 +1,12 @@
-/* 彩窗版的聖堂：選單上的每一扇窗，在教堂裡都找得到長得一樣的實物。
+/* 聖堂（據點）的場景：選單上的每一扇窗，在教堂裡都找得到長得一樣的實物。
    正面是通往深淵的大門，玫瑰窗就在門的上方；右邊拱洞裡是晝夜盤與大沙漏，左邊拱洞裡是守窗人的書櫃；有存檔時，隊伍圍著營火等你。
-   指到哪一項，那一項就動起來：門打開、花窗發亮、沙漏翻轉、書飛出來、火燒旺 */
-(() => {
-  const Art = G.art, TAU = Math.PI * 2, UI = window.UIV, A = G.app, mix = UI.mix, lerp = G.lerp, clamp = G.clamp, rad = d => d * Math.PI / 180;
+   指到哪一項，那一項就動起來：門打開、花窗發亮、沙漏翻轉、書飛出來、火燒旺。
+   G.hall() 取得場景，G.hall.warm() 趁空檔先把素材烤好；標題、選角、玫瑰窗、圖鑑、結局用的是 sanctum.js 那一座 */
+(function (G) {
+  'use strict';
+  const Art = G.art, TAU = Math.PI * 2, { mix, motif } = G.lit, lerp = G.lerp, clamp = G.clamp, rad = d => d * Math.PI / 180;
   const CX = 4, Z0 = -2, OW = 1.2, SILL = .48, SPR = SILL + 2.26, SW = 1.75, DY = 2.72, DZ = 4.5, DX = 9.05, BX = -.62, RR = 2.95, RY = 9.05;
-  const me = () => UI.now() === UI.all.glass, GOLD = ['#f6c148', '#d99a30', '#b87a2c'], rect = (a, b, c, d) => [[a, b, 1], [c, b, 1], [c, d, 1], [a, d, 1]], mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+  const GOLD = ['#f6c148', '#d99a30', '#b87a2c'], rect = (a, b, c, d) => [[a, b, 1], [c, b, 1], [c, d, 1], [a, d, 1]], mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
   /* 尖拱：t 0 左起拱點 → .5 尖頂 → 1 右起拱點；回傳相對起拱線中央的位移（往上為正）。和迷宮裡的碎光之門同一種弧度 */
   const arch = (hw, t) => { const E = hw * .42, r = hw + E, th = Math.acos(E / r), k = t <= .5 ? 1 : -1, u = (t <= .5 ? t : 1 - t) * 2 * th; return [k * (E - Math.cos(u) * r), Math.sin(u) * r]; };
 
@@ -18,7 +20,7 @@
     for (const [x, y, r] of [[196, 330, 11], [420, 372, 9], [240, 236, 8], [366, 250, 10], [150, 470, 8], [462, 500, 10]]) g.gem('#ffe9a0', x, y, r, { lead: 2, cut: '0' });
   });
   /* 門扇：直接用碎光之門的圖，從正中切成兩片 */
-  const leaves = () => { const k = 600 / 362, c = Art.still('p_gate', { scale: k, crop: [109, 158.5, 362, 586.5], only: ['body', 'face'], cache: false }), H = c.height, ys = 2.26 / (2.26 + OW * 1.3565) * 0 + OW * 1.3565 / (2.26 + OW * 1.3565) * H; return [0, 1].map(s => { const [e, x] = mk(300, H); x.translate(-s * 300, 0); x.beginPath(); x.moveTo(0, H); for (let i = 0; i <= 32; i++) { const [a, b] = arch(297, i / 32); x.lineTo(300 + a, ys - b + 3); } x.lineTo(600, H); x.closePath(); x.clip(); x.drawImage(c, 0, 0); return e; }); };
+  const leaves = () => { const k = 600 / 362, c = Art.still('p_gate', { scale: k, crop: [109, 158.5, 362, 586.5], only: ['body', 'face'], cache: false }), H = c.height, ys = OW * 1.3565 / (2.26 + OW * 1.3565) * H; return [0, 1].map(s => { const [e, x] = mk(300, H); x.translate(-s * 300, 0); x.beginPath(); x.moveTo(0, H); for (let i = 0; i <= 32; i++) { const [a, b] = arch(297, i / 32); x.lineTo(300 + a, ys - b + 3); } x.lineTo(600, H); x.closePath(); x.clip(); x.drawImage(c, 0, 0); return e; }); };
   /* 晝夜盤：上半太陽、下半月亮，盤子會照現在的時間轉 */
   const dial = () => Art.pane('hall:dial', 800, 800, .75, {}, g => {
     const c = 400, S = (r0, r1, n, f, o) => { for (let i = 0; i < n; i++) { const a = i / n * TAU - Math.PI / 2, m = a + TAU / n / 2; g.s(f(i, -Math.sin(m)), Art.ringSeg(c, c, r0, r1, a, a + TAU / n, 3), Object.assign({ cut: '0', lead: 4, jit: .12 }, o)); } };
@@ -69,7 +71,7 @@
       g.circle('#1c1428', 500, 214, 47, { n: 22, cut: '0', lead: 5 }); for (let i = 0; i < 8; i++) g.s(i % 2 ? '#ff7ab0' : '#ffd35a', Art.petal(500, 214, i / 8 * TAU, 11, 42, 12), { cut: '0', lead: 2.8, glow: .5 }); g.circle('#fff4d0', 500, 214, 10, { n: 8, cut: '0', lead: 2.6, glow: 1 });
       g.s(GOLD, '#14,1206 986,1206 986,1222 14,1222', { cut: 'v22', lead: 3.6 }); g.s(WOOD, '#8,1222 992,1222 1000,1274 0,1274', { cut: 'v13', lead: 5, t: .54 });
     } },
-    { id: 'page', pv: [500, 930], draw(g) { UI.motif(g, 'book', undefined, 500, 836, 5.7, { lead: 5 }); } }
+    { id: 'page', pv: [500, 930], draw(g) { motif(g, 'book', undefined, 500, 836, 5.7, { lead: 5 }); } }
   ] });
   /* 飛出來的書：拿書頁當翅膀 */
   const wing = (g, k) => { const X = x => 160 + k * x, P = L => L.map(([x, y, s]) => [X(x), y, s ? 1 : 0]); g.s(['#2a72c0', '#3a86d8'], P([[0, 128, 1], [70, 92], [148, 70, 1], [152, 92, 1], [76, 116], [0, 150, 1]]), { cut: 'v3', lead: 4 }); g.s(['#fff8e4', '#ffffff', '#f4e8cc'], P([[0, 46, 1], [64, 14], [142, 0, 1], [148, 76, 1], [74, 94], [0, 134, 1]]), { cut: 'v3', lead: 4, glow: .45 }); for (let i = 0; i < 3; i++) g.ink(P([[20, 66 + i * 20, 0], [70, 40 + i * 20, 0], [122, 30 + i * 20, 0]]), 5, { c: '#8a9ab8', a: .8, taper: 'none' }); };
@@ -124,9 +126,11 @@
     furnish(k) {
       const st = this.st, f = this.on; if (f[k]) return; f[k] = 1;
       if (k === 'day') { const t = G.gfx.tex(dial()); this.disc = { q: [], tex: t, c: [.8, .8, .85], a: 1 }; st.panes.push(this.disc); this.spin = 0; this.turn(0); this.hg = this.plant('s_glass', { x: DX - .55, y: DY - 1.02, z: DZ, scale: .84, S: G.gfx.quality < .7 ? .6 : 1 }, [0, 0, 1], [-1, 0, 0]); this.hg.k[5] = .5; this.hg.back = .8; this.sand = 0; this.tip = 0; this.sh2 = Array.from({ length: 9 }, (_, i) => { const t = (i + 1) / 9, w = SW * (1 + t * .25), y = DY * (1 - t * .7); return { tex: this.disc.tex, q: [[DX - .4 - t * 4.2, y + w * (1 - t * .5), DZ - w], [DX - .4 - t * 4.2, y + w * (1 - t * .5), DZ + w], [DX - .4 - t * 4.2, Math.max(.03, y - w * (1 - t * .5)), DZ + w], [DX - .4 - t * 4.2, Math.max(.03, y - w * (1 - t * .5)), DZ - w]], c: [1, 1, 1], a: .04 * (1 - t * .8), fl: 1 }; }); st.shafts.push(...this.sh2); }
-      if (k === 'book') { this.shelf = this.plant('s_shelf', { x: BX, z: DZ, scale: 1 }, [0, 0, -1], [1, 0, 0]); this.fly = Array.from({ length: 6 }, (_, i) => { const a = new G.Actor('s_fly', { bill: true, noShadow: true, S: .6, scale: .42 + (i % 3) * .08, alpha: 0 }); a.n = i; a.o = 0; return a; }); this.kp = new G.Actor('p_keeper', { bill: true, x: innerWidth / innerHeight < .95 ? .5 : 1.55, z: innerWidth / innerHeight < .95 ? 3.35 : 3.12, flip: -1, scale: .92, S: G.gfx.quality < .7 ? .6 : 1, dissolve: 1 }); }
+      if (k === 'book') { this.shelf = this.plant('s_shelf', { x: BX, z: DZ, scale: 1 }, [0, 0, -1], [1, 0, 0]); this.fly = Array.from({ length: 6 }, (_, i) => { const a = new G.Actor('s_fly', { bill: true, noShadow: true, S: .6, scale: .42 + (i % 3) * .08, alpha: 0 }); a.n = i; a.o = 0; return a; }); this.kp = new G.Actor('p_keeper', { bill: true, ax: 'x', flip: -1, scale: .92, S: G.gfx.quality < .7 ? .6 : 1, dissolve: 1 }); this.nook(); }
       this.crew();
     }
+    /* 守窗人站在書櫃旁邊；有存檔時選單多一扇窗，他就靠到櫃子前面，不會被擋住 */
+    nook() { const [x, z] = innerWidth / innerHeight < .95 ? [.5, 3.35] : this.save ? [-.1, 3.66] : [1.55, 3.12]; Object.assign(this.kp, { x, z, b0: null }); }
     crew() { this.st.actors = [this.shelf, this.hg, this.pot, this.kp, ...(this.fly || []), ...(this.who || [])].filter(Boolean); }
     turn(a) { const R = (SW - .2) * Math.SQRT2; this.disc.q = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([x, y]) => { const t = Math.atan2(y, x) - a; return this.side([Math.cos(t) * R, Math.sin(t) * R, .05]); }); }
     /* 每一項的取景：橫的畫面主體在左邊（選單在右邊），直的在上半部（選單在下半部） */
@@ -135,15 +139,16 @@
       return (p ? { go: { x: 4, y: 2.4, z: 12.6, pitch: 0, yaw: 0, fov: 50, sx: 0, sy: -.14 }, camp: { x: 4, y: 2.2, z: 12, pitch: 0, yaw: 0, fov: 47, sx: 0, sy: -.1 }, rose: { x: 4, y: 8.2, z: 14, pitch: 0, yaw: 0, fov: 51, sx: 0, sy: .03 }, day: { x: .75, y: 2.4, z: DZ, pitch: 0, yaw: H, fov: 54, sx: 0, sy: 0 }, book: { x: 7.1, y: 2.2, z: DZ, pitch: 0, yaw: -H, fov: 55, sx: 0, sy: -.04 } }
         : { go: { x: 4, y: 2.6, z: 12, pitch: 0, yaw: 0, fov: 40, sx: .5, sy: -.06 }, camp: { x: 4, y: 2.5, z: 13.4, pitch: 0, yaw: 0, fov: 38, sx: .62, sy: -.1 }, rose: { x: 4, y: 7.8, z: 9.2, pitch: .04, yaw: 0, fov: 42, sx: .44, sy: 0 }, day: { x: 1.4, y: 2.3, z: DZ, pitch: 0, yaw: H, fov: 40, sx: .46, sy: .02 }, book: { x: 6.9, y: 2.2, z: DZ, pitch: 0, yaw: -H, fov: 40, sx: .55, sy: 0 } })[k];
     }
-    /* 站在場景裡、可以互動的人 */
+    /* 站在場景裡、可以互動的人；at：畫面上的這一點指著誰 */
     folk() { return (this.who || []).concat(this.kp || []).filter(a => !a.hidden && !(a.dissolve > .5)); }
+    at(x, y) { const st = this.st; let r = null, m = 1; for (const a of this.folk()) { const f = st.project([a.x, a.y, a.z]), t = st.project([a.x, a.y + a.height, a.z]), e = st.project([a.x + a.width / 2, a.y, a.z]), d = Math.abs(x - f[0]) / Math.max(14, Math.abs(e[0] - f[0]) * .62); if (f[2] > 0 && d < m && y > t[1] - 8 && y < f[1] + 12) { m = d; r = a; } } return r; }
     /* 指到哪一項 */
     look(k) { if (this.cur === k) return; this.cur = k; if (k === 'day' || k === 'book') this.furnish(k); if (k === 'day' && !this.tip) this.tip = 1; }
-    cast(L) {
-      /* 沒有存檔：隊伍站在大門兩側，門留給畫面正中；有存檔：圍著營火 */
-      const st = this.st, p = innerWidth / innerHeight < .95, S = G.gfx.quality < .7 ? .6 : 1, save = this.save, hs = L.slice(1), gy = (x, z) => Math.abs(x) < 2.15 && z < .4 ? SILL : Math.abs(x) < 2.7 && z < 1.15 ? .32 : Math.abs(x) < 3.3 && z < 1.9 ? .16 : 0;
-      const P = save ? (p ? [[-1.5, 2.3, 1], [-1.15, 3.6, 1], [1.2, 3.5, -1], [1.25, 2.2, -1]] : [[-1.98, 1.95, 1], [-1.18, 3.3, 1], [1.24, 3.25, -1], [1.95, 1.95, -1]]) : p ? [[-1.95, 1.6, 1], [-1.3, 2.9, 1], [1.3, 2.9, -1], [1.95, 1.6, -1]] : [[-2.66, 1.4, 1], [-1.6, 1.75, 1], [1.66, 1.75, -1], [2.72, 1.4, -1]];
-      this.who = [L[0]].concat(hs).map((h, i) => { const [x, z, f] = P[i], a = new G.Actor(h.id, { x: CX + x, z, y: gy(x, z), flip: f, scale: i ? 1 : .92, S }); a.cls = h.id; a.back = .84; return a; });
+    cast(ids) {
+      /* 沒有存檔：隊伍站在大門兩側，門留給畫面正中；有存檔：圍著營火。位子不夠寬時守窗人站到門邊的台階上，臉才不會被隊伍擋住 */
+      if (this.kp) this.nook(); const st = this.st, p = innerWidth / innerHeight < .95, S = G.gfx.quality < .7 ? .6 : 1, save = this.save, gy = (x, z) => Math.abs(x) < 2.15 && z < .4 ? SILL : Math.abs(x) < 2.7 && z < 1.15 ? .32 : Math.abs(x) < 3.3 && z < 1.9 ? .16 : 0;
+      const P = save ? (p ? [[-1.3, .35, 1], [-1.15, 3.6, 1], [1.2, 3.5, -1], [1.25, 2.2, -1]] : [[-1.2, .35, 1], [-1.3, 3.35, 1], [1.24, 3.25, -1], [1.95, 1.95, -1]]) : p ? [[-1.3, .35, 1], [-1.3, 2.9, 1], [1.3, 2.9, -1], [1.95, 1.6, -1]] : [[-2.66, 1.4, 1], [-1.6, 1.75, 1], [1.66, 1.75, -1], [2.72, 1.4, -1]];
+      this.who = ids.map((id, i) => { const [x, z, f] = P[i], a = new G.Actor(id, { x: CX + x, z, y: gy(x, z), flip: f, scale: i ? 1 : .92, S }); a.cls = id; a.back = .84; return a; });
       if (save && !this.pot) { this.pot = new G.Actor('p_camp', { x: CX - .05, z: 3.1, scale: .82, S }); this.camp = st.light([CX, .9, 3.7], [2.6, 1.3, .5], 5.5); } if (!save && this.pot) { this.pot = null; st.lights = st.lights.filter(l => l !== this.camp); this.camp = null; } this.crew(); return this.who;
     }
     tick(dt) {
@@ -166,8 +171,6 @@
     }
   }
   /* 標題畫面閒著的時候先一樣一樣蓋好，進聖堂時才不會停頓 */
-  const low = () => G.gfx.quality < .7, get = () => G._hall || (G._hall = new Hall()), STEP = [() => get(), () => G.atlasTex('p_keeper', low() ? .6 : 1), () => get().furnish('day'), () => G.atlasTex('s_shelf', low() ? .45 : .7), () => get().furnish('book')]; let at = 0, busy = 0;
-  UI.warm = () => { if (busy || at >= STEP.length) return; busy = 1; (window.requestIdleCallback || (f => setTimeout(f, 200)))(() => { busy = 0; if (me()) { STEP[at++](); UI.warm(); } }, { timeout: 1500 }); };
-  /* 聖堂畫面改用新場景，其他畫面照舊 */
-  const hub = A.scr.hub; A.scr.hub = o => { if (!me()) return hub(o); const f = G.sanctum, H = get(); H.save = !!G.Meta.loadRun(); UI.warm(); G.sanctum = () => H; try { return hub(o); } finally { G.sanctum = f; } };
-})();
+  const low = () => G.gfx.quality < .7, get = G.hall = () => G._hall || (G._hall = new Hall()), STEP = [() => get(), () => G.atlasTex('p_keeper', low() ? .6 : 1), () => get().furnish('day'), () => G.atlasTex('s_shelf', low() ? .45 : .7), () => get().furnish('book')]; let at = 0, busy = 0;
+  G.hall.warm = () => { if (busy || at >= STEP.length) return; busy = 1; (window.requestIdleCallback || (f => setTimeout(f, 200)))(() => { busy = 0; STEP[at++](); G.hall.warm(); }, { timeout: 1500 }); };
+})(globalThis.G);

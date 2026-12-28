@@ -49,7 +49,8 @@
   const expo = c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let s = 0, n = 0; for (let i = 0; i < d.length; i += 16) if (d[i + 3] > 128) { s += Math.pow((d[i] * .3 + d[i + 1] * .58 + d[i + 2] * .12) / 255, 2.2); n++; } const m = n ? s / n : .15; return G.clamp(Math.pow(.17 / Math.max(.05, m), .8), .5, 1.12); };
   const texCache = new Map();
   G.atlasTex = function (id, S) { const k = id + ':' + S; if (texCache.has(k)) return texCache.get(k); const a = G.art.atlas(id, S), t = { a, c: X.tex(a.color), d: X.tex(a.data, { pre: false }) }; const still = G.art.still(id, { scale: .16, cache: false }), b = document.createElement('canvas'); b.width = still.width + 24; b.height = still.height + 24; const y = b.getContext('2d'); y.filter = 'blur(3.5px)'; y.drawImage(still, 12, 12); t.shadow = X.tex(b); t.sw = 12 / .16; t.expo = expo(still); texCache.set(k, t); return t; };
-  G.dropTex = function (keep) { for (const [k, t] of texCache) if (!keep.has(k.split(':').slice(0, -1).join(':'))) { X.gl.deleteTexture(t.c); X.gl.deleteTexture(t.d); X.gl.deleteTexture(t.shadow); texCache.delete(k); G.art.cache.delete('atlas:' + k); } };
+  /* 換樓層時清掉用不到的角色。聖堂的擺設會一直留著，被清掉的（gone）等下次要畫時由 render 補回來 */
+  G.dropTex = function (keep) { for (const [k, t] of texCache) if (!keep.has(k.split(':').slice(0, -1).join(':'))) { X.gl.deleteTexture(t.c); X.gl.deleteTexture(t.d); X.gl.deleteTexture(t.shadow); t.gone = 1; texCache.delete(k); G.art.cache.delete('atlas:' + k); } };
 
   const mulA = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
   /* 繞 pv 旋轉 r 度、縮放、位移 */
@@ -93,7 +94,7 @@
     lightU(u) { const gl = X.gl, e = this.eye, L = (this.lights.length > MAXL ? this.lights.slice().sort((p, q) => ((p.p[0] - e[0]) ** 2 + (p.p[2] - e[2]) ** 2) - ((q.p[0] - e[0]) ** 2 + (q.p[2] - e[2]) ** 2)) : this.lights).slice(0, MAXL), a = new Float32Array(MAXL * 4), b = new Float32Array(MAXL * 3); L.forEach((l, i) => { a.set([l.p[0], l.p[1], l.p[2], l.r], i * 4); b.set(l.c, i * 3); }); gl.uniform4fv(u.dl, a); gl.uniform3fv(u.dc, b); gl.uniform1i(u.nd, L.length); }
     quadP(b, p, r, up, w, h, uv, c, a) { const q = (sx, sy, u, v) => b.push(p[0] + r[0] * sx * w + up[0] * sy * h, p[1] + r[1] * sx * w + up[1] * sy * h, p[2] + r[2] * sx * w + up[2] * sy * h, u, v, c[0], c[1], c[2], a); const [u0, v0, u1, v1] = uv; q(-.5, 1, u0, v0); q(.5, 1, u1, v0); q(.5, 0, u1, v1); q(-.5, 1, u0, v0); q(.5, 0, u1, v1); q(-.5, 0, u0, v1); }
     render() {
-      const gl = X.gl, th = this.theme; if (!th || !this.mesh) return; this.matrices(); X.begin(th.fog.c); let u;
+      const gl = X.gl, th = this.theme; if (!th || !this.mesh) return; for (const q of this.actors) if (q.T.gone) q.T = G.atlasTex(q.fig, q.S); this.matrices(); X.begin(th.fog.c); let u;
       const flick = .92 + .05 * Math.sin(this.time * 7.3) + .04 * Math.sin(this.time * 12.9 + 1);
       u = P.world.use(); gl.uniformMatrix4fv(u.vp, false, this.vp); X.bind(0, this.mat.al, true); X.bind(1, this.mat.nr, true); gl.uniform1i(u.al, 0); gl.uniform1i(u.nr, 1); gl.uniform3fv(u.eye, this.eye); const lp = this.lamp; gl.uniform3fv(u.lampP, lp.p); gl.uniform3fv(u.lampC, lp.c.map(v => v * flick * (lp.k == null ? 1 : lp.k))); gl.uniform1f(u.lampR, lp.r); gl.uniform3fv(u.ambU, th.amb.u); gl.uniform3fv(u.ambD, th.amb.d); gl.uniform3fv(u.fogC, th.fog.c); gl.uniform1f(u.fogD, th.fog.d); gl.uniform1f(u.time, this.time); gl.uniform1f(u.flick, flick * (this.bakeK == null ? 1 : this.bakeK)); gl.uniform1f(u.wet, th.wet == null ? .8 : th.wet); this.lightU(u); this.mesh.draw();
       /* 花窗 */

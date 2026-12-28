@@ -50,7 +50,8 @@
     const g0 = HTMLCanvasElement.prototype.getContext, ctx = new WeakMap(), px = (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }), grad = { addColorStop: no }, mat = new DOMMatrix();
     const two = { getImageData: (x, y, w, h) => px(w, h), createImageData: (w, h) => px(w.width || w, h || w.height), createLinearGradient: () => grad, createRadialGradient: () => grad, createConicGradient: () => grad, createPattern: () => ({ setTransform: no }), getTransform: () => mat, isPointInPath: () => false, getLineDash: () => [] };
     let ruler; const mk = c => { const v = { canvas: c, font: '10px serif', globalAlpha: 1 }; return new Proxy(v, { get: (o, p) => p in o ? o[p] : two[p] || (p === 'measureText' ? s => { ruler = ruler || g0.call(document.createElement('canvas'), '2d'); ruler.font = o.font; return ruler.measureText(s); } : no), set: (o, p, x) => { o[p] = x; return true; } }); };
-    HTMLCanvasElement.prototype.getContext = function (n) { if (/webgl/.test(n)) return gl; if (n !== '2d') return null; if (!ctx.has(this)) ctx.set(this, mk(this)); return ctx.get(this); }; HTMLCanvasElement.prototype.toDataURL = () => 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+    /* 角色的輪廓還是要真的畫（很小一張）：站位是照輪廓排的，少了它，量到的位置就和玩家看到的不一樣 */ const ink = new WeakSet(); W.ink = fn => { const P = HTMLCanvasElement.prototype, f = P.getContext; P.getContext = g0; try { const c = fn(); ink.add(c); return c; } finally { P.getContext = f; } };
+    HTMLCanvasElement.prototype.getContext = function (n, o) { if (ink.has(this)) return g0.call(this, n, o); if (/webgl/.test(n)) return gl; if (n !== '2d') return null; if (!ctx.has(this)) ctx.set(this, mk(this)); return ctx.get(this); }; HTMLCanvasElement.prototype.toDataURL = () => 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
   }
   /* 遊戲程式載入後、開機之前：關掉聲音、接上「快轉時不畫」、等字型到齊，再讓時鐘開始走 */
   W.boot = async () => {
@@ -61,4 +62,4 @@
   const no0 = () => {};
 })();
 /* 只看不改：跳過繪圖的影格仍要更新鏡頭矩陣，畫面上的按鈕才對得到位置 */
-WARP.gate = () => { if (!WARP.on) return; const P = G.Stage.prototype, r = P.render, d = G.Dice.draw; P.render = function () { if (WARP.draw && !WARP.blank) return r.call(this); if (this.theme && this.mesh) this.matrices(); }; G.Dice.draw = function (t) { if (WARP.draw && !WARP.blank) return d.call(this, t); }; };
+WARP.gate = () => { if (!WARP.on) return; if (WARP.blank) { const s = G.art.still; G.art.still = function (id, o) { return o && o.cache === false ? WARP.ink(() => s.call(this, id, o)) : s.call(this, id, o); }; } const P = G.Stage.prototype, r = P.render, d = G.Dice.draw; P.render = function () { if (WARP.draw && !WARP.blank) return r.call(this); if (this.theme && this.mesh) this.matrices(); }; G.Dice.draw = function (t) { if (WARP.draw && !WARP.blank) return d.call(this, t); }; };

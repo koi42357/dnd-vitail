@@ -1,10 +1,13 @@
-/* 花窗的圖樣：把圖示的每一片玻璃切進窗裡，鉛線從圖樣的邊緣一路拉到窗框。
-   同一扇窗烤兩張：平常的，和圖樣亮起來的。鉛線的位置完全相同，疊在一起淡入就像背後有光照進來 */
-(() => {
-  const Art = G.art, C = Art.color, TAU = Math.PI * 2, UI = window.UIV, LEAD = '#0b0910', num = /-?(?:\d*\.\d+|\d+)/g, ARG = { m: 2, l: 2, h: 1, v: 1, c: 6, q: 4, a: 7 };
+/* 會亮的花窗：把圖示的每一片玻璃切進窗裡，鉛線從圖樣的邊緣一路拉到窗框。
+   同一扇窗烤兩張：平常的，和圖樣亮起來的。鉛線的位置完全相同，疊在一起淡入就像背後有光照進來。
+   Lit.lancet(名稱, 設定) 是尖拱窗、Lit.roundel(名稱, 設定) 是小圓窗，都回傳 [平常, 亮起來]；Lit.pair 把它們變成可以放進畫面的兩層，外面的元素加上 .gw 就會隨著指到、選中而點亮。
+   名稱決定玻璃的紋路，同名只烤一次 */
+(function (G) {
+  'use strict';
+  const Art = G.art, U = G.ui, C = Art.color, TAU = Math.PI * 2, Lit = G.lit = {}, LEAD = '#0b0910', num = /-?(?:\d*\.\d+|\d+)/g, ARG = { m: 2, l: 2, h: 1, v: 1, c: 6, q: 4, a: 7 };
   const hex = a => '#' + a.map(v => Math.round(G.clamp(v, 0, 1) * 255).toString(16).padStart(2, '0')).join(''), rgb = C.hex2rgb;
   /* 往另一個顏色靠；降彩度 */
-  const mix = UI.mix = (a, b, t) => { const p = rgb(a), q = rgb(b); return hex(p.map((v, i) => G.lerp(v, q[i], t))); }, dull = UI.dull = (h, s, l) => { const p = rgb(h), g = p[0] * .3 + p[1] * .59 + p[2] * .11; return hex(p.map(v => (g + (v - g) * s) * l)); };
+  const mix = Lit.mix = (a, b, t) => { const p = rgb(a), q = rgb(b); return hex(p.map((v, i) => G.lerp(v, q[i], t))); }, dull = Lit.dull = (h, s, l) => { const p = rgb(h), g = p[0] * .3 + p[1] * .59 + p[2] * .11; return hex(p.map(v => (g + (v - g) * s) * l)); };
 
   /* ---------- 圖示 → 一片片玻璃 ---------- */
   function arc(x, y, [rx, ry, rot, big, cw, X, Y]) {
@@ -34,7 +37,7 @@
   })());
 
   /* 把圖樣畫進窗裡：(cx,cy) 是中心，z 是一格幾點 */
-  UI.motif = (g, name, col, cx, cy, z, o = {}) => {
+  Lit.motif = (g, name, col, cx, cy, z, o = {}) => {
     const put = q => q.map(([x, y]) => [cx + x * z, cy + y * z, 1]), tag = (op, m) => { op.m = m; return op; }, lead = o.lead || 4.4;
     for (const e of shape(name, col)) {
       if (e.k === 'edge') for (const q of e.q) g.ink(put(q.concat([q[0], q[1]])), lead * 2.2, { taper: 'none', a: 1 });
@@ -44,17 +47,17 @@
     }
   };
   /* 烤兩張：calm、lit 各自改寫每一片玻璃的顏色與明暗；鉛線完全相同。第二張再加上光暈 */
-  const grown = {}, blank = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+  const grown = {}, blank = Lit.blank = (w, h, read) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: !!read })]; };
   /* 光暈：縮小再放大當作模糊，疊亮上去，鉛線會被光吃掉一點 */
   const bloom = (x, mask, k, n) => { const [q, y] = blank(Math.max(2, Math.round(mask.width / n)), Math.max(2, Math.round(mask.height / n))); y.imageSmoothingQuality = x.imageSmoothingQuality = 'high'; y.drawImage(mask, 0, 0, q.width, q.height); x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = k; x.drawImage(q, 0, 0, mask.width, mask.height); x.restore(); };
-  UI.bake = (key, W, H, S, draw, calm, lit, o = {}) => {
+  Lit.bake = (key, W, H, S, draw, calm, lit, o = {}) => {
     if (grown[key]) return grown[key]; const id = 'pair:' + key, f = Art.figures[id] = { id, w: W, h: H, pal: {}, flat: 1, parts: [{ id: 'all', draw }] }, ops = Art.record(f)[0].ops, cells = ops.filter(e => e.cells).flatMap(e => e.cells.map(c => ({ c, e, h: c.hex, t: c.t }))), one = fn => { for (const q of cells) { q.c.hex = q.h; q.c.t = q.t; fn(q.c, q.e); } return Art.still(id, { scale: S, cache: false }); }, a = one(calm), b = one(lit); delete Art.figures[id];
     const path = L => { const p = new Path2D(); for (const q of L) { q.forEach((e, i) => p[i ? 'lineTo' : 'moveTo'](e[0] * S, e[1] * S)); p.closePath(); } return p; }, [m, y] = blank(a.width, a.height); y.clip(path(ops.filter(e => e.m === 1).map(e => e.poly))); y.drawImage(b, 0, 0);
     const [c, x] = blank(a.width, a.height); if (o.edge) x.clip(path([o.edge])); x.drawImage(b, 0, 0); const k = o.glow == null ? 1 : o.glow, w = Math.max(a.width, a.height); bloom(x, m, .22 * k, w / 44); bloom(x, m, .34 * k, w / 14); return grown[key] = [a, c];
   };
 
   /* 一扇尖拱窗。o：{icon 或 art(g,cx,cy,z), ic 圖樣主色, c 玻璃主色, W,H, cy 圖樣高度, z 大小, R 光環半徑, band 題名那一格的高度} */
-  UI.lancet = (key, o) => {
+  Lit.lancet = (key, o) => {
     if (grown['L' + key]) return grown['L' + key]; const { W = 300, H = 560, cy = 214, z = 4.2, band = 96, S = 1, bw = 13, R = 122, c } = o, cx = W / 2, deep = mix(c, '#07050f', .72), dark = mix(c, '#0a0716', .52), body = mix(c, '#0c0a1a', .3), pale = mix(c, '#ffffff', .3), gold = '#c9973f', by = H - band;
     const draw = g => {
       const clip = g.s(deep, Art.lancetPts(W, H, bw + 2), { cut: '0', lead: 0 }); g.on(clip, g => {
@@ -62,32 +65,50 @@
         g.s(dark, [[0, 0, 1], [W, 0, 1], [W, by, 1], [0, by, 1]], { cut: `r${o.rays || 16}@${cx},${cy}+x${o.x || 74}`, lead: 0, inner: o.il || 2.8, jit: .14, hexFn: (x, y, q) => { const d = Math.hypot(x - cx, y - cy); return d < R ? q.pick([body, body, dark]) : q.pick([dark, dark, deep, mix(dark, o.c2 || '#3a2a5e', .45)]); } }).m = 2;
         /* 光環：圖樣背後一圈，讓圖樣長在窗格裡而不是浮在上面 */
         const n = o.n == null ? 24 : o.n; for (let i = 0; i < n; i++) g.s(i % 2 ? gold : pale, Art.ringSeg(cx, cy, R - 7, R + 8, i / n * TAU, (i + 1) / n * TAU, 2), { cut: '0', lead: 2.4, jit: .12 }).m = 3;
-        if (o.art) { const k = g.ops.length; o.art(g, cx, cy, z); for (const e of g.ops.slice(k)) if (!e.m) e.m = 1; } else UI.motif(g, o.icon, o.ic, cx, cy, z, { lead: o.lead || 4.6 });
+        if (o.art) { const k = g.ops.length; o.art(g, cx, cy, z); for (const e of g.ops.slice(k)) if (!e.m) e.m = 1; } else Lit.motif(g, o.icon, o.ic, cx, cy, z, { lead: o.lead || 4.6 });
         /* 題名的那一格：玻璃大塊、顏色深，字才看得清楚 */
         if (band) { g.s(deep, [[0, by, 1], [W, by, 1], [W, H, 1], [0, H, 1]], { cut: '0', lead: 4.6, jit: .04, vol: .3, t: .3 }).m = 4; const k = o.beads || 12, s = o.bs || 7; for (let i = 0; i < k; i++) g.s(i % 2 ? gold : body, [[W * i / k, by - s, 1], [W * (i + 1) / k, by - s, 1], [W * (i + 1) / k, by + s, 1], [W * i / k, by + s, 1]], { cut: '0', lead: 2.4, jit: .1 }).m = 3; }
       }); const n0 = g.ops.length; Art.border(g, W, H, 2, bw, [gold, dark, body, dark]); for (const e of g.ops.slice(n0)) e.m = 5;
     };
-    return grown['L' + key] = UI.bake('L' + key, W, H, S, draw,
+    return grown['L' + key] = Lit.bake('L' + key, W, H, S, draw,
       (q, e) => { if (e.m === 1) { q.hex = dull(q.hex, .62, .8); q.t *= .84; } else if (e.m === 3) q.hex = dull(q.hex, .7, .78); else if (e.m === 5) q.hex = dull(q.hex, .75, .85); },
       (q, e) => { if (e.m === 1) q.t = Math.min(.74, q.t + .1); else if (e.m === 2) { const d = Math.hypot(q.c[0] - cx, q.c[1] - cy); q.t = Math.max(.06, q.t + (d < R ? .1 : -.05)); } else if (e.m === 3) q.t = Math.min(.95, q.t + .16); }, { edge: Art.lancetPts(W, H, 1), glow: o.glow });
   };
 
   /* 一扇小圓窗：道具、重擲、建議 */
-  UI.roundel = (key, o) => {
+  Lit.roundel = (key, o) => {
     if (grown['R' + key]) return grown['R' + key]; const { W = 160, z = 2.3, c, S = 1 } = o, m = W / 2, r = W / 2 - 3, deep = mix(c, '#07050f', .7), dark = mix(c, '#0a0716', .5), body = mix(c, '#0c0a1a', .26), edge = Array.from({ length: 40 }, (_, i) => [m + Math.cos(i / 40 * TAU) * r, m + Math.sin(i / 40 * TAU) * r, 1]);
-    return grown['R' + key] = UI.bake('R' + key, W, W, S, g => {
-      const clip = g.s(deep, edge, { cut: '0', lead: 0 }); g.on(clip, g => { g.s(dark, [[0, 0, 1], [W, 0, 1], [W, W, 1], [0, W, 1]], { cut: `r10@${m},${m}+x46`, lead: 0, inner: 2.6, jit: .16, hexFn: (x, y, q) => q.pick([body, dark, dark]) }).m = 2; UI.motif(g, o.icon, o.ic, m, m, z, { lead: 4 }); });
+    return grown['R' + key] = Lit.bake('R' + key, W, W, S, g => {
+      const clip = g.s(deep, edge, { cut: '0', lead: 0 }); g.on(clip, g => { g.s(dark, [[0, 0, 1], [W, 0, 1], [W, W, 1], [0, W, 1]], { cut: `r10@${m},${m}+x46`, lead: 0, inner: 2.6, jit: .16, hexFn: (x, y, q) => q.pick([body, dark, dark]) }).m = 2; Lit.motif(g, o.icon, o.ic, m, m, z, { lead: 4 }); });
       const n = 20; for (let i = 0; i < n; i++) g.s(i % 2 ? '#c9973f' : dark, Art.ringSeg(m, m, r - 9, r, i / n * TAU, (i + 1) / n * TAU, 2), { cut: '0', lead: 2.4, jit: .1 }).m = 3;
     }, (q, e) => { if (e.m === 1) { q.hex = dull(q.hex, .74, .88); q.t *= .9; } else if (e.m === 3) q.hex = dull(q.hex, .7, .8); },
       (q, e) => { if (e.m === 1) q.t = Math.min(.74, q.t + .1); else if (e.m === 2) q.t = Math.max(.06, q.t + .1); else if (e.m === 3) q.t = Math.min(.95, q.t + .18); }, { edge, glow: o.glow });
   };
 
   /* 踏入深淵：拱門裡一階一階往下，盡頭有光 */
-  UI.abyss = (g, x, y, z) => {
+  Lit.abyss = (g, x, y, z) => {
     const p = L => L.map(q => [x + q[0] * z, y + q[1] * z, 1]), arch = (w, top, b, n = 7) => { const L = [[-w, b], [-w, top + w * 1.5]]; for (let i = 1; i < n; i++) { const t = i / n * 1.047; L.push([-w + (1 - Math.cos(t)) * 2 * w, top + w * 1.732 - Math.sin(t) * 2 * w]); } L.push([0, top]); for (let i = n - 1; i > 0; i--) { const t = i / n * 1.047; L.push([w - (1 - Math.cos(t)) * 2 * w, top + w * 1.732 - Math.sin(t) * 2 * w]); } L.push([w, top + w * 1.5], [w, b]); return L; };
     g.s('#000000', p(arch(20, -26, 23)), { cut: '0', a: 0, lead: 12 }).m = 9; const o = arch(19, -25, 22), i = arch(13.4, -17.4, 22), k = o.length;
     for (let j = 0; j < k - 1; j++) g.s(j % 2 ? '#b8a8c8' : '#8a7ca4', p([o[j], o[j + 1], i[j + 1], i[j]]), { cut: '0', lead: 3.6, jit: .08 });
     const c = g.s('#5a1226', p(i), { cut: '0', lead: 4.4 }); g.on(c, g => { const a = n => n / 18 * TAU; for (let j = 0; j < 18; j++) for (const [r0, r1, L] of [[17, 44, ['#6a1428', '#8a1c30']], [9.5, 17, ['#d0482a', '#e8662c']], [4.6, 9.5, ['#ffa23a', '#ffc04e']]]) g.s(L[j % 2], p([[Math.cos(a(j)) * r0, 3 + Math.sin(a(j)) * r0], [Math.cos(a(j)) * r1, 3 + Math.sin(a(j)) * r1], [Math.cos(a(j + 1)) * r1, 3 + Math.sin(a(j + 1)) * r1], [Math.cos(a(j + 1)) * r0, 3 + Math.sin(a(j + 1)) * r0]]), { cut: '0', lead: 2.6, jit: .06, vol: .2 }); g.circle('#fff2c0', x, y + 3 * z, 4.8 * z, { n: 16, cut: '0', lead: 3 });
       [[4.6, 2.6, 5.2], [7, 5.2, 7], [10.2, 7, 9], [14.2, 9, 11.2], [19, 11.2, 13.4], [23, 13.4, 15.6]].forEach(([b, u, w], j, A) => { const t = j ? A[j - 1][0] : 2, C = ['#ffd98a', '#e8a45a', '#b8728a', '#8a5a94', '#66487e', '#4a3666']; g.s(C[j], p([[-u, t], [u, t], [w, b], [-w, b]]), { cut: '0', lead: 3, jit: .05 }); }); });
   };
-})();
+
+  /* 變成畫面上的兩層：平常的 .wa 在下面，亮起來的 .wb 疊在上面 */
+  Lit.pair = L => L.map((c, i) => { const e = U.copy(c); e.className = i ? 'wb' : 'wa'; e.setAttribute('aria-hidden', 'true'); return e; });
+
+  /* 窗跟著滑鼠微微轉，玻璃上有一道反光（--rx、--ry 是角度，--px、--py 是反光的位置） */
+  let tilt = null; const calm = () => { if (tilt) for (const k of ['--rx', '--ry']) tilt.style.removeProperty(k); tilt = null; };
+  addEventListener('pointermove', e => {
+    const c = e.pointerType === 'mouse' && !G.app.quiet() && e.target.closest && e.target.closest('.pcard,.rt1,.menu .hm'), t = c ? c.querySelector('.pi,.rw') || c : null; if (tilt && tilt !== t) calm(); if (!t) return;
+    tilt = t; const b = t.getBoundingClientRect(), x = G.clamp((e.clientX - b.left) / b.width, 0, 1), y = G.clamp((e.clientY - b.top) / b.height, 0, 1), S = t.style; S.setProperty('--rx', ((.5 - y) * 14).toFixed(1) + 'deg'); S.setProperty('--ry', ((x - .5) * 20).toFixed(1) + 'deg'); S.setProperty('--px', (x * 100).toFixed(0) + '%'); S.setProperty('--py', (y * 100).toFixed(0) + '%');
+  }, { passive: true });
+
+  /* 立繪跨出窗框時，尾巴、武器伸出去又繞回來的部分會變成孤立的碎片，只留和頭連在一起的。e、x：畫布；L：跨出來時的形狀（像素）；sx、sy：頭的位置 */
+  Lit.trim = (e, x, L, sx, sy) => {
+    const W = e.width, H = e.height, n = 4, w = Math.floor(W / n), hh = Math.floor(H / n), [, y] = blank(w, hh, 1); y.beginPath(); L.forEach((p, i) => y[i ? 'lineTo' : 'moveTo'](p[0] / n, p[1] / n)); y.clip(); y.drawImage(e, 0, 0, w, hh); const d = y.getImageData(0, 0, w, hh), on = new Uint8Array(w * hh), S = [Math.round(sy / n) * w + Math.round(sx / n)]; while (S.length) { const i = S.pop(), a = i % w; if (i < 0 || i >= on.length || on[i] || d.data[i * 4 + 3] < 60) continue; on[i] = 1; if (a) S.push(i - 1); if (a < w - 1) S.push(i + 1); S.push(i - w, i + w); }
+    const [m, z] = blank(w, hh, 1), v = z.createImageData(w, hh); for (let i = 0; i < on.length; i++) { const a = i % w; if (on[i] || (a && on[i - 1]) || (a < w - 1 && on[i + 1]) || on[i - w] || on[i + w]) v.data[i * 4 + 3] = 255; } z.putImageData(v, 0, 0); x.globalCompositeOperation = 'destination-in'; x.drawImage(m, 0, 0, w * n, hh * n); return e;
+  };
+  /* 拱形的剪裁路徑：點 → polygon(…%) */
+  Lit.clip = (L, w, h) => 'polygon(' + L.map(([x, y]) => `${x / w * 100}% ${y / h * 100}%`).join() + ')';
+})(globalThis.G);

@@ -1,54 +1,39 @@
-/* 事件面板與檢定：左邊是 3D 立牌特寫，右邊是文字與選項；檢定時擲出一顆巨大的玻璃 d20 */
+/* 與場景互動的流程：鏡頭推近 → 選一扇窗 → 演出成敗 → 結果。左邊是場景，右邊是窗 */
 (function (G) {
   'use strict';
-  const U = G.ui, h = U.h, A = G.app, R = G.Run, X = G.Explore, CK = G.Check, V = G.Event, SC = G.scene = {};
+  const U = G.ui, h = U.h, A = G.app, X = G.Explore, V = G.Event, SC = G.scene = {};
   const SND = { event: 'mystery', seal: 'bell', trap: 'mystery', gate: 'boss_roar', secret: 'door_open' };
   const hello = e => { if (e.k === 'elite') U.voice(G.get('monster', e.fig)); else if (e.k === 'chest') U.sfx(e.kind === 'cursed' ? 'whisper' : e.st === 'lock' || e.kind === 'gold' ? 'chest_locked' : 'open'); else U.sfx(SND[e.k] || 'open'); };
   /* 開鎖、拆陷阱與開箱的聲音 */
   const turn = (e, E, o, roll, safe) => { const t = o.check && o.check.tag, opened = e.k === 'chest' && e.done && !e.left, L = o.use && o.use.key || roll && roll.ok && t === 'lock' ? 'unlock' : roll && !roll.ok && t === 'lock' ? 'lock_fail' : safe || roll && roll.ok && t === 'trap' && e.k === 'chest' ? 'disarm' : e.k === 'chest' && !e.done && e.st === 'lock' ? 'chest_locked' : ''; if (L) U.sfx(L); if (opened) U.sfx('chest_open', { delay: L ? .4 : 0 }); };
-  const TAGI = { force: 'hammer', guard: 'shield', smith: 'anvil', lock: 'key', trap: 'gear', stealth: 'mask', endure: 'heart', wild: 'claw', arcane: 'orb', lore: 'book', puzzle: 'gear', holy: 'sun', heal: 'heart', insight: 'eye', charm: 'bell', music: 'lute', lie: 'mask', occult: 'eye', curse: 'curse', see: 'eye' };
-
-  /* ---------- 檢定：選派英雄 → 擲骰 → 可花靈感重擲 ---------- */
-  SC.check = function (run, c, o) {
-    o = o || {}; return new Promise(res => {
-      const rng = A.rng(run), best = CK.best(run, c), dc = CK.dc(run, c); let hi = best, roll = null, busy = 0, used = 0; const dieBox = h('div.bigdie'), mods = h('div.mods'), sum = h('div.csum'), rowE = h('div.chs'), foot = h('div.cfoot'); let M;
-      const D = () => G.Dice.get('check', { type: 'gilded', face: 20 }); const put = now => { const r = dieBox.getBoundingClientRect(); if (r.width) D().at(r.left + r.width / 2, r.top + r.height / 2, r.width, now); };
-      const rows = () => U.put(U.clear(rowE), run.party.map((hr, i) => { const dn = hr.hp <= 0, b = CK.bonus(run, i, c), p = CK.chance(run, i, c); return h('button.ch' + (i === hi ? '.on' : '') + (dn || (roll && i !== hi) ? '.off' : ''), { style: { '--hc': G.get('class', hr.cls).color }, onclick: () => { if (roll || busy || dn) return; hi = i; U.sfx('click'); rows(); show(); } }, U.face(hr.cls), h('b', hr.name), h('span', U.sign(b)), h('em', { style: { color: p >= .7 ? '#8ff0a0' : p >= .45 ? '#ffe08a' : '#ff9a88' } }, Math.round(p * 100) + '%'), i === best ? h('i', '最適合') : null); }));
-      const show = () => { U.put(U.clear(mods), CK.mods(run, hi, c).map(m => h('span.mo', { style: { color: m.v > 0 ? '#a8f0b8' : '#ff9a88' } }, `${m.n} ${U.sign(m.v)}`))); };
-      const btns = () => { U.clear(foot); if (!roll) { if (o.back !== false) foot.append(U.btn('先不要', () => { M.close(null); }, { cls: 'ash' })); foot.append(U.btn('擲骰', go, { cls: 'gold.big', icon: 'dice20', key: 'Enter' })); } else { if (!roll.ok && run.insp > 0 && !used) foot.append(U.btn(`花 1 靈感重擲（剩 ${run.insp}）`, () => { if (busy) return; used = 1; run.insp--; run.stats.reroll = (run.stats.reroll || 0) + 1; roll = null; go(); }, { cls: 'viol', icon: 'star', ic: '#e8d8ff' })); foot.append(U.btn('繼續', () => M.close({ hi, roll }), { cls: 'gold', key: 'Enter' })); } const f = foot.lastChild; if (f) f.focus({ preventScroll: true }); };
-      const go = async () => {
-        if (busy) return; busy = 1; U.clear(foot); sum.className = 'csum'; U.clear(sum); const r = CK.roll(run, hi, c, rng); rows(); show(); const d = D(); d.glow = 0; U.sfx('die_roll'); await d.roll(r.die, { dur: 1.05, turns: 4, fx: 220, fy: -190 }); if (M.dead) return; U.sfx('die_land'); d.glow = r.crit ? 1.6 : 0; let t = r.die; sum.append(h('b.num', String(t))); for (const [i, m] of r.mods.entries()) { await U.wait(150); if (M.dead) return; t += m.v; mods.children[i] && mods.children[i].classList.add('hit'); sum.firstChild.textContent = t; U.sfx('click', { vol: .4 }); } await U.wait(200); roll = r; const k = r.crit ? ['大成功！', 'ok crit'] : r.fumble ? ['大失敗', 'bad'] : r.ok ? ['成功', 'ok'] : ['失敗', 'bad']; sum.className = 'csum ' + k[1]; sum.append(h('span', `對 ${r.dc}`), h('strong', k[0])); U.sfx(r.crit ? 'nat20' : r.fumble ? 'nat1' : r.ok ? 'success' : 'fail'); busy = 0; btns();
-      };
-      M = U.modal({ title: `${G.STATS[c.s] || '運氣'}檢定`, sub: `${c.tag ? G.TAGS[c.tag] + '・' : ''}難度 ${dc}`, icon: G.STATS[c.s] ? 'stat_' + c.s : 'dice20', x: false, dice: 1, cls: 'chk', body: [o.t ? h('p.ct', o.t) : null, rowE, h('div.cmid', dieBox, h('div.cr', mods, sum)), foot], onclose: v => { G.Dice.drop('check'); off(); res(v || null); }, key: e => { const n = +e.key; if (!roll && n >= 1 && n <= 3 && run.party[n - 1] && run.party[n - 1].hp > 0 && !busy) { hi = n - 1; rows(); show(); return true; } if (e.key === 'Enter' && !busy) { const b = foot.lastChild; if (b) b.click(); return true; } if (e.key === 'Escape' && !roll && !busy && o.back !== false) { M.close(null); return true; } } });
-      rows(); show(); btns(); let k = 0; const off = A.tick(() => { put(k++ < 2); }); put(true);
-    });
-  };
-
-  /* ---------- 面板 ---------- */
+  /* ---------- 面板：選項與結果都畫在同一塊（窗和擲骰在 choice.js，演出在 acting.js） ---------- */
   SC.panel = (dv, cls) => { const p = h('div.evp' + (cls ? '.' + cls : '')); dv.el.append(p); return p; };
-  SC.logs = L => h('div.elog', L.map((l, i) => h('div' + (l.good ? '.good' : '.badl'), { style: { animationDelay: .1 + i * .1 + 's' } }, U.icon(l.icon, l.good ? '#ffe08a' : '#ff9a88'), h('span', l.text))));
-  SC.opBtn = function (run, x, i, go) {
-    const o = x.o, c = o.check, cost = []; let info = null; if (o.use) { const u = o.use; if (u.gold) cost.push(`${u.gold} 金幣`); if (u.item) cost.push(G.get('item', u.item).name); if (u.insp) cost.push(`${u.insp} 靈感`); if (u.key) cost.push('鑰匙'); } const only = o.req && o.req.cls; if (c) { const b = CK.best(run, c), p = CK.chance(run, b, c); info = h('span.oc', U.icon(G.STATS[c.s] ? 'stat_' + c.s : 'dice20'), `${G.STATS[c.s] || '運氣'} ${CK.dc(run, c)}`, h('em', { style: { color: p >= .7 ? '#8ff0a0' : p >= .45 ? '#ffe08a' : '#ff9a88' } }, `${run.party[b].name} ${Math.round(p * 100)}%`)); }
-    return h('button.op' + (x.why ? '.off' : '') + (only ? '.sp' : ''), { onclick: () => x.why ? U.sfx('error') : go(x), style: only ? { '--hc': G.get('class', only).color } : null, onpointerenter: e => e.pointerType === 'mouse' && !x.why && U.sfx('hover', { vol: .4 }) }, only ? U.face(only) : U.icon(c && c.tag ? TAGI[c.tag] || 'dice20' : o.icon || (cost.length ? 'coin' : 'right'), '#ffe0a0'), h('div', h('b', o.t), o.d ? h('small', { html: U.rich(o.d) }) : null, x.why ? h('small.bad', x.why) : null), cost.length ? h('span.cst', cost.join('、')) : null, info, h('kbd', String(i + 1)));
-  };
-  /* 顯示選項並等待；回傳選項或 null（離開） */
-  SC.ask = (p, run, sc, ops, o) => new Promise(res => {
-    o = o || {}; let done = 0; const fin = v => { if (done) return; done = 1; off(); res(v); }; const go = x => { U.sfx('click'); fin(x); }; const L = ops.map((x, i) => SC.opBtn(run, x, i, go)); U.put(U.clear(p), [h('header', o.icon ? U.icon(o.icon, o.ic) : null, h('div', h('h2', sc.name), sc.sub ? h('span', sc.sub) : null)), h('div.etx.scroll', String(sc.text || '').split('\n').map((t, i) => { const e = U.p(t); e.style.animationDelay = i * .12 + 's'; return e; }), o.extra || null), h('div.ops.scroll', L), o.leave ? h('button.leave', { onclick: () => { U.sfx('back'); fin(null); } }, o.leave, h('kbd', 'Esc')) : null]);
-    const off = U.keys(e => { if (U.modals.length) return; const n = +e.key; if (n >= 1 && L[n - 1]) { L[n - 1].click(); return true; } if (e.key === 'Escape') { if (o.leave) { U.sfx('back'); fin(null); } return true; } return /^[a-z ]$|Arrow|Tab/i.test(e.key) && e.key !== 'Tab' ? true : undefined; }); p._fin = fin;
+  /* 顯示選項並等待；回傳 { o 選項, hi 去的人, roll 擲骰結果 }，離開是 null */
+  SC.ask = (p, run, sc, ops, o) => new Promise(res => { p.classList.remove('told', 'dim', 'glide'); new G.choice.Ask(p, run, sc, ops, o, res); });
+  /* 單獨跳出來的檢定（商店殺價）：同一扇窗，開成小視窗。回傳 { hi, roll }，反悔是 null */
+  SC.check = (run, c, o) => new Promise(res => {
+    let k; const p = h('div.evp.solo'), M = U.modal({ cls: 'chk', x: false, dice: 1, body: p, key: e => k.key(e) === true, onclose: v => { G.Dice.drop('check'); res(v || null); } });
+    k = new G.choice.Ask(p, run, { name: '', text: (o && o.t) || '' }, [{ o: { t: (G.STATS[c.s] || '運氣') + '檢定', check: c }, i: 0, why: null }], { leave: '先不要', solo: 1 }, v => setTimeout(() => M.close(v), v ? 500 : 0)); k.focus(k.M[0]);
   });
-  /* 顯示結果並等待確認 */
-  SC.tell = (p, sc, E, o) => new Promise(res => { o = o || {}; let done = 0; const fin = () => { if (done) return; done = 1; off(); U.sfx('click'); res(); }; const r = o.roll, b = U.btn(o.next || '繼續', fin, { cls: o.cls || 'gold', key: 'Enter' }); U.put(U.clear(p), [h('header', h('div', h('h2', sc.name))), h('div.etx.res.scroll', r ? h('p.rr' + (r.ok ? '.ok' : '.no'), r.crit ? '大成功' : r.fumble ? '大失敗' : r.ok ? '成功' : '失敗', h('small', `${r.sum} 對 ${r.dc}`)) : null, String(E.text || '').split('\n').filter(Boolean).map(t => U.p(t)), SC.logs(E.log)), h('div.eok', b)]); b.focus({ preventScroll: true }); const off = U.keys(e => { if (U.modals.length) return; if (['Enter', ' ', 'Escape'].includes(e.key)) { fin(); return true; } return true; }); });
+  /* 顯示結果並等待確認。字放在旁邊的一欄，事件本身留在畫面裡繼續演 */
+  const LOG = (L, box, row, t) => h('div.' + box, L.map((l, i) => h('div' + row + (l.good ? '.good' : '.badl'), { style: { animationDelay: t + i * .1 + 's' } }, U.icon(l.icon, l.good ? '#ffe08a' : '#ff9a88'), h(row ? 'b' : 'span', l.text))));
+  SC.tell = (p, sc, E, o) => new Promise(res => {
+    o = o || {}; G.Dice.drop('check'); let done = 0; const r = o.roll, fin = () => { if (done) return; done = 1; off(); U.sfx('click'); res(); }, go = U.btn(o.next || '繼續', fin, { cls: o.cls || 'gold', sfx: 0 }); p.classList.remove('dim', 'glide'); p.classList.add('told');
+    U.put(U.clear(p), h('div.res' + (r ? r.ok ? '.ok' : '.no' : ''), h('h2', r ? r.crit ? '大成功' : r.fumble ? '大失敗' : r.ok ? '成功' : '失敗' : sc.name), h('div.etx.scroll', String(E.text || '').split('\n').filter(Boolean).map(t => U.p(t))), LOG(E.log, 'lgs', '.lg', .15), h('div.eok', go))); G.acting.tell({ p, E, roll: r });
+    go.focus({ preventScroll: true }); const off = U.keys(e => { if (U.modals.length) return; if (['Enter', ' ', 'Escape'].includes(e.key)) fin(); return true; });
+  });
   SC.fx = function (dv, E, r) { if (E.sprung) { dv.hurt(); } else if (E.log.some(l => l.icon === 'heart' && !l.good)) dv.hurt(.5); if (E.gotSeal) { U.sfx('seal_get'); } else if (E.log.some(l => l.icon === 'curse')) U.sfx('chest_curse'); else if (E.log.some(l => l.icon === 'coin' && l.good)) U.sfx('coin'); else if (E.log.some(l => l.icon === 'heart' && l.good)) U.sfx('heal'); };
 
   /* 與場景互動的完整流程 */
-  SC.open = async function (dv, e) {
+  SC.open = async function (dv, e) { try { await visit(dv, e); } finally { G.Dice.drop('check'); dv.dg.clear(); } };
+  async function visit(dv, e) {
     const run = dv.run, dg = dv.dg; dv.el.classList.add('inev'); hello(e); await dg.focus(e); if (dv.dead) return; const p = SC.panel(dv); let fight = 0; if (e.k === 'event' || e.k === 'seal') G.Meta.see('event', e.ev);
     for (; ;) {
-      const sc = X.scene(run, e), ops = V.ops(run, sc), x = await SC.ask(p, run, sc, ops, { leave: ops.length ? '先離開' : '離開' }); if (!x || dv.dead) break; const o = x.o; let hi = null, roll = null; if (o.check) { const r = await SC.check(run, o.check, { t: o.t }); if (dv.dead) return; if (!r) continue; hi = r.hi; roll = r.roll; G.say.later(roll.ok ? 'ok' : 'bad', hi, .6); } else if (o.who) { hi = await G.tasks.hero(run, { title: o.t, sub: o.d, back: '返回', why: i => run.party[i].hp <= 0 ? '倒下了' : '' }); if (dv.dead) return; if (hi == null) continue; }
+      const sc = X.scene(run, e), ops = V.ops(run, sc), x = await SC.ask(p, run, sc, ops, { leave: ops.length ? '先離開' : '離開' }); if (!x || dv.dead) break; const { o, hi, roll } = x; if (roll) G.say.later(roll.ok ? 'ok' : 'bad', hi, .6);
       const d0 = run.stats.disarm || 0, E = X.play(run, e, o, hi, roll, A.rng(run)); turn(e, E, o, roll, (run.stats.disarm || 0) > d0); run.tasks.push(...E.after); A.save(run); fight = E.after.some(a => a.t === 'fight'); SC.fx(dv, E, roll); if (e.st === 'mimic' || E.keepOpen) dg.morph(e); if (e.k === 'chest' && e.done && !fight) dg.refresh(e); dv.hud(); await SC.tell(p, sc, E, { roll, next: fight ? '迎戰' : '繼續', cls: fight ? 'ruby' : 'gold' }); if (dv.dead) return; if (!E.keepOpen || fight) break; dg.morph(e);
     }
     p.classList.add('out'); setTimeout(() => p.remove(), 250); dv.el.classList.remove('inev'); if (!fight) { await dg.unfocus(); dg.refresh(e); }
-  };
+  }
   /* 沒有立牌的結果（踩中陷阱、完全探索的獎勵…） */
-  SC.pop = async function (o) { const d = o.art && G.art.figures[o.art] ? U.fig(o.art, 260) : null; return U.modal({ title: o.title, sub: o.sub, icon: o.icon, ic: o.ic, x: false, body: h('div.popv', d ? h('div.pfg', d) : null, h('div', String(o.text || '').split('\n').map(t => U.p(t)), o.log ? SC.logs(o.log) : null)), buttons: o.buttons || [{ t: '繼續', cls: 'gold' }] }).done; };
+  SC.pop = async function (o) { const d = o.art && G.art.figures[o.art] ? U.fig(o.art, 260) : null; return U.modal({ title: o.title, icon: o.icon, ic: o.ic, x: false, body: h('div.popv', d ? h('div.pfg', d) : null, h('div', String(o.text || '').split('\n').map(t => U.p(t)), o.log ? LOG(o.log, 'elog', '', .1) : null)), buttons: o.buttons || [{ t: '繼續', cls: 'gold' }] }).done; };
 })(globalThis.G);

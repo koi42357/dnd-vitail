@@ -25,9 +25,14 @@ def jobs():
     for i, x in enumerate(('fighter,wizard,cleric', 'rogue,barbarian,monk', 'bard,paladin,warlock'), 1):         # 戰鬥版面：九個職業的全部技能 × 各種螢幕
         go = "await T.rdy;G.Meta.d.tips={battle:1};await T.battle({party:'%s',seed:'n1',lvl:5});'OK 進入戰鬥'" % x
         J[f'layout{i}'] = [dict(page='tools/ui.html', js=rd('layout.js') + go, w=844, h=390, touch=True)] + [dict(js=f"await LAY('{w}x{h}')", w=w, h=h, touch=t) for w, h, t in SCREENS]
+    for k in ('boss', 'crowd', 'ledger'): J[k] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('fight.js') + "await T.rdy;WARP.play();G.Meta.d.tips={battle:1,delve:1};'OK 準備好了'", w=844, h=390, touch=True)] + [dict(js=f"await {k.upper()}('{w}x{h}')", w=w, h=h, touch=t) for w, h, t in SCREENS + [(740, 320, 1), (768, 1024, 1), (800, 900, 0)]]   # 戰場上半部的字有沒有互相蓋到：首領戰、敵人很多的時候、最長的算式；再加平板直拿與偏窄的視窗
     for i in (0, 1):                                                                                           # 兩個通關結局、戰敗、中途折返的結算 × 各種螢幕
         J[f'ending{i + 1}'] = [dict(page='tools/ui.html?go=hub', js=rd('ending.js') + 'await T.rdy;0', w=844, h=390, touch=True)] + [dict(js=f"await END('{w}x{h}', {i})", w=w, h=h, touch=t) for w, h, t in SCREENS]
     J['pick'] = [dict(page='tools/ui.html?go=hub', js=rd('pick.js') + 'await T.rdy;0', w=844, h=390, touch=True)] + [dict(js=f"await PICK('{w}x{h}')", w=w, h=h, touch=t) for w, h, t in SCREENS + [(740, 320, 1), (667, 331, 1)]]   # 選卡、選英雄；最後兩個是瀏覽器有網址列的橫拿高度
+    J['hub'] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('hub.js') + "await T.rdy;WARP.play();'OK 準備好了'", w=844, h=390, touch=True)] + [dict(js=f"await HUB('{w}x{h}')", w=w, h=h, touch=t) for w, h, t in SCREENS + [(740, 320, 1), (568, 320, 1), (720, 405, 0), (768, 1024, 1), (1920, 1080, 0)]]   # 聖堂的對白和選單有沒有互相蓋到
+    more = SCREENS + [(740, 320, 1), (568, 320, 1), (768, 1024, 1), (800, 900, 0), (1920, 1080, 0)]; warp = "await T.rdy;WARP.play();G.Meta.d.tips={battle:1,delve:1};'OK 準備好了'"
+    for i, call in enumerate(("EVENT('%s', 'wizard,bard,cleric', 1)", "EVENT('%s', 'barbarian,warlock,paladin', 0)", "RESULT('%s', 'fighter,rogue,monk')")):        # 事件、寶箱、陷阱、菁英：東西帶滿時的選項、身無分文時上鎖的選項、每個選項成功與失敗的結果
+        for k in range(n := (2, 2, 4)[i]): J[f'event{i * 2 + k + 1}'] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('event.js') + warp, w=844, h=390, touch=True)] + [dict(js='await ' + call % f'{w}x{h}', w=w, h=h, touch=t) for w, h, t in more[k::n]]
     go = "await T.rdy;G.Meta.d.tips={battle:1};await T.battle({party:'fighter,wizard,cleric',seed:'s3',lvl:3});await CALM(%d)"   # 系統開了「減少動態」時，數字與橫幅照樣看得到
     J['calm'] = [dict(page='tools/ui.html', js=rd('calm.js') + go % c, w=844, h=390, touch=True, calm=bool(c)) for c in (1, 0)]
     J['sim'] = [dict(page=f'tools/ui.html?rs={rs}&draw={d}', js=rd('sim.js') + f"await SIM('{t}')") for t, rs, d in (('clock', 'a', 0), ('one', 'a', 0), ('two', 'a', 0), ('draw', 'a', 1), ('other', 'b', 0))]   # 模擬工具：種子、時鐘、跳關、不畫圖

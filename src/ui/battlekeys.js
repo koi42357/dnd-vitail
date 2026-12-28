@@ -1,9 +1,9 @@
 /* 戰鬥的操作：選角、選技能、選骰、出手、解開被困的骰子，以及鍵盤、滾輪與右鍵。
-   鍵盤配置：Q／E 換人，1～6 技能，A／D 選骰，滑鼠放在敵人身上點一下（或再按一次同一個數字）出手。
+   鍵盤配置：Q／E 換左邊、右邊的人，1～6 技能，Z X C V… 道具，A／D 選骰，滑鼠放在敵人身上點一下（或再按一次同一個數字）出手。
    規則：第一次按是「選取並預覽」，第二次才會真的花掉行動點，按再快也不會誤花。 */
 (function (G) {
   'use strict';
-  const U = G.ui, h = U.h, A = G.app, ONE = ['foe', 'ally', 'other'], now = () => performance.now();
+  const U = G.ui, h = U.h, ONE = ['foe', 'ally', 'other'], AIM = ['foe', 'ally', 'down', 'die'], KEYS = G.BattleUI.ITEM_KEYS = 'zxcvbnm', now = () => performance.now();
 
   Object.assign(G.BattleUI.prototype, {
     /* ---------- 滑鼠指著誰 ---------- */
@@ -18,7 +18,8 @@
       if (T.length && one.every(t => C.preview(hr, i, L[0], t).dodge)) return L[0].id; const see = L.filter(x => !x.st.veil), q = see.find(x => one.some(t => C.preview(hr, i, x, t).hit)) || (one.length < T.length ? null : see.find(x => T.some(t => C.preview(hr, i, x, t).hit))); return (q || (d.d || (d.lv && d.lv[0].d) ? see[0] : null) || L[L.length - 1]).id;
     },
     /* ---------- 換人 ---------- */
-    goHero(k) { if (this.busy) return; const s = this.sel, L = this.C.up().slice().sort((a, b) => a.i - b.i), i = L.findIndex(x => x.uid === s.h), n = L[(i + k + L.length) % L.length]; if (!n || n.uid === s.h) return; this.setHero(n.uid); },
+    /* 往左（-1）或往右（1）輪一位，倒下的跳過 */
+    goHero(k) { const L = this.row().filter(x => !x.down), n = L.length, i = L.findIndex(x => x.uid === this.sel.h); if (!this.busy && n > 1) this.setHero(L[(i + k + n) % n].uid); },
     setHero(uid) { const s = this.sel; Object.assign(s, { h: uid, s: null, rr: 0, item: null }); if (s.auto) { s.d = null; s.auto = 0; } this.ul = null; U.sfx('page', { vol: .6 }); this.refresh(); },
     /* 點頭像：正在選隊友當目標時視為選目標，否則換人 */
     tapHero(uid) { if (this.busy) return; const s = this.sel, hr = this.C.get(uid), sk = s.s != null ? this.C.get(s.h).skills[s.s] : null; if (this.ul) return this.pay(uid); if (s.item != null || (sk && ['ally', 'other'].includes(sk.def.target) && this.can.includes(uid))) return this.tapUnit(uid); if (hr.down) return this.no(hr.name + '倒下了'); if (s.h !== uid) this.setHero(uid); },
@@ -26,8 +27,15 @@
     tapSkill(i, kb) {
       if (this.busy) return; const C = this.C, s = this.sel, hr = C.get(s.h), sk = hr && hr.skills[i]; if (!sk) return; const el = this.eSk.children[i], d = sk.def, t = d.target || 'foe', free = t !== 'die' && !ONE.includes(t), noDie = d.die === 0 && t !== 'die';
       if (s.s === i && !this.ul) { if (now() - this.selT < 170) return; /* 手滑連點 */ if (kb || (free && (noDie || s.d))) return this.fire(); s.s = null; if (s.auto) s.d = null; U.sfx('back'); return this.refresh(); }
-      const why = C.why(hr, sk); if (why) { this.actor(i); return this.no(why, el); } this.ul = null; s.rr = 0; s.item = null; this.cd = null; const keep = s.d && !s.auto && this.die(s.d) && C.dieOk(hr, sk, this.die(s.d)); s.s = i; this.selT = now(); this.live = null; U.sfx('die_pick', { vol: .7 });
+      const why = C.why(hr, sk); if (why) { this.mine(hr, i); return this.no(why, el); } this.ul = null; s.rr = 0; s.item = null; this.cd = null; const keep = s.d && !s.auto && this.die(s.d) && C.dieOk(hr, sk, this.die(s.d)); s.s = i; this.selT = now(); this.live = null; U.sfx('die_pick', { vol: .7 });
       if (t === 'die' || noDie) { s.d = null; s.auto = 0; } else if (!keep) { s.auto = 1; s.d = this.pickDie(hr, sk); } this.refresh();
+    },
+    /* ---------- 選道具 ---------- */
+    /* 不必指定目標的道具：第一下拿起來看，第二下才用掉 */
+    loose() { const id = this.sel.item != null && this.run.items[this.sel.item], d = id && G.get('item', id); return d && !AIM.includes(d.target) ? d : null; },
+    tapItem(i, kb) {
+      if (this.busy) return; const id = this.run.items[i], s = this.sel; if (!id) return U.sfx('error'); if (s.item === i) { if (now() - this.selT < 170) return; if (this.loose()) return this.use(i, null); if (kb) return this.fire(); this.reset(); U.sfx('back'); return this.refresh(); }
+      const why = this.C.itemWhy(id); if (why) return this.no(why, this.eIt.children[i]); this.reset(); s.item = i; this.selT = now(); U.sfx('die_pick', { vol: .7 }); this.refresh();
     },
     /* ---------- 選骰 ---------- */
     /* 現在是不是在「挑一顆骰子當目標」（重擲、改點數的技能、對骰子用的道具） */
@@ -47,22 +55,22 @@
       const C = this.C, s = this.sel; if (this.ul && this.ul.id === id) { if (now() - this.ul.t > 320) { this.ul = null; U.sfx('back'); this.refresh(); } return; } const L = C.up().filter(x => x.acts > 0); if (!L.length) return this.no('沒有人還有行動點，解不開'); const p = L.find(x => x.uid === uid) || L.find(x => x.uid === s.h) || L.slice().sort((a, b) => b.acts - a.acts)[0]; this.reset(); this.ul = { id, uid: p.uid, t: now() }; U.sfx('click'); this.refresh();
     },
     pay(uid) { const C = this.C, u = this.ul; if (!u || this.busy) return; const hr = C.get(uid); if (hr.down || !hr.acts) return this.no(hr.name + (hr.down ? '倒下了' : '沒有行動點了')); this.ul = null; if (!C.freeDie(u.id, uid)) { this.refresh(); return this.no('現在解不開'); } return this.flow(); },
-    payStep(k) { const L = this.C.up().filter(x => x.acts > 0).sort((a, b) => a.i - b.i), i = L.findIndex(x => x.uid === this.ul.uid); if (L.length < 2) return; this.ul.uid = L[(i + k + L.length) % L.length].uid; U.sfx('page', { vol: .6 }); this.refresh(); },
+    payStep(k) { const L = this.row().filter(x => !x.down && x.acts > 0), i = L.findIndex(x => x.uid === this.ul.uid); if (L.length < 2) return; this.ul.uid = L[(i + k + L.length) % L.length].uid; U.sfx('page', { vol: .6 }); this.refresh(); },
     /* 鎖頭與選人小窗：畫在骰子畫布上面 */
     locks(L) {
       const C = this.C, o = this.eOv; if (!L.length && !o.firstChild) return; U.clear(o); for (const [d, r] of L) { const st = d.st.stone ? 'stone' : 'web'; o.append(h('div.lck.' + st, { style: { left: r.left + r.width / 2 + 'px', top: r.top + r.height / 2 + 'px', '--s': r.width + 'px' } }, U.icon('lock', st === 'web' ? '#e8eef4' : '#d8c8a4'), h('span', h('i.pip.on'), '1'))); }
-      const u = this.ul; if (!u) return; const q = L.find(x => x[0].id === u.id); if (!q) { this.ul = null; return; } const r = q[1], S = G.DIE_ST[q[0].st.stone ? 'stone' : 'web'], w = h('div.unlk', { role: 'group', 'aria-label': S[3] }, h('b', S[3]), h('small', '要花 1 個行動點，由誰付？'), h('div.up', C.heroes.map(hr => { const ok = !hr.down && hr.acts > 0, on = u.uid === hr.uid; return h('button' + (on ? '.on' : '') + (ok ? '' : '.off'), { style: { '--hc': hr.def.color }, onclick: () => ok ? this.pay(hr.uid) : U.sfx('error') }, U.mini(hr.cls), h('span', hr.name), h('div.upr', U.pips(hr.acts, Math.max(hr.acts, hr.def.acts || 2), on ? 1 : 0)), on ? h('kbd', 'F') : null); })));
+      const u = this.ul; if (!u) return; const q = L.find(x => x[0].id === u.id); if (!q) { this.ul = null; return; } const r = q[1], S = G.DIE_ST[q[0].st.stone ? 'stone' : 'web'], w = h('div.unlk', { role: 'group', 'aria-label': S[3] }, h('b', S[3]), h('small', '要花 1 個行動點，由誰付？'), h('div.up', this.row().map(hr => { const ok = !hr.down && hr.acts > 0, on = u.uid === hr.uid; return h('button' + (on ? '.on' : '') + (ok ? '' : '.off'), { style: { '--hc': hr.def.color }, onclick: () => ok ? this.pay(hr.uid) : U.sfx('error') }, U.mini(hr.cls), h('span', hr.name), h('div.upr', U.pips(hr.acts, Math.max(hr.acts, hr.def.acts || 2), on ? 1 : 0)), on ? h('kbd', 'F') : null); })));
       o.append(w); const b = w.getBoundingClientRect(), x = G.clamp(r.left + r.width / 2 - b.width / 2, 8, innerWidth - b.width - 8); w.style.left = x + 'px'; w.style.top = Math.max(8, r.top - b.height - r.height * .22) + 'px'; w.style.setProperty('--ax', r.left + r.width / 2 - x + 'px');
     },
     /* ---------- 出手 ---------- */
     tapUnit(uid) {
-      if (this.busy) return; const C = this.C, s = this.sel, u = C.get(uid); if (this.ul) { if (u.side === 'hero') return this.pay(uid); this.ul = null; return this.refresh(); } if (s.item != null) { const id = this.run.items[s.item]; if (C.itemTargets(id).some(t => t.uid === uid)) return this.use(s.item, uid); return this.no('不能用在這個目標'); } const hr = C.get(s.h), sk = s.s != null && hr ? hr.skills[s.s] : null;
+      if (this.busy) return; const C = this.C, s = this.sel, u = C.get(uid); if (this.ul) { if (u.side === 'hero') return this.pay(uid); this.ul = null; return this.refresh(); } const lo = this.loose(); if (lo) return (lo.target === 'foes') === (u.side === 'foe') ? this.use(s.item, null) : this.no(`再點一次${lo.name}就會使用`); if (s.item != null) { const id = this.run.items[s.item]; if (C.itemTargets(id).some(t => t.uid === uid)) return this.use(s.item, uid); return this.no('不能用在這個目標'); } const hr = C.get(s.h), sk = s.s != null && hr ? hr.skills[s.s] : null;
       if (sk) { const t = sk.def.target || 'foe'; if (this.can.includes(uid) && t !== 'die') { if (sk.def.die !== 0 && !s.d) return this.no('先選一顆骰子'); return this.act(ONE.includes(t) ? uid : null); } if (u.side === 'foe') return this.no(t === 'foe' ? (C.live().some(f => f.st.taunt) ? '有敵人在嘲諷，只能先打牠' : '近戰攻擊打不到後排，先清掉前排或換遠程技能') : `這招不是對敵人使用的，再按一次 ${s.s + 1} 施放`); }
       if (u.side === 'hero') return this.tapHero(uid); const x = this.u.get(uid); U.showTip(x.body, this.unitTip(uid)); clearTimeout(this.tt); this.tt = setTimeout(U.hideTip, 3200);
     },
     /* 用鍵盤確認：對目前瞄準的目標施放 */
     fire() {
-      if (this.busy) return; const C = this.C, s = this.sel; if (this.ul) return this.pay(this.ul.uid); if (this.pick()) { if (this.cd) return this.tapDie(this.cd); return this.no('先用 A D 選一顆骰子'); } if (s.item != null) return this.foc ? this.use(s.item, this.foc.uid) : null; if (s.s == null) return; const d = C.get(s.h).skills[s.s].def, t = d.target || 'foe'; if (d.die !== 0 && !s.d) return this.no('先用 A D 選一顆骰子'); if (ONE.includes(t)) return this.foc ? this.act(this.foc.uid) : this.no('沒有可以選的目標'); return this.act(null);
+      if (this.busy) return; const C = this.C, s = this.sel; if (this.ul) return this.pay(this.ul.uid); if (this.pick()) { if (this.cd) return this.tapDie(this.cd); return this.no('先用 A D 選一顆骰子'); } if (this.loose()) return this.use(s.item, null); if (s.item != null) return this.foc ? this.use(s.item, this.foc.uid) : null; if (s.s == null) return; const d = C.get(s.h).skills[s.s].def, t = d.target || 'foe'; if (d.die !== 0 && !s.d) return this.no('先用 A D 選一顆骰子'); if (ONE.includes(t)) return this.foc ? this.act(this.foc.uid) : this.no('沒有可以選的目標'); return this.act(null);
     },
     cancel() { if (this.busy) return false; const s = this.sel; if (this.ul) { this.ul = null; U.sfx('back'); this.refresh(); return true; } if (s.s == null && !s.d && !s.rr && s.item == null) return false; this.reset(); U.sfx('back'); this.refresh(); return true; },
     /* 左右切換瞄準的目標 */
@@ -74,12 +82,12 @@
     key(e) {
       if (U.modals.length || e.ctrlKey || e.metaKey || e.altKey) return; const c = e.code || '', k = (e.key || '').toLowerCase(), D = /^(?:Digit|Numpad)(\d)$/.exec(c), n = D ? +D[1] : /^\d$/.test(k) ? +k : 0, l = /^Key[A-Z]$/.test(c) ? c[3].toLowerCase() : k; /* 看實體按鍵位置，開著注音輸入法也能用 */
       if (this.busy) { if (k === ' ' || k === 'enter') { this.ff(); return true; } /* 演出還沒結束就先按好下一步：只記住「選取」，不會自動出手 */ if (!e.repeat && !this.foeTurn && (l === 'q' || l === 'e' || (n && n < 7))) { this.buf.push({ k: n || l, t: now() }); if (this.buf.length > 3) this.buf.shift(); return true; } return; }
-      if (n) { if (!e.repeat && n <= G.MAX_SKILLS) this.tapSkill(n - 1, 1); return true; }
+      if (n) { if (!e.repeat && n <= G.MAX_SKILLS) this.tapSkill(n - 1, 1); return true; } const it = l.length === 1 ? KEYS.indexOf(l) : -1; if (it >= 0 && it < this.run.itemMax) { if (!e.repeat) this.tapItem(it, 1); return true; }
       switch (l) {
         case 'q': case 'e': { const v = l === 'q' ? -1 : 1; this.ul ? this.payStep(v) : this.goHero(v); return true; }
         case 'a': this.stepDie(-1); return true; case 'd': this.stepDie(1); return true;
         case 'f': if (e.repeat) return true; if (this.ul) { if (now() - this.ul.t > 170) this.pay(this.ul.uid); } else { const L = this.tray.filter(i => this.C.locked(this.die(i))); if (L.length) this.unlock(L[0]); else this.no('沒有被困住的骰子'); } return true;
-        case 'r': case 'g': case 'z': if (!e.repeat) this.reMode(); return true; case 'i': case 'b': this.items(); return true; case 'h': if (!e.repeat) this.hint(); return true;
+        case 'r': if (!e.repeat) this.reMode(); return true; case 'h': if (!e.repeat) this.hint(); return true;
         case 'tab': this.ul ? this.payStep(e.shiftKey ? -1 : 1) : this.goHero(e.shiftKey ? -1 : 1); return true; case ' ': if (!e.repeat) this.askEnd(); return true; case 'enter': if (!e.repeat) this.fire(); return true;
         case 'escape': if (!this.cancel()) G.settings({ run: this.run }); return true; case 'arrowleft': return this.step(-1) || undefined; case 'arrowright': return this.step(1) || undefined;
       }

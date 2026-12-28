@@ -175,6 +175,8 @@ G.def('event', 'my_event', { name, art: 'p_altar', text: '場景描述', biome: 
 - `check.s` 是屬性，`dc` 是難度修正（0 普通、2 困難、-2 簡單），`tag` 是專長，擁有該專長的職業會有加值。寫成 `s:'luck', flat: 11` 則是純運氣。
 - `req` 可用 `item` `gold` `insp` `key`，條件不符時選項會變灰；`item` 再加 `soft: 1` 就改成沒有那件道具時直接隱藏。`cls`（隊伍裡要有某職業）不符時一律隱藏。其他條件寫成 `req: { test: run => run.light >= 30, text: '燈火不足' }`。
 - `d` 是選項底下的小字。會付出代價的選項（詛咒、傷痕、戰鬥、燈火）請在這裡先講清楚，讓玩家自己決定要不要冒險。
+- 窗上的小圖示是從 `d` 的文字推出來的：好處在左、壞處在右。一件事一個短句，用逗號隔開，用詞照現有的寫：`燈火 +20`、`全隊失去 16% 生命`、`三件道具`、`一顆骰子換聖物`（換字前面算代價）、`成功：先手突襲。失敗：流血進下一戰`。認得的字列在 `src/ui/choice.js` 的 `HK`，有新的好處或代價就加在那裡。
+- 每個選項在畫面上是一扇花窗。不用派人的選項，窗裡鑲的圖樣會依選項文字自動挑（`src/ui/choice.js` 的 `DEED`）；挑得不對就寫 `icon: '圖示名稱'`。
 - `who: 1` 會請玩家指定一位英雄。`E.hi` 是目前行動的英雄、`E.name` 是名字。
 - 常用結果：`E.gold E.heal E.hurt E.light E.insp E.xp E.key E.item E.relic E.dice E.die E.card E.cut E.give E.curse E.uncurse E.stat E.maxHp E.scar E.shard E.fight E.reveal E.next1`。比例寫小數（`E.heal(.2)` 是 20% 最大生命），固定值寫整數。`E.cut()` 讓玩家交出一顆骰子、`E.give()` 交出一件道具，兩者都不能反悔（`E.cut(1)` 可以）。
 - 開戰用 `E.fight({ biome: 'crypt', note: '棺中之物' })`：`note` 是這場戰鬥的標題，另可加 `gid`（指定編隊）、`elite: 1`、`ambush: 'hero'`（我方突襲）或 `'foe'`（遭到伏擊）。
@@ -198,9 +200,18 @@ G.def('event', 'my_event', { name, art: 'p_altar', text: '場景描述', biome: 
 - **換色**最快：`G.figureVariant('my_foe', 'goblin', { skin: '#6a7fb8' })` 沿用原圖的動作與裂紋，只換顏色。開 `tools/gallery.html`、點一下圖，就會列出它所有顏色的名稱。
 - **全新插圖**：照 [`ART.md`](ART.md) 寫一個 `G.figure(…)`。同一份資料會自動變成圖鑑插圖、頭像、骨架動畫與死亡時碎裂的玻璃片。預覽開 `tools/gallery.html?mods=my&fig=編號`。
 - **圖示**：可用名稱全部列在 `tools/icons.html`。
-- **招式特效**（`fx`）：`slash` `sweep` `stab` `heavy` `impact` `claw` `bite` `punch` `kick` `flurry` `fan` `knife` `arrow` `whip` `fire` `fireball` `burn` `breath` `frost` `chill` `nova` `chain` `missile` `beam` `prism` `eldritch` `dark` `drain` `curse` `hex` `poison` `web` `stone` `holy` `smite` `heal` `bless` `ward` `guard` `buff` `haste` `rage` `roar` `song` `sound` `charm` `sleep` `stun` `smoke` `dust` `quake` `wave` `summon` `spirits` `crow` `petal` `mirror` `glass` `shatter` `coins` `dice` `mark`。新增一種：在 `src/gfx/battlefx.js` 加一段。
+- **招式特效**（`fx`）：
+  - 近戰：`slash` `sweep` `whirl` `heavy` `execute` `lust` `stab` `rapier` `backstab` `envenom` `impact` `trip` `mace` `smash` `hammer` `wrath` `quake` `punch` `kick` `palm` `flurry` `claw` `bite` `whip` `acid` `engulf` `dive`
+  - 遠程與法術：`knife` `fan` `arrow` `axe` `missile` `eldritch` `beam` `prism` `wave` `breath` `fire` `fireball` `frost` `nova` `chain` `holy` `smite` `guide` `brand` `drain` `dark` `curse` `poison` `sound` `whisper` `souls` `song` `shatter` `glass` `stone` `dust` `web` `coins` `petal` `crow` `sleep`
+  - 給自己人與其他：`heal` `bless` `ward` `guard` `buff` `haste` `rage` `roar` `smoke` `summon` `spirits` `mirror` `dice` `mark` `blood` `revive`
+  - 新增一種：在 `src/gfx/battlefx.js` 的 `G.FXT` 加一段。火燒、冰寒、魅惑、暈眩這些是狀態自己的持續特效，不能當招式的 `fx`。
+- **打法**：同一種特效可以換一種出手的樣子，技能或怪物招式多寫一欄就好；不寫會依特效與傷害類型自動挑（`src/gfx/strikes.js` 的 `G.STRIKE`）。
+  - `way` 怎麼接近：`step` 踏步、`pass` 掠過、`thrust` 突刺、`fence` 擊劍、`leap` 躍起劈下、`swing` 橫掄、`ram` 衝撞、`low` 滑鏟、`rush` 近身連打、`phantom` 殘影、`fly` 飛踢、`shadow` 繞到背後、`across` 橫掃全場、`spin` 旋身、`pounce` 撲咬、`dive` 俯衝、`stomp` 踏地、`stay` 原地出手、`lean` 探身。
+  - `re` 命中反應：`cut` `pierce` `crush` `knock` `jab` `launch` `topple` `shove` `juggle` `yank` `gnaw` `rake` `stagger` `burn` `freeze` `jolt` `lifted` `drag` `quiver` `sway` `push` `rattle` `petrify` `blind`。
+  - `brk` 被這招打倒時怎麼碎：名稱在 `src/gfx/fx.js` 的 `BREAK`。
+  - 改完用連環圖比較：`python tests/capture/strikes.py melee 你的技能編號`，或直接開 `tools/strikes.html?s=技能編號,怪物.招式`（用法寫在檔案開頭）。
 - **動作**（`anim`）：`attack` `stab` `heavy` `shoot` `kick` `cast` `buff` `block`。
-- **音效**：`src/audio/sfx.js` 加一筆 `def`；全部可在 `tools/audio.html` 試聽。
+- **音效**：`src/audio/sfx.js` 加一筆 `def`；全部可在 `tools/audio.html` 試聽。叫做 `fx_特效名稱` 的音效，會在用到那種特效時自動播放。
 
 ## 檢查與平衡
 

@@ -77,12 +77,12 @@
     hooks: { hurt: phase(.5, 1, (C, o) => { C.stack(o, 'thorns', 5); C.stack(o, 'might', 3); o.mem.brier = 1; }), roundStart(C, e, o) { if (o.mem.brier) C.hexDice(2, 'web'); } }
   });
 
-  /* 維特拉爾的「色之律法」：每回合一條，觸犯就受罰；整回合守住，龍就會露出破綻 */
+  /* 維特拉爾的「色之律法」：每回合一條，觸犯就受罰；整回合守住，龍就會露出破綻。ban 是手機橫拿時的短版 */
   G.LAWS = {
-    red: { name: '赤之律', c: '#ff5a4a', type: 'fire', text: '用 8 點以下的骰子，會受火焰傷害', bad: f => f <= 8 },
-    azure: { name: '蒼之律', c: '#6ab8ff', type: 'cold', text: '用 14 點以上的骰子，會受寒冰傷害', bad: f => f >= 14 },
-    gold: { name: '金之律', c: '#ffd35a', type: 'holy', text: '用奇數骰，會受神聖傷害', bad: f => !!(f & 1) },
-    violet: { name: '紫之律', c: '#b46bff', type: 'shadow', text: '用偶數骰，會受暗影傷害', bad: f => !(f & 1) }
+    red: { name: '赤之律', c: '#ff5a4a', type: 'fire', ban: '8 點以下', text: '用 8 點以下的骰子，會受火焰傷害', bad: f => f <= 8 },
+    azure: { name: '蒼之律', c: '#6ab8ff', type: 'cold', ban: '14 點以上', text: '用 14 點以上的骰子，會受寒冰傷害', bad: f => f >= 14 },
+    gold: { name: '金之律', c: '#ffd35a', type: 'holy', ban: '奇數', text: '用奇數骰，會受神聖傷害', bad: f => !!(f & 1) },
+    violet: { name: '紫之律', c: '#b46bff', type: 'shadow', ban: '偶數', text: '用偶數骰，會受暗影傷害', bad: f => !(f & 1) }
   };
   boss('vitrail', {
     name: '碎光之龍', title: '維特拉爾', tier: 3, hp: 500, ac: 16, fort: 17, ref: 14, will: 17, atk: 11, weak: ['blunt'], resist: ['arcane'], immune: ['poison', 'bleed', 'charm', 'fear'], tags: ['dragon', 'construct'], voice: ['foe_growl', .6],

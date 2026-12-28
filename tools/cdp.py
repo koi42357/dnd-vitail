@@ -115,6 +115,7 @@ def start(keep=False):
         '--disable-component-update', '--disable-background-networking', '--disable-sync',      # 不然 Edge 會在背景下載四百多 MB 用不到的元件
         '--allow-file-access-from-files', '--ignore-gpu-blocklist', '--enable-gpu', '--hide-scrollbars',
         '--disable-background-timer-throttling', '--disable-renderer-backgrounding',
+        '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4',      # 固定當作有滑鼠的電腦：雲端主機沒接滑鼠，不寫會被當成觸控；手機由各測試另外模擬
         '--autoplay-policy=no-user-gesture-required', '--remote-allow-origins=*', *extra_args(), 'about:blank'],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=not WIN,
         creationflags=getattr(subprocess, 'DETACHED_PROCESS', 0) | getattr(subprocess, 'CREATE_NEW_PROCESS_GROUP', 0))
@@ -185,6 +186,11 @@ class Page:
                     raise RuntimeError(m['error'])
                 return m['result']
             self.on_event(m)
+
+    async def post(self, method, **params):
+        """送出後不等回應。按下和放開要緊接著送，不然畫面一格要畫很久時，點一下會變成長按"""
+        self.n += 1
+        await self.ws.send(json.dumps({'id': self.n, 'method': method, 'params': params}))
 
     async def calm(self, on):
         """模擬系統的「減少動態」設定"""

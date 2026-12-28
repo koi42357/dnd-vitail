@@ -5,6 +5,8 @@
   const D = G.Dungeon, DX = D.DX, DY = D.DY, S = 4, BACK = 1.05, EYE = 1.6, Q = Math.PI / 2, opp = d => (d + 2) % 4, sm = G.smooth, out3 = t => 1 - Math.pow(1 - t, 3);
   /* 完成後會離開的角色；其餘物件會移到牆邊留在原地 */
   const LEAVE = new Set(['p_ghost', 'p_smith', 'p_gambler', 'p_keeper', 'p_merchant', 'p_shard', 'p_cage', 'p_barrels']);
+  /* 會說話的角色：有英雄上前時轉過去看他 */
+  const TALK = new Set(['p_smith', 'p_gambler', 'p_keeper', 'p_merchant', 'p_ghost']);
   const SCALE = { p_gate: 1.5, p_stairs: 1.5, p_chest: .92, p_chest_open: .92, p_chest_empty: .92, p_chest_gold: 1, p_chest_cursed: .95, p_lamp: .86, p_lamp_off: .86, p_shard: .8, p_door: 1.2, p_organ: 1.25, p_forge: 1.05, p_statue: 1.1, p_fountain: 1.1, p_tree: 1.1, p_pool: 1.15 };
   const LIGHT = { p_camp: [2.6, 1.3, .5], p_lamp: [2.0, 1.45, .8], p_forge: [2.6, 1.1, .4], p_merchant: [1.5, 1.05, .6], p_gate: [1.6, .35, .3], p_stairs: [.7, .8, 2.2], p_shard: [1.5, 1.3, 1.9], p_altar: [1.6, 1.1, .5], p_fountain: [.4, 1.0, 1.5], p_chest_gold: [1.5, 1.1, .4], p_chest_cursed: [.9, .3, 1.4], p_ghost: [.4, .8, 1.3], p_pool: [.6, .5, 1.5], p_tree: [.5, 1.2, .8], p_lectern: [1.4, 1.1, .5], p_trap_rune: [1.7, .5, .2], p_trap_gas: [.4, 1.4, .3], p_trap_glass: [1.0, .5, 1.6], p_keeper: [1.5, 1.1, .6], p_smith: [1.5, .8, .3], p_gambler: [.6, 1.1, .7], p_mirror: [.5, .7, 1.2] };
   const DUST = { crypt: 'dust', fungal: 'spore', foundry: 'ember', frost: 'snow', cathedral: 'gold', garden: 'petal' };
@@ -47,8 +49,9 @@
     addEnt(e) {
       if (this.ents.has(e.id) || (e.k === 'secret' && !this.m.secret.found) || (e.k === 'trap' && (!e.seen || e.done))) return; const o = { e, a: [], off: [0, 0], light: null }; this.ents.set(e.id, o); this.dress(o); return o;
     }
-    /* 依實體目前狀態決定外觀 */
-    dress(o) {
+    /* 依實體目前狀態決定外觀。旁邊有上前的英雄時人不動，換了樣子的東西也要讓在同一個位置 */
+    dress(o) { const g = this.guests(o); o.a = o.a.filter(a => !a.guest); this.clothe(o); if (!g.length) return; for (const x of o.a) { x.bx = x.px || 0; x.px = x.bx + (o.dx || 0); if (TALK.has(x.fig)) x.flip = -1; } o.a.push(...g); this.put(o); }
+    clothe(o) {
       const st = this.st, e = o.e; o.a.forEach(a => st.remove(a)); o.a = []; if (o.light) { st.lights = st.lights.filter(l => l !== o.light); o.light = null; } o.shard = null;
       const foe = e.k === 'mob' || e.k === 'elite' || (e.k === 'seal' && e.guard === 'fight'); if (e.gone || (e.done && foe)) return; let F = this.figOf(e); if (!F.length) return;
       if (e.done) { if (e.k === 'chest' && !e.left) F = [this.focused === o ? 'p_chest_open' : 'p_chest_empty']; /* 正在開的箱子金光滿溢，離開後就是空箱 */ if (e.k === 'candle') F = ['p_lamp']; if (e.k === 'gate') F = ['p_stairs']; if ((e.k === 'event' || e.k === 'seal') && LEAVE.has(F[0])) return; if (e.k === 'trap') return; }
@@ -76,15 +79,28 @@
     async turn(d) { this.busy = true; const a = this.cam.yaw, b = d * Q, df = G.mod(b - a + Math.PI, Math.PI * 2) - Math.PI; await this.tween(Math.abs(df) > 2 ? .34 : .24, t => { this.cam.yaw = a + df * t; }, sm); this.cam.yaw = b; this.busy = false; }
     async bump() { this.busy = true; await this.tween(.2, t => { this.cam.back = BACK - Math.sin(t * Math.PI) * .34; }, t => t); this.cam.back = BACK; this.busy = false; }
     entAt(x, y) { for (const o of this.ents.values()) if (o.e.x === x && o.e.y === y && !o.e.gone && o.a.length) return o; return null; }
-    /* 特寫：把鏡頭推到實體前，並依畫面形狀把它放在左側或上方 */
+    /* 特寫：把鏡頭推到實體前，並依畫面形狀把它放在左側或上方。k 退多遠、sx 往左多少 */
     async focus(e, o) {
-      o = o || {}; let q = this.ents.get(e.id); if (!q || !q.a.length) { if (e.k === 'trap') { e.seen = 1; if (q) this.dress(q); else q = this.addEnt(e); } } if (!q || !q.a.length) return; this.focused = q; this.fo = o; const c = this.cam, wide = innerWidth > innerHeight * 1.05, h = Math.min(3.4, Math.max(...q.a.map(a => a.height))), ex = q.a[0].x, ez = q.a[0].z, px = c.x - Math.sin(c.yaw) * c.back, pz = c.z + Math.cos(c.yaw) * c.back, dx = ex - px, dz = ez - pz, L = Math.hypot(dx, dz) || 1, yaw = Math.atan2(dx, -dz), bw = Math.max(...q.a.map(a => (a.width || 1.6))) , want = Math.max(2.7, h * (wide ? 1.5 : 2.3), bw * (wide ? 1.62 : 2.0)) * (o.k || 1), go = Math.max(0, L - want), s = Object.assign({}, c), dy = G.mod(yaw - c.yaw + Math.PI, Math.PI * 2) - Math.PI;
+      o = Object.assign({ k: 1.14, sx: .5 }, o); let q = this.ents.get(e.id); if (!q || !q.a.length) { if (e.k === 'trap') { e.seen = 1; if (q) this.dress(q); else q = this.addEnt(e); } } if (!q || !q.a.length) return; this.focused = q; this.fo = o; const c = this.cam, wide = innerWidth > innerHeight * 1.05, h = Math.min(3.4, Math.max(...q.a.map(a => a.height))), ex = q.a[0].x, ez = q.a[0].z, px = c.x - Math.sin(c.yaw) * c.back, pz = c.z + Math.cos(c.yaw) * c.back, dx = ex - px, dz = ez - pz, L = Math.hypot(dx, dz) || 1, yaw = Math.atan2(dx, -dz), bw = Math.max(...q.a.map(a => (a.width || 1.6))) , want = Math.max(2.7, h * (wide ? 1.5 : 2.3), bw * (wide ? 1.62 : 2.0)) * o.k, go = Math.max(0, L - want), s = Object.assign({}, c), dy = G.mod(yaw - c.yaw + Math.PI, Math.PI * 2) - Math.PI;
       const nx = px + dx / L * go, nz = pz + dz / L * go, back = .01; const tx = nx + Math.sin(c.yaw + dy) * back, tz = nz - Math.cos(c.yaw + dy) * back; this.saved = this.saved || { x: s.x, z: s.z, yaw: s.yaw };
-      await this.tween(o.dur || .55, t => { const y = s.yaw + dy * t; c.yaw = y; c.back = 0; c.x = G.lerp(px, tx, t); c.z = G.lerp(pz, tz, t); c.sx = G.lerp(s.sx, wide ? o.sx || .42 : 0, t); this.fk = t; c.sy = G.lerp(s.sy, wide ? -.04 : -.5, t); c.y = G.lerp(s.y, G.clamp(h * .55 + .25, 1.05, 1.6), t); c.pitch = G.lerp(s.pitch, -.03, t); this.st.post.vig = G.lerp(.72, .85, t); }, sm);
+      await this.tween(o.dur || .55, t => { const y = s.yaw + dy * t; c.yaw = y; c.back = 0; c.x = G.lerp(px, tx, t); c.z = G.lerp(pz, tz, t); c.sx = G.lerp(s.sx, wide ? o.sx : 0, t); this.fk = t; c.sy = G.lerp(s.sy, wide ? -.04 : -.5, t); c.y = G.lerp(s.y, G.clamp(h * .55 + .25, 1.05, 1.6), t); c.pitch = G.lerp(s.pitch, -.03, t); this.st.post.vig = G.lerp(.72, .85, t); }, sm);
     }
-    /* 視窗大小或方向改變：從原位重新取景 */
-    refocus() { const q = this.focused; if (!q) return; this.place(); this.saved = null; return this.focus(q.e, Object.assign({}, this.fo, { dur: .2 })); }
-    async unfocus(dur) { if (!this.saved) return; const c = this.cam, s = Object.assign({}, c), v = this.saved; this.saved = null; this.focused = null; const p = this.run.pos, yaw = p.d * Q, dy = G.mod(yaw - s.yaw + Math.PI, Math.PI * 2) - Math.PI, tx = p.x * S - Math.sin(yaw) * BACK, tz = p.y * S + Math.cos(yaw) * BACK, fx = s.x - Math.sin(s.yaw) * s.back, fz = s.z + Math.cos(s.yaw) * s.back; await this.tween(dur || .4, t => { c.back = 0; c.yaw = s.yaw + dy * t; c.x = G.lerp(fx, tx, t); c.z = G.lerp(fz, tz, t); c.sx = s.sx * (1 - t); this.fk = 1 - t; c.sy = s.sy * (1 - t); c.y = G.lerp(s.y, EYE, t); c.pitch = G.lerp(s.pitch, -.035, t); this.st.post.vig = G.lerp(.85, .72, t); }, sm); this.place(); return v; }
+    /* 視窗大小或方向改變：從原位重新取景。reframe：取景完之後，事件介面再依窗的位置微調 */
+    refocus() { const q = this.focused; if (!q) return; const own = q.a.filter(x => !x.guest), set = dx => { if (own.length < q.a.length) { for (const x of own) x.px = (x.bx || 0) + dx; this.put(q); } }; set(0); this.place(); this.saved = null; const r = this.focus(q.e, Object.assign({}, this.fo, { dur: .2 })); set(q.dx || 0); return r.then(() => { if (this.reframe) this.reframe(); }); }
+    async unfocus(dur) {
+      const q = this.focused, g = this.guests(q); if (g.length) { for (const a of g) this.leave(q, a); this.slide(q, 0, .3); const p = q.a.find(x => !x.guest); if (p) this.face(p, 1); }
+      if (!this.saved) return; const c = this.cam, s = Object.assign({}, c), v = this.saved; this.saved = null; this.focused = null; const p = this.run.pos, yaw = p.d * Q, dy = G.mod(yaw - s.yaw + Math.PI, Math.PI * 2) - Math.PI, tx = p.x * S - Math.sin(yaw) * BACK, tz = p.y * S + Math.cos(yaw) * BACK, fx = s.x - Math.sin(s.yaw) * s.back, fz = s.z + Math.cos(s.yaw) * s.back; await this.tween(dur || .4, t => { c.back = 0; c.yaw = s.yaw + dy * t; c.x = G.lerp(fx, tx, t); c.z = G.lerp(fz, tz, t); c.sx = s.sx * (1 - t); this.fk = 1 - t; c.sy = s.sy * (1 - t); c.y = G.lerp(s.y, EYE, t); c.pitch = G.lerp(s.pitch, -.035, t); this.st.post.vig = G.lerp(.85, .72, t); }, sm); this.place(); return v; }
+
+    /* ---------- 上前的英雄：事件裡走到東西旁邊的那一位。a.guest：1 在場、2 正在離開 ---------- */
+    guests(o) { return o ? o.a.filter(a => a.guest) : []; }
+    /* 事件的東西讓到右邊，騰出人站的位置；兩個人一起置中在走道裡，才不會插進牆。x.bx 是它原本的位置，o.dx 是讓開多少 */
+    slide(o, dx, sec) { const L = o.a.filter(x => !x.guest).map(x => [x, x.bx == null ? x.bx = x.px || 0 : x.bx, x.px || 0]); o.dx = dx; return this.tween(sec, t => { for (const [x, b, s] of L) x.px = G.lerp(s, b + dx, t); }, sm); }
+    face(p, f) { if (!TALK.has(p.fig) || p.flip === f) return; this.tween(.26, t => { if (t > .5) p.flip = f; p.k[3] = Math.max(.08, Math.abs(1 - 2 * t)); }).then(() => { p.flip = f; p.k[3] = 1; }); }
+    drop(o, a) { a.guest = 0; o.a = o.a.filter(x => x !== a); this.st.remove(a); }
+    leave(o, a) { const x = a.px; a.guest = 2; return this.tween(.32, t => { a.px = x - 1.1 * t; a.dissolve = t; }, t => t * t).then(() => this.drop(o, a)); }
+    /* 事件中途結束（開打、離開畫面）：還站著的人直接收掉 */
+    clear() { for (const o of this.ents.values()) for (const a of this.guests(o)) if (a.guest === 1) this.drop(o, a); }
+
     /* 換圖（事件進入下一段時） */
     morph(e) { const o = this.ents.get(e.id); if (!o || !o.a.length) return; const f = this.figOf(e)[0]; if (o.a[0].fig !== f) { const p = o.a[0]; this.st.fx.ring([p.x, 1, p.z], [1, .9, .6], { s1: 3 }); this.dress(o); } }
     /* 衝向敵人（進入戰鬥前） */
@@ -100,6 +116,7 @@
       /* 燈火越弱，牆上的火把與環境光也跟著黯淡 */ const ak = .28 + .72 * G.clamp(k * 1.25, 0, 1), am = this.th.amb; this.theme.amb = { u: am.u.map(v => v * ak), d: am.d.map(v => v * ak) }; st.bakeK = .42 + .58 * G.clamp(k * 1.3, 0, 1); this.theme.fog.d = this.th.fog.d * (1.05 + (1 - k) * 1.5); st.post.desat = Math.max(0, .35 - k) * .9;
       for (const o of this.ents.values()) { this.put(o); if (o.shard) { o.shard.y += Math.sin(st.time * 1.7) * .06; } }
       for (const a of st.actors) { const dx = a.x - st.cam.p[0], dz = a.z - st.cam.p[2], d = Math.hypot(dx, dz); a.hidden = d > 25 || dx * f[0] + dz * f[1] < -.6; if (a.deco || this.focused) { /* 太近的裝飾物淡出，避免擋住視線 */ const own = this.focused && this.focused.a.includes(a); a.alpha = own ? 1 : G.clamp((d - .9) / 1.1, 0, 1) * (this.focused && !a.deco ? 1 - .88 * (this.fk || 0) : 1); } else a.alpha = G.clamp((d - .55) / .6, 0, 1); }
+      /* 有人上前時，附近的怪和雜物整個讓開 */ const own = this.focused, gk = this.gk = G.clamp((this.gk || 0) + (this.guests(own).length ? dt : -dt) * 4, 0, 1); if (gk && own) for (const a of st.actors) if (!own.a.includes(a)) a.alpha *= 1 - gk;
       const p = st.cam.p; st.fx.ambient(st, DUST[run.biome] || 'dust', [p[0] - 5, .1, p[2] - 5, p[0] + 5, 3.6, p[2] + 5], .5);
       for (const o of this.ents.values()) if (o.e.ai === 'sleep' && o.e.k === 'mob' && o.a.length && !o.e.done && Math.random() < dt * 1.1) st.fx.add({ t: 'glow', p: [o.a[0].x, o.a[0].height * .9, o.a[0].z], v: [.12, .32, 0], c: [.5, .6, 1], s: .1, s1: .22, life: 1.8, a: .6 });
       for (const o of this.ents.values()) if (o.e.k === 'camp' && !o.e.done && Math.random() < dt * 14) st.fx.add({ t: 'glow', p: [o.a[0].x + (Math.random() - .5) * .4, .5, o.a[0].z], v: [(Math.random() - .5) * .3, .9 + Math.random(), 0], c: [1, .45, .12], s: .05, s1: .01, life: 1.2, a: 1.2 });

@@ -27,7 +27,7 @@ S=[("a1hub","tools/ui.html?go=hub","await T.rdy; G.Meta.d.tips={battle:1,delve:1
 ("d2party",None,CL+"G.ui.partyModal(T.run({party:'warlock,paladin,monk',lvl:6}),0); await T.wait(600); "+X),
 ("d3set",None,CL+"G.settings&&G.settings(); await T.wait(600); "+X)]
 a = sys.argv[1:]; size, only = cdp.opt(a, '--size', '844x390'), cdp.opt(a, '--only', ''); w, h = map(int, size.split('x')); out = ROOT / 'out/screens' / size; out.mkdir(parents=True, exist_ok=True)
-L = [dict(name=n, page=p, js=j, wait=80, w=w, h=h) for n, p, j in S]
+L = [dict(name=n, page=p, js=j, wait=80, w=w, h=h, touch=min(w, h) <= 560) for n, p, j in S]        # 手機的尺寸就當作觸控，不寫快捷鍵
 if only: L = [L[0]] + [x for x in L[1:] if any(x['name'].startswith(q) for q in only.split(','))]        # 第一步負責載入頁面，一定要留著
 (out / 'steps.json').write_text(json.dumps(L, ensure_ascii=False), encoding='utf-8')
 subprocess.run([sys.executable, str(ROOT / 'tools/multi.py'), str(out / 'steps.json'), str(out), '--sheet', '4' if w > h else '7', '--sw', '640' if w > h else '300'], check=True)

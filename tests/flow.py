@@ -23,7 +23,7 @@ class P(cdp.Page):
         if k == 'Fetch.requestPaused': s.held.append(a['requestId'])
         if k == 'Network.loadingFinished': s.bytes[a['requestId']] = a['encodedDataLength']
         if k == 'Network.loadingFailed' and not a.get('canceled'): s.bad.append('載入失敗 ' + a.get('errorText', ''))
-        if k == 'Log.entryAdded' and a['entry']['level'] in ('error', 'warning'): s.bad.append(a['entry']['level'] + ' ' + a['entry']['text'][:200])
+        if k == 'Log.entryAdded' and a['entry']['level'] in ('error', 'warning') and 'GL Driver Message (OpenGL, Performance' not in a['entry']['text']: s.bad.append(a['entry']['level'] + ' ' + a['entry']['text'][:200])   # 沒有顯示卡時才有的效能提醒不算
 async def run(tid, w, h, touch):
     n = f'{w}x{h}'; t0 = time.time()
     async with websockets.connect(f'ws://127.0.0.1:{cdp.PORT}/devtools/page/{tid}', max_size=None, ping_interval=None) as ws:
@@ -32,7 +32,7 @@ async def run(tid, w, h, touch):
         await p.send('Emulation.setDeviceMetricsOverride', width=w, height=h, deviceScaleFactor=2 if touch else 1, mobile=touch)
         if touch: await p.send('Emulation.setTouchEmulationEnabled', enabled=True, maxTouchPoints=5)
         async def tap(x, y):
-            if touch: await p.send('Input.dispatchTouchEvent', type='touchStart', touchPoints=[{'x': x, 'y': y}]); await p.pump(.05); await p.send('Input.dispatchTouchEvent', type='touchEnd', touchPoints=[])
+            if touch: await p.post('Input.dispatchTouchEvent', type='touchStart', touchPoints=[{'x': x, 'y': y}]); await p.send('Input.dispatchTouchEvent', type='touchEnd', touchPoints=[])   # 緊接著放開：隔太久會變成長按
             else:
                 await p.send('Input.dispatchMouseEvent', type='mouseMoved', x=x, y=y)
                 for t in ('mousePressed', 'mouseReleased'): await p.send('Input.dispatchMouseEvent', type=t, x=x, y=y, button='left', clickCount=1)
@@ -59,7 +59,7 @@ async def run(tid, w, h, touch):
             ok(n + ' 選一條路', await press('.rt1')); ok(n + ' 進迷宮', await until("G.app.name==='delve'&&G.app.dv&&!G.app.dv.lock", 20)); await p.pump(2.5); await shot('5教學'); await press('略過教學', 5); await p.pump(.6); a = await p.js('G.app.dv.run.steps')
             for k in ('左轉', '往前', '前進', '右轉', '前進'): await press(k, .6); await p.pump(.9)
             await p.js("(async()=>{for(const m of G.ui.modals.slice())m.close(null)})()"); s0 = await p.js("{const r=G.app.dv.run;[r.seed,r.floor,r.steps,r.pos.x,r.pos.y,r.gold].join()}"); await shot('6迷宮')
-            await p.send('Page.reload'); await p.pump(.5); ok(n + ' 重新整理', await until('window.G&&G.app&&G.app.ready')); await p.pump(.6); await tap(w / 2, h * .8); ok(n + ' 回聖堂', await until("G.app.name==='hub'&&!G.app.going")); await p.pump(1.2); ok(n + ' 有「繼續冒險」', await press('繼續冒險')); ok(n + ' 接回迷宮', await until("G.app.name==='delve'&&G.app.dv&&!G.app.dv.lock", 20)); s1 = await p.js("{const r=G.app.dv.run;[r.seed,r.floor,r.steps,r.pos.x,r.pos.y,r.gold].join()}"); ok(n + ' 進度相同', s0 == s1, f'{s0} / {s1}'); await p.pump(1); await shot('7接續')
+            await p.js('window.__old=1'); await p.send('Page.reload'); await p.pump(.5); ok(n + ' 重新整理', await until('!window.__old&&window.G&&G.app&&G.app.ready')); await p.pump(.6); await tap(w / 2, h * .8); ok(n + ' 回聖堂', await until("G.app.name==='hub'&&!G.app.going")); await p.pump(1.2); ok(n + ' 有「繼續冒險」', await press('繼續冒險')); ok(n + ' 接回迷宮', await until("G.app.name==='delve'&&G.app.dv&&!G.app.dv.lock", 20)); s1 = await p.js("{const r=G.app.dv.run;[r.seed,r.floor,r.steps,r.pos.x,r.pos.y,r.gold].join()}"); ok(n + ' 進度相同', s0 == s1, f'{s0} / {s1}'); await p.pump(1); await shot('7接續')
             e = await p.js('JSON.stringify(G.app.errs)'); x = [l for l in p.logs if 'EXCEPTION' in l or l.startswith('error')]; ok(n + ' 沒有任何錯誤', e == '[]' and not x and not p.bad, f'{e} {x[:3]} {p.bad[:4]}'); keys = await p.js('Object.keys(localStorage).join()'); font = sum(v for k, v in p.bytes.items() if 'gstatic' in p.url.get(k, '')); R.append(f'   {n} 存檔鍵 {keys}・字型下載 {font/1024:.0f} KB・載入到可執行 {load} ms・走了 {a}→{s1.split(",")[2]} 步・{time.time()-t0:.0f} 秒')
         except Exception as e: ok(n + ' 測試中斷', False, repr(e))
 async def font(tid):
@@ -89,11 +89,12 @@ async def main():
         B = cdp.Page(ws); T = []
         for k, f, x in [('1366x768', run, (1366, 768, False)), ('390x844', run, (390, 844, True)), ('844x390', run, (844, 390, True)), ('font', font, ())]:
             if not A or k in A: c = (await B.send('Target.createBrowserContext', disposeOnDetach=True))['browserContextId']; T.append((k, f, ((await B.send('Target.createTarget', url='about:blank', browserContextId=c))['targetId'], *x)))
-        sem = asyncio.Semaphore(JOBS)
+        sem = asyncio.Semaphore(JOBS); lk = asyncio.Lock()
         async def one(k, f, x):
             async with sem:
                 try: await asyncio.wait_for(f(*x), 80 * SLOW)
                 except asyncio.TimeoutError: ok(f'{k} {80 * SLOW:.0f} 秒內走完', False)
+                async with lk: await B.send('Target.closeTarget', targetId=x[0])   # 跑完就關掉，不然它會在背景繼續畫，拖慢後面的
         await asyncio.gather(*[one(*x) for x in T])
     print('\n'.join(sorted(R, key=lambda s: s[:2] != 'NG'))); print(f'--- {sum(r[:2]=="OK" for r in R)} OK、{sum(r[:2]=="NG" for r in R)} NG'); return any(r[:2] == 'NG' for r in R)
 sys.exit(asyncio.run(main()))

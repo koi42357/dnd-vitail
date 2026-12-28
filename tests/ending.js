@@ -11,7 +11,7 @@ window.END = async (name, i) => {
   const mk = () => { const r = T.run({ party: 'bard,paladin,warlock', lvl: 9, floor: 5, biome: B.id, seed: 'e' + i }); r.steps = 412; r.fights = 31; r.relics = G.all('relic').slice(0, 7); Object.assign(r.stats, { kills: 64, best: 88, nat20: 17, falls: 3 }); return r; };
 
   /* 結算畫面：等碎片一項一項列完再量，最後按「回到聖堂」 */
-  const score = async (kind, word) => {
+  const score = async (kind, word, win) => {
     await T.until(T.see('.endp')); for (let a = '', k = 0; k < 40; k++) { await T.wait(350); const b = $('.endp').textContent; if (a === b) break; a = b; }
     const bad = [], tap = [], hide = [];
     each(tag => {
@@ -24,6 +24,8 @@ window.END = async (name, i) => {
     });
     ck(`${kind}結算都在畫面裡`, bad); if (innerWidth / innerHeight < .95) ck(`${kind}結算看得到角色`, hide); ck(`${kind}結算的按鈕按得到`, tap); ck(`${kind}結算的標題`, $('.endp h1').textContent === word ? [] : [$('.endp h1').textContent]);
     await T.until(() => !A.going); /* 轉場中按了不會有反應，電腦慢的時候要等 */ [...document.querySelectorAll('.endp .btn')].find(b => b.textContent.includes('回到聖堂')).click(); await T.until(() => A.name === 'hub' && !A.going); ck(`${kind}結算後回到聖堂`, A.name === 'hub' ? [] : ['停在 ' + A.name]);
+    /* 進迷宮時會清掉用不到的貼圖，聖堂的擺設（沙漏、書櫃）回來時要補得回去，不然會變成別的圖 */
+    if (win) { const H = A.scene; H.look('day'); H.look('book'); G.dropTex(new Set()); const gone = () => H.st.actors.filter(a => !G.gfx.gl.isTexture(a.T.c)).map(a => a.fig); await T.until(() => !gone().length); ck('清掉貼圖後，聖堂的擺設會補回來', H.shelf && H.hg ? gone() : ['擺設沒有出現']); }
   };
 
   /* 這裡只量文字、按鈕和鏡頭位置，所以每 20 格才真的畫一次。沒有顯示卡的環境（例如雲端）每一格都畫會慢到逾時 */
@@ -31,7 +33,7 @@ window.END = async (name, i) => {
   await A.go('ending', { run: mk() }, { cut: 1 }); const el = $('.ending'), cut = [], cover = []; let n = 0;
   for (; n < 20 && !el.querySelector('h1'); n++) { el.click(); each(tag => { for (const r of lines($('.endt'))) { const s = $('.endt').textContent.slice(0, 12) + tag; if (!inside(r, view())) cut.push(s); if (hit(r, box($('.tapn')))) cover.push(s); } }); await T.wait(40); }
   ck('結局每一行都在畫面裡', cut); ck('「點擊繼續」沒有蓋到字', cover); ck('走得到結局名稱', el.querySelector('h1') && n === B.ending.t.length + 1 ? [] : [`點了 ${n} 次`]);
-  el.click(); await score('通關', '聖窗重光');
+  el.click(); await score('通關', '聖窗重光', 1);
   await A.go('end', { run: Object.assign(mk(), { killer: '泣聲怨靈' }), win: false }, { cut: 1 }); await score('戰敗', '光芒熄滅');
   await A.go('end', { run: mk(), win: false, quit: 1 }, { cut: 1 }); await score('中途折返', '歸途');
   for (const e of errs.concat(A.errs)) out.push(`NG ${name} 錯誤 ${e}`); return out.join('\n');
