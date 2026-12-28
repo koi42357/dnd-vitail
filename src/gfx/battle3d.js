@@ -34,7 +34,7 @@
     get playing() { return !!this._playing; }
     /* ---------- 佈置 ---------- */
     setup(C, run, o) {
-      o = o || {}; this.C = C; this.run = run; this.boss = !!(C.bt && C.bt.boss); const th = G.get('biome', run.biome || 'crypt'); this.th = th; this.fx = this.st.fx = new G.FX(); G.buildArena(this.st, th, run.seed + ':' + run.fights, { boss: this.boss }); this.st.actors = []; this.st.lights = []; this.units.clear(); this.marks.clear(); this.timers = []; this.tw = [];
+      o = o || {}; this.C = C; this.run = run; this.boss = !!(C.bt && C.bt.boss); const th = G.get('biome', run.biome || 'crypt'); this.th = th; this.fx = this.st.fx = new G.FX(); G.buildArena(this.st, th, run.seed + ':' + run.fights, { boss: this.boss }); this.st.actors = []; this.st.lights = []; G.dressSets(this.st, this.st.sets); this.units.clear(); this.marks.clear(); this.timers = []; this.tw = [];
       for (const h of C.heroes) this.addUnit(h); for (const f of C.foes) if (!f.dead) this.addUnit(f); this.layout(true); this.frame(true); this.st.speed = this.speed;
     }
     addUnit(u) {
