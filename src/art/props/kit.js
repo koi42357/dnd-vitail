@@ -1,0 +1,19 @@
+/* 事件圖與大擺設共用的小工具。這一批圖的規矩：大色塊、少切割，靠剪影和明暗認出東西 */
+(function (G) {
+  'use strict';
+  const K = G.art.kit = {}, rad = d => d * Math.PI / 180, hx = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16));
+  K.rad = rad;
+  K.rect = (x0, y0, x1, y1) => [[x0, y0, 1], [x1, y0, 1], [x1, y1, 1], [x0, y1, 1]];
+  /* 上窄下寬的塊；x 為中線 */
+  K.trap = (x, y0, w0, y1, w1) => [[x - w0 / 2, y0, 1], [x + w0 / 2, y0, 1], [x + w1 / 2, y1, 1], [x - w1 / 2, y1, 1]];
+  K.arc = (cx, cy, rx, ry, a0, a1, n, sharp) => Array.from({ length: (n || 8) + 1 }, (_, i) => { const a = rad(a0 + (a1 - a0) * i / (n || 8)); return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, sharp ? 1 : 0]; });
+  /* 從 (cx,cy) 往角度 a 伸出的花瓣或葉片；tip＝1 為尖頭 */
+  K.petal = (cx, cy, a, r0, r1, w, tip) => { const c = Math.cos(rad(a)), s = Math.sin(rad(a)), q = (r, t, k) => [cx + c * r - s * t, cy + s * r + c * t, k], m = r0 + (r1 - r0) * .5, e = r0 + (r1 - r0) * .86; return tip ? [q(r0, 0, 1), q(m, w, 0), q(r1, 0, 1), q(m, -w, 0)] : [q(r0, -w * .3, 0), q(m, -w, 0), q(e, -w * .8, 0), q(r1, 0, 0), q(e, w * .8, 0), q(m, w, 0), q(r0, w * .3, 0)]; };
+  /* 平塗的光，不會碎成玻璃片 */
+  K.wash = (g, path, c, a, glow) => { const q = G.art.geo.flatten(g.pts(path), true); g.ops.push({ k: 'i', poly: q, bb: G.art.geo.bbox(q), col: c, a, glow: glow == null ? .3 : glow, clip: g.clipTo }); };
+  K.halo = (g, x, y, r, c, a, ky) => { const N = Math.max(8, Math.min(20, Math.round(r / 12))), p = hx(c), q = a * 10 / N; for (let i = N; i > 0; i--) { const k = Math.pow(1 - i / (N + .6), .85); K.wash(g, K.arc(x, y, r * i / N, r * i / N * (ky || 1), 0, 348, 29), '#' + p.map(v => Math.round(v * k).toString(16).padStart(2, '0')).join(''), Math.min(.9, q * (.17 - .1 * i / N))); } };
+  /* 帶粗細變化的管子：藤、樹根、手臂 */
+  K.tube = (g, c, path, w0, w1, o) => { const q = G.art.geo.flatten(path, false, 9), n = q.length, L = [], R = []; for (let i = 0; i < n; i++) { const a = q[Math.max(0, i - 1)], b = q[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, w = G.lerp(w0, w1, i / (n - 1)) / 2; L.push([q[i][0] - dy / l * w, q[i][1] + dx / l * w, 1]); R.push([q[i][0] + dy / l * w, q[i][1] - dx / l * w, 1]); } return g.s(c, L.concat(R.reverse()), o); };
+  /* 正面的玫瑰：外圈、內圈、花心三層 */
+  K.rose = (g, x, y, r, c, o) => { o = o || {}; const [d, m, l] = c, a0 = o.r || 0, L = o.lead || Math.max(2, r * .05); for (let i = 0; i < 5; i++) g.s(i % 2 ? d : m, K.petal(x, y, a0 + i * 72 - 90, 0, r, r * .56), { lead: L, vol: .5, t: .46 }); for (let i = 0; i < 4; i++) g.s(i % 2 ? m : l, K.petal(x, y, a0 + i * 90 - 40, 0, r * .62, r * .36), { lead: L * .8, vol: .5, t: .52 }); g.circle(o.core || l, x, y, r * .24, { n: 7, lead: L * .8, glow: o.glow || 0, t: .6 }); };
+})(globalThis.G);

@@ -3,13 +3,13 @@
   'use strict';
   const { monster } = G.M;
   monster('imp', {
-    name: '爐火小鬼', tier: 2, cr: .85, hp: 34, ac: 15, fort: 11, ref: 16, will: 12, atk: 7, row: 1, weak: ['cold', 'holy'], resist: ['fire'], immune: ['burn'], tags: ['fiend'], voice: ['foe_shriek', 1.5],
+    name: '爐火小鬼', tier: 2, cr: .85, hp: 34, ac: 15, fort: 11, ref: 16, will: 12, atk: 7, row: 1, weak: ['cold', 'holy'], resist: ['fire'], immune: ['burn'], tags: ['fiend'], voice: ['foe_cackle', 1.35],
     desc: '會說話的火星。第一句就是謊話。', trait: ['惡作劇', '把你下回合的一顆骰子變成 1 點。'], tip: '讓狐狸把那顆 1 翻回 20。',
     moves: { bolt: { name: '火焰彈', w: 3, d: [2, 5, 1], type: 'fire', vs: 'ref', half: 1, ranged: 1, anim: 'cast', fx: 'fire' }, prank: { name: '掉包', w: 2.4, cd: 2, tg: 'one', kind: 'curse', anim: 'cast', fx: 'dark', use(C, f) { f.mem.prank = 1; }, text: '下回合把 1 顆骰子變成 1 點' }, blink: { name: '竄逃', w: 1.2, cd: 3, tg: 'self', kind: 'buff', anim: 'buff', fx: 'smoke', use(C, f) { C.stack(f, 'evade', 1); }, text: '避開下一次攻擊' } },
     hooks: { roundStart(C, e, o) { if (o.mem.prank) { o.mem.prank = 0; const L = C.dice.filter(d => C.usable(d) && !G.get('die', d.type).solid && d.face > 1); if (L.length) { const d = C.rng.pick(L); C.setFace(d, 1); C.ev('text', { u: o.uid, s: '嘻嘻！', c: '#ff8a3a' }); } } } }
   });
   monster('golem', {
-    name: '熔渣魔像', tier: 2, cr: 1.5, hp: 64, ac: 13, fort: 17, ref: 8, will: 11, atk: 7, weak: ['cold', 'bolt'], resist: ['fire', 'slash', 'pierce'], immune: ['poison', 'bleed', 'fear', 'burn'], tags: ['construct'], voice: ['foe_clank', .65],
+    name: '熔渣魔像', tier: 2, cr: 1.5, hp: 64, ac: 13, fort: 17, ref: 8, will: 11, atk: 7, weak: ['cold', 'bolt'], resist: ['fire', 'slash', 'pierce'], immune: ['poison', 'bleed', 'fear', 'burn'], tags: ['construct'], voice: ['foe_rock', .72],
     desc: '工匠倒廢玻璃的坑，幾百年後站了起來。', trait: ['過熱', '一回合蓄力、一回合重擊。蓄力時被寒冰傷害命中，重擊只剩四成力道；被暈眩則整個打斷。'], tip: '重擊前留好護盾，或用寒冰澆熄牠。',
     ai: (C, f) => f.st.charge ? 'slam' : f.last === 'heat' ? 'fist' : 'heat', /* 蓄力被打斷時先揮一拳，下回合再重新蓄力 */
     moves: { heat: { name: '過熱蓄力', tg: 'self', kind: 'charge', anim: 'buff', fx: 'fire', use(C, f) { C.stack(f, 'charge', 1); C.block(f, 6 + 3 * C.tier); }, text: '獲得護盾，下回合重擊' }, slam: { name: '熔岩重擊', d: [3, 8, 6], type: 'fire', vs: 'ac', anim: 'heavy', fx: 'quake', tg: 'one', use(C, f) { C.clear(f, 'charge'); }, text: '蓄力後的一擊' }, fist: { name: '渣塊揮擊', d: [1, 10, 2], type: 'blunt', fx: 'impact' } },
@@ -17,7 +17,7 @@
     hooks: { dmg(C, e, o) { if (e.u === o && !o.st.charge && e.o.move === o.def.moves.slam) e.mul *= .4; } }
   });
   monster('hound', {
-    name: '燼火獵犬', tier: 2, cr: 1.5, hp: 40, ac: 14, fort: 13, ref: 15, will: 10, atk: 8, weak: ['cold'], resist: ['fire'], immune: ['burn'], tags: ['beast'], voice: ['foe_growl', 1.3],
+    name: '燼火獵犬', tier: 2, cr: 1.5, hp: 40, ac: 14, fort: 13, ref: 15, will: 10, atk: 8, weak: ['cold'], resist: ['fire'], immune: ['burn'], tags: ['beast'], voice: 'foe_bark',
     desc: '你看見第一雙眼睛時，其他的已繞到背後。', trait: ['獵群', '場上每有一隻其他獵犬，傷害 +2。總是撲向最虛弱的獵物。'], tip: '先減少數量；保護受傷的人。',
     moves: { bite: { name: '獵喉', w: 3, d: [1, 10, 2], tg: 'weak', type: 'pierce', fx: 'bite' }, breath: { name: '火焰吐息', w: 2, cd: 3, tg: 'all', vs: 'ref', half: 1, d: [1, 8, 1], type: 'fire', anim: 'cast', fx: 'breath', on: (C, f, h) => C.stack(h, 'burn', 1 + C.tier), text: '附加燃燒' }, maul: { name: '撲倒', w: 1.5, cd: 2, tg: 'weak', d: [1, 8, 1], vs: 'fort', type: 'blunt', fx: 'claw', on: (C, f, h) => C.stack(h, 'exposed', 1), text: '命中時露出破綻' } },
     hooks: { dmg(C, e, o) { if (e.u === o && !e.o.dot) e.add += 2 * C.live().filter(x => x !== o && x.def.id === 'hound').length; } }
@@ -35,14 +35,14 @@
     hooks: { whenDown: 1, death(C, e, o) { if (e.t === o) { C.ev('fx', { u: o.uid, fx: 'frost' }); for (const h of C.up()) { C.damage(o, h, 2 * C.tier, 'cold', { dot: 1 }); C.stack(h, 'chill', 1); } } } }
   });
   monster('gargoyle', {
-    name: '石像鬼', tier: 2, cr: 1.2, hp: 50, ac: 15, fort: 16, ref: 11, will: 12, atk: 8, weak: ['blunt', 'bolt'], resist: ['slash', 'pierce', 'fire'], immune: ['poison', 'bleed'], tags: ['construct'], voice: ['foe_growl', .85],
+    name: '石像鬼', tier: 2, cr: 1.2, hp: 50, ac: 15, fort: 16, ref: 11, will: 12, atk: 8, weak: ['blunt', 'bolt'], resist: ['slash', 'pierce', 'fire'], immune: ['poison', 'bleed'], tags: ['construct'], voice: ['foe_rock', 1.12],
     desc: '牠是屋簷上少掉的那一塊。', trait: ['石化姿態', '縮成石像時護盾不會消失、傷害減半並恢復生命。'], tip: '牠縮起來時，先打別隻。',
     moves: { dive: { name: '俯衝', w: 3, d: [2, 7, 1], type: 'blunt', anim: 'heavy', fx: 'dive' }, talon: { name: '石爪', w: 2, d: [1, 8, 1], hits: 1, tg: 'two', type: 'slash', fx: 'claw' }, stone: { name: '石化姿態', w: 2.2, cd: 3, tg: 'self', kind: 'guard', anim: 'block', fx: 'guard', use(C, f) { C.stack(f, 'fortify', 1); C.block(f, 6 + 3 * C.tier); C.heal(f, f.max * .15, f); }, text: '大幅減傷並恢復生命' } }
   });
   monster('frostspirit', {
     name: '霜靈', tier: 2, cr: 1.1, hp: 35, ac: 14, fort: 11, ref: 16, will: 14, atk: 7, row: 1, weak: ['fire'], resist: ['cold', 'pierce'], immune: ['chill', 'poison', 'bleed'], tags: ['spirit'], voice: ['foe_shriek', 1.15],
     desc: '修道院最後一個冬天，學會了走路。', trait: ['凍結命運', '凍住你下回合的骰子：點數無法改變，使用時會受寒冰傷害。'], tip: '照原點數用掉就好。',
-    moves: { spike: { name: '冰錐', w: 3, d: [2, 5, 1], type: 'cold', vs: 'ref', ranged: 1, anim: 'cast', fx: 'frost', on: (C, f, h) => C.stack(h, 'chill', 2), text: '附加冰寒' }, freeze: { name: '凍結命運', w: 2, cd: 2, tg: 'all', kind: 'curse', anim: 'cast', fx: 'frost', use(C, f) { f.mem.fr = 3; }, text: '下回合凍結 3 顆骰子' }, nova: { name: '霜爆', w: 1.6, cd: 3, tg: 'all', d: [1, 6, 1], vs: 'fort', half: 1, type: 'cold', anim: 'cast', fx: 'nova', on: (C, f, h) => C.stack(h, 'chill', 1), text: '附加冰寒' } },
+    moves: { spike: { name: '冰錐', w: 3, d: [2, 5, 1], type: 'cold', vs: 'ref', ranged: 1, anim: 'cast', fx: 'frost', on: (C, f, h) => C.stack(h, 'chill', 2), text: '附加冰寒' }, freeze: { name: '凍結命運', w: 2, cd: 2, tg: 'all', kind: 'curse', anim: 'cast', fx: 'frost', show: { fx: 'freeze' }, use(C, f) { f.mem.fr = 3; }, text: '下回合凍結 3 顆骰子' }, nova: { name: '霜爆', w: 1.6, cd: 3, tg: 'all', d: [1, 6, 1], vs: 'fort', half: 1, type: 'cold', anim: 'cast', fx: 'nova', on: (C, f, h) => C.stack(h, 'chill', 1), text: '附加冰寒' } },
     hooks: { roundStart(C, e, o) { if (o.mem.fr) { C.hexDice(o.mem.fr, 'frozen'); o.mem.fr = 0; } } }
   });
   monster('mirror', {

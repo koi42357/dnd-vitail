@@ -11,7 +11,7 @@
     { t: '打開自己那只', d: '可能是裝備、骰子或詛咒', go: E => { const r = E.rng.next(); if (r < .4) { E.relic(2, { slot: 'hero' }); return '附紙條：「下次別忘了。──你」'; } if (r < .75) { E.dice(3); return '骰子是新的，你卻認得每道刮痕。'; } E.curse(); E.gold(50); return '鏡子裡的你，鬆了一口氣。'; } },
     { t: '打開最貴的', d: '挑鑲金的那只撬開。有錢人通常都很小心。', check: { s: 'dex', dc: 1, tag: 'lock' }, ok: E => { E.gold(65); return '裡面全是假髮和真金幣。'; }, bad: E => { E.hurt(.14, E.hi, 'trap'); return '裡面還有貴族的捕獸夾。'; } },
     { t: '寄放東西', d: '一顆骰子換三件道具', req: { test: r => r.dice.length > 4, text: '骰子太少' }, go: E => { E.cut(); E.item(); E.item(); E.item(); return '一隻手伸出來蓋章，推來補給包。'; } }] });
-  V('puppet_show', 'ev1', { name: '沒有觀眾的木偶戲', art: 'p_door', text: '三個木偶在演一場冒險。越看越不對勁：那就是你們。', ops: [
+  V('puppet_show', 'ev1', { name: '沒有觀眾的木偶戲', art: 'p_puppets', text: '三個木偶在演一場冒險。越看越不對勁：那就是你們。', ops: [
     { t: '看到最後', d: '找個位子坐好，看看你們的結局。燈會一直燒著。', check: { s: 'wis', dc: 0, tag: 'insight' }, ok: E => { E.reveal(['trap', 'elite', 'mob']); E.next1('n_dice'); return '木偶用嘴型說：「往左閃。」'; }, bad: E => { E.light(-14); return '中場休息時，燈油少了一大截。'; } },
     { t: '剪斷操線', d: '順著木偶的手往上摸，剪斷線。另一頭不知道連著誰。', check: { s: 'dex', dc: 0, tag: 'trap' }, ok: E => { E.card('talent'); return '線一斷，你們都覺得輕了一點。'; }, bad: E => { E.hurt(.12, 'all'); return '線斷了，跌倒的是你們。'; } },
     { t: '上臺即興', d: '跳上舞臺，把這段改成你們想要的樣子。', check: { s: 'cha', dc: 1, tag: 'music' }, ok: E => { E.insp(3); E.gold(35); return '空蕩蕩的觀眾席掌聲如雷。'; }, bad: E => { E.insp(1); return '你忘詞了。木偶不耐煩地提詞。'; } }] });
@@ -23,13 +23,13 @@
     { t: '警告他們', d: '揮手大喊，告訴他們等一下會發生什麼。', check: { s: 'cha', dc: 0, tag: 'insight' }, ok: E => { E.heal(.25); return '「小心左邊！」你們的傷不見了。'; }, bad: E => { E.insp(1); return '他們跟當時的你們一樣聽不懂。'; } },
     { t: '跟他們借東西', d: '編個理由，跟三分鐘前的自己借點錢。', check: { s: 'cha', dc: 1, tag: 'lie' }, ok: E => { E.gold(45); E.item(); return '難怪三分鐘前錢包變輕了。'; }, bad: E => { E.gold(-20); return '等等，被借走錢的是你們。'; } },
     { t: '交換隊友', d: '一人失去 10% 生命，隨機屬性 +3', who: 1, go: E => { E.stat(E.rng.pick(['str', 'dex', 'con', 'int', 'wis', 'cha']), 3); E.hurt(.1, E.hi); return `換來的這位${E.name}好像不太一樣。`; } }] });
-  V('giant_dice', 'ev1', { name: '巨人的骰桌', art: 'p_pool', text: '這是巨人的桌子。一顆房子大的骰子正滾過來。', ops: [
+  V('giant_dice', 'ev1', { name: '巨人的骰桌', art: 'p_bigdie', text: '這是巨人的桌子。一顆房子大的骰子正滾過來。', ops: [
     { t: '跑！', d: '往桌邊跑，別回頭。它滾得比看起來快。', check: { s: 'dex', dc: 0 }, ok: E => { E.xp(6); E.gold(30); return '桌邊掉下盾牌大的金幣。'; }, bad: E => { E.hurt(.15, 'all'); return '「七點。」你們躺在七裡面。'; } },
     { t: '推成二十', d: '趁它快停下來，再推最後一把。它有一棟房子重。', check: { s: 'str', dc: 2, tag: 'force' }, ok: E => { E.dice(3, { luck: 3 }); return '「二十！」巨人推來「小」獎品。'; }, bad: E => { E.hurt(.2, E.hi); return '骰子沒動。你動了，往後很遠。'; } },
     { t: '跟巨人打招呼', d: '把手圈在嘴邊，朝天花板喊一聲「你好」。', check: { s: 'cha', dc: 0, tag: 'charm' }, ok: E => { E.heal(.3); E.insp(1); return '「有小客人！」天上掉下巨大的餅乾。'; }, bad: E => { E.light(-10); return '他湊近看，燈被吹熄了一半。'; } }] });
 
   /* ---- 第十三族 ---- */
-  V('blank_banner', 'ev2', { name: '空白的旗幟', art: 'p_statue', text: '十二面旗各繡著一族的獸首。第十三面空白，卻最舊。', ops: [
+  V('blank_banner', 'ev2', { name: '空白的旗幟', art: 'p_banners', text: '十二面旗各繡著一族的獸首。第十三面空白，卻最舊。', ops: [
     { t: '摸摸針腳', d: '指尖順著針腳走，看看這裡曾經縫過什麼。', check: { s: 'wis', dc: 0, tag: 'see' }, ok: E => { E.shard(12); E.xp(6); return '圖案被小心藏到背面。藏它的人在哭。'; }, bad: E => { E.shard(4); return '有人花了很多時間縫它。'; } },
     { t: '縫上自己的族徽', d: '一人最大生命 +14，但留下傷痕', who: 1, go: E => { E.maxHp(14, E.hi); E.scar(1, E.hi); return `${E.name}的血暈成了陌生的獸首。`; } },
     { t: '當披風', d: '獨特聖物，但受到詛咒', go: E => { E.relicId('blankflag'); E.curse(); return '你忽然記起一首陌生的搖籃曲。'; } }] });
