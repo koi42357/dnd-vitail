@@ -9,7 +9,7 @@ async def job(i, n, code, mods=''):
     try:
         async with websockets.connect(tab['webSocketDebuggerUrl'], max_size=None, origin=None, ping_interval=None) as ws:   # 分頁全力計算時不會回應 ping，關掉以免誤判斷線
             p = cdp.Page(ws)
-            await p.send('Page.enable'); await p.send('Runtime.enable'); await p.send('Network.enable'); await p.send('Network.setCacheDisabled', cacheDisabled=True)
+            await p.send('Inspector.enable'); await p.send('Page.enable'); await p.send('Runtime.enable'); await p.send('Network.enable'); await p.send('Network.setCacheDisabled', cacheDisabled=True)
             await p.send('Page.navigate', url=cdp.to_url('tools/sim.html' + ('?mods=' + mods if mods else '')))
             for _ in range(600):
                 if p.loaded.is_set(): break

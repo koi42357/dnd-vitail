@@ -17,7 +17,7 @@ async def tab(sem, page, js):
         t = json.loads(urllib.request.urlopen(urllib.request.Request(f'http://127.0.0.1:{cdp.PORT}/json/new?about:blank', method='PUT')).read())
         try:
             async with websockets.connect(t['webSocketDebuggerUrl'], max_size=None, origin=None, ping_interval=None) as ws:
-                p = cdp.Page(ws); await p.send('Page.enable'); await p.send('Runtime.enable'); await p.send('Page.navigate', url=cdp.to_url(page))
+                p = cdp.Page(ws); await p.send('Inspector.enable'); await p.send('Page.enable'); await p.send('Runtime.enable'); await p.send('Page.navigate', url=cdp.to_url(page))
                 while not p.loaded.is_set(): await p.pump(.05)
                 r = await p.js(js, 1800); bad = [l for l in p.logs if 'EXCEPTION' in l]
                 if bad or str(r).startswith('JS ERROR'): raise SystemExit(f'{page} 執行失敗：{(bad or [r])[0][:600]}')
