@@ -203,7 +203,7 @@ sudo apt-get install -y fonts-noto-cjk
 | `python tests/capture/screens.py --size 390x844` | 遊戲的 20 種畫面各截一張 |
 | `python tests/capture/strikes.py melee f_slash,r_stab,skeleton.slash` | 招式連環圖，比較各種攻擊的差別 |
 | `python tests/capture/slow.py smash barbarian,cleric,wizard 0 b_smash` | 在戰鬥介面慢動作連拍一招 |
-| `python tests/capture/numbers.py` | 11 種傷害數字的樣式 |
+| `python tests/capture/damage_numbers.py` | 11 種傷害數字的樣式 |
 | `python tests/capture/perf.py --part 1/3` | 每一招的粒子數與耗時 |
 | `python tests/capture/spectro.py blunt fx_mace,fx_punch` | 音效的頻譜圖 |
 | `python tools/cdp.py eval tools/audio.html "await testAll({only:'^fx_'})"` | 音效的響度 |
