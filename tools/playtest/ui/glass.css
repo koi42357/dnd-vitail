@@ -7,9 +7,26 @@ html[data-ui="glass"]{--pb:var(--noise),linear-gradient(#1a1328f5,#0b0814fa);--b
   & .title{touch-action:none}& .lgw{position:relative;width:max-content;margin:auto;--x:0;& .logo{display:block;filter:brightness(.7) saturate(.62) drop-shadow(0 .3rem 1.2rem #000) drop-shadow(0 0 2.4rem #000c)}
     /* 四周多留一圈，光暈才不會被遮罩切出直邊 */
     & .lt{--m:linear-gradient(90deg,#000 calc(3u + (100% - 6u)*var(--x) - 3%),#0000 calc(3u + (100% - 6u)*var(--x) + 3%));position:absolute;left:-3u;top:-3u;width:calc(100% + 6u);height:calc(100% + 6u);padding:3u;box-sizing:border-box;margin:0;filter:brightness(1.2) saturate(1.12) drop-shadow(0 0 .7u #ffdf9a99);-webkit-mask:var(--m);mask:var(--m);transition:filter .25s}&.win .lt{filter:brightness(1.6) saturate(1.05) drop-shadow(0 0 1.3u #ffe9b0)}}
+  /* 選角：平常整個人收在窗裡，指過去或選上了就跨出來 */
+  & .sw{z-index:0;&:is(:hover,.look,.on,:focus-visible){z-index:1}&.look{z-index:2}}
+  & .nch{position:relative;flex:1;min-height:0;aspect-ratio:300/560;max-width:100%;transition:filter .3s,scale .3s cubic-bezier(.3,.9,.3,1);transform-origin:50% 100%;& canvas{position:absolute;max-width:none;max-height:none}& .na,& .nb{inset:0;width:100%;height:100%}& .nb{opacity:0;transition:opacity .3s}
+    & .hro{left:-28%;top:-12.5%;width:156%;height:112.5%;clip-path:var(--d0);filter:brightness(.84) drop-shadow(0 0 .14u #0b0910);transition:clip-path .35s cubic-bezier(.3,.9,.3,1),filter .3s}}
+  & .sw:is(:hover,.look,.on,:focus-visible) .hro{clip-path:var(--d1);filter:drop-shadow(0 0 .14u #0b0910) drop-shadow(0 0 .1u #0b0910)}& .sw:is(:hover,.look,:focus-visible) .nch{scale:1.05}& .sw.on .nb{opacity:1}& .sw.on .nch{filter:drop-shadow(0 0 1u color-mix(in srgb,var(--hc) 70%,#ffd98a))}
+  & .sw.lock .nch{filter:brightness(.42) saturate(.3)}& .sw.lock .hro{clip-path:var(--d0)}
+  /* 獎勵：每張卡是一扇窗，指過去才亮，窗跟著手微微轉 */
+  & .prow{gap:2.2u}& .pcard{flex:0 1 19u;min-height:0;padding:0;gap:1u;background:none;border:0;box-shadow:none;justify-content:flex-start;&:is(:hover,:focus-visible){transform:none;filter:none}}
+  & .pi{position:relative;isolation:isolate;flex:none;width:14.4u;height:18u;background:none;transition:transform .18s,translate .3s cubic-bezier(.3,.9,.3,1),filter .3s;transform:perspective(46u) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));&::before{display:none}&>.ic{display:none}
+    &::after{content:'';position:absolute;inset:0;clip-path:var(--lc);opacity:0;transition:opacity .3s;background:radial-gradient(9u circle at var(--px,50%) var(--py,30%),#fff6,#0000 70%);mix-blend-mode:screen;pointer-events:none}&.dw>:not(canvas){position:absolute;left:50%;top:52%;translate:-50% -50%;margin:0}}
+  & .pcard:is(:hover,:focus-visible) .pi{translate:0 -.7u;filter:drop-shadow(0 0 1.1u color-mix(in srgb,var(--c) 70%,#ffd98a));&::after{opacity:1}}
+  & .four .pcard{flex-basis:17u}& .four .pi{width:12u;height:15u}& .pb p{text-wrap:balance}& .prow:has(.pcard:hover) .pcard:not(:hover){& .wb{opacity:0;clip-path:circle(8% at 50% 42%)}& .pi{translate:none;filter:none}}
+  & .rt1 .rw{transition:transform .18s,translate .3s cubic-bezier(.3,.9,.3,1),filter .3s;transform:perspective(60u) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}& .rt1:is(:hover,:focus-visible) .rw{translate:0 -.8u}
+  /* 商店：指到的商品往外探，圖示放大發光 */
+  & .goods .good{transition:translate .2s,background .2s;&>:first-child{transition:scale .22s cubic-bezier(.3,1.5,.5,1),filter .2s}&:is(:hover,:focus-visible){translate:-.45u 0;&>:first-child{scale:1.4;filter:drop-shadow(0 0 .6u var(--rc,#ffd98a))}}}
+  /* 探索的隊伍：指到誰，誰就往上站，順便報上名字 */
+  & .dpc{position:relative;transition:translate .25s cubic-bezier(.3,.9,.3,1);& .face{transition:scale .25s;transform-origin:50% 100%}&:is(:hover,:focus-visible){transform:none;filter:none;translate:0 -.9u;z-index:2;outline:0;& .face{scale:1.14}&::before{content:attr(aria-label);position:absolute;left:50%;bottom:calc(100% + .25u);translate:-50% 0;font:900 1.15t/1 var(--serif);color:#ffe9b8;text-shadow:var(--ol);white-space:nowrap}}}
   /* 聖堂 */
   & .menu{inset:auto 1.8u 1.6u auto;width:auto;transform:none;flex-direction:row;align-items:flex-end;gap:.7u}
-  & .hm{width:9u;height:15u;flex-direction:column;justify-content:flex-end;align-items:center;gap:0;padding:0 .7u;border:0;background:none;box-shadow:none;text-align:center;&:hover,&.foc{transform:none;filter:drop-shadow(0 0 1.1u color-mix(in srgb,var(--wc) 70%,#ffd98a));translate:0 -.7u}&.pri{width:11u;height:18.333u;background:none}
+  & .hm{width:9u;height:15u;flex-direction:column;justify-content:flex-end;align-items:center;gap:0;padding:0 .7u;border:0;background:none;box-shadow:none;text-align:center;transition:transform .18s,translate .25s cubic-bezier(.3,.9,.3,1),filter .25s;&:hover,&.foc{transform:perspective(46u) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));filter:drop-shadow(0 0 1.1u color-mix(in srgb,var(--wc) 70%,#ffd98a));translate:0 -.7u}&.pri{width:11u;height:18.333u;background:none}
     &>.ic{display:none}&>div{height:3.2u;margin-bottom:.45u;display:grid;place-items:center}&.pri>div{height:3.9u;margin-bottom:.55u}& b,&.pri b{font-size:1.2t;line-height:1.16;letter-spacing:.02em;color:#e9d9bd;text-shadow:var(--ol);text-wrap:balance;transition:color .2s}&.pri b{font-size:1.62t}&:hover b,&.foc b{color:#fff0c8}
     & em{right:-.1u;top:3.4u;z-index:1}}
   & .bubble{left:1.8u;top:auto;bottom:1.6u;width:27u;min-height:6.2u;font-size:1.1t;border:0;box-shadow:0 0 0 .09u #c9a45a99,0 .5u 1.6u #000a;&::after{display:none}}
@@ -106,6 +123,8 @@ html[data-ui="glass"]{
 @keyframes lackp{to{filter:drop-shadow(0 0 .5u #ff4a3a) sepia(1) saturate(6) hue-rotate(-40deg)}}
 /* 直拿的手機 */
 @media (max-width:760px) and (max-aspect-ratio:13/10),(max-aspect-ratio:95/100){html[data-ui="glass"]{
+  /* 獎勵：窗在左、字在右 */
+  & .prow{gap:1.4u;padding:1.2u 1.2u}& .pcard,& .four .pcard{flex:none;width:min(94vw,27u);gap:1.1u;align-items:center}& .pi{width:7.2u;height:9u}& .four .pi{width:5.8u;height:7.25u}
   & .menu{inset:auto 1u 1.2u 1u;gap:.5u}& .hm{flex:1 1 0;width:auto;height:auto;aspect-ratio:3/5;padding:0 .3u;&.pri{flex:1.28 1 0;width:auto;height:auto}&>div,&.pri>div{height:22%;margin-bottom:3%}& b{font-size:1t}&.pri b{font-size:1.24t}& em{top:18%}}
   & .bubble{left:1u;right:1u;width:auto;top:4.6u;bottom:auto}
   & .evp:not(.shop){inset:auto 0 0;width:auto;max-width:none;max-height:84vh;padding:3.6u max(.9u,calc(50vw - 17u)) .9u;justify-content:flex-start;overflow:hidden auto;background:none;&::before{inset:0;background:linear-gradient(#0000,#07050fcc 3.6u,#07050ff2)}}& .evp.told:not(.shop){width:auto}

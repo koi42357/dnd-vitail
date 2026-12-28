@@ -103,12 +103,12 @@
 
   /* ---------- 標題與聖堂 ---------- */
   const go = A.go; A.go = function (n, a, o) { const v = V(); if (v && v.route) n = v.route(n) || n; return go.call(A, n, a, o); };
-  for (const n of ['title', 'hub']) { const f = A.scr[n]; A.scr[n] = function (a) { const r = f.call(this, a), v = V(), k = v && v[n] && v[n](r, a); if (typeof k === 'function') { const l = r.leave; r.leave = () => { k(); l && l(); }; } return r; }; }
+  for (const n of ['title', 'hub', 'select']) { const f = A.scr[n]; A.scr[n] = function (a) { UI.arg = a; const r = f.call(this, a), v = V(), k = v && v[n] && v[n](r, a); if (typeof k === 'function') { const l = r.leave; r.leave = () => { k(); l && l(); }; } return r; }; }
 
   /* ---------- 切換 ---------- */
   window.setUI = id => {
     if (!UI.all[id]) id = ''; const b = A.bt, live = A.name === 'battle' && b && !b.dead; if (live) { (b.vx || []).forEach(e => e.remove ? e.remove() : e()); b.vx = []; } if (id) D.dataset.ui = id; else delete D.dataset.ui; localStorage.setItem('ui', id);
     if (live) { const v = V(); b.vx = v && v.dom && v.dom(b) || []; b.el.classList.add('rsz'); for (const x of b.u.values()) x.ph = 0; b.heroes(); b.skills(); b.slots(); if (!b.busy) b.refresh(); requestAnimationFrame(() => { if (b.dead) return; b.place(true); b.dicePos(true); b.el.classList.remove('rsz'); }); }
-    const p = document.querySelector('.evp'); if (p && p._redo) p._redo(); if ((A.name === 'title' || A.name === 'hub') && !A.going) A.go(A.name, {}, { cut: 1 });
+    const p = document.querySelector('.evp'); if (p && p._redo) p._redo(); if (['title', 'hub', 'select'].includes(A.name) && !A.going) A.go(A.name, A.name === 'select' ? UI.arg : {}, { cut: 1 });
   };
 })();

@@ -7,7 +7,7 @@
   /* ---------- 戰鬥的素材與小工具 ---------- */
   /* 行動點：一顆會發光的玻璃球 */
   const orb = on => Art.pane('aporb:' + on, 128, 128, 1, {}, g => { const c = on ? ['#ffb52e', '#ffd35a', '#ff9a1e', '#fff0b0'] : ['#241d30', '#2e263c', '#1b1526', '#282035']; g.circle(c[0], 64, 64, 56, { n: 26, cut: 'r9@64,64+a20:2', lead: 8, inner: 2.6, glow: on ? 1 : 0, vol: 1, jit: .3, hexFn: (x, y, R) => R.pick(c) }); if (on) g.circle('#fffbe0', 46, 44, 12, { n: 10, cut: '0', lead: 0, glow: 1 }); });
-  let made = 0; const make = () => { if (made) return; made = 1; UI.glass(); for (const k of [0, 1]) UI.css('ob' + k, orb(k)); };
+  let made = 0; const make = () => { if (made) return; made = 1; UI.glass(); for (const k of [0, 1]) UI.css('ob' + k, orb(k)); document.documentElement.style.setProperty('--lc', 'polygon(' + Art.lancetPts(240, 300, 4).map(([x, y]) => `${(x / 2.4).toFixed(2)}% ${(y / 3).toFixed(2)}%`).join() + ')'); };
   /* 頭部在立繪裡的位置：用來把臉放大到想要的大小 */
   const head = id => { const g = Art.figures[id], c = g.crop || [g.w * .3, 0, g.w * .4, g.w * .4]; return { '--bw': g.w / c[2], '--bx': (c[0] + c[2] / 2) / c[2], '--by': (c[1] + c[3] / 2) / c[2] }; };
   const SW = { W: 240, H: 304, cy: 140, z: 3.3, R: 92, band: 70, bw: 11, n: 0, rays: 12, x: 70, beads: 10, bs: 5, lead: 4.4 }, SK = { attack: '#a8283e', spell: '#5a3aa8', support: '#1c7a5c', trick: '#a06a18' };
@@ -24,6 +24,18 @@
   wrap('tapUnit', function (uid) { const d = !this.busy && loose(this); if (d) { const hero = this.C.get(uid).side === 'hero'; if (d.target === 'foes' ? !hero : hero) this.use(this.sel.item, null); else this.no('再點一次' + d.name + '就會使用'); return null; } });
   wrap('info', function () { const i = this.sel.item; if (this.busy || i == null) return; const d = G.get('item', this.run.items[i]); return h('div.led.sup', h('div.lt', h('span', h('b', { style: { color: d.c } }, d.name), h('span', { html: '　' + U.rich(d.desc.replace(/探索：[^。]*。/g, '')) })))); });
 
+  /* ---------- 小互動 ---------- */
+  /* 滑鼠指著場景裡的哪一個人 */
+  const reach = (st, L, x, y) => { let r = null, m = 1; for (const a of L) { const f = st.project([a.x, a.y, a.z]), t = st.project([a.x, a.y + a.height, a.z]), e = st.project([a.x + a.width / 2, a.y, a.z]), d = Math.abs(x - f[0]) / Math.max(14, Math.abs(e[0] - f[0]) * .62); if (f[2] > 0 && d < m && y > t[1] - 8 && y < f[1] + 12) { m = d; r = a; } } return r; };
+  /* 獎勵的每張卡是一扇窗。骰子本來就有圖，窗裡只留光環給它站 */
+  const card = G.tasks.card, PK = { W: 240, H: 300, cy: 156, z: 3.7, R: 98, band: 0, bw: 12, rays: 14, x: 66, lead: 4.6 };
+  G.tasks.card = (c, i, go) => { const e = card(c, i, go), q = e.firstChild, k = c.c || '#e8c47a'; if (me()) { e.classList.add('gw'); q.classList.toggle('dw', !!c.el); q.prepend(...pair(UI.lancet('card' + (c.el ? 'die' : c.icon) + k, Object.assign({ c: UI.mix(k, '#2a2050', .5) }, PK, c.el ? { art() { } } : { icon: c.icon, ic: c.c })))); } return e; };
+  /* 買了東西，商人會高興 */
+  for (const n of ['buy', 'serve']) { const f = G.Shop[n]; G.Shop[n] = function (...a) { const r = f.apply(this, a), o = A.dv && A.dv.dg && A.dv.dg.focused; if (me() && !(typeof r === 'string') && o && o.a && o.a[0]) G.Anim.play(o.a[0], 'buff'); return r; }; }
+  /* 窗跟著滑鼠微微轉，玻璃上有一道反光 */
+  let tilt = null; const calm = () => { if (tilt) for (const k of ['--rx', '--ry']) tilt.style.removeProperty(k); tilt = null; };
+  addEventListener('pointermove', e => { const c = me() && e.pointerType === 'mouse' && !A.quiet() && e.target.closest && e.target.closest('.pcard,.rt1,.menu .hm'), t = c ? c.querySelector('.pi,.rw') || c : null; if (tilt && tilt !== t) calm(); if (!t) return; tilt = t; const b = t.getBoundingClientRect(), x = G.clamp((e.clientX - b.left) / b.width, 0, 1), y = G.clamp((e.clientY - b.top) / b.height, 0, 1), S = t.style; S.setProperty('--rx', ((.5 - y) * 14).toFixed(1) + 'deg'); S.setProperty('--ry', ((x - .5) * 20).toFixed(1) + 'deg'); S.setProperty('--px', (x * 100).toFixed(0) + '%'); S.setProperty('--py', (y * 100).toFixed(0) + '%'); }, { passive: true });
+
   /* ---------- 事件的窗 ---------- */
   /* 角色窗分兩層：後面是大塊、低彩度、偏亮的玻璃，亮多高就有幾成把握；前面是原色的角色，指過去會浮出窗外 */
   const W = 300, H = 470, BD = 130, PX = 96, PY = 120, CX = W / 2;
@@ -35,12 +47,25 @@
   }, (c, e) => { if (e.m === 2) c.hex = UI.dull(c.hex, .8, .26); }, (c, e) => { if (e.m === 2) c.t = Math.min(.95, c.t + .16); }, { edge, glow: 0 }); };
   /* 角色收在窗裡時的形狀，和浮出來時的形狀：點數相同才能平順地變過去 */
   const CW = W + PX * 2, CH = H + PY, shapes = [0, 1].map(o => Art.lancetPts(W, H, 15).map(([x, y]) => { const b = Math.min(y, H - BD), a = o && b < H - BD - 1; return [(a ? CX + (x - CX) * 1.75 : x) + PX, (a ? b - PY * 1.05 : b) + PY]; })), cuts = shapes.map(L => 'polygon(' + L.map(([x, y]) => `${x / CW * 100}% ${y / CH * 100}%`).join() + ')');
-  /* 立繪放大到頭部剛好在拱窗中間。尾巴、武器伸出去又繞回來的部分會變成孤立的碎片，只留和頭連在一起的 */
-  const memo = {}, stand = cls => memo[cls] || (memo[cls] = (() => {
-    const f = Art.figures[cls], c = f.crop || [f.w * .3, 0, f.w * .4, f.w * .4], k = 128 / c[2], blank = (w, h) => { const e = document.createElement('canvas'); e.width = w; e.height = h; return [e, e.getContext('2d', { willReadFrequently: w < 300 })]; }, [e, x] = blank(CW, CH); x.imageSmoothingQuality = 'high'; x.drawImage(Art.still(cls, { scale: k }), PX + CX - (c[0] + c[2] / 2) * k, PY + 150 - (c[1] + c[3] / 2) * k);
-    const n = 4, w = CW / n, hh = Math.floor(CH / n), [q, y] = blank(w, hh); y.beginPath(); shapes[1].forEach((p, i) => y[i ? 'lineTo' : 'moveTo'](p[0] / n, p[1] / n)); y.clip(); y.drawImage(e, 0, 0, w, hh); const d = y.getImageData(0, 0, w, hh), on = new Uint8Array(w * hh), S = [Math.round((PY + 150) / n) * w + Math.round((PX + CX) / n)]; while (S.length) { const i = S.pop(), a = i % w; if (i < 0 || i >= on.length || on[i] || d.data[i * 4 + 3] < 60) continue; on[i] = 1; if (a) S.push(i - 1); if (a < w - 1) S.push(i + 1); S.push(i - w, i + w); }
-    const [m, z] = blank(w, hh), v = z.createImageData(w, hh); for (let i = 0; i < on.length; i++) { const a = i % w; if (on[i] || (a && on[i - 1]) || (a < w - 1 && on[i + 1]) || on[i - w] || on[i + w]) v.data[i * 4 + 3] = 255; } z.putImageData(v, 0, 0); x.globalCompositeOperation = 'destination-in'; x.drawImage(m, 0, 0, CW, hh * n); return e;
-  })());
+  /* 尾巴、武器伸出窗框又繞回來的部分會變成孤立的碎片，只留和頭連在一起的。L：浮出來時的形狀（像素），sx、sy：頭的位置 */
+  const blank = (w, h) => { const e = document.createElement('canvas'); e.width = w; e.height = h; return [e, e.getContext('2d', { willReadFrequently: w < 300 })]; };
+  const trim = (e, x, L, sx, sy) => {
+    const W = e.width, H = e.height, n = 4, w = Math.floor(W / n), hh = Math.floor(H / n), [, y] = blank(w, hh); y.beginPath(); L.forEach((p, i) => y[i ? 'lineTo' : 'moveTo'](p[0] / n, p[1] / n)); y.clip(); y.drawImage(e, 0, 0, w, hh); const d = y.getImageData(0, 0, w, hh), on = new Uint8Array(w * hh), S = [Math.round(sy / n) * w + Math.round(sx / n)]; while (S.length) { const i = S.pop(), a = i % w; if (i < 0 || i >= on.length || on[i] || d.data[i * 4 + 3] < 60) continue; on[i] = 1; if (a) S.push(i - 1); if (a < w - 1) S.push(i + 1); S.push(i - w, i + w); }
+    const [m, z] = blank(w, hh), v = z.createImageData(w, hh); for (let i = 0; i < on.length; i++) { const a = i % w; if (on[i] || (a && on[i - 1]) || (a < w - 1 && on[i + 1]) || on[i - w] || on[i + w]) v.data[i * 4 + 3] = 255; } z.putImageData(v, 0, 0); x.globalCompositeOperation = 'destination-in'; x.drawImage(m, 0, 0, w * n, hh * n); return e;
+  };
+  /* 立繪放大到頭部剛好在拱窗中間 */
+  const memo = {}, stand = cls => memo[cls] || (memo[cls] = (() => { const f = Art.figures[cls], c = f.crop || [f.w * .3, 0, f.w * .4, f.w * .4], k = 128 / c[2], [e, x] = blank(CW, CH); x.imageSmoothingQuality = 'high'; x.drawImage(Art.still(cls, { scale: k }), PX + CX - (c[0] + c[2] / 2) * k, PY + 150 - (c[1] + c[3] / 2) * k); return trim(e, x, shapes[1], PX + CX, PY + 150); })());
+  /* 選角的窗：背後是安靜的玻璃，整個人站在窗裡；指過去或選上了，就跨出窗框 */
+  const H2 = 560, QX = 84, QY = 70, form = [0, 1].map(o => Art.lancetPts(W, H2, 15).map(([x, y]) => { const b = Math.min(y, H2 - 20), a = o && b < H2 - 60; return [(a ? CX + (x - CX) * 1.42 : x) + QX, (a ? b - QY : b) + QY]; })), step = form.map(L => 'polygon(' + L.map(([x, y]) => `${x / (W + QX * 2) * 100}% ${y / (H2 + QY) * 100}%`).join() + ')');
+  const niche = cls => { const c = G.get('class', cls).color, q = ['#8d929e', '#a3a8b3', '#7d828f', '#b6bac3'].map(v => UI.mix(v, c, .2)), by = H2 - 62; return UI.bake('niche' + cls, W, H2, 1, g => {
+    const clip = g.s('#14111c', Art.lancetPts(W, H2, 15), { cut: '0', lead: 0 }); g.on(clip, g => {
+      g.s(q[0], [[0, 0, 1], [W, 0, 1], [W, by, 1], [0, by, 1]], { cut: 'a62:5+a-62:5', lead: 0, inner: 2, jit: .05, vol: .25, hexFn: (x, y, R) => R.pick(q) }).m = 2;
+      for (let i = 0; i < 9; i++) g.s(i % 2 ? UI.mix(c, '#14101e', .35) : UI.mix(c, '#14101e', .62), [[W * i / 9, by, 1], [W * (i + 1) / 9, by, 1], [W * (i + 1) / 9, H2, 1], [W * i / 9, H2, 1]], { cut: 'v1', lead: 2.6, jit: .12 }).m = 4;
+      for (let i = 0; i < 12; i++) g.s(i % 2 ? '#c9973f' : UI.mix(c, '#14101e', .45), [[W * i / 12, by - 7, 1], [W * (i + 1) / 12, by - 7, 1], [W * (i + 1) / 12, by + 7, 1], [W * i / 12, by + 7, 1]], { cut: '0', lead: 2.4, jit: .1 }).m = 3; });
+    const n = g.ops.length; Art.border(g, W, H2, 2, 13, ['#c9973f', UI.mix(c, '#14101e', .62), UI.mix(c, '#14101e', .4), UI.mix(c, '#14101e', .62)]); for (const e of g.ops.slice(n)) e.m = 5;
+  }, (e, m) => { if (m.m === 2) e.hex = UI.dull(e.hex, .8, .42); }, (e, m) => { if (m.m === 2) { e.hex = UI.mix(e.hex, c, .3); e.t = Math.min(.95, e.t + .2); } }, { edge: Art.lancetPts(W, H2, 1), glow: 0 }); };
+  const body = cls => memo['b' + cls] || (memo['b' + cls] = (() => { const f = Art.figures[cls], cr = f.crop, k = Math.min(1.02, (H2 - 70) / (f.gy - (f.top || 60)) * .93), X = QX + CX - (cr[0] + cr[2] / 2) * k * .55 - f.w / 2 * k * .45, Y = QY + H2 - 34 - f.gy * k, [e, x] = blank(W + QX * 2, H2 + QY); x.imageSmoothingQuality = 'high'; x.drawImage(Art.still(cls, { scale: k }), X, Y); return trim(e, x, form[1], X + (cr[0] + cr[2] / 2) * k, Y + (cr[1] + cr[3] * .55) * k); })());
+  const saint = cls => { const [a, b] = niche(cls).map(c => U.copy(c)), f = U.copy(body(cls)); a.className = 'na'; b.className = 'nb'; f.className = 'hro'; return h('div.nch', { 'aria-hidden': 'true' }, a, b, f); };
   const EV = ['#8a5a1c', '#1c6a5a', '#5a2c8c', '#8a2a40'], evWin = m => { const i = UI.deed(m); return UI.lancet(`ev${i[0]}${m.i % 4}`, { H, cy: 188, z: 3.5, band: BD, R: 104, icon: i[0], ic: i[1], c: EV[m.i % 4] }); };
   const cls = m => m.hi != null ? m.hs[m.hi].cls : m.only || null, level = (e, p) => e.style.setProperty('--lv', p >= 1 ? 1.2 : p <= 0 ? -.2 : (BD + (H - BD) * (.02 + p * .9)) / H), icons = L => L.slice(0, 2).map(x => h('span.hn', U.icon(x.i, x.c || '#ffe6b0'), x.n ? h('i', x.n.replace('-', '–')) : null));
   /* 換人就換窗裡的人，後面的光跟著改變高度 */
@@ -135,6 +160,8 @@
       const kd = e => { if (!e.ctrlKey && !e.altKey && !e.metaKey && e.key.length <= 5) fire(e); }; addEventListener('keydown', kd, true); return () => { off(); removeEventListener('keydown', kd, true); G.Dice.drop('title'); };
     },
 
+    /* ---------- 選角 ---------- */
+    select(r) { make(); r.el.style.setProperty('--d0', step[0]); r.el.style.setProperty('--d1', step[1]); r.el.querySelectorAll('.sw').forEach(b => { const c = G.all('class').find(d => b.getAttribute('aria-label').startsWith(d.hero + '，')); if (c) b.querySelector('.saint').replaceWith(saint(c.id)); }); },
     /* ---------- 聖堂：指到哪扇窗，鏡頭就看向哪裡 ---------- */
     hub(r) {
       const S = r.scene, P = U.narrow(), W = { go: { art: UI.abyss, c: '#a8323e' }, on: { icon: 'torch', ic: '#ffb04a', c: '#8a4a1c' }, rose: { icon: 'rose', c: '#6a3a9a' }, day: { icon: 'hourglass', c: '#2a6a9a' }, book: { icon: 'book', c: '#8a5a24' } };
@@ -142,7 +169,13 @@
       const L = [...r.el.querySelectorAll('.menu .hm')]; L.forEach(b => { const t = b.textContent, n = /玫瑰/.test(t) ? 'rose' : /每日/.test(t) ? 'day' : /書/.test(t) ? 'book' : /繼續/.test(t) ? 'on' : 'go', o = W[n]; b.vn = n === 'go' || n === 'on' ? 'pri' : n; b.style.setProperty('--wc', o.c); b.classList.add('gw'); b.prepend(...pair(UI.lancet('hub' + n, Object.assign({ H: 500, cy: 206, z: 4.1, band: 104 }, o)))); });
       let cur = ''; const see = (b, t) => { if (cur === b) return; cur = b; L.forEach(x => x.classList.toggle('foc', x === b)); if (!U.narrow()) S.to(V[b.vn], t); }; see(L.find(b => b.classList.contains('pri')) || L[0]); const rs = r.resize; r.resize = () => { rs && rs(); if (!U.narrow()) S.to(V[cur.vn]); };
       L.forEach(b => { b.addEventListener('pointerenter', e => e.pointerType === 'mouse' && see(b, .9)); b.addEventListener('focus', () => see(b, .9)); });
+      /* 站在聖堂裡的人也會回應：指著誰，誰就往前站；點一下會擺個姿勢，點守窗人就聽他說話 */
+      let hot = null, last = now(); const free = e => !U.modals.length && !(e.target.closest && e.target.closest('button,a,input')), who = e => free(e) ? reach(S.st, S.who || [], e.clientX, e.clientY) : null;
+      const mv = e => { if (e.pointerType !== 'mouse') return; hot = who(e); document.body.style.cursor = hot ? 'pointer' : ''; }, tap = e => { const a = who(e); if (!a) return; if (a.cls === 'p_keeper') return r.el.querySelector('.bubble').click(); U.sfx('die_pick', { vol: .5 }); G.Anim.play(a, ['win', 'buff', 'attack'][Math.floor(Math.random() * 3)]); };
+      addEventListener('pointermove', mv); addEventListener('pointerdown', tap); const off = A.tick(() => { const t = now(), k = Math.min(1, (t - last) / 110); last = t; for (const a of S.who || []) { const B = a.b0 || (a.b0 = [a.x, a.z]); a.wv = (a.wv || 0) + ((a === hot ? 1 : 0) - (a.wv || 0)) * k; a.z = B[1] + .5 * a.wv; a.lift = .06 * a.wv; a.boost = .08 * a.wv; } });
+      return () => { off(); removeEventListener('pointermove', mv); removeEventListener('pointerdown', tap); document.body.style.cursor = ''; };
     },
+
 
     /* ---------- 戰鬥 ---------- */
     cam: [-.09, 1.07], top: bt => U.narrow() ? bt.hudY : Math.min(bt.eTray.getBoundingClientRect().top, innerHeight - 14.4 * UI.rem()),
@@ -153,7 +186,9 @@
       bt.eIt = h('div.its'); bt.itSig = ''; const tl = h('div.tls', bt.bRe, bt.bHint); tray.prepend(bt.eIt); tray.append(tl); const deco = (b, k, o) => { const w = pair(UI.roundel(k, o)), e = h('div.rdw', ...w); b.classList.add('gw'); b.prepend(e); return e; }, x = [deco(bt.bRe, 'tool:re', { icon: 'refresh', c: '#8a6a1c' }), deco(bt.bHint, 'tool:hint', { icon: 'feather', c: '#2a5a9a' })], e = pair(UI.lancet('end', Object.assign({ icon: 'moon', c: '#2c3a7a' }, SW))); bt.bEnd.classList.add('gw'); bt.bEnd.prepend(...e);
       out.push(() => { tray.prepend(bt.bRe); rt.prepend(bt.bHint); bt.eIt.remove(); tl.remove(); for (const q of [...x, ...e]) q.remove(); for (const b of [bt.bRe, bt.bHint, bt.bEnd]) b.classList.remove('gw'); });
       /* 換人時不要卡一下：閒著的時候先把每個人的窗烤好 */
-      const L = C.heroes.flatMap(hr => hr.skills.map(s => () => skWin(s.def))).concat(bt.run.items.map(i => () => itWin(G.get('item', i)))), off = A.tick(() => { const f = L.shift(); if (!f || bt.dead) off(); else f(); }); out.push(off); return out;
+      const L = C.heroes.flatMap(hr => hr.skills.map(s => () => skWin(s.def))).concat(bt.run.items.map(i => () => itWin(G.get('item', i)))), off = A.tick(() => { const f = L.shift(); if (!f || bt.dead) off(); else f(); });
+      /* 指著誰，誰就浮起來、玻璃亮一點 */
+      const up = A.tick(() => { if (bt.dead) return up(); for (const [id, n] of bt.b3.units) { const w = !n.gone && !bt.busy && (bt.hv === id || (bt.foc && bt.foc.uid === id)) ? 1 : 0; n.hw = (n.hw || 0) + (w - (n.hw || 0)) * .16; n.a.lift = .09 * n.hw; n.a.boost = .16 * n.hw; } }); out.push(off, () => { up(); for (const n of bt.b3.units.values()) n.a.lift = n.a.boost = 0; }); return out;
     },
     /* 行動點是腳邊的光球；資源圍著頭排成一圈，像聖像的光環。再多也只是排密一點，不會撐大 */
     mine(t, hr, k) {
