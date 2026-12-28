@@ -138,13 +138,13 @@
     title(r) {
       make(); const el = r.el, S = r.scene, T = el.querySelector('.tlogo'), box = h('div.lgw'), port = () => innerWidth / innerHeight < .95, quiet = A.quiet(); T.prepend(box); let lit;
       const skin = () => { const g = T.querySelector('canvas:not(.lt)'); if (lit) lit.remove(); lit = U.copy(g); lit.className = 'logo lt'; lit.setAttribute('aria-hidden', 'true'); box.append(g, lit); }; skin(); const ft = r.font; r.font = () => { ft.call(r); skin(); };
-      let x = quiet ? 1 : 0, n = quiet ? 20 : 1, amp = 0, wx = 0, ox = 0, px = null, seen = 0, busy = 0, from = 0, t1 = 0, T1 = 1, last = now(), start = last + 700; const die = () => G.Dice.get('title', { type: 'gilded', face: n });
+      let x = quiet ? 1 : 0, n = quiet ? 20 : 1, amp = 0, wx = 0, ox = 0, px = null, seen = 0, busy = 0, from = 0, t1 = 0, T1 = 1, last = now(), start = last + 700; const die = () => G.Dice.get('title', { type: 'gilded', face: n }); setTimeout(() => { if (box.isConnected) UI.warm(); }, 3200);
       const mv = e => { if (busy || (e.pointerType !== 'mouse' && !hold)) return; px = e.clientX; seen = now(); }; let hold = 0;
       const off = A.tick(() => {
         if (!box.isConnected) return G.Dice.drop('title'); const t = now(), dt = Math.min(.05, (t - last) / 1000), b = box.getBoundingClientRect(), s = G.clamp(b.width * (port() ? .135 : .1), 34, 92), on = px != null && (hold || t - seen < 6000); last = t;
         if (busy) x = G.lerp(from, 1, G.smooth(Math.min(1, (t - t1) / T1))); else if (t > start) { const d = (on ? G.clamp((px - b.left - s / 2) / (b.width - s), 0, 1) : 1) - x, v = Math.min(on ? 2.6 : .85, Math.abs(d) * 7 + .04) * dt; x += G.clamp(d, -v, v); }
         const k = 1 + Math.round(x * 19), D = die(); if (k !== n) { n = k; if (!busy) D.set(k); } box.style.setProperty('--x', (x * 1.1 - .05).toFixed(4));
-        D.at(b.left + s / 2 + x * (b.width - s), b.bottom + s * .06, s); D.glow = busy ? 1.3 : .28; G.Dice.touch();
+        /* 骰子在字的上緣走，像提著燈照下來；下面的副標題和英雄的臉都不會被擋到 */ D.at(b.left + s / 2 + x * (b.width - s), b.top + b.height * .05 - s * .3, s); D.glow = busy ? 1.3 : .28; G.Dice.touch();
         /* 一道浪跟著手走：離得越近，浮得越高 */
         const run = busy || (!on && x < .985 && t > start), win = busy > 1; amp += ((on || run ? 1 : 0) - amp) * Math.min(1, dt * 5); wx = on && !busy ? wx + (px - wx) * Math.min(1, dt * 12) : run ? innerWidth * (port() ? x : -.02 + x * 1.04) : wx;
         for (const a of S.who || []) { const B = a.b0 || (a.b0 = [a.x, a.z]), p = S.st.project([B[0], 1, B[1]]), g = Math.max(20, S.st.project([B[0] + 1.15, 1, B[1]])[0] - p[0]), d = (p[0] - wx) / g, w = quiet ? 0 : win ? 1 : amp * Math.exp(-d * d), far = !port() && Math.abs(B[0] - 4) > 4.5; a.wv = (a.wv || 0) + (w - (a.wv || 0)) * Math.min(1, dt * 9); a.lift = .1 * a.wv; a.z = B[1] + .95 * a.wv; if (far) a.x = B[0] + Math.sign(B[0] - 4) * 1.2 * a.wv; a.back = 1 + .08 * a.wv; }
@@ -164,15 +164,19 @@
     select(r) { make(); r.el.style.setProperty('--d0', step[0]); r.el.style.setProperty('--d1', step[1]); r.el.querySelectorAll('.sw').forEach(b => { const c = G.all('class').find(d => b.getAttribute('aria-label').startsWith(d.hero + '，')); if (c) b.querySelector('.saint').replaceWith(saint(c.id)); }); },
     /* ---------- 聖堂：指到哪扇窗，鏡頭就看向哪裡 ---------- */
     hub(r) {
-      const S = r.scene, P = U.narrow(), W = { go: { art: UI.abyss, c: '#a8323e' }, on: { icon: 'torch', ic: '#ffb04a', c: '#8a4a1c' }, rose: { icon: 'rose', c: '#6a3a9a' }, day: { icon: 'hourglass', c: '#2a6a9a' }, book: { icon: 'book', c: '#8a5a24' } };
-      const V = { pri: { x: 4.1, y: 1.75, z: 12.4, pitch: 0, yaw: 0, fov: 37, sx: .42, sy: .04 }, rose: { x: 4, y: 3.4, z: 11.4, pitch: .08, yaw: 0, fov: 50, sx: .4, sy: -.12 }, day: { x: 4.4, y: 2, z: 8.5, pitch: .05, yaw: 1.5708, fov: 48, sx: .36, sy: -.1 }, book: { x: 1.6, y: 1.5, z: 11.2, pitch: 0, yaw: 0, fov: 33, sx: .5, sy: .06 } };
-      const L = [...r.el.querySelectorAll('.menu .hm')]; L.forEach(b => { const t = b.textContent, n = /玫瑰/.test(t) ? 'rose' : /每日/.test(t) ? 'day' : /書/.test(t) ? 'book' : /繼續/.test(t) ? 'on' : 'go', o = W[n]; b.vn = n === 'go' || n === 'on' ? 'pri' : n; b.style.setProperty('--wc', o.c); b.classList.add('gw'); b.prepend(...pair(UI.lancet('hub' + n, Object.assign({ H: 500, cy: 206, z: 4.1, band: 104 }, o)))); });
-      let cur = ''; const see = (b, t) => { if (cur === b) return; cur = b; L.forEach(x => x.classList.toggle('foc', x === b)); if (!U.narrow()) S.to(V[b.vn], t); }; see(L.find(b => b.classList.contains('pri')) || L[0]); const rs = r.resize; r.resize = () => { rs && rs(); if (!U.narrow()) S.to(V[cur.vn]); };
-      L.forEach(b => { b.addEventListener('pointerenter', e => e.pointerType === 'mouse' && see(b, .9)); b.addEventListener('focus', () => see(b, .9)); });
+      const S = r.scene, W = { go: { art: UI.abyss, c: '#a8323e' }, on: { icon: 'torch', ic: '#ffb04a', c: '#8a4a1c' }, rose: { icon: 'rose', c: '#6a3a9a' }, day: { icon: 'hourglass', c: '#2a6a9a' }, book: { icon: 'book', c: '#8a5a24' } };
+      const L = [...r.el.querySelectorAll('.menu .hm')]; L.forEach(b => { const t = b.textContent, n = b.vn = /玫瑰/.test(t) ? 'rose' : /每日/.test(t) ? 'day' : /書/.test(t) ? 'book' : /繼續/.test(t) ? 'on' : 'go', o = W[n]; b.style.setProperty('--wc', o.c); b.classList.add('gw'); b.prepend(...pair(UI.lancet('hub' + n, Object.assign({ H: 500, cy: 206, z: 4.1, band: 104 }, o)))); });
+      let cur = ''; const see = (b, t) => { if (cur === b) return; cur = b; L.forEach(x => x.classList.toggle('foc', x === b)); S.look(b.vn); S.to(S.eye(b.vn), t); }; const first = L.find(b => b.classList.contains('pri')) || L[0]; see(first);
+      /* 第一次進來：從玫瑰窗慢慢降到門前 */
+      if (UI.arg && UI.arg.first && !A.quiet()) { const v = S.eye(first.vn); S.to(Object.assign({}, v, { y: v.y + 4.6, z: v.z + 1.5, pitch: v.pitch + .06 })); S.to(v, 3); }
+      const rs = r.resize; r.resize = () => { rs && rs(); S.to(S.eye(cur.vn)); };
+      L.forEach(b => { b.addEventListener('pointerenter', e => e.pointerType === 'mouse' && see(b, 1)); b.addEventListener('focus', () => see(b, 1)); });
+      /* 觸控沒有「滑過去」：點下去先讓鏡頭走到那裡，再進去 */
+      let by = ''; const menu = L[0].parentNode; menu.addEventListener('pointerdown', e => { by = e.pointerType; }, true); menu.addEventListener('click', e => { const b = e.target.closest('.hm'); if (!b || by === 'mouse' || !by || b === cur || A.quiet()) return; e.stopPropagation(); by = ''; see(b, .75); setTimeout(() => { if (b.isConnected && !A.going) b.click(); }, 640); }, true);
       /* 站在聖堂裡的人也會回應：指著誰，誰就往前站；點一下會擺個姿勢，點守窗人就聽他說話 */
-      let hot = null, last = now(); const free = e => !U.modals.length && !(e.target.closest && e.target.closest('button,a,input')), who = e => free(e) ? reach(S.st, S.who || [], e.clientX, e.clientY) : null;
+      let hot = null, last = now(); const free = e => !U.modals.length && !(e.target.closest && e.target.closest('button,a,input')), who = e => free(e) ? reach(S.st, S.folk(), e.clientX, e.clientY) : null;
       const mv = e => { if (e.pointerType !== 'mouse') return; hot = who(e); document.body.style.cursor = hot ? 'pointer' : ''; }, tap = e => { const a = who(e); if (!a) return; if (a.cls === 'p_keeper') return r.el.querySelector('.bubble').click(); U.sfx('die_pick', { vol: .5 }); G.Anim.play(a, ['win', 'buff', 'attack'][Math.floor(Math.random() * 3)]); };
-      addEventListener('pointermove', mv); addEventListener('pointerdown', tap); const off = A.tick(() => { const t = now(), k = Math.min(1, (t - last) / 110); last = t; for (const a of S.who || []) { const B = a.b0 || (a.b0 = [a.x, a.z]); a.wv = (a.wv || 0) + ((a === hot ? 1 : 0) - (a.wv || 0)) * k; a.z = B[1] + .5 * a.wv; a.lift = .06 * a.wv; a.boost = .08 * a.wv; } });
+      addEventListener('pointermove', mv); addEventListener('pointerdown', tap); const off = A.tick(() => { const t = now(), k = Math.min(1, (t - last) / 110); last = t; for (const a of S.folk()) { const B = a.b0 || (a.b0 = [a.x, a.z]); a.wv = (a.wv || 0) + ((a === hot ? 1 : 0) - (a.wv || 0)) * k; a.z = B[1] + .5 * a.wv; a.lift = .06 * a.wv; a.boost = .08 * a.wv; } });
       return () => { off(); removeEventListener('pointermove', mv); removeEventListener('pointerdown', tap); document.body.style.cursor = ''; };
     },
 
