@@ -12,7 +12,7 @@
   /* 平衡旋鈕（依樓層）：hp 生命、dmg 傷害、atk 命中；由 tools/sim.html 大量模擬校準 */
   /* 各層的平衡表：索引是樓層。第四層以後沒有填的話，會從最後一層往上推算 */
   G.bal = (k, f) => { const a = G.BAL[k]; return a[f] != null ? a[f] : a[a.length - 1] * Math.pow(1.12, f - a.length + 1); };
-  G.BAL = { budget: [0, 2.2, 2.5, 2.85], ramp: .2, rampMax: 4, burst: [0, 3, 4, 5], elite: [0, 1.35, 1.35, 1.35], eliteDmg: [0, 1.3, 1.22, 1.25], hp: [0, 2.1, 2.2, 2.2], dmg: [0, 2.92, 3.06, 3.17], atk: [0, 4, 4, 4], bossHp: [0, 1.05, 1.6, 1.85], bossDmg: [0, 2.1, 2.33, 2.49] };
+  G.BAL = { budget: [0, 2.2, 2.5, 2.85], ramp: .2, rampMax: 4, burst: [0, 3, 4, 5], elite: [0, 1.35, 1.35, 1.35], eliteDmg: [0, 1.5, 1.38, 1.42], hp: [0, 2.1, 2.2, 2.2], dmg: [0, 2.92, 3.06, 3.17], atk: [0, 4, 4, 4], bossHp: [0, 1.05, 1.6, 1.85], bossDmg: [0, 2.1, 2.33, 2.49] };
   let UID = 1;
 
   class Combat {
