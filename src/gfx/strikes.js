@@ -5,7 +5,7 @@
      die   被這招打倒時怎麼碎（fx.js 的 BREAK）；沒寫就依傷害類型決定（G.BREAK_BY）
      sw    出手時的聲音（沒寫：近戰 whoosh、法術 cast）
      arc   武器揮過留下的光帶顏色；false＝不要光帶
-     limb  光帶跟著哪個部位（預設拿武器的手；leg＝踢的那隻腳）
+     limb  光帶跟著哪個部位（預設拿武器的手；leg＝踢的那隻腳；tail＝尾巴）
      wide  光帶寬度佔武器長度的幾成（預設 .42）
      stop  命中瞬間定格幾毫秒
      push  命中瞬間鏡頭往前頂多少 }
@@ -23,7 +23,7 @@
   /* 靜止姿勢下，手（或腳）這條肢體離關節最遠的一點，就是武器尖端 */
   const tipOf = (a, limb) => {
     const key = a.fig + ':' + (limb || 'arm'); if (TIP.has(key)) return TIP.get(key); const P = a.T.a.parts, F = a.T.a.fig, by = id => P.find(p => p.id === id);
-    let root = limb === 'leg' ? by('legB') || by('legF') : limb === 'head' ? by('jaw') || by('head') : F.tip ? by(F.tip) : by('armF') || by('legFF') || by('head'); if (!root) { TIP.set(key, null); return null; }
+    let root = limb === 'leg' ? by('legB') || by('legF') : limb === 'head' ? by('jaw') || by('head') : limb === 'tail' ? by('tail') : F.tip ? by(F.tip) : by('armF') || by('legFF') || by('head'); if (!root) { TIP.set(key, null); return null; }
     const under = p => { for (let q = p, n = 0; q && n < 9; q = by(q.par), n++) if (q === root) return true; return false; }; let best = null, d = 0; for (const p of P) if (under(p)) for (const q of p.shards) for (const v of q) { const l = Math.hypot(v[0] - root.pv[0], v[1] - root.pv[1]); if (l > d) { d = l; best = { id: p.id, x: v[0], y: v[1], root: root.id, rx: root.pv[0], ry: root.pv[1] }; } } TIP.set(key, best); return best;
   };
   G.weaponTip = tipOf;
@@ -157,6 +157,8 @@
     },
     /* 留在原地出手（鞭子、長舌、紮根的怪物） */
     stay: (B, c) => B.move(c.a, c.hit, t => { c.a.x = c.x0 + c.d * .28 * (t < .6 ? -.5 * sm(t / .6) : lerp(-.5, 1, inn((t - .6) / .4))); }),
+    /* 首領轉身甩尾：要靠得夠近，尾巴才掃得到人 */
+    lash: (B, c) => B.move(c.a, c.hit, t => { const u = sm(t); c.a.x = lerp(c.x0, c.x0 + clamp(c.tx - c.x0, -1.7, 1.7), u); c.a.z = lerp(c.z0, c.z0 + 1.35, u); }),
     /* 首領：只往前探身 */
     lean: (B, c) => B.move(c.a, Math.max(.12, c.hit * .82), t => { c.a.x = lerp(c.x0, c.x0 + clamp(c.tx - c.x0, -1.1, 1.1), inn(t)); })
   };
@@ -186,6 +188,10 @@
     drag: { d: .62, hurt: 0, f(t, k, m, a) { k[0] = .46 * m * pk(t, .5); k[4] = 1 - .13 * pk(t, .4); k[3] = 1 + .06 * pk(t, .4); k[2] = 8 * pk(t, .45); tint(a, [.34, .07, .62], .72 * (1 - t)); }, at(B, a) { for (let i = 0; i < 5; i++) B.fx.after(i * .035, () => B.fx.stick(a, { t: 'hand', ox: (i - 2) * .27 + rnd(-.06, .06), oy: .2 + (i % 2) * .16, c: i % 2 ? '#8a3ae0' : '#5a1ab0', s: rnd(.75, 1.15), s1: rnd(.95, 1.3), life: .5, hold: .55, fin: .22, rot: (2 - i) * .16, a: 1.2 })); } },
     quiver: { d: .68, hurt: 0, f(t, k, m, a) { const w = Math.sin(t * 58) * (1 - t); k[3] = 1 + .07 * w * m; k[4] = 1 - .06 * w * m; k[2] = 4 * Math.sin(t * 33) * (1 - t) * m; tint(a, [.42, .95, .2], .62 * (1 - t)); }, at(B, a) { for (let i = 0; i < 8; i++) B.fx.after(i * .05, () => B.fx.stick(a, { t: 'drop', ox: rnd(-.36, .36), oy: rnd(.2, .8), c: i % 2 ? '#8fe04a' : '#c8ff8a', s: rnd(.12, .22), life: .4, h: 1.3 })); } },
     sway: { d: .86, hurt: 0, f(t, k, m, a) { const w = Math.sin(t * PI * 3.2) * (1 - t); k[2] = 14 * w * m; k[0] = .1 * w; tint(a, [1.25, .5, .95], .5 * (1 - t)); }, at(B, a) { for (let i = 0; i < 2; i++) B.fx.stick(a, { t: 'swirl', ox: i ? .16 : -.1, oy: 1.02 + i * .05, c: i ? '#ffc0e8' : '#ff7ad0', s: .34, s1: 1.1 - i * .3, life: .85, hold: .5, ez: 1, vr: i ? 5 : -7, a: 1 }); } },
+    /* 藍光照暈：慢慢晃，不冒粉紅漩渦 */
+    daze: { d: .86, hurt: 0, f(t, k, m, a) { const w = Math.sin(t * PI * 3) * (1 - t); k[2] = 12 * w * m; k[0] = .08 * w; tint(a, [.35, .6, 1.4], .6 * (1 - t)); } },
+    /* 被吸血：往對方那邊拉，身上泛紅 */
+    bled: { d: .62, hurt: 0, f(t, k, m, a) { k[0] = .4 * m * pk(t, .5); k[2] = 9 * pk(t, .45); k[4] = 1 - .08 * pk(t, .4); tint(a, [1.3, .16, .26], .6 * (1 - t)); } },
     push: { d: .5, f(t, k, m, a) { k[0] = -.46 * m * pk(t, .3); k[2] = -8 * m * pk(t, .24); tint(a, [.6, .66, 1.3], .7 * (1 - t)); } },
     rattle: { d: .56, hurt: 0, f(t, k, m) { const u = 1 - t; k[3] = 1 + .1 * Math.sin(t * 130) * u * m; k[0] = .05 * Math.sin(t * 150) * u * m; k[4] = 1 - .04 * Math.sin(t * 110) * u; } },
     petrify: { d: .85, hurt: 0, f(t, k, m, a) { if (t < .74) { a.ice = .05; tint(a, [.5, .48, .42], .85); } else k[0] = -.06 * Math.sin(t * 200) * (1 - t) * 4; } },
@@ -229,11 +235,12 @@
     whip: { way: 'stay', re: 'yank', sw: 'sw_whip', arc: false, stop: 30 },
     acid: { way: 'step', re: 'crush', die: 'melt', sw: 'sw_slide', arc: false, stop: 60, push: .08 },
     engulf: { way: 'step', re: 'quiver', die: 'melt', sw: 'sw_slide', arc: false, stop: 50 },
+    tail: { way: 'lash', re: 'shove', sw: 'sw_wide', limb: 'tail', arc: '#9affe0', wide: .7, stop: 60, push: .1 },
     dive: { way: 'dive', re: 'crush', sw: 'sw_wing', arc: false, stop: 70, push: .12 },
     /* 遠程與法術（只用到反應與碎法） */
     knife: { re: 'pierce', sw: 'sw_fist' }, fan: { re: 'jab', sw: 'sw_wide', lead: .1 }, arrow: { re: 'pierce', sw: 'sw_bow' }, axe: { re: 'cut', sw: 'sw_spin', lead: .04 },
     missile: { re: 'jab' }, eldritch: { re: 'push' }, beam: { re: 'push' }, prism: { re: 'push' }, wave: { re: 'push' }, breath: {}, fire: {}, fireball: { re: 'burn' }, frost: {}, nova: { re: 'knock' }, chain: {},
-    holy: {}, smite: {}, guide: { re: 'pierce', die: 'ascend' }, brand: { re: 'lifted' }, drain: { re: 'drag' }, dark: { re: 'drag' }, curse: {}, poison: {}, sound: { re: 'sway' }, whisper: { re: 'sway' }, souls: { re: 'jab', die: 'void' }, song: { re: 'sway' }, shatter: { re: 'rattle', die: 'zap' }, glass: { re: 'jab' }, stone: { re: 'petrify', die: 'crush' }, dust: { re: 'blind' }, web: { re: 'jab' }, coins: { re: 'jab' }, petal: { re: 'cut' }, crow: { re: 'rake' }, sleep: { re: 'sway' }
+    holy: {}, smite: {}, guide: { re: 'pierce', die: 'ascend' }, brand: { re: 'lifted' }, drain: { re: 'drag' }, dark: { re: 'drag' }, curse: {}, poison: {}, sound: { re: 'sway' }, whisper: { re: 'sway' }, souls: { re: 'jab', die: 'void' }, song: { re: 'sway' }, shatter: { re: 'rattle', die: 'zap' }, glass: { re: 'jab' }, stone: { re: 'petrify', die: 'crush' }, dust: { re: 'blind' }, web: { re: 'jab' }, coins: { re: 'jab' }, petal: { re: 'cut' }, crow: { re: 'rake' }, sleep: { re: 'sway' }, ray_sleep: { re: 'daze' }, ray_curse: { re: 'drag' }, freeze: {}, kiss: { re: 'bled' }
   };
   /* 某一招的完整打法：特效的預設值，再疊上技能自己指定的 */
   G.strikeOf = (fx, d) => Object.assign({}, G.STRIKE[fx], d && d.way ? { way: d.way } : null, d && d.re ? { re: d.re } : null, d && d.brk ? { die: d.brk } : null);

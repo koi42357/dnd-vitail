@@ -46,7 +46,7 @@
     { t: '放上一段回憶', d: '靈感 -2，獲得經驗', req: { insp: 2 }, use: { insp: 2 }, go: E => { E.xp(14); return '你忘了某個夏天的味道。'; } },
     { t: '偷偷用手壓', d: '假裝看風景，手指悄悄搭上左盤。失敗：受到詛咒', check: { s: 'dex', dc: 2, tag: 'lie' }, ok: E => { E.relic(2); return '天秤假裝沒看見。'; }, bad: E => { E.curse(); return '天秤沒有臉，但它在瞪你。'; } }] });
 
-  V('broken_hero', { name: '無頭英雄像', art: 'p_statue', text: '舉劍的石像沒有頭。臺座最後一行：「他回頭了。」', ops: [
+  V('broken_hero', { name: '無頭英雄像', art: 'p_headless', text: '舉劍的石像沒有頭。臺座最後一行：「他回頭了。」', ops: [
     { t: '修好他的頭', d: '在碎石堆裡找出他的臉，一塊一塊拼回去。', check: { s: 'int', dc: 0, tag: 'smith' }, ok: E => { E.card('stat'); return `石像點了點劍，為${E.name}授勳。`; }, bad: E => { E.xp(4); return '裝成別尊的頭了。他有點困惑。'; } },
     { t: '學他的姿勢', d: '站到他旁邊，把武器舉到一樣高。小心閃到腰。', check: { s: 'str', dc: 0, tag: 'guard' }, ok: E => { E.next1('n_might'); E.xp(4); return `${E.name}學會了三百年前的架勢。`; }, bad: E => { E.hurt(.08, E.hi); return '抽筋了。英雄不好當。'; } },
     { t: '拿走他的劍', d: '扳開石手指。他握了三百年，不會輕易放。', check: { s: 'str', dc: 2, tag: 'force' }, ok: E => { E.relic(2, { slot: 'hero' }); return '石手鬆開了。劍該給往前走的人。'; }, bad: E => { E.hurt(.15, E.hi); return '石像的手握得更緊了。'; } }] });
@@ -113,7 +113,7 @@
     { t: '走右門', d: '它什麼都沒說。這算好事還是壞事？', go: E => { const r = E.rng.next(); if (r < .5) { E.relic(2); return '「我從來沒說話，怎麼說謊？」'; } E.hurt(.12, 'all', 'trap'); return '門後的牆上滿是箭孔。'; } },
     { t: '推理', d: '請三個門環把話再說一遍，慢慢說，一個一個說。', check: { s: 'int', dc: 0, tag: 'puzzle' }, ok: E => { E.relic(2); E.heal(.1); return `「誰沒說話，誰就在藏東西。」${E.name}說。`; }, bad: E => { E.insp(1); return '門環吵到你們只好離開。'; } }] });
 
-  V('sleeping_beast', { name: '擋路的巨獸', art: 'p_cocoon', text: '一團比馬車還大的毛球，睡在走廊正中央。', ops: [
+  V('sleeping_beast', { name: '擋路的巨獸', art: 'p_furball', text: '一團比馬車還大的毛球，睡在走廊正中央。', ops: [
     { t: '從旁邊擠過', d: '縮起肚子貼著牆，從牠旁邊蹭過去。千萬別吵醒牠。', check: { s: 'dex', dc: 0, tag: 'stealth' }, ok: E => { E.item(); return `${E.name}從牠毛裡摸出一樣東西。`; }, bad: E => { E.hurt(.12, 'all'); return '牠翻了個身。只是翻了個身。'; } },
     { t: '梳理牠的毛', d: '慢慢梳開打結的毛，也許牠會睡得更熟。', check: { s: 'wis', dc: 0, tag: 'wild' }, ok: E => { E.heal(.25); E.next1('n_shield'); return '你們靠著牠睡著了，很暖。'; }, bad: E => { E.light(-10); return '牠打了個噴嚏，燈差點熄了。'; } },
     { t: '在耳邊大吼', d: '湊到牠耳邊，用盡全力喊「起床」。牠有起床氣嗎？', check: { s: 'cha', dc: 1, tag: 'force' }, ok: E => { E.gold(30); return '牠嘆氣挪開，底下有個錢箱。'; }, bad: E => { E.hurt(.2, E.hi); return '牠也吼了回來。'; } }] });
@@ -123,7 +123,7 @@
     { t: '跟著它們走', d: '放輕腳步，跟在隊伍最後面。它們好像知道要去哪。', check: { s: 'wis', dc: -1, tag: 'see' }, ok: E => { E.reveal(['secret', 'chest', 'seal']); return '它們在某塊磚前停了很久。'; }, bad: E => { E.light(-8); return '繞了三圈，原來它們也迷路了。'; } },
     { t: '借走幾根', d: '燈火 +45，但可能受詛咒「渴光」', go: E => { E.light(45); if (E.rng.chance(.5)) E.curse('thirst'); return '剩下的蠟燭都在看你。'; } }] });
 
-  V('chess', { name: '石之棋局', art: 'p_statue', text: '棋子和人一樣高。黑方只剩國王，輪到白方。', ops: [
+  V('chess', { name: '石之棋局', art: 'p_chess', text: '棋子和人一樣高。黑方只剩國王，輪到白方。', ops: [
     { t: '替白方下完', d: '站到棋盤邊，走完剩下的幾步。棋子們都在看。', check: { s: 'int', dc: 0, tag: 'puzzle' }, ok: E => { E.relic(2); return `三步將死。${E.name}得到黑王的王冠。`; }, bad: E => { E.hurt(.1, 'all'); return '城堡走了斜線，棋子們很不滿。'; } },
     { t: '掩護黑王撤退', d: '舉盾擋在黑王前面。白騎士已經壓低了長槍。', check: { s: 'str', dc: 1, tag: 'guard' }, ok: E => { E.stat(G.get('class', E.h.cls).main, 1); E.insp(1); return '他變回一個很老的人：「謝謝。」'; }, bad: E => { E.hurt(.18, E.hi); return '白騎士比看起來重得多。'; } },
     { t: '站上空格', d: '可能得激昂，也可能白燒燈油', go: E => { if (E.rng.chance(.5)) { E.next1('n_might'); return '你忽然知道誰該讓開。'; } E.light(-15); return '回過神時，燈油少了一截。'; } }] });

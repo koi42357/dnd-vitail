@@ -155,6 +155,7 @@ monster('my_foe', { name, tier: 1, cr: 1, hp: 24, ac: 13, fort: 11, ref: 12, wil
 - `w` 是出招權重；`when: (C, f) => …` 是出招條件；`ai(C, f, rng)` 可以完全自己決定（回傳招式名稱）。至少要有一招沒有 `cd` 也沒有 `when`。
 - `use(C, f)` 寫非攻擊的招式；`kind` 可用 `curse` `guard` `summon` `buff` `heal` `charge`。
 - 需要階段變化的首領請參考 `src/content/monsters/bosses.js`；血條刻度 `marks` 要和階段門檻一致。招式寫 `anim: 'heavy'` 會拉近鏡頭；加 `big: 1` 會先跳出招式特寫，留給招牌大招就好。首領倒下時，在場的其他敵人會一起碎裂（不算擊殺、不觸發死亡效果），所以召喚技可以放心給。
+- 招式可以加 `show: { fx, anim }`，只換畫面上的特效與動作，不影響規則、傷害類型和 `compare.py`。例如規則上是咬，畫面上要甩尾時用。
 - `voice` 是叫聲（可再給音高），遇敵、出大招與倒下時會播放；不寫就依 `tags` 自動挑。長在地上、不該跑到目標面前的怪物加 `rooted: 1`。可用的有 `foe_growl` `foe_shriek` `foe_clank` `foe_squish` `foe_hiss` `foe_chant`。
 
 **編隊**決定怪物怎麼出現：
