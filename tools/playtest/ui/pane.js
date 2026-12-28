@@ -1,0 +1,93 @@
+/* 花窗的圖樣：把圖示的每一片玻璃切進窗裡，鉛線從圖樣的邊緣一路拉到窗框。
+   同一扇窗烤兩張：平常的，和圖樣亮起來的。鉛線的位置完全相同，疊在一起淡入就像背後有光照進來 */
+(() => {
+  const Art = G.art, C = Art.color, TAU = Math.PI * 2, UI = window.UIV, LEAD = '#0b0910', num = /-?(?:\d*\.\d+|\d+)/g, ARG = { m: 2, l: 2, h: 1, v: 1, c: 6, q: 4, a: 7 };
+  const hex = a => '#' + a.map(v => Math.round(G.clamp(v, 0, 1) * 255).toString(16).padStart(2, '0')).join(''), rgb = C.hex2rgb;
+  /* 往另一個顏色靠；降彩度 */
+  const mix = UI.mix = (a, b, t) => { const p = rgb(a), q = rgb(b); return hex(p.map((v, i) => G.lerp(v, q[i], t))); }, dull = (h, s, l) => { const p = rgb(h), g = p[0] * .3 + p[1] * .59 + p[2] * .11; return hex(p.map(v => (g + (v - g) * s) * l)); };
+
+  /* ---------- 圖示 → 一片片玻璃 ---------- */
+  function arc(x, y, [rx, ry, rot, big, cw, X, Y]) {
+    const f = rot * Math.PI / 180, c = Math.cos(f), s = Math.sin(f), dx = (x - X) / 2, dy = (y - Y) / 2, u = c * dx + s * dy, v = c * dy - s * dx, z = Math.max(1, Math.hypot(u / rx, v / ry)); rx *= z; ry *= z;
+    const q = rx * rx * v * v + ry * ry * u * u, k = Math.sqrt(Math.max(0, rx * rx * ry * ry / q - 1)) * (big === cw ? -1 : 1), U = k * rx * v / ry, V = -k * ry * u / rx, a = Math.atan2((v - V) / ry, (u - U) / rx); let d = Math.atan2((-v - V) / ry, (-u - U) / rx) - a; if (cw && d < 0) d += TAU; if (!cw && d > 0) d -= TAU;
+    const n = Math.max(2, Math.ceil(Math.abs(d) / .3)); return Array.from({ length: n }, (_, i) => { const t = a + d * (i + 1) / n, p = rx * Math.cos(t) + U, r = ry * Math.sin(t) + V; return [c * p - s * r + (x + X) / 2, s * p + c * r + (y + Y) / 2]; });
+  }
+  function flat(d) {
+    const out = []; let p = null, x = 0, y = 0; for (const [, c, r] of d.matchAll(/([a-zA-Z])([^a-zA-Z]*)/g)) {
+      const k = c.toLowerCase(), rel = c === k; if (k === 'z') { if (p) { p.shut = 1;[x, y] = p[0]; } continue; } const v = (r.match(num) || []).map(Number), n = ARG[k];
+      for (let i = 0; i < v.length; i += n) {
+        const a = v.slice(i, i + n), X = rel ? x : 0, Y = rel ? y : 0; if (k === 'm' && !i) { x = X + a[0]; y = Y + a[1]; out.push(p = [[x, y]]); continue; }
+        if (k === 'h') p.push([x = X + a[0], y]); else if (k === 'v') p.push([x, y = Y + a[0]]); else if (k === 'a') { a[5] += X; a[6] += Y; p.push(...arc(x, y, a));[x, y] = [a[5], a[6]]; }
+        else if (k === 'c' || k === 'q') { const q = [[x, y]]; for (let j = 0; j < n; j += 2) q.push([a[j] + X, a[j + 1] + Y]); const at = t => { let b = q; while (b.length > 1) b = b.slice(1).map((e, j) => [G.lerp(b[j][0], e[0], t), G.lerp(b[j][1], e[1], t)]); return b[0]; }; for (let j = 1; j < 8; j++) p.push(at(j / 7));[x, y] = q[q.length - 1]; }
+        else p.push([x = X + a[0], y = Y + a[1]]);
+      }
+    } return out.map(q => { const o = q.filter((e, i) => !i || Math.hypot(e[0] - q[i - 1][0], e[1] - q[i - 1][1]) > .04), a = o[0], b = o[o.length - 1]; if (q.shut && o.length > 3 && Math.hypot(a[0] - b[0], a[1] - b[1]) < .06) o.pop(); o.shut = q.shut; return o; });
+  }
+  /* 條狀玻璃：沿著線往兩側長出寬度；閉合的環拆成兩半 */
+  function bar(q, w) {
+    if (q.shut) { const m = q.length >> 1; return [...bar(q.slice(0, m + 1), w), ...bar(q.slice(m).concat([q[0]]), w)]; } const n = q.length, L = [], R = [], k = w / 2; if (n < 2) return [];
+    for (let i = 0; i < n; i++) { const a = q[Math.max(0, i - 1)], b = q[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, dx = (b[0] - a[0]) / l, dy = (b[1] - a[1]) / l; if (!i) L.push([q[i][0] - dx * k * .8, q[i][1] - dy * k * .8]); L.push([q[i][0] - dy * k, q[i][1] + dx * k]); R.push([q[i][0] + dy * k, q[i][1] - dx * k]); if (i === n - 1) L.push([q[i][0] + dx * k * .8, q[i][1] + dy * k * .8]); } return [L.concat(R.reverse())];
+  }
+  const memo = {}, shape = (name, col) => memo[name + col] || (memo[name + col] = (() => {
+    const t = document.createElement('template'); t.innerHTML = G.icon(G.iconNames.includes(name) ? name : G.iconAlias[name] || 'question', col); const g = t.content.querySelector('g'), m = /rotate\(([-\d.]+)/.exec(g.getAttribute('transform') || ''), a = (m ? +m[1] : 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), turn = q => q.map(([x, y]) => [(x - 24) * c - (y - 24) * s, (x - 24) * s + (y - 24) * c]), L = [];
+    [...g.children].forEach((p, i) => { const f = p.getAttribute('fill'), k = p.getAttribute('stroke'), w = +p.getAttribute('stroke-width'), Q = flat(p.getAttribute('d')); if (!i) L.push({ k: 'edge', q: Q.map(turn) }); else if (f && k === 'none') { if (f === LEAD) L.push({ k: 'dark', q: Q.map(turn) }); } else if (f) for (const q of Q) L.push({ k: 'pane', q: turn(q), c: f }); else if (k === '#fffc') L.push({ k: 'shine', q: Q.map(turn) }); else if (k) for (const q of Q) for (const b of bar(q, w)) L.push({ k: 'pane', q: turn(b), c: k }); else if (w && w < 3) L.push({ k: 'line', q: Q.map(turn), w }); else if (!w) L.push({ k: 'line', q: Q.map(turn), w: 2.2 }); }); return L;
+  })());
+
+  /* 把圖樣畫進窗裡：(cx,cy) 是中心，z 是一格幾點 */
+  UI.motif = (g, name, col, cx, cy, z, o = {}) => {
+    const put = q => q.map(([x, y]) => [cx + x * z, cy + y * z, 1]), tag = (op, m) => { op.m = m; return op; }, lead = o.lead || 4.4;
+    for (const e of shape(name, col)) {
+      if (e.k === 'edge') for (const q of e.q) g.ink(put(q.concat([q[0], q[1]])), lead * 2.2, { taper: 'none', a: 1 });
+      else if (e.k === 'pane') { const q = put(e.q); tag(g.s(e.c, q, { cut: '0', lead, jit: .06, vol: .5, t: .55 }), 1); }
+      else if (e.k === 'dark') for (const q of e.q) tag(g.s('#0b0910', put(q), { cut: '0', lead: 0, vol: 0, t: .1 }), 9);
+      else if (e.k === 'line') for (const q of e.q) g.ink(put(q), Math.min(lead, e.w * z * .7), { taper: 'none', a: 1 });
+    }
+  };
+  /* 烤兩張：calm、lit 各自改寫每一片玻璃的顏色與明暗；鉛線完全相同。第二張再加上光暈 */
+  const grown = {}, blank = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+  /* 光暈：縮小再放大當作模糊，疊亮上去，鉛線會被光吃掉一點 */
+  const bloom = (x, mask, k, n) => { const [q, y] = blank(Math.max(2, Math.round(mask.width / n)), Math.max(2, Math.round(mask.height / n))); y.imageSmoothingQuality = x.imageSmoothingQuality = 'high'; y.drawImage(mask, 0, 0, q.width, q.height); x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = k; x.drawImage(q, 0, 0, mask.width, mask.height); x.restore(); };
+  UI.bake = (key, W, H, S, draw, calm, lit, o = {}) => {
+    if (grown[key]) return grown[key]; const id = 'pair:' + key, f = Art.figures[id] = { id, w: W, h: H, pal: {}, flat: 1, parts: [{ id: 'all', draw }] }, ops = Art.record(f)[0].ops, cells = ops.filter(e => e.cells).flatMap(e => e.cells.map(c => ({ c, e, h: c.hex, t: c.t }))), one = fn => { for (const q of cells) { q.c.hex = q.h; q.c.t = q.t; fn(q.c, q.e); } return Art.still(id, { scale: S, cache: false }); }, a = one(calm), b = one(lit); delete Art.figures[id];
+    const path = L => { const p = new Path2D(); for (const q of L) { q.forEach((e, i) => p[i ? 'lineTo' : 'moveTo'](e[0] * S, e[1] * S)); p.closePath(); } return p; }, [m, y] = blank(a.width, a.height); y.clip(path(ops.filter(e => e.m === 1).map(e => e.poly))); y.drawImage(b, 0, 0);
+    const [c, x] = blank(a.width, a.height); if (o.edge) x.clip(path([o.edge])); x.drawImage(b, 0, 0); const k = o.glow == null ? 1 : o.glow, w = Math.max(a.width, a.height); bloom(x, m, .22 * k, w / 44); bloom(x, m, .34 * k, w / 14); return grown[key] = [a, c];
+  };
+
+  /* 一扇尖拱窗。o：{icon 或 art(g,cx,cy,z), ic 圖樣主色, c 玻璃主色, W,H, cy 圖樣高度, z 大小, R 光環半徑, band 題名那一格的高度} */
+  UI.lancet = (key, o) => {
+    if (grown['L' + key]) return grown['L' + key]; const { W = 300, H = 560, cy = 214, z = 4.2, band = 96, S = 1, bw = 13, R = 122, c } = o, cx = W / 2, deep = mix(c, '#07050f', .72), dark = mix(c, '#0a0716', .52), body = mix(c, '#0c0a1a', .3), pale = mix(c, '#ffffff', .3), gold = '#c9973f', by = H - band;
+    const draw = g => {
+      const clip = g.s(deep, Art.lancetPts(W, H, bw + 2), { cut: '0', lead: 0 }); g.on(clip, g => {
+        /* 底：鉛線從圖樣中心往外拉到窗框 */
+        g.s(dark, [[0, 0, 1], [W, 0, 1], [W, by, 1], [0, by, 1]], { cut: `r${o.rays || 16}@${cx},${cy}+x${o.x || 74}`, lead: 0, inner: o.il || 2.8, jit: .14, hexFn: (x, y, q) => { const d = Math.hypot(x - cx, y - cy); return d < R ? q.pick([body, body, dark]) : q.pick([dark, dark, deep, mix(dark, o.c2 || '#3a2a5e', .45)]); } }).m = 2;
+        /* 光環：圖樣背後一圈，讓圖樣長在窗格裡而不是浮在上面 */
+        const n = o.n == null ? 24 : o.n; for (let i = 0; i < n; i++) g.s(i % 2 ? gold : pale, Art.ringSeg(cx, cy, R - 7, R + 8, i / n * TAU, (i + 1) / n * TAU, 2), { cut: '0', lead: 2.4, jit: .12 }).m = 3;
+        if (o.art) { const k = g.ops.length; o.art(g, cx, cy, z); for (const e of g.ops.slice(k)) if (!e.m) e.m = 1; } else UI.motif(g, o.icon, o.ic, cx, cy, z, { lead: o.lead || 4.6 });
+        /* 題名的那一格：玻璃大塊、顏色深，字才看得清楚 */
+        if (band) { g.s(deep, [[0, by, 1], [W, by, 1], [W, H, 1], [0, H, 1]], { cut: '0', lead: 4.6, jit: .04, vol: .3, t: .3 }).m = 4; const k = o.beads || 12, s = o.bs || 7; for (let i = 0; i < k; i++) g.s(i % 2 ? gold : body, [[W * i / k, by - s, 1], [W * (i + 1) / k, by - s, 1], [W * (i + 1) / k, by + s, 1], [W * i / k, by + s, 1]], { cut: '0', lead: 2.4, jit: .1 }).m = 3; }
+      }); const n0 = g.ops.length; Art.border(g, W, H, 2, bw, [gold, dark, body, dark]); for (const e of g.ops.slice(n0)) e.m = 5;
+    };
+    return grown['L' + key] = UI.bake('L' + key, W, H, S, draw,
+      (q, e) => { if (e.m === 1) { q.hex = dull(q.hex, .62, .8); q.t *= .84; } else if (e.m === 3) q.hex = dull(q.hex, .7, .78); else if (e.m === 5) q.hex = dull(q.hex, .75, .85); },
+      (q, e) => { if (e.m === 1) q.t = Math.min(.74, q.t + .1); else if (e.m === 2) { const d = Math.hypot(q.c[0] - cx, q.c[1] - cy); q.t = Math.max(.06, q.t + (d < R ? .1 : -.05)); } else if (e.m === 3) q.t = Math.min(.95, q.t + .16); }, { edge: Art.lancetPts(W, H, 1), glow: o.glow });
+  };
+
+  /* 一扇小圓窗：道具、重擲、建議 */
+  UI.roundel = (key, o) => {
+    if (grown['R' + key]) return grown['R' + key]; const { W = 160, z = 2.3, c, S = 1 } = o, m = W / 2, r = W / 2 - 3, deep = mix(c, '#07050f', .7), dark = mix(c, '#0a0716', .5), body = mix(c, '#0c0a1a', .26), edge = Array.from({ length: 40 }, (_, i) => [m + Math.cos(i / 40 * TAU) * r, m + Math.sin(i / 40 * TAU) * r, 1]);
+    return grown['R' + key] = UI.bake('R' + key, W, W, S, g => {
+      const clip = g.s(deep, edge, { cut: '0', lead: 0 }); g.on(clip, g => { g.s(dark, [[0, 0, 1], [W, 0, 1], [W, W, 1], [0, W, 1]], { cut: `r10@${m},${m}+x46`, lead: 0, inner: 2.6, jit: .16, hexFn: (x, y, q) => q.pick([body, dark, dark]) }).m = 2; UI.motif(g, o.icon, o.ic, m, m, z, { lead: 4 }); });
+      const n = 20; for (let i = 0; i < n; i++) g.s(i % 2 ? '#c9973f' : dark, Art.ringSeg(m, m, r - 9, r, i / n * TAU, (i + 1) / n * TAU, 2), { cut: '0', lead: 2.4, jit: .1 }).m = 3;
+    }, (q, e) => { if (e.m === 1) { q.hex = dull(q.hex, .74, .88); q.t *= .9; } else if (e.m === 3) q.hex = dull(q.hex, .7, .8); },
+      (q, e) => { if (e.m === 1) q.t = Math.min(.74, q.t + .1); else if (e.m === 2) q.t = Math.max(.06, q.t + .1); else if (e.m === 3) q.t = Math.min(.95, q.t + .18); }, { edge, glow: o.glow });
+  };
+
+  /* 踏入深淵：拱門裡一階一階往下，盡頭有光 */
+  UI.abyss = (g, x, y, z) => {
+    const p = L => L.map(q => [x + q[0] * z, y + q[1] * z, 1]), arch = (w, top, b, n = 7) => { const L = [[-w, b], [-w, top + w * 1.5]]; for (let i = 1; i < n; i++) { const t = i / n * 1.047; L.push([-w + (1 - Math.cos(t)) * 2 * w, top + w * 1.732 - Math.sin(t) * 2 * w]); } L.push([0, top]); for (let i = n - 1; i > 0; i--) { const t = i / n * 1.047; L.push([w - (1 - Math.cos(t)) * 2 * w, top + w * 1.732 - Math.sin(t) * 2 * w]); } L.push([w, top + w * 1.5], [w, b]); return L; };
+    g.s('#000000', p(arch(20, -26, 23)), { cut: '0', a: 0, lead: 12 }).m = 9; const o = arch(19, -25, 22), i = arch(13.4, -17.4, 22), k = o.length;
+    for (let j = 0; j < k - 1; j++) g.s(j % 2 ? '#b8a8c8' : '#8a7ca4', p([o[j], o[j + 1], i[j + 1], i[j]]), { cut: '0', lead: 3.6, jit: .08 });
+    const c = g.s('#5a1226', p(i), { cut: '0', lead: 4.4 }); g.on(c, g => { const a = n => n / 18 * TAU; for (let j = 0; j < 18; j++) for (const [r0, r1, L] of [[17, 44, ['#6a1428', '#8a1c30']], [9.5, 17, ['#d0482a', '#e8662c']], [4.6, 9.5, ['#ffa23a', '#ffc04e']]]) g.s(L[j % 2], p([[Math.cos(a(j)) * r0, 3 + Math.sin(a(j)) * r0], [Math.cos(a(j)) * r1, 3 + Math.sin(a(j)) * r1], [Math.cos(a(j + 1)) * r1, 3 + Math.sin(a(j + 1)) * r1], [Math.cos(a(j + 1)) * r0, 3 + Math.sin(a(j + 1)) * r0]]), { cut: '0', lead: 2.6, jit: .06, vol: .2 }); g.circle('#fff2c0', x, y + 3 * z, 4.8 * z, { n: 16, cut: '0', lead: 3 });
+      [[4.6, 2.6, 5.2], [7, 5.2, 7], [10.2, 7, 9], [14.2, 9, 11.2], [19, 11.2, 13.4], [23, 13.4, 15.6]].forEach(([b, u, w], j, A) => { const t = j ? A[j - 1][0] : 2, C = ['#ffd98a', '#e8a45a', '#b8728a', '#8a5a94', '#66487e', '#4a3666']; g.s(C[j], p([[-u, t], [u, t], [w, b], [-w, b]]), { cut: '0', lead: 3, jit: .05 }); }); });
+  };
+})();
