@@ -16,6 +16,9 @@
   const REFV = { master: .8, music: .6, sfx: .8, amb: .6 };                        // 預設推桿位置＝0 dB 基準，全部混音都以此校準
   const law = (k, v) => Math.pow(Math.max(0, Math.min(1, +v || 0)) / REFV[k], 1.5);   // 音量推桿曲線（較貼近聽感）
   const warned = {}, warn = (k, m) => { if (!warned[k]) { warned[k] = 1; console.warn(m); } };
+  const DIR = () => G.audioDir || (/\/(tools|tests)\//.test((globalThis.location || {}).pathname || '') ? '../audio/' : 'audio/');   // 樂器錄音放在哪（相對於網頁）
+  let decoder = null;
+  const decode = buf => new Promise((ok, no) => { const c = decoder || (decoder = new OfflineAudioContext(1, 1, 44100)), p = c.decodeAudioData(buf, ok, no); if (p && p.catch) p.catch(no); });
   const MAX_MUSIC = 48, MAX_SFX = 14, LOOK = .9, TICK = 100, RAM = (globalThis.navigator && navigator.deviceMemory) || 6, MEM = RAM <= 4 ? 80e6 : RAM >= 8 ? 150e6 : 115e6;   // MEM＝波形快取上限（依裝置記憶體）
 
   /* ---------- 取樣庫：要什麼才算什麼，算好的留著重複使用 ----------
@@ -23,7 +26,7 @@
      急迫程度：0＝馬上要用、1＝目前的曲子、2＝背景預熱 */
   class Bank {
     constructor(opt = {}) {
-      const C = this.C = G.audioCore(); this.X = G.audioSfx ? G.audioSfx(C) : {}; this.m = new Map(); this.q = [[], [], []]; this.fly = 0; this.id = 0; this.wait = new Map(); this.ids = new Map(); this.bytes = 0; this.zt = {}; this.rr = {};
+      const C = this.C = G.audioCore(); this.X = G.audioSfx ? G.audioSfx(C) : {}; this.m = new Map(); this.q = [[], [], []]; this.fly = 0; this.id = 0; this.wait = new Map(); this.ids = new Map(); this.bytes = 0; this.zt = {}; this.rr = {}; this.S = G.audioSamples || {}; this.R = {}; this.pin = null;
       for (const k in C.I) { const z = C.I[k].z; this.zt[k] = z.length < 2 ? null : Array.from({ length: 128 }, (_, m) => { let b = 0; z.forEach((x, i) => { if (Math.abs(x - m) < Math.abs(z[b] - m)) b = i; }); return b; }); }
       if (!opt.sync) try {
         const src = 'const C=(' + G.audioCore + ')(),X=(' + (G.audioSfx || (() => ({}))) + `)(C),Q=[[],[],[]],K=new MessageChannel();let on=0;
@@ -34,11 +37,50 @@
         w.onmessage = e => { this.live = true; if (e.data[0]) this.recv(e.data); }; w.onerror = e => { if (e.preventDefault) e.preventDefault(); back(); }; setTimeout(() => { if (!this.live) back(); }, 8000);
       } catch (e) { this.w = null; }
     }
+    /* ---- 樂器錄音（audio/*.mp3，對照表是 samples.js）：背景抓回來解碼；還沒到或拿不到時由替身的合成音頂著 ---- */
+    uses(def) { if (!def.xs) { const s = def.xs = new Set(); for (const k in def.parts) { const p = def.parts[k]; for (const i of [p.i, ...Object.values(p.kit || {}).map(x => x[0])]) if (this.S[i]) s.add(i); } } return [...def.xs]; }
+    load(def) { return Promise.all(this.uses(def).map(i => this.record(i))); }
+    settled(def) { return this.uses(def).every(i => this.R[i] && this.R[i].st > 1); }
+    /* 這首曲子現在可以用哪些錄音；還沒到齊回傳 null，整組一起換比較不突兀 */
+    loaded(def) { if (!this.settled(def)) return null; const o = {}; for (const i in this.R) if (this.R[i].st === 2) o[i] = 1; return o; }
+    /* 抓一個樂器（一個檔只抓一次）。永遠不會丟錯誤；失敗＝st 3，之後都用替身 */
+    record(i, def) {
+      if (def) { this.uses(def); def.xs.add(i); }
+      let r = this.R[i]; if (r && r.st) return r.p;
+      r = this.R[i] = { st: 1, u: Date.now(), b: 0, keys: [], z: [], zs: [] };
+      return (r.p = (async () => {
+        try {
+          if ((globalThis.location || {}).protocol === 'file:') throw new Error('file');
+          const D = this.S[i], res = await fetch(DIR() + i + '.mp3'); if (!res.ok) throw new Error(res.status);
+          const B = await res.arrayBuffer(), seg = await Promise.all(D.seg.map(async s => this.cut(await decode(B.slice(s.at, s.at + s.len)), s, D)));
+          r.zs = [...new Set(D.seg.map(s => s.z))]; r.z = r.zs.map(() => []);
+          seg.forEach((ab, n) => { const s = D.seg[n], zi = r.zs.indexOf(s.z), k = 'x:' + i + ':' + zi + ':' + s.v, e = { ab, root: this.C.mtof(s.root), loop: !!s.le, ls: s.ls || 0, le: s.le || 0, d: ab.duration, u: r.u, b: ab.length * ab.numberOfChannels * 4 }; this.m.set(k, e); r.keys.push(k); r.z[zi].push(e); r.b += e.b; });
+          r.st = 2; this.bytes += r.b; this.trim();
+        } catch (e) { r.st = 3; }
+      })());
+    }
+    /* 解碼後乘回音量；沒有循環的短音裁掉 MP3 開頭的空白（最多 60 毫秒，前面留 3 毫秒） */
+    cut(ab, s, D) {
+      if (s.g !== 1) for (let c = 0; c < ab.numberOfChannels; c++) { const a = ab.getChannelData(c); for (let k = 0; k < a.length; k++) a[k] *= s.g; }
+      if (s.le || D.keep) return ab;
+      const a = ab.getChannelData(0), sr = ab.sampleRate; let k = 0; while (k < sr * .06 && Math.abs(a[k]) < .004) k++; k = Math.max(0, k - Math.round(sr * .003)); if (!k) return ab;
+      const n = new AudioBuffer({ numberOfChannels: ab.numberOfChannels, length: ab.length - k, sampleRate: sr }); for (let c = 0; c < ab.numberOfChannels; c++) n.copyToChannel(ab.getChannelData(c).subarray(k), c); return n;
+    }
+    /* 快取超過上限：丟掉一陣子沒用到的；正在播的曲子用的錄音不丟 */
+    trim() {
+      if (this.bytes <= MEM) return; const now = Date.now(), keep = new Set(this.pin ? this.uses(this.pin) : []);
+      const old = [...this.m].filter(([q, x]) => (q[0] === 'i' || q[0] === 's' && !/:0$/.test(q)) && now - x.u > 45000).map(([q, x]) => ({ u: x.u, b: x.b, go: () => this.m.delete(q) }));
+      for (const i in this.R) { const r = this.R[i]; if (r.st === 2 && !keep.has(i) && now - r.u > 45000) old.push({ u: r.u, b: r.b, go: () => { for (const k of r.keys) this.m.delete(k); delete this.R[i]; } }); }
+      for (const x of old.sort((a, b) => a.u - b.u)) { if (this.bytes < MEM * .8) break; x.go(); this.bytes -= x.b; }
+    }
+    info(i) { const r = this.R[i]; return this.S[i] ? { z: r.zs, a: this.S[i].a, r: this.S[i].r } : this.C.I[i]; }
     zone(i, m) { const t = this.zt[i]; return t ? t[Math.max(0, Math.min(127, Math.round(m)))] : 0; }
-    want(i, m, pri = 1) { const z = this.zone(i, m), k = 'i:' + i + ':' + z + ':0', h = this.m.get(k); if (h) { h.u = Date.now(); return; } const w = this.wait.get(k); if (w && w.pri <= pri) return; const n = this.C.I[i].v || 1; for (let v = 0; v < n; v++) this.need(['i', i, z, v], pri); }
-    has(i, m) { return this.m.has('i:' + i + ':' + this.zone(i, m) + ':0'); }
+    want(i, m, pri = 1) { if (this.S[i]) { this.record(i); return; } const z = this.zone(i, m), k = 'i:' + i + ':' + z + ':0', h = this.m.get(k); if (h) { h.u = Date.now(); return; } const w = this.wait.get(k); if (w && w.pri <= pri) return; const n = this.C.I[i].v || 1; for (let v = 0; v < n; v++) this.need(['i', i, z, v], pri); }
+    has(i, m) { if (this.S[i]) return !!this.R[i] && this.R[i].st === 2; return this.m.has('i:' + i + ':' + this.zone(i, m) + ':0'); }
     /* 取樂器取樣；多變體的打擊樂輪替使用 */
-    inst(i, m) { const z = this.zone(i, m), n = this.C.I[i].v || 1; let v = 0; if (n > 1) { v = this.rr[i] = ((this.rr[i] || 0) + 1) % n; } const e = this.m.get('i:' + i + ':' + z + ':' + v) || (v ? this.m.get('i:' + i + ':' + z + ':0') : null); if (e) e.u = Date.now(); return e; }
+    inst(i, m) {
+      if (this.S[i]) { const r = this.R[i]; if (!r || r.st !== 2) return null; r.u = Date.now(); let b = 0; r.zs.forEach((x, n) => { if (Math.abs(x - m) < Math.abs(r.zs[b] - m)) b = n; }); const L = r.z[b], k = i + ':' + b; return L[this.rr[k] = ((this.rr[k] || 0) + 1) % L.length]; }
+      const z = this.zone(i, m), n = this.C.I[i].v || 1; let v = 0; if (n > 1) { v = this.rr[i] = ((this.rr[i] || 0) + 1) % n; } const e = this.m.get('i:' + i + ':' + z + ':' + v) || (v ? this.m.get('i:' + i + ':' + z + ':0') : null); if (e) e.u = Date.now(); return e; }
     get(j) { const e = this.m.get(j.join(':')); if (e) e.u = Date.now(); return e; }
     /* 請求一個合成工作；已經在排隊的會視需要往前插 */
     need(j, pri = 1) {
@@ -63,7 +105,7 @@
     store(k, r) {
       const n = r.ch[0].length, ab = new AudioBuffer({ numberOfChannels: r.ch.length, length: n, sampleRate: r.sr }); r.ch.forEach((c, i) => ab.copyToChannel(c, i));
       const e = { ab, root: r.root, loop: !!r.le, ls: (r.ls || 0) / r.sr, le: (r.le || 0) / r.sr, d: n / r.sr, u: Date.now(), b: n * r.ch.length * 4 }; this.m.set(k, e); this.bytes += e.b;
-      if (this.bytes > MEM) { const old = [...this.m].filter(([q, x]) => (q[0] === 'i' || q[0] === 's' && !/:0$/.test(q)) && Date.now() - x.u > 45000).sort((a, b) => a[1].u - b[1].u); for (const [q, x] of old) { if (this.bytes < MEM * .8) break; this.m.delete(q); this.bytes -= x.b; } }
+      this.trim();
       return e;
     }
     settle() { return Promise.all([...this.wait.values()].map(w => w.p)); }
@@ -94,7 +136,7 @@
     count(k, t) { let n = 0; const v = this.vs; for (let i = v.length - 1; i >= 0; i--) { const x = v[i]; if (x.b < t - 1.2) { v[i] = v[v.length - 1]; v.pop(); } else if (x.k === k && x.a <= t && x.b > t) n++; } return n; }
     /* 播一個樂器音 */
     voice(dest, e, t, pl) {
-      const D = this.bank.C.I[e.i], q = this.bank.inst(e.i, e.m); if (!q) { this.miss++; this.bank.want(e.i, e.m, 0); return; }
+      const b = this.bank, i = b.S[e.i] && !b.has(e.i) ? b.S[e.i].alt : e.i, q = b.inst(i, e.m); if (!q) { this.miss++; b.want(i, e.m, 0); return; } const D = b.info(i);
       const P = e.p0 || {}, pr = P.pr == null ? 1 : P.pr, n = this.count('m', t); if (n >= MAX_MUSIC && !this.steal(t, pr)) { this.drop++; return; } this.top_ = Math.max(this.top_, Math.min(MAX_MUSIC, n + 1));
       const c = this.ctx, s = c.createBufferSource(), g = c.createGain(), dr = D.z.length < 2, det = (this.r() - .5) * (dr ? .5 : .05), rate = this.bank.C.mtof((dr ? 60 : 0) + e.m + det) / q.root, G0 = g.gain, v = e.v;
       s.buffer = q.ab; s.playbackRate.value = rate; let end, node = s, E = null;
@@ -181,16 +223,16 @@
   const getBank = () => bank || (bank = new Bank());
   /* 啟動前也能先作曲、先把取樣算好：用不會發聲的假混音台 */
   const stub = new Proxy(function () { }, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : stub, apply: () => stub, set: () => true });
-  const dry = (b, pri) => ({ ctx: stub, gain: () => stub, pan: () => stub, mus: { dry: stub, wet: stub }, bank: pri == null ? b : { want: (i, m) => b.want(i, m, pri) } });
-  const preload = (id, pri = 2) => { if (!T()[id]) return; const m = mem[id]; new G.audioMusic.Player(dry(getBank(), pri), id, { seed, pass: m ? m.pass : 0, sec: m ? m.sec : 0 }); };
+  const dry = (b, pri) => ({ ctx: stub, gain: () => stub, pan: () => stub, mus: { dry: stub, wet: stub }, bank: pri == null ? b : { want: (i, m) => b.want(i, m, pri), record: (i, d) => b.record(i, d) } });
+  const preload = (id, pri = 2) => { if (!T()[id]) return; getBank().load(T()[id]); const m = mem[id]; new G.audioMusic.Player(dry(getBank(), pri), id, { seed, pass: m ? m.pass : 0, sec: m ? m.sec : 0 }); };
 
   /* 遊戲還沒呼叫過 intensity() 之前，各曲先用自己的建議強度 */
   const X0 = { title: .6, battle1: .6, battle2: .65, battle3: .7, elite: .75, boss: .8, finalboss: .9, victory: .7 }, level = id => X == null ? X0[id] || .45 : X;
   function startTrack(id, fade) {
     const D = T()[id], m = mem[id], o = { seed, intensity: level(id), pass: 0, sec: 0 };
     if (m && D.loop !== false) { if (D.fresh) o.pass = m.pass + 1; else { o.pass = m.pass; o.sec = m.sec; } }                       // 戰鬥曲每次換一種編曲；探索曲從上次的段落接續
-    bank.calm(); const p = cur = new G.audioMusic.Player(rig, id, o); cur.fadeT = fade; cur.asked = performance.now();
-    if (NEXT[id] && RAM > 4) setTimeout(() => { if (cur === p) preload(NEXT[id]); }, 5000);
+    bank.calm(); bank.pin = D; bank.load(D); const p = cur = new G.audioMusic.Player(rig, id, o); cur.fadeT = fade; cur.asked = performance.now(); cur.o = o;
+    if (NEXT[id] && RAM > 4) setTimeout(() => { if (cur && cur.id === p.id) preload(NEXT[id]); }, 5000);
   }
   /* 接下來多半會用到的曲子：播放中先在背景把樂器算好，切換時就不必等 */
   const NEXT = { title: 'sanctum', crypt: 'battle1', fungal: 'battle1', foundry: 'battle2', frost: 'battle2', cathedral: 'battle3', garden: 'battle3', battle1: 'victory', battle2: 'victory', battle3: 'victory', elite: 'victory', boss: 'victory', finalboss: 'victory' };
@@ -199,7 +241,8 @@
   function tick() {
     if (!ctx) return; const t = now(), to = t + LOOK;
     if (cur) {
-      if (cur.t0 == null && (cur.ready() || performance.now() - cur.asked > 2500)) { const q = old.length > 0, f = T()[cur.id].loop === false ? 0 : cur.fadeT * (q ? .4 : .6); cur.begin(t + (q ? .1 + Math.min(.5, cur.fadeT * .25) : .1), f); }
+      if (cur.t0 == null && !cur.use && bank.settled(cur.def)) { const c = cur; c.dispose(); cur = new G.audioMusic.Player(rig, c.id, c.o); cur.fadeT = c.fadeT; cur.asked = c.asked; cur.o = c.o; }   // 開播前錄音到齊了：用錄音重新作曲
+      if (cur.t0 == null && (cur.use && cur.ready() || performance.now() - cur.asked > 2500)) { const q = old.length > 0, f = T()[cur.id].loop === false ? 0 : cur.fadeT * (q ? .4 : .6); cur.begin(t + (q ? .1 + Math.min(.5, cur.fadeT * .25) : .1), f); }
       cur.advance(t, to); if (cur.done) { cur.dispose(); mem[cur.id] = cur.where(); cur = null; }
     }
     if (!cur || cur.t0 != null) letGo();
@@ -266,15 +309,17 @@
     /* ---- 以下為選用：預先準備、列出名稱、除錯、離線渲染 ---- */
     preload(id) { try { preload(id); } catch (e) { warn('p' + id, String(e)); } },
     names() { return { sfx: Object.keys(getBank().X).filter(k => k[0] !== '_'), music: Object.keys(T()), ambience: Object.keys(AMB), alias: Object.keys(ALIAS) }; },
-    state() { return ctx ? { state: ctx.state, time: ctx.currentTime, track: cur && cur.id, section: cur && cur.secs[cur.secI].name, bars: cur && cur.bars, intensity: cur ? cur.x : X, music: rig.count('m', now()), sfx: rig.count('s', now()), miss: rig.miss, drop: rig.drop, cache: bank.m.size, mb: +(bank.bytes / 1e6).toFixed(1), pending: bank.wait.size, worker: !!bank.w } : { state: 'off', track: wantM }; },
+    state() { return ctx ? { state: ctx.state, time: ctx.currentTime, track: cur && cur.id, section: cur && cur.secs[cur.secI].name, bars: cur && cur.bars, intensity: cur ? cur.x : X, music: rig.count('m', now()), sfx: rig.count('s', now()), miss: rig.miss, drop: rig.drop, cache: bank.m.size, mb: +(bank.bytes / 1e6).toFixed(1), rec: Object.keys(bank.R).filter(i => bank.R[i].st === 2), recMb: +(Object.values(bank.R).reduce((n, r) => n + r.b, 0) / 1e6).toFixed(1), pending: bank.wait.size, worker: !!bank.w } : { state: 'off', track: wantM }; },
     tap(node) { if (rig) rig.outNode.connect(node); },
     /* 離線渲染成 AudioBuffer：{ sfx | music | ambience, secs, intensity, seed, pass, sec, xs:[[秒,強度]…], vol, solo:[聲部] } */
     async render(o) {
       const b = getBank(), sr = o.sr || 48000, n = Math.ceil(o.secs * sr), c = new OfflineAudioContext(2, n, sr), r = new Rig(c, c.destination, b, o.vol || A.vol), rnd = new G.RNG(G.hash('render' + (o.seed || 0))); r.r = () => rnd.next();
       r.setIR(await b.need(['r', sr], 0)); let p = null;
+      if (o.music && !o.synth) { const d = T()[o.music], q = new G.audioMusic.Player(dry(b), o.music, { seed: o.seed || 1, pass: o.pass || 0, sec: o.sec || 0 }); while (!q.fin && q.T < o.secs + 7) q.compose(1); await b.load(d); }   // 先把這段會用到的錄音抓齊（o.synth＝只用合成音）
       if (o.sfx) { const D = b.X[o.sfx], v = o.variant || 0; await b.need(['s', o.sfx, v], 0); r.r = o.plain ? () => .5 : r.r; const get = b.get; b.get = j => get.call(b, ['s', o.sfx, v]); r.sfx(o.sfx, Object.assign({ quiet: 1 }, o.opt), o.at || .5); b.get = get; if (!D) throw new Error('沒有音效'); }
       if (o.ambience) { const a = new Amb(r, o.ambience, o.seed); r.space = AMB[o.ambience].sp; await b.settle(); a.advance(0, o.secs); }
       if (o.music) {
+        if (o.synth) b.loaded = () => ({});
         p = new G.audioMusic.Player(r, o.music, { seed: o.seed || 1, pass: o.pass || 0, sec: o.sec || 0, intensity: o.intensity == null ? .5 : o.intensity, log: [] });
         if (o.solo) for (const k in p.ch) if (!o.solo.includes(k)) p.ch[k].lv = 0;
         while (!p.fin && p.T < o.secs + 7) p.compose(1); await b.settle(); p.begin(.25, 0);
@@ -282,7 +327,7 @@
         if (c.suspend) { const at = new Set(xs.map(x => x[0])); for (let k = .5; k < o.secs; k += .5) at.add(k); go(0, LOOK); for (const t of [...at].sort((a, b) => a - b)) if (t > .01 && t < o.secs - .01) c.suspend(t).then(() => { try { go(t, t + LOOK); } finally { c.resume(); } }); }
         else { let t = 0; for (const [at, x] of xs.slice()) { p.advance(t, at); p.intensity(x, at); t = at; } p.advance(t, o.secs); }
       }
-      const t0 = performance.now(), buf = await c.startRendering(); return { buf, ms: performance.now() - t0, log: p && p.log, top: r.top_, miss: r.miss, drop: r.drop, cuts: r.cuts, len: p && p.end };
+      const t0 = performance.now(), buf = await c.startRendering(); delete b.loaded; return { buf, ms: performance.now() - t0, log: p && p.log, top: r.top_, miss: r.miss, drop: r.drop, cuts: r.cuts, len: p && p.end };
     }
   };
   A._ = { Bank, Rig, Amb, AMB, ALIAS, dry, getBank, ctx: () => ctx, rig: () => rig };
