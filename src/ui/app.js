@@ -7,13 +7,14 @@
   /* ---------- 主迴圈 ---------- */
   let last = 0; const bad = {};
   function loop(t) {
-    requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; if (raw <= 0) return; const dt = Math.min(.05, raw); A.time = t;
+    requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; if (raw <= 0) return; const dt = Math.min(.05, raw); A.time = t; if (raw < .1) watch(raw); /* 改解析度會清空畫布，要在畫這一格之前做，不然會黑一格 */
     const s = A.scene; if (s && G.gfx.ok) { try { s.update(dt); s.render(); G.Trans.draw(dt); } catch (e) { const k = String(e && e.message); if (!bad[k]) { bad[k] = 1; console.error(e); A.errs.push(k); } } }
-    G.Dice.update(dt); G.Dice.draw(t); for (const f of [...A.fns]) f(dt, t); if (raw < .1) watch(raw);
+    G.Dice.update(dt); G.Dice.draw(t); for (const f of [...A.fns]) f(dt, t);
   }
   /* 量測影格時間：太慢就逐級降低解析度（只降不升，避免畫面忽大忽小） */
-  let acc = 0, n = 0, cool = 60; function watch(d) { if (cool-- > 0) return; acc += d; if (++n < 70) return; const ms = acc / n * 1000; acc = 0; n = 0; A.ms = ms; if (M.d.set.quality === 'auto' && ms > 25 && A.scale > .5 && !document.hidden) { A.scale *= .82; if (A.scale < .75) G.gfx.quality = .6; A.resize(); cool = 90; } }
-  A.resize = function () { const dpr = Math.min(2, devicePixelRatio || 1), q = M.d.set.quality; let w = innerWidth * dpr, hh = innerHeight * dpr; const cap = q === 'high' ? 5.2e6 : q === 'low' ? 1.0e6 : 2.7e6, k = Math.min(1, Math.sqrt(cap / (w * hh))) * (q === 'auto' ? A.scale : 1); if (G.gfx.ok) G.gfx.resize(Math.max(320, Math.round(w * k)), Math.max(200, Math.round(hh * k))); if (A.scene && A.scene.frame) A.scene.frame(true); if (A.cur && A.cur.resize) A.cur.resize(); G.Dice.touch(); };
+  let acc = 0, n = 0, cool = 60; function watch(d) { if (cool-- > 0) return; acc += d; if (++n < 70) return; const ms = acc / n * 1000; acc = 0; n = 0; A.ms = ms; if (M.d.set.quality === 'auto' && ms > 25 && A.scale > .5 && !document.hidden) { A.scale *= .82; if (A.scale < .75) G.gfx.quality = .6; A.resize(1); cool = 90; } }
+  /* only：只換解析度，版面和鏡頭不動 */
+  A.resize = function (only) { const dpr = Math.min(2, devicePixelRatio || 1), q = M.d.set.quality; let w = innerWidth * dpr, hh = innerHeight * dpr; const cap = q === 'high' ? 5.2e6 : q === 'low' ? 1.0e6 : 2.7e6, k = Math.min(1, Math.sqrt(cap / (w * hh))) * (q === 'auto' ? A.scale : 1); if (G.gfx.ok) G.gfx.resize(Math.max(320, Math.round(w * k)), Math.max(200, Math.round(hh * k))); if (only === 1) return; if (A.scene && A.scene.frame) A.scene.frame(true); if (A.cur && A.cur.resize) A.cur.resize(); G.Dice.touch(); };
   A.tick = fn => { A.fns.add(fn); return () => A.fns.delete(fn); };
 
   /* ---------- 冒險的亂數與存檔：亂數狀態一起存，重新載入不會改變結果 ---------- */

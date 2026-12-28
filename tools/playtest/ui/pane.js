@@ -4,7 +4,7 @@
   const Art = G.art, C = Art.color, TAU = Math.PI * 2, UI = window.UIV, LEAD = '#0b0910', num = /-?(?:\d*\.\d+|\d+)/g, ARG = { m: 2, l: 2, h: 1, v: 1, c: 6, q: 4, a: 7 };
   const hex = a => '#' + a.map(v => Math.round(G.clamp(v, 0, 1) * 255).toString(16).padStart(2, '0')).join(''), rgb = C.hex2rgb;
   /* 往另一個顏色靠；降彩度 */
-  const mix = UI.mix = (a, b, t) => { const p = rgb(a), q = rgb(b); return hex(p.map((v, i) => G.lerp(v, q[i], t))); }, dull = (h, s, l) => { const p = rgb(h), g = p[0] * .3 + p[1] * .59 + p[2] * .11; return hex(p.map(v => (g + (v - g) * s) * l)); };
+  const mix = UI.mix = (a, b, t) => { const p = rgb(a), q = rgb(b); return hex(p.map((v, i) => G.lerp(v, q[i], t))); }, dull = UI.dull = (h, s, l) => { const p = rgb(h), g = p[0] * .3 + p[1] * .59 + p[2] * .11; return hex(p.map(v => (g + (v - g) * s) * l)); };
 
   /* ---------- 圖示 → 一片片玻璃 ---------- */
   function arc(x, y, [rx, ry, rot, big, cw, X, Y]) {

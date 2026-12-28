@@ -11,11 +11,53 @@ html[data-ui="glass"]{--pb:var(--noise),linear-gradient(#1a1328f5,#0b0814fa);--b
   & .bubble{left:1.8u;top:auto;bottom:1.6u;width:27u;min-height:6.2u;font-size:1.1t;border:0;box-shadow:0 0 0 .09u #c9a45a99,0 .5u 1.6u #000a;&::after{display:none}}
 }
 
+/* 事件：窗排在右邊，左邊整片留給場景。角色窗的亮暗交界是柔的，亮到哪裡就有幾成把握 */
+@property --lv{syntax:'<number>';inherits:true;initial-value:0}
+html[data-ui="glass"]{
+  & .evp:not(.shop){inset:2.4u 2.6u 1.6u auto;width:max-content;max-width:min(54vw,47u);max-height:none;transform:none;justify-content:center;gap:0;&::before{content:'';position:absolute;inset:-20vh -5vw -20vh -9vw;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#0000,#05030a99 30%,#05030ad0)}}
+  & .evp header h2{font-size:2.2u;line-height:1.25;text-shadow:var(--ol)}& .evp header,& .evp .etx,& .wn,& .fot{transition:opacity .3s}
+  & .etx{font-size:1.16t;line-height:1.6;flex:none;max-height:9.4u;width:0;min-width:100%}
+  & .wins{display:flex;gap:.9u;padding-top:1.2u;--n:3;--w:min(10.6u,calc(46vw/var(--n) - .9u),calc(38vh/1.5667))}& .n1{--n:1}& .n2{--n:2}& .n4{--n:4}& .n5{--n:5}& .n6{--n:6}
+  & .wn{position:relative;width:var(--w)}& .wn .op{width:100%}
+  & .gl{position:relative;display:block;width:var(--w);height:calc(var(--w)*1.5667);transition:translate .3s cubic-bezier(.3,.9,.3,1),filter .3s;& canvas{position:absolute;max-width:none;max-height:none;pointer-events:none}
+    & .ga,& .gb{inset:0;width:100%;height:100%}& .gb{-webkit-mask:linear-gradient(0deg,#000 calc(var(--lv)*100% - 3.5%),#0000 calc(var(--lv)*100% + 3.5%));mask:linear-gradient(0deg,#000 calc(var(--lv)*100% - 3.5%),#0000 calc(var(--lv)*100% + 3.5%));transition:--lv .5s cubic-bezier(.3,.9,.3,1)}
+    & .hro{left:-32%;top:-25.532%;width:164%;height:125.532%;clip-path:var(--c0);filter:drop-shadow(0 0 .14u #0b0910) drop-shadow(0 0 .1u #0b0910);transition:clip-path .35s cubic-bezier(.3,.9,.3,1),opacity .35s,translate .35s}}
+  & .bnd{position:absolute;left:5%;right:5%;bottom:2%;height:19%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:calc(var(--w)*.02)}
+  & .pc{white-space:nowrap;font:900 calc(var(--w)*.255)/1 var(--num)!important;color:#ffd35a!important;text-shadow:var(--ol);& small{display:inline;font:inherit;font-size:.5em;color:inherit;margin-left:.05em}&.hi{color:#8ff5c0!important}&.lo{color:#ff9a88!important}}
+  & .bnd>:is(.ok,.no){display:flex;flex-wrap:wrap;gap:calc(var(--w)*.01) calc(var(--w)*.03);justify-content:center;font:900 calc(var(--w)*.09)/1 var(--num)}& .bnd .hn{display:flex;align-items:center;gap:.05u;color:#d8f5c8;text-shadow:var(--ol);& .ic{font-size:calc(var(--w)*.155);filter:drop-shadow(0 0 .1u #000)}& i{font-style:normal}}& .bnd .no .hn{color:#ffb0a0;& .ic{font-size:calc(var(--w)*.135)}}& .bnd :has(.hn+.hn) .hn .ic{font-size:calc(var(--w)*.125)}
+  & .bnd:not(.fre) .hn:has(i){flex-direction:column;gap:0;& i{line-height:.95}}
+  & .bnd.fre{display:flex;justify-content:center;gap:calc(var(--w)*.05);&>*{flex:none;flex-wrap:nowrap}& .hn .ic{font-size:calc(var(--w)*.17)!important}}& .bnd.fre:has(.hn+.hn) .hn .ic{font-size:calc(var(--w)*.14)!important}
+  & .bnd .csts{font-size:calc(var(--w)*.15);& .ic{font-size:calc(var(--w)*.17)}}
+  & .gl>.stt{position:absolute;left:50%;bottom:27.66%;translate:-50% 50%;z-index:2;display:flex;align-items:center;gap:.15u;padding:.05u .7u .05u .4u;border-radius:2u;background:#0d0a16;box-shadow:0 0 0 .1u #c9a45a,0 .1u .5u #000;font:900 calc(var(--w)*.1)/1.3 var(--serif);color:#f6e6c4;& .ic{font-size:calc(var(--w)*.14)}}
+  & .gl>em{position:absolute;left:6%;right:6%;bottom:34%;font:900 1.12t/1.25 var(--serif);color:#ffb0a0;text-shadow:var(--ol),0 0 .5em #000}
+  & .wn .t{display:block!important;margin-top:.45u;min-height:2.4em;font:900 1.2t/1.2 var(--serif)!important;color:#e9d9bd!important;text-shadow:var(--ol);transition:color .2s}
+  & .evp :is(.wn .hs,.fot .leave,.wn .again .btn)>kbd.kbd,& .evp .wn .t>kbd{min-width:1.35u;height:1.35u;font-size:.84t}& .evp .wn .t>kbd{top:-.7u;transition:opacity .2s}& .evp .wn.foc .who~.t>kbd,& .evp .dim .t>kbd,& .evp.dim .t>kbd{opacity:0}
+  & .evp :is(.wn .hs,.fot .leave,.wn .again .btn)>kbd.kbd{position:static;translate:none;display:inline-grid;flex:none;align-self:center}& .evp :is(.fot .leave,.wn .again .btn)>kbd.kbd{margin-left:.45u;vertical-align:.1em}
+  /* 選人：只有圈圈，滑過去放大並叫出名字 */
+  & .hs{position:absolute;left:50%;top:100%;translate:-50% 0;display:flex;gap:.45u;opacity:0;pointer-events:none;transition:opacity .2s;z-index:3}
+  & .hfc{position:relative;flex:none;width:2.7u;height:2.7u;border-radius:50%;border:0;padding:0;background:#14101c;box-shadow:0 0 0 .1u #8a744c;transform-origin:50% 0;transition:scale .2s cubic-bezier(.3,1.6,.5,1),box-shadow .2s;& canvas,& .face{width:100%;height:100%;border-radius:50%;filter:brightness(.6) saturate(.6);transition:filter .2s}& span{position:absolute;left:50%;bottom:-.45u;translate:-50% 0;font:900 .8t/1.2 var(--serif);color:#ffe8b8;text-shadow:var(--ol);white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none}
+    &.on{box-shadow:0 0 0 .16u #ffe08a,0 0 .9u var(--hc);& canvas,& .face{filter:none}}&:hover:not(.off),&:focus-visible{scale:1.5;z-index:2;outline:0;& canvas,& .face{filter:none}& span{opacity:1}}&.off{cursor:not-allowed;& canvas,& .face{filter:grayscale(1) brightness(.35)}}}
+  & .wh+.hs .hfc:not(.off):not(.on){box-shadow:0 0 0 .13u #ffe08a;& canvas,& .face{filter:none}}
+  & .fot{margin-top:4.7u;min-height:2.6u;display:flex;align-items:flex-start;justify-content:space-between;gap:1u;width:0;min-width:100%}& .wins:not(:has(.hs))+.fot{margin-top:.6u}& .dsc{flex:1;min-width:0;font:700 1.08t/1.5 var(--sans);color:#efe4cc;text-shadow:var(--ol)}& .fot .leave{flex:none;padding:.2u .2u .6u 1u}
+  /* 指到的窗：角色浮出窗外，圖樣亮起來 */
+  & .wn.foc{z-index:2;& .gl{translate:0 -.35u;filter:drop-shadow(0 0 1u color-mix(in srgb,var(--hc) 45%,#ffcf6a))}& .hro{clip-path:var(--c1)}& .gw .wb{opacity:1;clip-path:circle(75% at 50% 42%)}& .t{color:#fff0c8!important}& .hs{opacity:1;pointer-events:auto}}
+  & .wn .off .gl{filter:none;translate:none;& canvas{filter:grayscale(.85) brightness(.45)}& .bnd,& .stt{filter:grayscale(.8) brightness(.6)}}& .wn .off .t{color:#a79c88!important}& .wn .off .gw .wb{opacity:0}
+  /* 擲骰：人從窗裡走進場景，只留下光；其他的退到暗處 */
+  & .dim>header,& .dim>.etx{opacity:.25}& .dim .wn:not(.go){opacity:.08}& .dim .leave,& .dim .hs{visibility:hidden}& .go .hro{opacity:0;translate:-26% 0}& .solo .go .hro{opacity:.3;translate:none}
+  & .wn.win .gl{animation:lit2 .9s}& .wn.lose .gl .gb{opacity:0;transition:opacity .25s}& .wn.lose .gl .ga{filter:brightness(.5)}& .wn .again{position:absolute;left:50%;top:100%;translate:-50% 0;width:max-content;z-index:4;animation:up .3s backwards}& .wn:first-child:not(:last-child) .again{left:0;translate:none}& .wn:last-child:not(:first-child) .again{left:auto;right:0;translate:none}
+  /* 結果：右邊窄窄一欄 */
+  & .evp.told:not(.shop){width:min(27u,31vw);max-width:none}
+  & .res{display:flex;flex-direction:column;gap:.9u;& h2{font-size:3.7u;line-height:1.15;letter-spacing:.06em;color:#ffe08a;text-shadow:var(--ol),0 0 1.4u #ffb03a88;animation:up .4s backwards}&.no h2{color:#ff9a88;text-shadow:var(--ol),0 0 1.4u #c0203088}& .etx{font-size:1.24t;max-height:36vh;width:auto}& .lgs{flex-direction:column;align-items:flex-start;gap:.35u}}
+  & .lut{position:absolute;left:0;top:0;z-index:14;pointer-events:none;font-size:3.6u;line-height:1;filter:drop-shadow(0 0 .15u #000) drop-shadow(0 0 .9u #ffc040);&.bad{filter:drop-shadow(0 0 .15u #000) drop-shadow(0 0 .9u #ff4030)}& .ic{display:block}}
+}
+@keyframes lit2{30%{filter:brightness(1.7) drop-shadow(0 0 2.4u #ffe08a)}}
+@media (hover:none){html[data-ui="glass"] .hfc.on span{opacity:1}}
+
 /* 戰鬥：共用的零件 */
 html[data-ui="glass"]{
   & .pip{outline:0;border:0;border-radius:50%;transform:none;box-shadow:none;background:var(--ob0) center/100% 100%;&.on{background-image:var(--ob1);filter:drop-shadow(0 0 .3u #ffb03a);box-shadow:none}&.lack{animation:lackp .5s infinite alternate}}
   /* 快捷鍵：一顆深色的玻璃珠 */
-  & .bt :is(.kq,.ke){display:none}& .bt :is(.skb,.itm,.tb,.btn.end,.qe,.tw)>kbd{display:grid;place-items:center;min-width:1.55u;height:1.55u;padding:0 .3u;border-radius:1u;border:0;background:radial-gradient(circle at 35% 30%,#4a3f66,#150f22 70%);box-shadow:0 0 0 .1u #e8c060,0 .1u .5u #000;font:900 .92t/1 var(--num);color:#ffe9b8;text-shadow:0 0 .2em #000;margin:0;opacity:1;position:absolute;inset:auto;left:50%;top:-.75u;translate:-50% 0;z-index:3}
+  & .bt :is(.kq,.ke){display:none}& :is(.bt :is(.skb,.itm,.tb,.btn.end,.qe,.tw),.evp .wn .t,.evp .hs,.evp .fot .leave,.evp .wn .again .btn)>kbd{display:grid;place-items:center;min-width:1.55u;height:1.55u;padding:0 .3u;border-radius:1u;border:0;background:radial-gradient(circle at 35% 30%,#4a3f66,#150f22 70%);box-shadow:0 0 0 .1u #e8c060,0 .1u .5u #000;font:900 .92t/1 var(--num);color:#ffe9b8;text-shadow:0 0 .2em #000;margin:0;opacity:1;position:absolute;inset:auto;left:50%;top:-.75u;translate:-50% 0;z-index:3}
   & .bt .bf .tw.tw>kbd{position:static;translate:none;flex:none;margin:0 .3u}& .tray>.tb{display:none}
   & .led{display:flex;align-items:center;gap:1u;padding:.2u 1u;background:linear-gradient(90deg,#0000,#07050fe0 12% 88%,#0000);border:0;& .lh{display:none}& .trk{display:none}& .ldb{display:flex;align-items:center;gap:1.4u;margin:0}& .eq{margin:0}& .tl small,& .sum small{display:none}& .tl,& .sum{min-height:0;padding:.1u .5u}& .lhit{min-width:0;width:auto;flex:none}&.sup .lt{padding:.2u 0;min-height:0}}
   /* 招式 */
@@ -29,7 +71,7 @@ html[data-ui="glass"]{
   & .itm{position:relative;border:0;background:none;padding:0;aspect-ratio:1;border-radius:50%;&.gw:hover{translate:0 -.3u}&.gw.on{translate:0 -.6u;filter:drop-shadow(0 0 .8u #ffe08a)}&.no{filter:grayscale(.7) brightness(.55)}&.nul{display:block;box-shadow:inset 0 0 0 .1u #c9a45a44;background:#0a071266;scale:.82}}
   & .bt .tb.gw{background:none;border:0;box-shadow:none;outline:0;display:block;position:relative;overflow:visible;padding:0;&>.ic,&>em{display:none}justify-items:stretch;& .rdw{position:relative;width:100%;aspect-ratio:1;isolation:isolate}&>span{display:block;text-align:center;font:900 .98t/1 var(--serif);letter-spacing:.04em;color:#f0e0c0;text-shadow:var(--ol)}&.no{filter:grayscale(.75) brightness(.5)}&.on{filter:drop-shadow(0 0 .8u #ffe08a)}& .insp{position:absolute;left:50%;right:auto;translate:-50% 0;min-height:0;display:flex;gap:.08u;& .pip{width:.85u;height:.85u}}}
 }
-@media (hover:none){html[data-ui="glass"] .bt :is(.skb,.itm,.tb,.btn.end,.qe,.tw)>kbd{display:none}}
+@media (hover:none){html[data-ui="glass"] :is(.bt :is(.skb,.itm,.tb,.btn.end,.qe,.tw),.evp .wn .t,.evp .hs,.evp .fot .leave,.evp .wn .again .btn)>kbd.kbd{display:none}html[data-ui="glass"] :is(.bt :is(.skb,.itm,.tb,.btn.end,.qe,.tw),.evp .wn .t)>kbd{display:none}}
 /* 戰鬥：橫的畫面 */
 @media (min-width:761px) and (min-aspect-ratio:951/1000),(min-aspect-ratio:1301/1000){html[data-ui="glass"]{--cx:0u;--l:21.6u;
   & .bf{background:linear-gradient(#0000 66%,#07050ff2 92%)}
@@ -62,6 +104,10 @@ html[data-ui="glass"]{
 @media (max-width:760px) and (max-aspect-ratio:13/10),(max-aspect-ratio:95/100){html[data-ui="glass"]{
   & .menu{inset:auto 1u 1.2u 1u;gap:.5u}& .hm{flex:1 1 0;width:auto;height:auto;aspect-ratio:3/5;padding:0 .3u;&.pri{flex:1.28 1 0;width:auto;height:auto}&>div,&.pri>div{height:22%;margin-bottom:3%}& b{font-size:1t}&.pri b{font-size:1.24t}& em{top:18%}}
   & .bubble{left:1u;right:1u;width:auto;top:4.6u;bottom:auto}
+  & .evp:not(.shop){inset:auto 0 0;width:auto;max-width:none;max-height:84vh;padding:3.6u max(.9u,calc(50vw - 17u)) .9u;justify-content:flex-start;overflow:hidden auto;background:none;&::before{inset:0;background:linear-gradient(#0000,#07050fcc 3.6u,#07050ff2)}}& .evp.told:not(.shop){width:auto}
+  & .wins{justify-content:center;gap:.6u;--w:min(8.6u,calc((100vw - 1.8u - .6u*(var(--n) - 1))/var(--n)))}& .n4{--w:min(7.4u,calc((100vw - 1.8u - 1.8u)/4))}& .n5,& .n6{flex-wrap:wrap;--w:min(6.4u,calc((100vw - 3u)/3))}
+  & .wn .t{font-size:1.06t!important}& .wn:first-child:not(:last-child) .hs{left:0;translate:none}& .wn:last-child:not(:first-child) .hs{left:auto;right:0;translate:none}& .hfc{width:3u;height:3u}& .fot{margin-top:4.4u}
+  & .res{gap:.6u;& h2{font-size:2.7u}& .etx{font-size:1.14t;max-height:9u}& .lgs{flex-direction:row}}
   & .bf{background:linear-gradient(#0000,#07050fe6 3u,#07050ff7);row-gap:.35u}
   & .hts{height:10.8u}
   & .ht{--hz:2.9u;--hx:2.1u;--hy:2.7u;position:absolute;border:0;left:calc(9.7u + var(--i)*4.5u);bottom:0;width:4.3u;height:6u;transition:left .3s cubic-bezier(.3,.9,.3,1),width .3s,height .3s;& .face,& .ap,& .rs{display:none}
