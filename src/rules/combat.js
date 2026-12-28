@@ -12,7 +12,8 @@
   /* 平衡旋鈕（依樓層）：hp 生命、dmg 傷害、atk 命中；由 tools/sim.html 大量模擬校準 */
   /* 各層的平衡表：索引是樓層。第四層以後沒有填的話，會從最後一層往上推算 */
   G.bal = (k, f) => { const a = G.BAL[k]; return a[f] != null ? a[f] : a[a.length - 1] * Math.pow(1.12, f - a.length + 1); };
-  G.BAL = { budget: [0, 2.2, 2.5, 2.85], ramp: .13, elite: 1.35, hp: [0, 2.1, 2.2, 2.2], dmg: [0, 2.92, 3.06, 3.17], atk: [0, 4, 4, 4], bossHp: [0, 1.05, 1.6, 1.85], bossDmg: [0, 2.1, 2.33, 2.49] };
+  G.BAL = { budget: [0, 2.2, 2.5, 2.85], ramp: .13, elite: 1.35, hp: [0, 2.1, 2.2, 2.2], dmg: [0, 2.92, 3.06, 3.17], atk: [0, 4, 4, 4], bossHp: [0, 1.05, 1.6, 1.85], bossDmg: [0, 2.1, 2.33, 2.49],
+    /* 骰子考驗：用凍結骰子累積的冰寒、留到解凍加的點數、龍要亮滿幾片龍鱗 */ iceChill: 2, iceThaw: 3, scales: 3 };
   let UID = 1;
 
   class Combat {
@@ -81,7 +82,7 @@
     /* ---------- 回合流程 ---------- */
     start() { this.nextRound(); return this; }
     drawDice() {
-      const n = this.q(null, 'draw', Math.max(3, 2 + this.up().length)) + (this.round === 1 ? (this.o.ambush === 'hero' ? 1 : this.o.ambush === 'foe' ? -1 : 0) : 0); const kept = this.dice.filter(d => (d.held && !d.used) || (d.stolenBy && this.live().some(f => f.uid === d.stolenBy))); for (const d of this.dice) if (!d.held && !d.temp && !d.stolenBy) this.disc.push({ type: d.type, idx: d.idx }); this.dice = []; kept.forEach(d => { if (d.held) { d.held = false; d.wasHeld = true; } this.dice.push(d); });
+      const n = this.q(null, 'draw', Math.max(3, 2 + this.up().length)) + (this.round === 1 ? (this.o.ambush === 'hero' ? 1 : this.o.ambush === 'foe' ? -1 : 0) : 0); for (const d of this.dice) d.iced = !!d.st.frozen && !d.used && !d.stolenBy; const kept = this.dice.filter(d => ((d.held || d.iced) && !d.used) || (d.stolenBy && this.live().some(f => f.uid === d.stolenBy))); for (const d of this.dice) if (!d.held && !d.iced && !d.temp && !d.stolenBy) this.disc.push({ type: d.type, idx: d.idx }); this.dice = []; kept.forEach(d => { if (d.held || d.iced) { d.held = false; d.wasHeld = true; } this.dice.push(d); });
       /* 整袋都抽完了還不夠，就用臨時素骰補足，這樣「多一顆骰子」對小骰袋也有效 */
       for (let k = n; k > 0; k--) { if (!this.bag.length && this.disc.length) { this.bag = this.rng.shuffle(this.disc); this.disc = []; } const b = this.bag.pop(); this.dice.push(b ? this.mkDie(b.type, { idx: b.idx }) : this.mkDie('plain', { temp: true })); }
       const ex = this.flags.nextDice || []; this.flags.nextDice = []; for (const e of ex) this.addDie(e);

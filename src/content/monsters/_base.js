@@ -9,10 +9,12 @@
   P.locked = d => !!d && !d.used && !d.stolenBy && !!(d.st.web || d.st.stone);
   P.freeDie = function (id, uid) { const d = this.dice.find(x => x.id === id); if (this.phase !== 'player' || !this.locked(d)) return false; const L = this.up().filter(x => x.acts > 0), h = uid ? L.find(x => x.uid === uid) : L.sort((a, b) => b.acts - a.acts)[0]; if (!h) return false; h.acts--; const st = d.st.stone ? 'stone' : 'web'; delete d.st.web; delete d.st.stone; this.ev('dieFree', { id, u: h.uid, st, acts: h.acts }); return true; };
   P.flee = function (f) { if (f.dead) return; f.dead = true; f.fled = true; for (const d of this.dice) if (d.stolenBy === f.uid) d.stolenBy = null; this.ev('flee', { u: f.uid }); this.src = this.src.filter(s => s.owner !== f); this.idx = null; };
-  G.DIE_ST = { web: ['蛛網', '#d8e0e8', '不能用。選一位英雄花 1 行動點扯開。', '扯開蛛網'], stone: ['石化', '#c8bca0', '不能用。選一位英雄花 1 行動點敲開。', '敲開石殼'], frozen: ['凍結', '#8fd8ff', '點數無法改變；使用者受到 3 點寒冰傷害。'], veil: ['遮蔽', '#8a80a0', '使用時才看得到點數。'], molten: ['熔融', '#ff7a2a', '點數 +4，但使用者受到 5 點火焰傷害。'] };
+  G.DIE_ST = { web: ['蛛網', '#d8e0e8', '不能用。選一位英雄花 1 行動點扯開。', '扯開蛛網'], stone: ['石化', '#c8bca0', '不能用。選一位英雄花 1 行動點敲開。', '敲開石殼'], frozen: ['凍結', '#8fd8ff', '點數無法改變。誰用誰累積 2 層冰寒；留著不用，下回合解凍並 +3。'], veil: ['遮蔽', '#8a80a0', '使用時才看得到點數。'], molten: ['熔融', '#ff7a2a', '點數 +4，但使用者受到 5 點火焰傷害。'] };
+  /* 凍結的骰子：現在用就把寒氣傳給使用者，冰寒滿 6 層會凍住到下回合結束；留著不用就帶到下回合（combat.js 的 drawDice），解凍時加點數 */
   G.baseRules = { name: '黑暗', icon: 'torch', c: '#9a86c8', hooks: {
     dieUse(C, e) { if (e.die.st.molten) e.a.val += 4; if (e.die.st.veil) { delete e.die.st.veil; C.ev('dieFace', { id: e.die.id, face: e.die.face }); } },
-    dieUsed(C, e) { const k = C.tier; if (e.die.st.molten && !e.u.down) C.damage(null, e.u, 3 + k, 'fire', { dot: 1 }); if (e.die.st.frozen && !e.u.down) C.damage(null, e.u, 1 + k, 'cold', { dot: 1 }); },
+    dieUsed(C, e) { const k = C.tier; if (e.die.st.molten && !e.u.down) C.damage(null, e.u, 3 + k, 'fire', { dot: 1 }); if (e.die.st.frozen && !e.u.down) { const was = e.u.st.stun; C.stack(e.u, 'chill', G.BAL.iceChill); if (!was && e.u.st.stun) C.stack(e.u, 'stun', 2); } },
+    roundStart(C) { for (const d of C.dice) if (d.iced) { d.iced = false; delete d.st.frozen; C.boost(d, G.BAL.iceThaw); C.ev('text', { die: d.id, s: '解凍 +' + G.BAL.iceThaw, c: '#8fd8ff' }); } },
     /* 燈火越暗，敵人越強（獎勵也越好，見 run.js） */
     q_die(C, e) { if (e.u && e.u.side === 'foe') e.v += C.dark || 0; },
     dmg(C, e) { if (C.dark && e.u && e.u.side === 'foe' && !e.o.dot) e.mul *= 1 + C.dark * .06; }

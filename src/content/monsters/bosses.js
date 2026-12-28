@@ -10,7 +10,7 @@
 
   boss('tombking', {
     name: '萬骨墓王', title: '奧斯維恩', tier: 1, hp: 240, ac: 15, fort: 15, ref: 11, will: 14, atk: 6, weak: ['holy', 'blunt'], resist: ['shadow', 'pierce'], immune: ['poison', 'bleed', 'fear', 'charm'], tags: ['undead'], voice: 'boss_bonelord',
-    desc: '他下令一整座城陪葬。如今他們都站起來了。', trait: ['不朽王權', '生命低於一半後，有僕從存活時受到的傷害 -30%。會多次喚起骸骨。'], tip: '第二階段先清骨兵；鎚子能阻止骨兵重組。', say: { phase: ['「起來。誰准你們躺下？」'], down: '「又一位臣民。退下。」', win: '「退朝。」', death: '「……終於，准我退位了。」' },
+    desc: '他下令一整座城陪葬。如今他們都站起來了。', trait: ['不朽王權', '生命低於一半後，有僕從存活時受到的傷害 -30%；每回合由一名僕從搶走你最高的骰子獻給他，他就用那個點數出手。打倒那名僕從，骰子立刻回到你手上。'], tip: '第二階段先打拿著骰子的骨兵；鎚子能阻止骨兵重組。', say: { phase: ['「起來。誰准你們躺下？」'], down: '「又一位臣民。退下。」', win: '「退朝。」', death: '「……終於，准我退位了。」' },
     intro: '王座上的骨頭坐直了。「終於有人來朝見了。」',
     moves: {
       cleave: { name: '王者巨劍', w: 4, d: [2, 8, 4], type: 'slash', anim: 'heavy', fx: 'heavy' },
@@ -18,7 +18,16 @@
       decree: { name: '死者敕令', big: 1, w: 2.5, cd: 3, tg: 'all', d: [1, 8, 1], vs: 'will', half: 1, type: 'shadow', anim: 'cast', fx: 'dark', on: (C, f, h) => C.stack(h, 'fear', 1), text: '附加恐懼' },
       legion: { name: '喚起亡者', w: 5, cd: 4, tg: 'self', kind: 'summon', anim: 'cast', fx: 'summon', when: few(3), use(C, f) { called(f); const n = f.phase ? 2 : 1; for (let i = 0; i < n; i++) if (C.live().length < 4) C.summon('skeleton', { pow: .55 }); }, text: '召喚骸骨僕從' }
     },
-    hooks: { hurt: phase(.5, 1, (C, o) => { C.stack(o, 'shielded', 1); while (C.live().length < 3) if (!C.summon('skeleton', { pow: .55 })) break; }) }
+    hooks: { hurt: phase(.5, 1, (C, o) => { C.stack(o, 'shielded', 1); while (C.live().length < 3) if (!C.summon('skeleton', { pow: .55 })) break; }),
+      /* 納貢：第二階段每回合開始，一名僕從搶走最高的骰子，國王改用那個點數（原本更高就不換）。至少留兩顆給玩家 */
+      roundStart(C, e, o) {
+        const it = o.intent, D = C.dice.filter(d => C.usable(d) && !G.get('die', d.type).solid).sort((a, b) => b.face - a.face), by = C.live().find(f => f !== o && !f.st.stun) || C.live().find(f => f !== o); o.mem.tax = null; if (!o.phase || !it || !by || !D.length || C.dice.filter(d => C.usable(d)).length < 3 || !C.steal(by, D[0])) return;
+        o.mem.tax = by.uid; o.mem.own = it.face; if (D[0].face > it.face) { it.face = D[0].face; C.ev('foeDie', { u: o.uid, set: it.face }); }
+      },
+      death(C, e, o) { if (!o.mem.tax || e.t.uid !== o.mem.tax) return; o.mem.tax = null; if (o.intent && o.mem.own < o.intent.face) { o.intent.face = o.mem.own; C.ev('foeDie', { u: o.uid, set: o.intent.face }); C.ev('intents', {}); } },
+      /* 沒奪回的骰子這回合就用掉了，下回合回到骰袋 */
+      roundEnd(C, e, o) { for (const d of C.dice) if (o.mem.tax && d.stolenBy === o.mem.tax) { d.stolenBy = null; d.used = true; } o.mem.tax = null; }
+    }
   });
 
   boss('sporemother', {
@@ -51,7 +60,7 @@
 
   boss('abbot', {
     name: '凜冬院長', title: '賽拉芬', tier: 2, hp: 325, ac: 14, fort: 14, ref: 13, will: 18, atk: 8, weak: ['fire'], resist: ['cold', 'holy'], immune: ['chill', 'charm', 'silence'], tags: ['undead'], voice: 'boss_abbot',
-    desc: '他祈求一個沒有人死去的冬天，卻忘了說「活著」。', trait: ['凍結時刻', '凍住你全部的骰子，並讓下回合少一顆。生命低於一半時獲得護盾，並召來修士。'], tip: '多用火焰；凍結時照原點數分配。', say: { phase: ['「彌撒還沒結束，不可以離席。」'], down: '「安靜了。很好。」', win: '「願冬天與你們同在。」', death: '「春天來了嗎……好久。」' },
+    desc: '他祈求一個沒有人死去的冬天，卻忘了說「活著」。', trait: ['凍結時刻', '凍住你全部的骰子，並讓下回合少一顆。凍結的骰子誰用誰冰寒，留著不用就會在下回合解凍、點數增加。生命低於一半時獲得護盾，並召來修士。'], tip: '多用火焰；凍結時先用急需的，把好骰子留到解凍。', say: { phase: ['「彌撒還沒結束，不可以離席。」'], down: '「安靜了。很好。」', win: '「願冬天與你們同在。」', death: '「春天來了嗎……好久。」' },
     intro: '老人合上經書，書頁碎成雪。「安靜。」',
     moves: {
       verdict: { name: '寒冰審判', w: 4, d: [2, 10, 4], type: 'cold', vs: 'will', ranged: 1, anim: 'heavy', fx: 'frost', on: (C, f, h) => C.stack(h, 'chill', 2), text: '附加冰寒' },
@@ -77,7 +86,8 @@
     hooks: { hurt: phase(.5, 1, (C, o) => { C.stack(o, 'thorns', 5); C.stack(o, 'might', 3); o.mem.brier = 1; }), roundStart(C, e, o) { if (o.mem.brier) C.hexDice(2, 'web'); } }
   });
 
-  /* 維特拉爾的「色之律法」：每回合一條，觸犯就受罰；整回合守住，龍就會露出破綻。ban 是手機橫拿時的短版 */
+  /* 維特拉爾的「色之律法」：每回合一條。守律的骰子一顆亮一片龍鱗（C.flags.kept），亮滿 G.BAL.scales 片就當場露出破綻（C.flags.open），之後這回合怎麼用都行；
+     還沒亮滿就觸犯會受罰，龍鱗歸零（C.flags.broke 記次數）。考驗的是出手順序。ban 是手機橫拿時的短版 */
   G.LAWS = {
     red: { name: '赤之律', c: '#ff5a4a', type: 'fire', ban: '8 點以下', text: '用 8 點以下的骰子，會受火焰傷害', bad: f => f <= 8 },
     azure: { name: '蒼之律', c: '#6ab8ff', type: 'cold', ban: '14 點以上', text: '用 14 點以上的骰子，會受寒冰傷害', bad: f => f >= 14 },
@@ -86,7 +96,8 @@
   };
   boss('vitrail', {
     name: '碎光之龍', title: '維特拉爾', tier: 3, hp: 500, ac: 16, fort: 17, ref: 14, will: 17, atk: 11, weak: ['blunt'], resist: ['arcane'], immune: ['poison', 'bleed', 'charm', 'fear'], tags: ['dragon', 'construct'], voice: 'boss_dragon',
-    desc: '聖窗最憤怒的碎片，拼成了一條龍。牠只想知道自己原本是哪幅畫。', trait: ['色之律法', '每回合公布一條骰子律法，觸犯者受罰。整回合用掉 3 顆以上的骰子又沒觸犯，龍就露出破綻。生命低於三分之一後，每回合結束灼傷全隊。'], tip: '先看律法再分配骰子。', say: { phase: ['「紅的不是我，藍的也不是。我是誰？」', '「別再把我拼回去了！」'], down: '「你也碎了。明白了嗎？」', win: '「你們，也拼不起來。」', death: '「我想起來了。我是……清晨。」' },
+    desc: '聖窗最憤怒的碎片，拼成了一條龍。牠只想知道自己原本是哪幅畫。', trait: ['色之律法', '每回合公布一條骰子律法，觸犯者受罰。每顆守律的骰子亮起一片龍鱗，亮滿三片，龍當場露出破綻直到下回合結束，這回合也不再受律法束縛。還沒亮滿就觸犯，龍鱗全部熄滅。生命低於三分之一後，每回合結束灼傷全隊。'], tip: '先用三顆守律的骰子打開龍鱗，再放手出招。', say: { phase: ['「紅的不是我，藍的也不是。我是誰？」', '「別再把我拼回去了！」'], down: '「你也碎了。明白了嗎？」', win: '「你們，也拼不起來。」', death: '「我想起來了。我是……清晨。」' },
+    sway: (C, f) => (C.flags.open ? 0 : [0, 4, 9][C.flags.kept] || 0) + (f.st.exposed || 0) * 10,
     marks: [.66, .33], intro: '碎光拼成翅膀與利爪，最後拼出一隻眼睛。',
     moves: {
       claw: { name: '稜角之爪', w: 4, d: [3, 7, 5], type: 'slash', anim: 'heavy', fx: 'claw' },
@@ -97,11 +108,14 @@
     },
     hooks: {
       hurt(C, e, o) { phase(.66, 1, (C, o) => { C.summon('mirror', { pow: .62 }); }).call(this, C, e, o); if (o.phase >= 1) phase(.33, 2, (C, o) => { C.stack(o, 'might', 4); o.mem.storm = 1; }).call(this, C, e, o); },
-      roundStart(C, e, o) { if (o.mem.refract) { o.mem.refract = 0; for (const d of C.dice) if (C.usable(d) && !G.get('die', d.type).solid) C.setFace(d, 21 - d.face); C.ev('text', { u: o.uid, s: '折射！', c: '#c8d8f0' }); } const ks = Object.keys(G.LAWS).filter(k => k !== C.flags.law); C.flags.law = C.rng.pick(ks); C.flags.broke = 0; C.ev('law', { id: C.flags.law }); },
-      dieUsed(C, e, o) { const L = G.LAWS[C.flags.law]; if (!L || e.u.down) return; if (L.bad(e.die.face)) { C.flags.broke++; C.damage(o, e.u, 6, L.type, { dot: 1, law: 1 }); } },
-      turnEnd(C, e, o) { if (C.flags.law && !C.flags.broke && C.flags.used >= 3) o.mem.awe = 1; },
-      roundEnd(C, e, o) { if (o.mem.storm) for (const h of C.up()) C.damage(o, h, 4, 'arcane', { dot: 1 }); if (o.mem.awe) { o.mem.awe = 0; o.mem.open = 1; } },
-      foePlan(C, e, o) { if (e.u === o && o.mem.open) { o.mem.open = 0; C.stack(o, 'exposed', 1); C.foeDie(o, -4); C.ev('text', { u: o.uid, s: '龍鱗鬆動！', c: '#ffe9a0' }); } }
+      roundStart(C, e, o) { if (o.mem.refract) { o.mem.refract = 0; for (const d of C.dice) if (C.usable(d) && !G.get('die', d.type).solid) C.setFace(d, 21 - d.face); C.ev('text', { u: o.uid, s: '折射！', c: '#c8d8f0' }); } const ks = Object.keys(G.LAWS).filter(k => k !== C.flags.law); C.flags.law = C.rng.pick(ks); C.flags.broke = C.flags.kept = C.flags.open = 0; C.ev('law', { id: C.flags.law }); },
+      dieUsed(C, e, o) {
+        const L = G.LAWS[C.flags.law], f = C.flags; if (!L || f.open || o.dead) return;
+        if (L.bad(e.die.face)) { f.broke++; if (f.kept) C.ev('text', { u: o.uid, s: '龍鱗熄滅', c: '#a8a0b8' }); f.kept = 0; C.ev('scale', { u: o.uid, n: 0 }); if (!e.u.down) C.damage(o, e.u, 6, L.type, { dot: 1, law: 1 }); return; }
+        f.kept++; C.ev('scale', { u: o.uid, n: f.kept }); if (f.kept < G.BAL.scales) return void C.ev('text', { u: o.uid, s: `龍鱗 ${f.kept}／${G.BAL.scales}`, c: L.c });
+        f.open = 1; C.ev('text', { u: o.uid, s: '龍鱗鬆動！', c: '#ffe9a0' }); C.stack(o, 'exposed', 2); C.foeDie(o, -4);
+      },
+      roundEnd(C, e, o) { if (o.mem.storm) for (const h of C.up()) C.damage(o, h, 4, 'arcane', { dot: 1 }); }
     }
   });
 })(globalThis.G);
