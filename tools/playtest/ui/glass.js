@@ -20,6 +20,8 @@
     if (why) return this.no(why, this.eIt.children[i]); this.reset(); s.item = i; this.selT = now(); U.sfx('die_pick', { vol: .7 }); this.refresh();
   };
   wrap('key', function (e) { if (this.busy || U.modals.length || e.ctrlKey || e.metaKey || e.altKey) return; const c = e.code || '', l = /^Key[A-Z]$/.test(c) ? c[3].toLowerCase() : (e.key || '').toLowerCase(), i = l.length === 1 ? ZX.indexOf(l) : -1; if (i >= 0 && i < this.run.itemMax) { if (!e.repeat) this.tapItem(i, 1); return true; } });
+  /* 英雄由左到右的順序，和戰場上站的位置一樣。Q 往左、E 往右輪一位，倒下的跳過 */
+  const row = C => C.heroes.slice().sort((a, b) => b.i - a.i); wrap('goHero', function (k) { const L = row(this.C).filter(x => !x.down), n = L.length, i = L.findIndex(x => x.uid === this.sel.h); if (!this.busy && n > 1) this.setHero(L[(i + k + n) % n].uid); return null; });
   wrap('fire', function () { if (!this.busy && loose(this)) { this.use(this.sel.item, null); return null; } });
   wrap('tapUnit', function (uid) { const d = !this.busy && loose(this); if (d) { const hero = this.C.get(uid).side === 'hero'; if (d.target === 'foes' ? !hero : hero) this.use(this.sel.item, null); else this.no('再點一次' + d.name + '就會使用'); return null; } });
   wrap('info', function () { const i = this.sel.item; if (this.busy || i == null) return; const d = G.get('item', this.run.items[i]); return h('div.led.sup', h('div.lt', h('span', h('b', { style: { color: d.c } }, d.name), h('span', { html: '　' + U.rich(d.desc.replace(/探索：[^。]*。/g, '')) })))); });
@@ -129,7 +131,7 @@
     prop: { sx: .5, k: 1.14 },
     /* ---------- 事件 ---------- */
     ask(k) {
-      make(); const q = k.exit; if (q) q.append(h('kbd.kbd', 'Esc')); const wins = h('div.wins.n' + k.M.length, k.M.map(m => wall(k, m))); U.put(U.clear(k.p), [h('header', h('h2', k.sc.name)), k.story, wins, k.foot = h('div.fot', k.ds = h('div.dsc'), q)]); if (k.o.solo) return; K = k; k.m = null; fit(k); const s = set(); if (s) s.a ? home(s, 'ask') : shot(s.dg, .4, 'ask');
+      make(); UI.keyHello(); const q = k.exit; if (q) q.append(h('kbd.kbd', 'Esc')); const wins = h('div.wins.n' + k.M.length, k.M.map(m => wall(k, m))); U.put(U.clear(k.p), [h('header', h('h2', k.sc.name)), k.story, wins, k.foot = h('div.fot', k.ds = h('div.dsc'), q)]); if (k.o.solo) return; K = k; k.m = null; fit(k); const s = set(); if (s) s.a ? home(s, 'ask') : shot(s.dg, .4, 'ask');
     },
     focus(k, m) { for (const x of k.M) x.box.classList.toggle('foc', x === m); U.put(U.clear(k.ds), m.d ? h('span', { html: U.rich(m.d) }) : null); }, hero(k, m) { paint(m); }, nudge(k, m) { U.shake(m.hr); },
     /* 骰子從窗頂沉下去，碰得到光就成功；同時窗裡的人已經走進場景動手 */
@@ -194,8 +196,8 @@
     /* ---------- 戰鬥 ---------- */
     cam: [-.09, 1.07], top: bt => U.narrow() ? bt.hudY : Math.min(bt.eTray.getBoundingClientRect().top, innerHeight - 14.4 * UI.rem()),
     dom(bt) {
-      make(); const out = [], C = bt.C, tray = bt.eTray.closest('.tray'), rt = bt.bEnd.parentNode;
-      for (const hr of C.heroes) { const t = bt['tab_' + hr.uid], v = t.vx = { f: h('div.bst', U.fig(hr.cls, 900)), a: h('div.hal'), q: h('div.oap'), n: h('div.onm'), k: h('div.qe') }; for (const [k, x] of Object.entries(head(hr.cls))) t.style.setProperty(k, x); t.append(v.f, v.a, v.q, v.n, v.k); out.push(...Object.values(v)); }
+      make(); UI.keyHello(); const out = [], C = bt.C, tray = bt.eTray.closest('.tray'), rt = bt.bEnd.parentNode;
+      for (const hr of C.heroes) { const t = bt['tab_' + hr.uid], v = t.vx = { f: h('div.bst', U.fig(hr.cls, 900)), a: h('div.hal'), q: h('div.oap'), n: h('div.onm') }; for (const [k, x] of Object.entries(head(hr.cls))) t.style.setProperty(k, x); t.append(v.f, v.a, v.q, v.n); out.push(...Object.values(v)); }
       /* 道具攤在骰子左邊，重擲和建議在右邊 */
       bt.eIt = h('div.its'); bt.itSig = ''; const tl = h('div.tls', bt.bRe, bt.bHint); tray.prepend(bt.eIt); tray.append(tl); const deco = (b, k, o) => { const w = pair(UI.roundel(k, o)), e = h('div.rdw', ...w); b.classList.add('gw'); b.prepend(e); return e; }, x = [deco(bt.bRe, 'tool:re', { icon: 'refresh', c: '#8a6a1c' }), deco(bt.bHint, 'tool:hint', { icon: 'feather', c: '#2a5a9a' })], e = pair(UI.lancet('end', Object.assign({ icon: 'moon', c: '#2c3a7a' }, SW))); bt.bEnd.classList.add('gw'); bt.bEnd.prepend(...e);
       out.push(() => { tray.prepend(bt.bRe); rt.prepend(bt.bHint); bt.eIt.remove(); tl.remove(); for (const q of [...x, ...e]) q.remove(); for (const b of [bt.bRe, bt.bHint, bt.bEnd]) b.classList.remove('gw'); });
@@ -209,14 +211,17 @@
       const v = t.vx; if (!v) return; const n = Math.max(1, k ? k.nm : hr.resMax), use = k ? k.res : 0, R = hr.def.res, m = k ? k.max : Math.max(hr.acts, hr.def.acts || 2), pay = k ? k.acts : 0, st = (i, have, u) => (i < have ? '.on' : '') + (u && i < have && i >= have - u ? '.use' : '') + (i >= have && i < u ? '.lack' : ''), W = Math.min(236, 30 * (n - 1)); t.style.setProperty('--n', n); t.style.setProperty('--m', m); t.style.setProperty('--rc', R.c);
       U.put(U.clear(v.a), Array.from({ length: n }, (_, i) => h('span' + st(i, hr.res, use), { style: { '--a': (n > 1 ? i / (n - 1) - .5 : 0) * W + 'deg' } }, U.icon(R.icon, i < hr.res || i < use ? R.c : '#6a6080')))); U.put(U.clear(v.q), Array.from({ length: m }, (_, i) => h('i.pip' + st(i, hr.acts, pay)))); U.put(U.clear(v.n), [U.icon(R.icon, R.c), h('b', String(hr.res))]);
     },
+    /* 三個人站在轉盤上：選中的在中間，左右各一位。換人時整盤轉一格，轉到後面的那位會暗下來、從背後繞過去 */
     heroes(bt) {
-      const L = bt.C.up().slice().sort((a, b) => a.i - b.i), j = L.findIndex(x => x.uid === bt.sel.h), key = x => L.length < 2 || j < 0 ? '' : L[(j + 1) % L.length] === x ? 'E' : L[(j - 1 + L.length) % L.length] === x ? 'Q' : ''; let i = 0;
-      for (const hr of bt.C.heroes) { const on = bt.sel.h === hr.uid, t = bt['tab_' + hr.uid]; t.style.setProperty('--i', on ? 0 : i++); if (!on) this.mine(t, hr, null); const k = on ? '' : key(hr); if (t.vx) U.put(U.clear(t.vx.k), k ? h('kbd', k) : null); }
+      const L = row(bt.C), n = L.length, j = Math.max(0, L.findIndex(x => x.uid === bt.sel.h)), up = {}; L.forEach((hr, i) => {
+        const d = (i - j + n) % n, s = d * 2 > n ? d - n : d, t = bt['tab_' + hr.uid], was = t._s; t._s = s; up[s] = !hr.down; t.style.setProperty('--s', s); if (s) this.mine(t, hr, null);
+        if (was * s === -1 && !A.quiet()) t.animate([{}, { filter: 'brightness(.22)', scale: .78, offset: .5 }, {}], { duration: 340, easing: 'ease-in-out' });
+      }); for (const [c, s] of [['kq', -1], ['ke', 1]]) bt.eTabs.querySelector('.' + c).classList.toggle('off', !up[s]);
     },
     actor(bt, k) { this.mine(bt['tab_' + k.hr.uid], k.hr, k); },
     /* 招式：每一招是一扇窗，圖樣鑲在玻璃裡 */
     skills(bt) {
-      const hr = bt.C.get(bt.sel.h); if (!hr) return; [...bt.eSk.children].forEach((e, i) => { const s = hr.skills[i]; if (!s) return; e.classList.add('gw'); e.prepend(...pair(skWin(s.def))); const q = e.querySelector('.sn small'); if (q && /^(冷卻|剩)/.test(q.textContent.trim())) q.classList.add('cdn'); });
+      const hr = bt.C.get(bt.sel.h); if (!hr) return; [...bt.eSk.children].forEach((e, i) => { const s = hr.skills[i]; if (!s) return; e.classList.add('gw'); e.prepend(...pair(skWin(s.def))); const q = e.querySelector('.sn small'); if (q && /^(冷卻|剩)/.test(q.textContent.trim())) q.classList.add('cdn'); e.querySelector('.sn b').prepend(h('kbd', String(i + 1))); });
     },
     ctl(bt) {
       const E = bt.eIt; if (!E) return; const run = bt.run, L = run.items, g = [L.map(i => i + (bt.C.itemWhy(i) ? '!' : '')).join(), bt.sel.item, run.itemMax].join('|'); if (g === bt.itSig) return; bt.itSig = g;
