@@ -44,9 +44,9 @@
     gone(uid, keep) { const x = this.u.get(uid); if (!x) return; x.off = 1; if (this.tgt === uid) this.tgt = null; if (this.tga === uid) this.tga = null; if (this.hv === uid) this.hv = null; x.top.classList.add('x'); x.pre.className = 'pre'; if (!keep) { x.plate.classList.add('x'); x.body.style.display = 'none'; } else x.plate.classList.add('down'); }
     /* 單位的介面跟著 3D 站位走；同側的名牌互相推開避免重疊 */
     place(force) {
-      const put = (e, x, y) => { x = Math.round(x); y = Math.round(y); if (e._x !== x || e._y !== y) { e._x = x; e._y = y; e.style.transform = `translate(${x}px,${y}px)`; } }; const W = innerWidth, em = parseFloat(getComputedStyle(document.documentElement).fontSize), nar = U.narrow(), side = [[], []]; let base = 0;
-      for (const x of this.u.values()) { if (x.off && !x.hero) continue; if (force) this.size(x); const p = this.b3.screen(x.uid, 0), q = this.b3.screen(x.uid, 1); if (!p) continue; x.px = p[0]; x.py = p[1]; x.qy = q[1]; const w = Math.max(44, (p[1] - q[1]) * Math.min(.8, x.n.w / Math.max(1, x.n.a.height) * 1.15)), hh = p[1] - q[1]; if (force || Math.abs((x.bw || 0) - w) > 1 || Math.abs((x.bh || 0) - hh) > 1) { x.bw = w; x.bh = hh; x.body.style.width = w + 'px'; x.body.style.height = hh + 'px'; } put(x.body, p[0] - w / 2, q[1]); const zi = G.clamp(Math.round(6 + (x.n.home[1] - G.ARENA.OZ) * 2), 1, 12); if (x.zi !== zi) x.body.style.zIndex = x.zi = zi; base = Math.max(base, p[1]); side[x.hero ? 0 : 1].push(x); }
-      const mid = W * (this.boss ? .5 : .48), low = !nar && innerHeight <= 560; if (this.bossHp && (force || !this.bossR)) this.bossR = this.bossHp.getBoundingClientRect().right;
+      const put = (e, x, y) => { x = Math.round(x); y = Math.round(y); if (e._x !== x || e._y !== y) { e._x = x; e._y = y; e.style.transform = `translate(${x}px,${y}px)`; } }; const W = innerWidth, em = parseFloat(getComputedStyle(document.documentElement).fontSize), nar = U.narrow(), side = [[], []], base = [0, 0];
+      for (const x of this.u.values()) { if (x.off && !x.hero) continue; if (force) this.size(x); const p = this.b3.screen(x.uid, 0), q = this.b3.screen(x.uid, 1); if (!p) continue; x.px = p[0]; x.py = p[1]; x.qy = q[1]; const w = Math.max(44, (p[1] - q[1]) * Math.min(.8, x.n.w / Math.max(1, x.n.a.height) * 1.15)), hh = p[1] - q[1]; if (force || Math.abs((x.bw || 0) - w) > 1 || Math.abs((x.bh || 0) - hh) > 1) { x.bw = w; x.bh = hh; x.body.style.width = w + 'px'; x.body.style.height = hh + 'px'; } put(x.body, p[0] - w / 2, q[1]); const zi = G.clamp(Math.round(6 + (x.n.home[1] - G.ARENA.OZ) * 2), 1, 12); if (x.zi !== zi) x.body.style.zIndex = x.zi = zi; { const k = x.hero ? 0 : 1; base[k] = Math.max(base[k], p[1]); side[k].push(x); } }
+      if (!nar) base[0] = base[1] = Math.max(...base); const mid = W * (this.boss ? .5 : .48), low = !nar && innerHeight <= 560; if (this.bossHp && (force || !this.bossR)) this.bossR = this.bossHp.getBoundingClientRect().right;
       side.forEach(L => L.sort((a, b) => a.px - b.px)); const B = side[1].find(x => x.n.u.boss), foe = side[1].filter(x => x !== B), n0 = side[0].length, n1 = foe.length;
       /* up：已經放好的東西。seat：從近到遠試每個位子，第一個不碰到別人的就是它，全都會碰到就選碰得最少的 */
       const up = this.law ? [this.lawQ] : [], hit = (x, y, w, h) => { let a = 0; for (const q of up) { const i = Math.min(x + w / 2, q[2]) - Math.max(x - w / 2, q[0]) - 1, j = Math.min(y + h / 2, q[3]) - Math.max(y - h / 2, q[1]); if (i > 0 && j > 0) a += i * j; } return a; }, sit = (x, y, w, h) => up.push([x - w / 2 - 1, y - h / 2 - 1, x + w / 2 + 1, y + h / 2 + 1]);
@@ -57,19 +57,24 @@
         let best = null, O = L.slice(); const seen = new Set(); for (let g = 0; g < 12; g++) { let bad = O[0], m = 0, sum = 0; const R = []; seen.add(O.map(x => x.uid).join()); for (const x of O) { const [u, v, w, h, ok] = at(x), [d, c] = seat(u, v, w, h, near, ok), a = cost(c, d); sit(u + d[0], v + d[1], w, h); R.push([x, d]); sum += a; if (a > m) { m = a; bad = x; } } up.length = n; if (!best || sum < best.sum) best = { sum, R }; if (!sum) break; const first = x => [x].concat(O.filter(y => y !== x)); let q = first(bad); if (seen.has(q.map(x => x.uid).join())) q = first(O[1 + g % Math.max(1, O.length - 1)] || O[0]); O = q; }
         if (best) for (const [x, d] of best.R) x[key] = d; this.mess[key] = best ? best.sum : 0; lay();
       };
-      /* 血條的寬度；召喚出一群小怪時跟著縮短，才不會疊在一起 */ const fit = (full, w, n) => Math.min(full, (w - 4) / Math.max(1, n) - 4), PW = nar ? Array(2).fill(fit(Math.min(5.2 * em, W * .155), W, n0 + n1)) : [fit(8.4 * em, mid, n0), fit(8.4 * em, W - mid, n1)];
+      /* 血條的寬度；召喚出一群小怪時跟著縮短，才不會疊在一起 */ const fit = (full, w, n) => Math.min(full, (w - 4) / Math.max(1, n) - 4), PW = nar ? [n0, n1].map(n => fit(Math.min(6.4 * em, W * .22), W, n)) : [fit(8.4 * em, mid, n0), fit(8.4 * em, W - mid, n1)];
       /* 直拿時雙方靠得很近：血條的分界在兩邊最靠近的兩個人中間，再看各有幾個人要放 */ const need = n0 * (PW[0] + 4) + 4, cut = !nar ? mid : !n1 ? W * .52 : G.clamp((side[0][n0 - 1].px + foe[0].px) / 2, need, Math.max(need, W - n1 * (PW[1] + 4) - 4));
-      side.forEach((L, k) => {
-        const lo = k ? cut : 4, hi = k ? W - 4 : cut, M = k ? foe : L, pw = PW[k];
-        const push = (key, wd, lo) => { const gap = i => (wd(M[i]) + wd(M[i - 1])) / 2 + 4; for (const x of M) x[key] = x.px; for (let t = 0; t < 14; t++) { for (let i = 1; i < M.length; i++) { const d = gap(i) - M[i][key] + M[i - 1][key]; if (d > 0) { M[i][key] += d / 2; M[i - 1][key] -= d / 2; } } for (const x of M) x[key] = G.clamp(x[key], lo + wd(x) / 2, hi - wd(x) / 2); }
+      /* 先放好雙方的血條，再放頭上的數字：直拿時敵人的血條就在英雄頭上，數字要讓開它 */
+      const rows = side.map((L, k) => {
+        const lo = k && !nar ? cut : 4, hi = k || nar ? W - 4 : cut, M = k ? foe : L, pw = PW[k];
+        const push = (key, wd, lo) => { const gap = i => (wd(M[i]) + wd(M[i - 1])) / 2 + 4; for (const x of M) x[key] = key === 'tx' && k && nar ? x.lx : x.px; for (let t = 0; t < 14; t++) { for (let i = 1; i < M.length; i++) { const d = gap(i) - M[i][key] + M[i - 1][key]; if (d > 0) { M[i][key] += d / 2; M[i - 1][key] -= d / 2; } } for (const x of M) x[key] = G.clamp(x[key], lo + wd(x) / 2, hi - wd(x) / 2); }
           /* 還差一點點的，從右邊推回來 */ if (M.reduce((a, x) => a + wd(x) + 4, -4) <= hi - lo) { for (let i = 1; i < M.length; i++) M[i][key] = Math.max(M[i][key], M[i - 1][key] + gap(i)); for (let i = M.length; i-- > 0;) M[i][key] = Math.min(M[i][key], i === M.length - 1 ? hi - wd(M[i]) / 2 : M[i + 1][key] - gap(i + 1)); } };
         /* 名牌；矮螢幕時往上讓，不被骰盤蓋住 */ push('lx', () => pw, lo);
-        for (const x of M) { if (x.pw !== pw) { x.pw = pw; x.plate.style.width = pw + 'px'; x.plate.style.setProperty('--pw', pw + 'px'); } if (force || !x.ph) x.ph = x.plate.offsetHeight; const y = Math.min(base + (nar ? 2 : .35 * em), (this.hudY || 1e9) - x.ph - 3); put(x.plate, x.lx - pw / 2, y); up.push([x.lx - pw / 2, y - (x.sh || 0), x.lx + pw / 2, y + x.ph]); }
-        /* 預告的左右：直拿讓開英雄頭上的數字，橫拿讓開左邊的算式；不離本人太遠，才看得出是誰的 */ const lo2 = !k ? lo : nar ? Math.max(...side[0].map(x => x.tw ? x.tx + x.tw / 2 + 4 : 4)) : low && this.boss ? lo + .7 * em : lo;
-        push('tx', x => k ? Math.max(pw * .9, x.tw || 0) : pw * .6, lo2); for (const x of M) { const t = (x.tw || 0) / 2, d = (nar ? 2.6 : 4) * em; x.tx = Math.min(W - 4 - t, Math.max(lo2 + t, G.clamp(x.tx, x.px - d, x.px + d))); }
+        for (const x of M) { if (x.pw !== pw) { x.pw = pw; x.plate.style.width = pw + 'px'; x.plate.style.setProperty('--pw', pw + 'px'); } if (force || !x.ph) x.ph = x.plate.offsetHeight; const y = k && nar ? /* 直拿時敵人站得高、腳邊是英雄的頭，血條改放在牠自己頭上 */ Math.max(x.qy - x.ph - .2 * em, 6.3 * em + (x.sh || 0), this.law && x.lx - pw / 2 < this.lawQ[2] && x.lx + pw / 2 > this.lawQ[0] ? this.lawQ[3] + (x.sh || 0) + 2 : 0) : Math.min(base[k] + (nar ? 2 : .35 * em), (this.hudY || 1e9) - x.ph - 3); x.hy = k && nar ? Math.min(x.qy, y - (x.sh || 0)) : x.qy; put(x.plate, x.lx - pw / 2, y); up.push([x.lx - pw / 2, y - (x.sh || 0), x.lx + pw / 2, y + x.ph]); x.y = y; }
+        return { M, lo, hi, pw, push };
+      });
+      rows.forEach(({ M, lo, hi, pw, push }, k) => {
+        /* 預告的左右：橫拿讓開左邊的算式；不離本人太遠，才看得出是誰的 */ const lo2 = k && low && this.boss ? lo + .7 * em : lo;
+        push('tx', x => k ? Math.max(pw * .9, x.tw || 0) : pw * .6, lo2); for (const x of M) { const t = (x.tw || 0) / 2, d = (nar ? 3.4 : 4) * em; x.tx = Math.min(W - 4 - t, Math.max(lo2 + t, G.clamp(x.tx, (k && nar ? x.lx : x.px) - d, (k && nar ? x.lx : x.px) + d))); }
         /* 頭上最高可以放到哪裡：首領戰時上面有血條、狀態，橫拿的手機還有算式（從左邊開始排）；直拿與電腦的律法在英雄頭上，傷害數字讓到它下面 */
-        for (const x of M) { x.tp = (!this.boss ? low && x.tx - x.tw / 2 < 6.9 * em + Math.min(W * .62, 36 * em) ? 4.15 : 3.2 : !k && !low && this.law && x.tx - x.tw / 2 < this.lawR + .4 * em ? nar ? 10.6 : 6.9 : nar ? 5 : low ? k ? 4.4 : 6.95 : 6.2) * em; x.ty = Math.max(x.qy - (x.hero ? .1 : .3) * em - x.th, x.tp); }
+        for (const x of M) { x.tp = (!this.boss ? low && x.tx - x.tw / 2 < 6.9 * em + Math.min(W * .62, 36 * em) ? 4.15 : 3.2 : !k && !low && this.law && x.tx - x.tw / 2 < this.lawR + .4 * em ? nar ? 10.6 : 6.9 : nar ? k ? 5.8 : 5 : low ? k ? 4.4 : 6.95 : 6.2) * em; x.ty = Math.max(x.hy - (x.hero ? .1 : .3) * em - x.th, x.tp); }
         const show = (x, d) => put(x.top, x.tx + d[0] - x.tw / 2, x.ty + d[1]);
+        /* 直拿時英雄的頭上擠滿敵人的東西，會受的傷就貼在自己的血條上面 */ if (!k && nar) for (const x of M) { x.tx = x.lx; x.ty = x.y - (x.sh || 0) - x.th - 2; }
         if (!k) { for (const x of M) if (x.tw) { show(x, [0, 0]); sit(x.tx, x.ty + x.th / 2, x.tw, x.th); } return; }
         /* 首領的預告最重要，先放：在牠頭上、緊貼血條下面，右邊對齊血條 */
         if (B && B.tw) { B.tx = G.clamp(B.px - B.tw / 2, mid - 1.5 * em, (nar ? W : this.bossR || W) - B.tw - 4) + B.tw / 2; B.ty = Math.max(nar && this.law ? 0 : B.qy - .3 * em - B.th, (nar ? 5 : low ? 2.1 : 4.2) * em); show(B, [0, 0]); sit(B.tx, B.ty + B.th / 2, B.tw, B.th);
@@ -77,8 +82,8 @@
         const T = M.filter(x => x.tw); pack('td', T, FAR, x => [x.tx, x.ty + x.th / 2, x.tw, x.th, (u, v) => u - x.tw / 2 >= lo2 - 1 && u + x.tw / 2 <= hi + 1 && v - x.th / 2 >= x.tp - 1], 4); for (const x of T) show(x, x.td);
       });
       /* 命中預測：瞄準的先放在身體中間，其他的讓開 */
-      const F = this.foc && this.foc.uid, P = side[1].filter(x => x.vw).sort((a, b) => (b.uid === F) - (a.uid === F)); for (const x of P) { const z = x.uid === F ? 1.12 : 1; x.w = x.vw * z; x.h = x.vh * z; x.up = (x === B ? 0 : nar ? 1.1 : low ? .9 : 0) * em; x.cy = (x.qy + x.py) / 2 - x.up; }
-      pack('vd', P, NEAR, x => [x.px, x.cy, x.w, x.h, (u, v) => v > x.qy && v < x.py - x.h * .3]);
+      const F = this.foc && this.foc.uid, P = side[1].filter(x => x.vw).sort((a, b) => (b.uid === F) - (a.uid === F)); for (const x of P) { const z = x.uid === F ? 1.12 : 1; x.w = x.vw * z; x.h = x.vh * z; x.up = x === B ? 0 : nar ? Math.max(1.1 * em, (x.py - x.qy) * .2) : (low ? .9 : 0) * em; x.cy = (x.qy + x.py) / 2 - x.up; }
+      pack('vd', P, nar ? FAR : NEAR, x => [x.px, x.cy, x.w, x.h, (u, v) => v > x.qy && v < x.py + x.h * (nar ? .3 : -.3)]);
       for (const x of P) { const t = `${Math.round(x.vd[0])}px ${Math.round(x.vd[1] - x.up)}px`; if (x.vt !== t) x.pre.style.translate = x.vt = t; }
       if (force) this.dicePos();
     }
@@ -120,7 +125,7 @@
     /* 介面的最上緣，血條不會放到它下面：直拿時是上場的英雄，電腦是骰子上方的算式，橫拿的手機是骰子和兩旁的小窗（有鍵盤時還有窗頂的快捷鍵） */
     hudTop(now) {
       const nar = U.narrow(), em = parseFloat(getComputedStyle(document.documentElement).fontSize), top = e => e.getBoundingClientRect().top, k = this.bRe.querySelector('kbd').getBoundingClientRect(), y = nar ? top(this.eTabs) - .5 * em : Math.min(top(this.eTray), innerHeight - (U.flat() ? 14.4 * U.q() : 16.3 * U.q() + 3.1 * em), k.height ? k.top - 2 : 1e9); this.hudY = y;
-      /* 只跟著變高、不跟著變矮：換到技能少的英雄時，戰場不必上下晃 */ if (!nar) this.b3.hud = null; else if (now || !this.b3.hud || y < this.b3.hud.top - 2) { this.b3.hud = { top: y, plate: 2.6 * em, head: n => (n.u.boss ? 5.2 : this.boss ? n.side === 'hero' && this.C.flags.law ? 10.6 : 7.4 : 6.2) * em }; this.b3.frame(now); }
+      /* 只跟著變高、不跟著變矮：換到技能少的英雄時，戰場不必上下晃 */ if (!nar) this.b3.hud = null; else if (now || !this.b3.hud || y < this.b3.hud.top - 2) { this.b3.hud = { top: y, plate: 2.6 * em, head: n => (n.u.boss ? 5.2 : this.boss ? n.side === 'hero' && this.C.flags.law ? 10.6 : 7.4 : n.side === 'hero' ? 6.2 : 8.1) * em }; this.b3.frame(now); }
     }
     async rollIn() {
       const C = this.C, L = C.dice.filter(d => !d.used && !d.stolenBy), old = new Set(this.tray); G.Dice.clear(k => !L.some(d => d.id === k)); const fresh = L.filter(d => !old.has(d.id) || !G.Dice.has(d.id)); this.tray = L.map(d => d.id); this.foeTurn = 0; this.el.classList.remove('foe'); this.slots(); this.dicePos(true); const ps = fresh.map((d, i) => { const D = G.Dice.get(d.id); D.alpha = D.ta = 1; D.hide = false; return D.roll(d.face, { delay: i * .06, dur: .62 }); }); if (fresh.length) { U.sfx('die_roll_multi'); setTimeout(() => U.sfx('die_land'), 560); } await Promise.all(ps); const nat = fresh.filter(d => !d.st.veil && d.face === 20); if (nat.length) { U.sfx('nat20', { vol: .7 }); for (const d of nat) this.dfl(d.id, '20！', '#ffe08a'); }
