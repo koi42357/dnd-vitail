@@ -3,6 +3,10 @@ html[data-ui="glass"]{--pb:var(--noise),linear-gradient(#1a1328f5,#0b0814fa);--b
   /* 會亮的窗 */
   & .gw{position:relative;isolation:isolate;transition:translate .25s cubic-bezier(.3,.9,.3,1),filter .25s;& .wa,& .wb{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}& .wb{opacity:0;clip-path:circle(8% at 50% 42%);transition:opacity .2s,clip-path .5s cubic-bezier(.2,.8,.3,1)}
     &:hover,&.foc,&.on,&:focus-visible{outline:0;& .wb{opacity:1;clip-path:circle(75% at 50% 42%)}}}
+  /* 標題：還沒照到的字是沒點燈的玻璃 */
+  & .title{touch-action:none}& .lgw{position:relative;width:max-content;margin:auto;--x:0;& .logo{display:block;filter:brightness(.7) saturate(.62) drop-shadow(0 .3rem 1.2rem #000) drop-shadow(0 0 2.4rem #000c)}
+    /* 四周多留一圈，光暈才不會被遮罩切出直邊 */
+    & .lt{--m:linear-gradient(90deg,#000 calc(3u + (100% - 6u)*var(--x) - 3%),#0000 calc(3u + (100% - 6u)*var(--x) + 3%));position:absolute;left:-3u;top:-3u;width:calc(100% + 6u);height:calc(100% + 6u);padding:3u;box-sizing:border-box;margin:0;filter:brightness(1.2) saturate(1.12) drop-shadow(0 0 .7u #ffdf9a99);-webkit-mask:var(--m);mask:var(--m);transition:filter .25s}&.win .lt{filter:brightness(1.6) saturate(1.05) drop-shadow(0 0 1.3u #ffe9b0)}}
   /* 聖堂 */
   & .menu{inset:auto 1.8u 1.6u auto;width:auto;transform:none;flex-direction:row;align-items:flex-end;gap:.7u}
   & .hm{width:9u;height:15u;flex-direction:column;justify-content:flex-end;align-items:center;gap:0;padding:0 .7u;border:0;background:none;box-shadow:none;text-align:center;&:hover,&.foc{transform:none;filter:drop-shadow(0 0 1.1u color-mix(in srgb,var(--wc) 70%,#ffd98a));translate:0 -.7u}&.pri{width:11u;height:18.333u;background:none}

@@ -109,6 +109,32 @@
       G.Dice.drop('check'); U.put(k.p, [h('div.res' + (k.ok === false ? '.no' : k.ok ? '.ok' : ''), h('h2', k.title), h('div.etx.scroll', k.text), k.logs, k.foot)]); const L = UI.last, s = set(); UI.last = null; if (!s || !L) return; const P = s.dv.run.party, w = cls(L) || (P.find(x => x.hp > 0) || P[0]).cls; if (k.roll) { shot(s.dg, .6, 1); spoils(k.E, s.a); return; }
       come(w, 1).then(a => { if (!a || !k.p.isConnected) return; const bad = k.E.sprung || k.E.log.some(l => !l.good && l.icon !== 'coin') && !k.E.log.some(l => l.good), q = G.Anim.play(a, 'buff'); set() && s.dg.tween(q.hit, () => 0).then(() => { if (k.E.after.some(x => x.t === 'fight')) return roar(); (bad ? lost : won)(0); spoils(k.E, a); }); });
     },
+    /* ---------- 標題：版面照原本，四個大字自己就是那把尺。骰子滾到哪，玻璃亮到哪，底下的英雄跟著浮上來 ---------- */
+    title(r) {
+      make(); const el = r.el, S = r.scene, T = el.querySelector('.tlogo'), box = h('div.lgw'), port = () => innerWidth / innerHeight < .95, quiet = A.quiet(); T.prepend(box); let lit;
+      const skin = () => { const g = T.querySelector('canvas:not(.lt)'); if (lit) lit.remove(); lit = U.copy(g); lit.className = 'logo lt'; lit.setAttribute('aria-hidden', 'true'); box.append(g, lit); }; skin(); const ft = r.font; r.font = () => { ft.call(r); skin(); };
+      let x = quiet ? 1 : 0, n = quiet ? 20 : 1, amp = 0, wx = 0, ox = 0, px = null, seen = 0, busy = 0, from = 0, t1 = 0, T1 = 1, last = now(), start = last + 700; const die = () => G.Dice.get('title', { type: 'gilded', face: n });
+      const mv = e => { if (busy || (e.pointerType !== 'mouse' && !hold)) return; px = e.clientX; seen = now(); }; let hold = 0;
+      const off = A.tick(() => {
+        if (!box.isConnected) return G.Dice.drop('title'); const t = now(), dt = Math.min(.05, (t - last) / 1000), b = box.getBoundingClientRect(), s = G.clamp(b.width * (port() ? .135 : .1), 34, 92), on = px != null && (hold || t - seen < 6000); last = t;
+        if (busy) x = G.lerp(from, 1, G.smooth(Math.min(1, (t - t1) / T1))); else if (t > start) { const d = (on ? G.clamp((px - b.left - s / 2) / (b.width - s), 0, 1) : 1) - x, v = Math.min(on ? 2.6 : .85, Math.abs(d) * 7 + .04) * dt; x += G.clamp(d, -v, v); }
+        const k = 1 + Math.round(x * 19), D = die(); if (k !== n) { n = k; if (!busy) D.set(k); } box.style.setProperty('--x', (x * 1.1 - .05).toFixed(4));
+        D.at(b.left + s / 2 + x * (b.width - s), b.bottom + s * .06, s); D.glow = busy ? 1.3 : .28; G.Dice.touch();
+        /* 一道浪跟著手走：離得越近，浮得越高 */
+        const run = busy || (!on && x < .985 && t > start), win = busy > 1; amp += ((on || run ? 1 : 0) - amp) * Math.min(1, dt * 5); wx = on && !busy ? wx + (px - wx) * Math.min(1, dt * 12) : run ? innerWidth * (port() ? x : -.02 + x * 1.04) : wx;
+        for (const a of S.who || []) { const B = a.b0 || (a.b0 = [a.x, a.z]), p = S.st.project([B[0], 1, B[1]]), g = Math.max(20, S.st.project([B[0] + 1.15, 1, B[1]])[0] - p[0]), d = (p[0] - wx) / g, w = quiet ? 0 : win ? 1 : amp * Math.exp(-d * d), far = !port() && Math.abs(B[0] - 4) > 4.5; a.wv = (a.wv || 0) + (w - (a.wv || 0)) * Math.min(1, dt * 9); a.lift = .1 * a.wv; a.z = B[1] + .95 * a.wv; if (far) a.x = B[0] + Math.sign(B[0] - 4) * 1.2 * a.wv; a.back = 1 + .08 * a.wv; }
+        /* 視線跟著手偏一點，前後景錯開，像在看一座立體的模型 */
+        if (!quiet && !port()) { ox += ((on && !busy ? px / innerWidth - .5 : 0) - ox) * Math.min(1, dt * 3); const v = A.view.title(false); S.view.x = v.x + ox * 1.1; S.view.yaw = v.yaw + ox * .1; }
+      });
+      const fire = async e => {
+        if (busy === 3) return; e.stopImmediatePropagation(); if (e.type === 'keydown') e.preventDefault(); if (busy || A.going) return; hold = 0; busy = 1; try { G.audio.init(); } catch (q) { /* 沒有聲音也能玩 */ }
+        from = x; t1 = now(); T1 = quiet ? 60 : 420 + (1 - x) * 620; n = 20; U.sfx('die_roll'); await die().roll(20, { dur: T1 / 1000 + .1, turns: 1.4 + (1 - x) * 1.4, fx: 0, fy: -52 }); if (!box.isConnected) return; busy = 2; U.sfx('nat20'); box.classList.add('win'); for (const a of S.who || []) G.Anim.play(a, 'win'); S.st.addShake(.25); await U.wait(quiet ? 60 : 520); busy = 3; G.Dice.drop('title'); lit.remove(); el.dispatchEvent(new Event('pointerdown'));
+      };
+      /* 觸控：按住可以拖著骰子玩，放開才開始 */
+      const down = e => { if (busy === 3) return; if (e.pointerType === 'mouse' || !e.pointerType) return fire(e); e.stopImmediatePropagation(); if (busy || A.going) return; hold = 1; px = e.clientX; seen = now(); }, up = e => { if (hold && !busy) fire(e); }; el.addEventListener('pointerdown', down, true); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', () => { hold = 0; px = null; }); el.addEventListener('pointermove', mv); el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') px = null; });
+      const kd = e => { if (!e.ctrlKey && !e.altKey && !e.metaKey && e.key.length <= 5) fire(e); }; addEventListener('keydown', kd, true); return () => { off(); removeEventListener('keydown', kd, true); G.Dice.drop('title'); };
+    },
+
     /* ---------- 聖堂：指到哪扇窗，鏡頭就看向哪裡 ---------- */
     hub(r) {
       const S = r.scene, P = U.narrow(), W = { go: { art: UI.abyss, c: '#a8323e' }, on: { icon: 'torch', ic: '#ffb04a', c: '#8a4a1c' }, rose: { icon: 'rose', c: '#6a3a9a' }, day: { icon: 'hourglass', c: '#2a6a9a' }, book: { icon: 'book', c: '#8a5a24' } };
