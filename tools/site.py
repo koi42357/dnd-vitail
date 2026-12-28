@@ -4,7 +4,7 @@
 會先重新打包 index.html，再加上網站才需要的東西：搜尋與分享用的說明、分享預覽圖、分頁圖示、加入手機主畫面的設定。
 產生後把 site/ 裡的檔案原封不動傳上去就能玩，放在子目錄也沒問題。圖片只有第一次會畫；美術改過之後加 --art 重畫。
 網址只用在分享預覽圖（社群網站規定要寫完整網址），遊戲本身搬到哪裡都能跑。"""
-import asyncio, base64, io, json, pathlib, subprocess, sys
+import asyncio, base64, io, json, pathlib, re, subprocess, sys
 import cdp
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'site'
@@ -19,7 +19,7 @@ async def draw():
     png = lambda d: Image.open(io.BytesIO(base64.b64decode(d)))
 
     async def cover(p):
-        await p.js(READY + "document.querySelectorAll('.press,.ver').forEach(e=>e.style.display='none');await new Promise(r=>setTimeout(r,2500));0")
+        await p.js(READY + "document.querySelectorAll('.press,.ver,.beta').forEach(e=>e.style.display='none');for(let i=0;i<600&&!(parseFloat(document.querySelector('.lgw').style.getPropertyValue('--x'))>1.04);i++)await new Promise(r=>setTimeout(r,100));await new Promise(r=>setTimeout(r,1200));0")   # 等骰子滾到底，四個字都亮了再拍
         return (await p.send('Page.captureScreenshot', format='png'))['data']
     png(await cdp.with_page(cover, 'index.html', 1200, 630, 2)).convert('RGB').resize((1200, 630), Image.LANCZOS).save(OUT / 'cover.jpg', quality=88, optimize=True, progressive=True)
 
@@ -45,6 +45,8 @@ README = """# {full}
 
 {desc}
 
+> 目前還只是測試版。暫不提供登入，存檔可能會重置，請見諒。
+
 **▶ 直接玩：<{url}>**
 
 ![標題畫面]({url}cover.jpg)
@@ -54,7 +56,18 @@ README = """# {full}
 - 進度存在你自己的瀏覽器裡，不會上傳。換裝置或清除瀏覽資料前，請先到「設定」複製存檔碼。
 
 所有插圖、特效、音樂與音效都由程式即時產生，整個遊戲就是一個 `index.html`。
+
+## 更新日誌
+
+{news}
 """
+
+
+def news():
+    """更新日誌：和遊戲裡看到的是同一份（src/content/news.js）"""
+    s = (ROOT / 'src/content/news.js').read_text(encoding='utf-8'); L = re.findall(r"\bv: '([^']+)', d: '([^']+)', t: '([^']+)'.*?\bL: \[(.*?)\n      \]", s, re.S)
+    if len(L) != s.count("\n      v: '"): raise SystemExit('更新日誌有一筆讀不懂，請照 src/content/news.js 開頭的格式寫')
+    return '\n\n'.join(f'### {v}　{t}\n\n{d}\n\n' + '\n'.join('- ' + x for x in re.findall(r"\['[^']+', '[^']+', '([^']+)'\]", b)) for v, d, t, b in L)
 
 
 def main():
@@ -64,7 +77,7 @@ def main():
     if art or not all((OUT / f).exists() for f in ('cover.jpg', 'favicon.png', 'icon-180.png', 'icon-192.png', 'icon-512.png')): cdp.start(); asyncio.run(draw())
     html = (ROOT / 'index.html').read_text(encoding='utf-8'); i = html.index('<meta name="claude:search"'); j = html.index('\n', i)  # 這一行是給 claude.ai 用的，換成一般網站的說明
     html = html[:i] + head(url) + html[j:]; html = html.replace(f'<title>{NAME}</title>', f'<title>{FULL}</title>', 1); write = lambda f, s: (OUT / f).write_text(s, encoding='utf-8', newline='\n')
-    write('index.html', html); write('README.md', README.format(full=FULL, desc=DESC, url=url)); write('.nojekyll', '')
+    write('index.html', html); write('README.md', README.format(full=FULL, desc=DESC, url=url, news=news())); write('.nojekyll', '')
     write('manifest.webmanifest', json.dumps({'name': FULL, 'short_name': NAME, 'description': DESC, 'lang': 'zh-Hant-TW', 'start_url': './', 'scope': './', 'display': 'fullscreen', 'display_override': ['fullscreen', 'standalone'], 'orientation': 'any', 'background_color': '#08060c', 'theme_color': '#08060c', 'categories': ['games'],
                                                'icons': [{'src': f'icon-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png', 'purpose': p} for n in (192, 512) for p in ('any', 'maskable')]}, ensure_ascii=False, indent=1))
     print('site/ 完成：' + '、'.join(f'{f.name} {f.stat().st_size / 1024:.0f} KB' for f in sorted(OUT.iterdir())))

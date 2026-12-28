@@ -2,7 +2,7 @@
 
 用法（在專案根目錄）：
   python tests/flow.py                                              直接測 dev.html（也就是目前的 src/）
-  python tests/flow.py --url https://koi42357.github.io/vitrail/    測正式網站
+  python tests/flow.py --url https://koi42357.github.io/dnd-vitail/    測正式網站
   python tests/flow.py 390x844                                      只跑一種：1366x768、390x844、844x390、font（字型網站沒有回應）
   --jobs 1       一次只跑一種（預設 3）
   --slow 4       所有等待時間放寬 4 倍，給沒有顯示卡的環境用
@@ -55,11 +55,13 @@ async def run(tid, w, h, touch):
         try:
             await p.send('Page.navigate', url=URL); ok(n + ' 打開網站', await until('window.G&&G.app&&G.app.ready')); await p.pump(1.2); await shot('1標題'); load = round(await p.js("performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd"))
             ok(n + ' 不是 claude.ai 版面', await p.js("!document.documentElement.classList.contains('hosted')&&G.cloud.state==='off'")); ok(n + ' 字型載入', await p.js("document.fonts.check('900 40px \"Noto Serif TC\"','萬獸聖窗')"))
+            ok(n + ' 點小字打開更新日誌', await press('.beta') and await until("document.querySelector('.nwm .nwi.on')")); await p.pump(.9); await shot('1日誌'); ok(n + ' 關掉日誌還在標題', await press('知道了') and await until("!document.querySelector('.nwm')&&G.app.name==='title'&&!G.app.going"))
             await tap(w / 2, h * .8); ok(n + ' 進聖堂', await until("G.app.name==='hub'&&!G.app.going")); await p.pump(3); await shot('2聖堂'); ok(n + ' 聲音啟動', await p.js('G.audio.on')); ok(n + ' 按下踏入深淵', await press('踏入深淵')); ok(n + ' 進選角', await until("G.app.name==='select'&&!G.app.going")); await p.pump(1.2); await shot('3選角'); ok(n + ' 按下出發', await press('.btn.go')); ok(n + ' 進選路線', await until("G.app.name==='route'&&!G.app.going")); await p.pump(1.5); await shot('4路線')
             ok(n + ' 選一條路', await press('.rt1')); ok(n + ' 進迷宮', await until("G.app.name==='delve'&&G.app.dv&&!G.app.dv.lock", 20)); await p.pump(2.5); await shot('5教學'); await press('略過教學', 5); await p.pump(.6); a = await p.js('G.app.dv.run.steps')
             for k in ('左轉', '往前', '前進', '右轉', '前進'): await press(k, .6); await p.pump(.9)
             await p.js("(async()=>{for(const m of G.ui.modals.slice())m.close(null)})()"); s0 = await p.js("{const r=G.app.dv.run;[r.seed,r.floor,r.steps,r.pos.x,r.pos.y,r.gold].join()}"); await shot('6迷宮')
-            await p.js('window.__old=1'); await p.send('Page.reload'); await p.pump(.5); ok(n + ' 重新整理', await until('!window.__old&&window.G&&G.app&&G.app.ready')); await p.pump(.6); await tap(w / 2, h * .8); ok(n + ' 回聖堂', await until("G.app.name==='hub'&&!G.app.going")); await p.pump(1.2); ok(n + ' 有「繼續冒險」', await press('繼續冒險')); ok(n + ' 接回迷宮', await until("G.app.name==='delve'&&G.app.dv&&!G.app.dv.lock", 20)); s1 = await p.js("{const r=G.app.dv.run;[r.seed,r.floor,r.steps,r.pos.x,r.pos.y,r.gold].join()}"); ok(n + ' 進度相同', s0 == s1, f'{s0} / {s1}'); await p.pump(1); await shot('7接續')
+            want = await p.js("/^(battle|fight)$/.test(((JSON.parse(localStorage.getItem('vitrail.run')).tasks||[])[0]||{}).t)?'battle':'delve'")   # 剛好走到敵人面前時，存檔裡排著一場戰鬥，要接回的是那場戰鬥
+            await p.js('window.__old=1'); await p.send('Page.reload'); await p.pump(.5); ok(n + ' 重新整理', await until('!window.__old&&window.G&&G.app&&G.app.ready')); await p.pump(.6); await tap(w / 2, h * .8); ok(n + ' 回聖堂', await until("G.app.name==='hub'&&!G.app.going")); await p.pump(1.2); ok(n + ' 有「繼續冒險」', await press('繼續冒險')); ok(n + ' 接回迷宮（或剛遇上的戰鬥）', await until("G.app.name==='battle'&&!!G.app.bt" if want == 'battle' else "G.app.name==='delve'&&G.app.dv&&!G.app.dv.lock", 20), want); s1 = await p.js("{const r=G.app.dv.run;[r.seed,r.floor,r.steps,r.pos.x,r.pos.y,r.gold].join()}"); ok(n + ' 進度相同', s0 == s1, f'{s0} / {s1}'); await p.pump(1); await shot('7接續')
             e = await p.js('JSON.stringify(G.app.errs)'); x = [l for l in p.logs if 'EXCEPTION' in l or l.startswith('error')]; ok(n + ' 沒有任何錯誤', e == '[]' and not x and not p.bad, f'{e} {x[:3]} {p.bad[:4]}'); keys = await p.js('Object.keys(localStorage).join()'); font = sum(v for k, v in p.bytes.items() if 'gstatic' in p.url.get(k, '')); R.append(f'   {n} 存檔鍵 {keys}・字型下載 {font/1024:.0f} KB・載入到可執行 {load} ms・走了 {a}→{s1.split(",")[2]} 步・{time.time()-t0:.0f} 秒')
         except Exception as e: ok(n + ' 測試中斷', False, repr(e))
 async def font(tid):

@@ -234,12 +234,13 @@ Python 工具會自己開一個看不見的瀏覽器（Edge、Chrome 或 Chromiu
 
 `python tools/site.py https://你的網址/` 會重新打包，並在 `site/` 產生可以直接上傳的版本：遊戲本體、分享預覽圖、分頁圖示、加入手機主畫面的設定。把資料夾裡的檔案原封不動傳到任何靜態網站（例如 GitHub Pages）就能玩，放在子目錄也沒問題。美術改過之後加 `--art` 重畫預覽圖與圖示。
 
-目前的網站是 <https://koi42357.github.io/vitrail/>，`site/` 本身就是它的 git 專案。之後要更新，在專案根目錄依序執行：
+目前的網站是 <https://koi42357.github.io/dnd-vitail/>，檔案在 `gh-pages` 分支。`site/` 就是那個分支（第一次先執行 `git worktree add site gh-pages`）。之後要更新，在專案根目錄依序做：
 
-1. `python tools/site.py https://koi42357.github.io/vitrail/`
-2. `git -C site add -A`
-3. `git -C site commit -m "這次改了什麼"`
-4. `git -C site push`
+1. 改 `src/core/ns.js` 的版本號，並在 `src/content/news.js` 最上面加一筆更新日誌。遊戲裡（標題與聖堂的「更新日誌」）和網站的說明頁都用這一份，寫玩家看得懂的話，一行一件事；忘了寫，`python tests/run.py content` 不會過
+2. `python tools/site.py https://koi42357.github.io/dnd-vitail/`
+3. `git -C site add -A`
+4. `git -C site commit -m "這次改了什麼"`
+5. `git -C site push origin gh-pages`
 
 推上去約半分鐘後網站就會換成新版，玩家的進度會保留。
 

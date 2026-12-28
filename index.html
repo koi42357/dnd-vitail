@@ -84,11 +84,10 @@ kbd{font:700 .68rem var(--num);background:#0008;border:1px solid #fff3;border-ra
 /* 四周多留一圈，光暈才不會被遮罩切出直邊 */
 .lgw .lt{--m:linear-gradient(90deg,#000 calc(3*var(--q) + (100% - 6*var(--q))*var(--x) - 3%),#0000 calc(3*var(--q) + (100% - 6*var(--q))*var(--x) + 3%));position:absolute;left:calc(-3*var(--q));top:calc(-3*var(--q));width:calc(100% + 6*var(--q));height:calc(100% + 6*var(--q));padding:calc(3*var(--q));box-sizing:border-box;margin:0;filter:brightness(1.2) saturate(1.12) drop-shadow(0 0 calc(.7*var(--q)) #ffdf9a99);-webkit-mask:var(--m);mask:var(--m);transition:filter .25s}.lgw.win .lt{filter:brightness(1.6) saturate(1.05) drop-shadow(0 0 calc(1.3*var(--q)) #ffe9b0)}
 /* ---- 據點 ---- */
-header.top{position:absolute;inset:0 0 auto 0;display:flex;align-items:center;gap:.7rem;padding:.8rem 1.2rem;background:linear-gradient(#050308d8,#0000)}.brand{font:900 1.5rem var(--serif);letter-spacing:.24em;text-shadow:0 0 .5em #000;margin-right:auto}.cur{display:flex;align-items:center;gap:.45rem;font:900 1.3rem var(--num);padding:.15rem .8rem .15rem .5rem}.cur .ic{font-size:1.25rem}.ib{width:2.7rem;height:2.7rem;display:grid;place-items:center;font-size:1.35rem;transition:.15s}.ib:hover{filter:brightness(1.3)}
+header.top{position:absolute;inset:0 0 auto 0;display:flex;align-items:center;gap:.7rem;padding:.8rem 1.2rem;background:linear-gradient(#050308d8,#0000)}.brand{font:900 1.5rem var(--serif);letter-spacing:.24em;text-shadow:0 0 .5em #000;margin-right:auto;white-space:nowrap}.cur{display:flex;align-items:center;gap:.45rem;font:900 1.3rem var(--num);padding:.15rem .8rem .15rem .5rem}.cur .ic{font-size:1.25rem}.ib{width:2.7rem;height:2.7rem;display:grid;place-items:center;font-size:1.35rem;transition:.15s}.ib:hover{filter:brightness(1.3)}
 .hm b{font:900 1.24rem/1.25 var(--serif);display:block}.hm:nth-child(2){animation-delay:.06s}.hm:nth-child(3){animation-delay:.12s}.hm:nth-child(4){animation-delay:.18s}.hm:nth-child(5){animation-delay:.24s}
 .bubble>b{font-family:var(--serif);font-size:.92rem;letter-spacing:.1em}.nx{position:absolute;right:.8rem;bottom:.2rem;font-style:normal;color:var(--gold);opacity:0}.bubble.more .nx{opacity:1;animation:bob .8s infinite}@keyframes bob{50%{transform:translateY(.25rem)}}
-.ascl{position:absolute;left:1.3rem;bottom:1rem;display:flex;gap:.4rem;align-items:center;font:700 .95rem var(--serif);color:#d8c0ff;text-shadow:0 0 .4em #000}
-@media (max-width:760px) and (max-aspect-ratio:13/10),(max-aspect-ratio:95/100){.tlogo{top:42%}.logo{width:92vw}.lsub{font-size:1.15rem}.press{bottom:4%}header.top{padding:.6rem .8rem}.brand{font-size:1.2rem;letter-spacing:.14em}.ascl{display:none}}
+@media (max-width:760px) and (max-aspect-ratio:13/10),(max-aspect-ratio:95/100){.tlogo{top:42%}.logo{width:92vw}.lsub{font-size:1.15rem}.press{bottom:2.6rem}header.top{padding:.6rem .8rem;gap:.45rem}.brand{font-size:1.2rem;letter-spacing:.14em}.cur{padding:.15rem .55rem .15rem .4rem}}
 /* 選單是一整片花窗，每一扇對著場景裡的一樣東西 */
 .menu{position:absolute;display:flex;inset:auto calc(1.8*var(--q)) calc(1.6*var(--q)) auto;width:auto;transform:none;flex-direction:row;align-items:flex-end;gap:calc(.7*var(--q))}
 .hm{display:flex;animation:side .5s backwards;width:calc(9*var(--q));height:calc(15*var(--q));flex-direction:column;justify-content:flex-end;align-items:center;gap:0;padding:0 calc(.2*var(--q));border:0;background:none;box-shadow:none;text-align:center;transition:transform .18s,translate .25s cubic-bezier(.3,.9,.3,1),filter .25s}.hm:hover,.hm.foc{transform:perspective(calc(46*var(--q))) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));filter:drop-shadow(0 0 calc(1.1*var(--q)) color-mix(in srgb,var(--wc) 70%,#ffd98a));translate:0 calc(-.7*var(--q))}.hm.pri{width:calc(11*var(--q));height:calc(18.333*var(--q));background:none}
@@ -101,8 +100,18 @@ header.top{position:absolute;inset:0 0 auto 0;display:flex;align-items:center;ga
 }
 @media (max-width:760px) and (max-aspect-ratio:13/10),(max-aspect-ratio:95/100){
 .menu{inset:auto calc(1*var(--q)) calc(1.2*var(--q)) calc(1*var(--q));gap:calc(.5*var(--q))}.hm{flex:1 1 0;width:auto;height:auto;aspect-ratio:3/5;padding:0;container-type:inline-size}.hm .lw{display:none}.hm.pri{flex:1.28 1 0;width:auto;height:auto}.hm>div,.hm.pri>div{height:22%;margin-bottom:3%}.hm b{font-size:min(max(1*var(--t),.92rem),23.5cqw)}.hm.pri b{font-size:min(max(1.24*var(--t),.92rem),23.5cqw)}.hm em{top:18%}
-.bubble{left:calc(1*var(--q));right:calc(1*var(--q));width:auto;top:calc(4.6*var(--q));bottom:auto}
+.bubble{left:calc(1*var(--q));right:calc(1*var(--q));width:auto;top:calc(4.6rem + 3*var(--bf));bottom:auto}
 }
+/* 測試版的小字：標題在左上角，聖堂在遊戲名稱下面，整塊都能點。--bf 是它的字級，直拿時對白框照它往下讓 */
+:root{--bf:max(.76rem,11px)}.beta{position:absolute;left:1.2rem;top:.8rem;z-index:2;display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:center;gap:.12rem .8rem;padding:.3rem 0;text-align:left;font:500 var(--bf)/1.5 var(--sans);letter-spacing:.06em;color:#cdc1aa;text-shadow:var(--ol);white-space:nowrap;animation:fin 1.2s .5s backwards;transition:color .15s}.hub .beta{top:3.5rem}
+.beta span:last-child{grid-column:1/3}.beta b{position:relative;justify-self:end;padding:0 .7em;font-weight:700;color:#ffe3a8;background:#0b0811b8;box-shadow:0 0 0 1px #c9a45a99;border-radius:1em;transition:.15s}.beta:hover{color:#f0e6d2}.beta:hover b,.beta:focus-visible b{color:#fff4dc;box-shadow:0 0 0 1px #ffe08a,0 0 .8em #ffb04a88}.beta.new b::after{content:"";position:absolute;right:-.1em;top:-.2em;width:.62em;height:.62em;border-radius:50%;background:#e8304c;box-shadow:0 0 .5em #f04a6a}
+@media (max-width:760px) and (max-aspect-ratio:13/10),(max-aspect-ratio:95/100){.beta{left:.8rem}.hub .beta{top:3.6rem}}
+/* 更新日誌：一個版本一扇窗，旁邊是這一版做的事 */
+.nwm .modal{width:min(54rem,95vw)}.nws{display:grid;gap:1.3rem;min-height:0;padding:.3rem .4rem .3rem .2rem}.nws section{display:grid;grid-template-columns:7.4rem 1fr;gap:1.5rem;align-items:start}.nws section+section{border-top:1px solid #c9a45a44;padding-top:1.3rem}
+.nwi{position:sticky;top:0;aspect-ratio:3/5;display:flex;flex-direction:column;justify-content:flex-end}.nwi.on{filter:drop-shadow(0 0 1rem color-mix(in srgb,var(--wc) 70%,#ffd98a))}.nwi>div{height:23.6%;display:grid;place-content:center;justify-items:center;text-shadow:var(--ol);line-height:1.2}.nwi b{font:900 1.25rem/1.15 var(--num);color:#fff0c8}.nwi small{font:700 .72rem/1.2 var(--num);color:#d8c8a8}
+.nws h3{font-size:1.4rem;line-height:1.3;color:var(--hd);margin:.2rem 0 .8rem}.nws ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.7rem 1.2rem}.nws li{display:grid;grid-template-columns:1.9rem 1fr;gap:.6rem;align-items:center;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;animation:side .45s calc(.12s + var(--i)*.05s) backwards}.nws li .ic{width:1.9rem;height:1.9rem}
+@media (max-width:760px) and (max-aspect-ratio:13/10),(max-aspect-ratio:95/100){.nws section{grid-template-columns:5.6rem 1fr;gap:1rem}.nwi b{font-size:1.05rem}.nwi small{font-size:.66rem}.nws h3{font-size:1.2rem}}
+@media (max-height:560px) and (min-aspect-ratio:13/10){.nws section{grid-template-columns:6.6rem 1fr;gap:1.1rem}.nwi b{font-size:1.1rem}.nwi small{font-size:.7rem}.nws h3{font-size:1.2rem;margin:0 0 .5rem}.nws ul{gap:.4rem 1rem}}
 /* ---- 戰鬥 ---- */
 .units{isolation:isolate;animation:unin .35s .55s backwards}@keyframes unin{from{opacity:0}}.units>*{position:absolute;left:0;top:0;will-change:transform}.ubody{z-index:1;border-radius:1rem;display:grid;place-items:center}.ubody.tgt{cursor:pointer}.ubody.tgt.hov,.ubody.tgt:focus-visible{background:radial-gradient(closest-side,#ffe0a033,#0000);outline:0}.ubody.nope{cursor:not-allowed}
 .uplate{z-index:13;text-align:center;transition:opacity .3s}.uplate.x,.utop.x{opacity:0;pointer-events:none}.uplate.down{opacity:.4;filter:grayscale(1)}.unm{font:700 .86rem/1.3 var(--serif);color:#ffe4d8;text-shadow:0 0 .3em #000,0 0 .3em #000,0 0 .15em #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.uplate.hero .unm{color:color-mix(in srgb,var(--hc) 60%,#fff);display:flex;align-items:center;justify-content:center;gap:.4rem}.uplate.hero .unm>span:first-child{overflow:hidden;text-overflow:ellipsis}.uplate.elite .unm{color:#ffb84a}.uplate.hurt{animation:hurt .3s}@keyframes hurt{25%{transform-origin:center;filter:brightness(2.2)}}
@@ -2248,7 +2257,7 @@ html{font-size:calc(clamp(11.5px,3.25vh,13px)*var(--ts))}
 })(globalThis.G);
 
 </script>
-<script>document.querySelector('#bar i').style.width='20%'</script>
+<script>document.querySelector('#bar i').style.width='19%'</script>
 <script>/* ==== src/content/monsters/groups.js ==== */
 /* 編隊：同一組怪物、不同組合帶來不同的戰術問題。text 是遭遇時的一句話。elite:1 為菁英編隊（首位帶詞綴） */
 (function (G) {
@@ -2836,7 +2845,7 @@ html{font-size:calc(clamp(11.5px,3.25vh,13px)*var(--ts))}
 })(globalThis.G);
 
 </script>
-<script>document.querySelector('#bar i').style.width='25%'</script>
+<script>document.querySelector('#bar i').style.width='24%'</script>
 <script>/* ==== src/content/banter.js ==== */
 /* 營火對話與守窗人台詞。B(角色們, [說話者, 台詞]…)；說話者以職業 id 表示，'*' 為旁白 */
 (function (G) {
@@ -2973,6 +2982,42 @@ html{font-size:calc(clamp(11.5px,3.25vh,13px)*var(--ts))}
     chest: ['是空是滿，打開前都一樣。'], elite: ['牠比我們更害怕呢。'], secret: ['牆說，它等很久了。'], camp: ['我泡茶。今天沒那麼苦。'], gate: ['三個月亮，都圓了。'], idle: ['站著不動，也是前進。', '聽個一千年前的笑話嗎？', '你聽。……什麼都沒有。'],
     start: ['請多指教。', '風起，葉動。'], boss: ['好大的執著。慢慢搗碎它。', '月亮看過比你大的東西。'], crit: ['月落！', '啵。', '這一下，搗了一千年。'], miss: ['風太大了。', '空氣說很痛。'], kill: ['散了吧。', '回去當月光。', '好孩子，睡。'], ally: ['還不到喝那帖藥的時候！', '起來。茶還沒涼。'], low: ['兔子快，死神也快。', '月有陰晴。'], thx: ['好茶。喔，是藥啊。'], win: ['茶應該還溫著。', '善哉善哉，有點累。', '奶奶會高興的。']
   };
+})(globalThis.G);
+
+</script>
+<script>/* ==== src/content/news.js ==== */
+/* 更新日誌：標題與聖堂的「更新日誌」會照這裡的順序列出來，最新的放最上面。
+   每次上線都要在最上面加一筆（版本要和 src/core/ns.js 一樣，tests/run.py content 會檢查）。寫給玩家看：一行一件事，不寫程式怎麼改。
+   v 版本、d 上線日期、t 一句話說完這一版、c 那扇窗的玻璃顏色、icon＋ic 窗上的圖樣與顏色（或用 art 指定 src/ui/lit.js 裡畫好的圖樣）、L 每一行 [圖示, 顏色, 文字] */
+(function (G) {
+  'use strict';
+  G.NEWS = [
+    {
+      v: '1.1.0', d: '2026.12.29', t: '換上會亮的花窗', c: '#2a5a9a', icon: 'lantern', ic: '#ffb04a', L: [
+        ['window', '#8fd8ff', '介面全部重做，能按的都是會亮的花窗'],
+        ['dice20', '#ffe08a', '標題的骰子，跟著你的手滾'],
+        ['lantern', '#ffb04a', '聖堂裡指到哪扇窗，鏡頭就看向哪裡'],
+        ['party', '#8ff0a8', '事件一眼看到誰去做、有幾成機會'],
+        ['star', '#ffd35a', '戰鬥中輪到誰，誰就站上前'],
+        ['sword', '#ff9a7a', '傷害怎麼算，出手前就看得到'],
+        ['flame', '#ff8a4a', '每種攻擊各有動作、碎裂與音效'],
+        ['gauntlet', '#d8c0ff', '左手鍵盤、右手滑鼠，就能打完一場'],
+        ['fullscreen', '#8fe0ff', '手機直拿、橫拿都重新排過'],
+        ['unlock', '#e8eef4', '解開上鎖的骰子前，先選由誰付行動點'],
+        ['check', '#8fe0a0', '修正「減少動態」時看不到傷害數字'],
+        ['check', '#8fe0a0', '修正連不上字型時，開場空白很久']
+      ]
+    },
+    {
+      v: '1.0.1', d: '2026.12.27', t: '深淵的大門第一次打開', c: '#a8323e', art: 'abyss', L: [
+        ['paw', '#ffb04a', '九位獸人英雄，任選三位同行'],
+        ['stairs', '#8fd8ff', '三層深淵、六種景色，每趟地圖都不同'],
+        ['boss', '#ff8a78', '六位首領、二十五種怪物'],
+        ['chalice', '#ffe08a', '七十多種事件、一百多件聖物'],
+        ['rose', '#d8a8ff', '帶回碎片，修復玫瑰花窗']
+      ]
+    }
+  ];
 })(globalThis.G);
 
 </script>
@@ -3403,6 +3448,7 @@ G.figure('fighter', {
 });
 
 </script>
+<script>document.querySelector('#bar i').style.width='29%'</script>
 <script>/* ==== src/art/heroes/fox.js ==== */
 /* 遊蕩者 — 赤狐：精瘦、細腰長腿的雙刀客，低姿態蓄勢待發，巨大的狐尾是招牌剪影 */
 (function (G) {
@@ -3562,7 +3608,6 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
-<script>document.querySelector('#bar i').style.width='29%'</script>
 <script>/* ==== src/art/heroes/bear.js ==== */
 /* 野蠻人 — 棕熊：桶狀胸、粗壯臂膀的力士，雪白毛皮披肩、發光藍戰紋與等身巨斧 */
 (function (G) {
@@ -4423,6 +4468,7 @@ G.figure('fighter', {
 })();
 
 </script>
+<script>document.querySelector('#bar i').style.width='34%'</script>
 <script>/* ==== src/art/heroes/dragon.js ==== */
 /* 聖騎士 — 寶石藍龍裔：像城牆一樣的象牙白鎏金全身甲，雙手橫持日輪戰鎚 */
 (function () {
@@ -4627,7 +4673,6 @@ G.figure('fighter', {
 })();
 
 </script>
-<script>document.querySelector('#bar i').style.width='34%'</script>
 <script>/* ==== src/art/heroes/hare.js ==== */
 /* 武僧 — 翡翠野兔：矮而精悍的格鬥家，長耳以紅絲帶束成馬尾、雙拳纏布、翠色氣勁繞拳而生 */
 (function () {
@@ -5255,6 +5300,7 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
+<script>document.querySelector('#bar i').style.width='38%'</script>
 <script>/* ==== src/art/monsters/goblin.js ==== */
 /* 哥布林竊骰者 — 專偷冒險者的命運：背上的布袋塞滿了發光的二十面骰 */
 (function (G) {
@@ -5378,7 +5424,6 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
-<script>document.querySelector('#bar i').style.width='39%'</script>
 <script>/* ==== src/art/monsters/myconid.js ==== */
 /* 孢子巨菇 — 溶洞裡緩慢而沉默的牧者：不說話，只是抖一抖菇傘，讓孢子替牠思考 */
 (function (G) {
@@ -5937,6 +5982,7 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
+<script>document.querySelector('#bar i').style.width='43%'</script>
 <script>/* ==== src/art/monsters/golem.js ==== */
 /* 熔爐魔像 — 會走路的高爐：磚砌爐身、鑄鐵護甲、蒸汽活塞鎚拳 */
 (function (G) {
@@ -6097,7 +6143,6 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
-<script>document.querySelector('#bar i').style.width='44%'</script>
 <script>/* ==== src/art/monsters/hound.js ==== */
 /* 熔岩獵犬 — 黑曜石甲片拼成的地獄犬，縫隙裡流著岩漿 */
 (function (G) {
@@ -6758,6 +6803,7 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
+<script>document.querySelector('#bar i').style.width='48%'</script>
 <script>/* ==== src/art/monsters/mirror.js ==== */
 /* 鏡魔 — 照過這面鏡子的人都少了一點什麼。鏡裡的那位倒是越來越完整 */
 (function (G) {
@@ -6914,7 +6960,6 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
-<script>document.querySelector('#bar i').style.width='49%'</script>
 <script>/* ==== src/art/monsters/seraph.js ==== */
 /* 倒懸聖堂 — 墜落熾天使：六翼、蒙眼、胸口睜著一隻巨眼的光劍審判者 */
 (function (G) {
@@ -7656,6 +7701,7 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
+<script>document.querySelector('#bar i').style.width='53%'</script>
 <script>/* ==== src/art/monsters/medusa.js ==== */
 /* 血玫瑰庭園 — 石眸蛇女：青銅胸甲、群蛇為髮的弓手，被她注視的人都成了花園裡的石像 */
 (function (G) {
@@ -7800,7 +7846,6 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
-<script>document.querySelector('#bar i').style.width='54%'</script>
 <script>/* ==== src/art/monsters/maneater.js ==== */
 /* 血玫瑰庭園 — 食人玫瑰：綻開的花心是一張長滿利齒的血口，根鬚纏著沒能回家的英雄 */
 (function (G) {
@@ -8772,6 +8817,7 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
+<script>document.querySelector('#bar i').style.width='57%'</script>
 <script>/* ==== src/art/bosses/abbot.js ==== */
 /* 首領・凜冬院長 賽拉芬 — 他祈禱了一場不會有人死去的冬天。六口冰棺在他背後張開，像熾天使的六翼 */
 (function (G) {
@@ -8994,7 +9040,6 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
-<script>document.querySelector('#bar i').style.width='58%'</script>
 <script>/* ==== src/art/bosses/vitrail.js ==== */
 /* 最終首領・碎光之龍 維特拉爾 — 聖窗的每一塊碎片，都是牠的鱗。
    設計核心：胸口的玫瑰窗是光源，光往外折射成光譜——越靠近心臟越金，越遠越冷；雙翼就是大教堂的花窗。 */
@@ -10603,6 +10648,7 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
+<script>document.querySelector('#bar i').style.width='62%'</script>
 <script>/* ==== src/art/props/npcs.js ==== */
 /* 迷宮與據點裡的 NPC：浣熊行商、守窗人老渡鴉、骷髏賭徒、迷途幼靈、山豬鐵匠 */
 (function (G) {
@@ -11037,7 +11083,6 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
-<script>document.querySelector('#bar i').style.width='63%'</script>
 <script>/* ==== src/art/props/traps.js ==== */
 /* 陷阱：地刺、爆裂符文、毒氣口、擺盪巨刃、崩裂坑洞、獸口箭孔、蛛網、爆裂水晶 */
 (function (G) {
@@ -11538,6 +11583,7 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
+<script>document.querySelector('#bar i').style.width='67%'</script>
 <script>/* ==== src/gfx/stage.js ==== */
 /* 3D 舞台：石造世界 + 玻璃角色 + 花窗光束 + 火焰 + 粒子。迷宮與戰鬥共用。 */
 (function (G) {
@@ -11660,7 +11706,6 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
-<script>document.querySelector('#bar i').style.width='68%'</script>
 <script>/* ==== src/gfx/fx.js ==== */
 /* 特效：粒子、刀光、光束、法陣、投射物、玻璃碎裂 */
 (function (G) {
@@ -12280,6 +12325,7 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
+<script>document.querySelector('#bar i').style.width='72%'</script>
 <script>/* ==== src/gfx/strikes.js ==== */
 /* 打法：每種攻擊的身體怎麼動。畫面上的光由 battlefx.js 的 G.FXT 負責，這裡負責「人」。
    G.STRIKE[特效名稱] = {
@@ -12523,7 +12569,6 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
-<script>document.querySelector('#bar i').style.width='73%'</script>
 <script>/* ==== src/gfx/dice3d.js ==== */
 /* 3D 玻璃 d20：骰盤與檢定共用同一張透明畫布，依各骰子指定的螢幕位置繪製。
    用法：const d = G.Dice.get(id, {type, face}); d.at(x, y, size); d.roll(face); G.Dice.draw() 由主迴圈呼叫。 */
@@ -13558,6 +13603,7 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
+<script>document.querySelector('#bar i').style.width='76%'</script>
 <script>/* ==== src/audio/tracks.js ==== */
 /* 萬獸聖窗 — 十八首曲譜
    「聖窗動機」（上跳四度，再像碎片一樣級進飄落：5 1' | b7 b6 5 | 4 b6 | 5）貫穿全作：
@@ -14088,7 +14134,6 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
-<script>document.querySelector('#bar i').style.width='78%'</script>
 <script>/* ==== src/audio/engine.js ==== */
 /* 萬獸聖窗 — 聲音引擎：取樣庫、混音台、排程與對外 API（G.audio）
    訊號流：
@@ -16215,6 +16260,7 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
+<script>document.querySelector('#bar i').style.width='81%'</script>
 <script>/* ==== src/ui/lit.js ==== */
 /* 會亮的花窗：把圖示的每一片玻璃切進窗裡，鉛線從圖樣的邊緣一路拉到窗框。
    同一扇窗烤兩張：平常的，和圖樣亮起來的。鉛線的位置完全相同，疊在一起淡入就像背後有光照進來。
@@ -16332,7 +16378,26 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
-<script>document.querySelector('#bar i').style.width='83%'</script>
+<script>/* ==== src/ui/news.js ==== */
+/* 測試版的小字與更新日誌。小字放在標題與聖堂的角落，整塊都能點，點了就打開日誌；日誌的內容在 src/content/news.js */
+(function (G) {
+  'use strict';
+  const U = G.ui, h = U.h, M = G.Meta, Lit = G.lit;
+
+  /* 玩過舊版（打完過，或有一趟還沒打完）、還沒看過這一版的人才有紅點 */
+  G.beta = () => { const b = h('button.beta' + ((M.d.runs || M.peekRun()) && M.d.news !== G.version ? '.new' : ''), { onclick: () => { G.audio.init(); b.classList.remove('new'); G.news(); } }, h('span', '目前還只是測試版'), h('b', '更新日誌'), h('span', '暫不提供登入　存檔可能會重置　請見諒')); return b; };
+
+  /* 一個版本一扇窗：捲到哪一版，哪扇窗就亮起來 */
+  G.news = function () {
+    if (M.d.news !== G.version) { M.d.news = G.version; M.save(); }
+    const box = h('div.nws.scroll', G.NEWS.map(n => h('section', { style: { '--wc': n.c } },
+      h('div.nwi.gw', Lit.pair(Lit.lancet('news' + n.v, { H: 500, cy: 200, z: 4.1, band: 118, c: n.c, icon: n.icon, ic: n.ic, art: Lit[n.art] })), h('div', h('b', n.v), h('small', n.d))),
+      h('div', h('h3', n.t), h('ul', n.L.map(([icon, c, t], i) => h('li', { style: { '--i': i } }, U.icon(icon, c), t)))))));
+    const eye = new IntersectionObserver(L => L.forEach(e => e.target.classList.toggle('on', e.isIntersecting)), { root: box, threshold: .4 }), MD = U.modal({ title: '更新日誌', icon: 'scroll', cls: 'nwm', body: box, buttons: [{ t: '知道了', cls: 'gold' }], onclose: () => eye.disconnect() }); U.$$('.nwi', box).forEach(e => eye.observe(e)); return MD;
+  };
+})(globalThis.G);
+
+</script>
 <script>/* ==== src/ui/app.js ==== */
 /* 主程式：開機、主迴圈、畫質自動調整、畫面切換、音樂與存檔 */
 (function (G) {
@@ -16676,7 +16741,7 @@ G.figure('fighter', {
     const S = G.sanctum(), quiet = A.quiet(); S.rose('full'); const place = () => { const p = port(), P = p ? [[-1.35, 5.4], [1.35, 5.4], [0, 6.6], [-1.5, 3.4], [0, 4.4], [1.5, 3.4], [.75, 2.6], [-.75, 2.6], [0, 1.6]] : null, order = p ? ['barbarian', 'paladin', 'fighter', 'wizard', 'rogue', 'cleric', 'bard', 'warlock', 'monk'] : LINE; S.cast(order.map((id, i) => p ? { id, x: P[i][0], z: P[i][1], flip: P[i][0] > 0 ? -1 : 1 } : { id, x: (i - 4) * 1.2, z: 5.5 - Math.abs(i - 4) * .22 - (i % 2 ? .5 : 0), flip: i < 5 ? 1 : -1 })); S.to(view(p)); }; place();
     /* 同樣的字疊兩張：下面是還沒亮的玻璃，上面亮著的只露出骰子走過的部分（--x） */
     const logo = () => { const c = G.skin.glyphs('萬獸聖窗', { size: 150, cols: T9, cell: 26, space: 14 }); c.className = 'logo'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', '萬獸聖窗'); return c; }, box = h('div.lgw'); let dim, lit; const skin = () => { dim = logo(); lit = U.copy(dim); lit.className = 'logo lt'; lit.setAttribute('aria-hidden', 'true'); U.put(U.clear(box), [dim, lit]); }; skin();
-    const sub = h('div.lsub', 'VITRAIL'), press = h('button.press', U.narrow() ? '輕觸任意處開始' : '點擊任意處開始'), el = h('div.title', h('div.tlogo', box, sub), press, h('small.ver', '第一章　碎光深淵')); A.music('title', { fade: 1 }); setTimeout(() => box.isConnected && G.hall.warm(), 3200);
+    const sub = h('div.lsub', 'VITRAIL'), press = h('button.press', U.narrow() ? '輕觸任意處開始' : '點擊任意處開始'), el = h('div.title', h('div.tlogo', box, sub), press, G.beta(), h('small.ver', '第一章　碎光深淵')); A.music('title', { fade: 1 }); setTimeout(() => box.isConnected && G.hall.warm(), 3200);
 
     /* x：骰子走到哪（0~1），n：現在是幾點；at：0 等玩家、1 正在擲、2 擲出 20、3 玻璃碎開 */
     let x = quiet ? 1 : 0, n = quiet ? 20 : 1, at = 0, px = null, seen = 0, hold = 0, from = 0, t1 = 0, T1 = 1, amp = 0, wx = 0, ox = 0, last = now(); const t0 = last + 700, die = () => G.Dice.get('title', { type: 'gilded', face: n });
@@ -16699,7 +16764,7 @@ G.figure('fighter', {
     };
     /* 滑鼠移到哪骰子就滾到哪；觸控按住可以拖著骰子玩，放開才開始 */
     const mouse = e => !e.pointerType || e.pointerType === 'mouse', drag = e => { px = e.clientX; seen = now(); };
-    el.addEventListener('pointermove', e => { if (!at && (hold || mouse(e))) drag(e); }); el.addEventListener('pointerleave', e => { if (mouse(e)) px = null; }); el.addEventListener('pointerdown', e => { if (mouse(e)) return go(); if (!at && !A.going) { hold = 1; drag(e); } }); el.addEventListener('pointerup', () => { if (hold) go(); }); el.addEventListener('pointercancel', () => { hold = 0; px = null; });
+    el.addEventListener('pointermove', e => { if (!at && (hold || mouse(e))) drag(e); }); el.addEventListener('pointerleave', e => { if (mouse(e)) px = null; }); el.addEventListener('pointerdown', e => { if (e.target.closest('.beta')) return; if (mouse(e)) return go(); if (!at && !A.going) { hold = 1; drag(e); } }); el.addEventListener('pointerup', () => { if (hold) go(); }); el.addEventListener('pointercancel', () => { hold = 0; px = null; });
     const keys = U.keys(e => { if (!e.ctrlKey && !e.altKey && !e.metaKey && e.key.length <= 5) { go(); return true; } });
     return { el, scene: S, resize: place, leave() { off(); keys(); G.Dice.drop('title'); }, font() { if (!at) skin(); } };
   };
@@ -16725,7 +16790,7 @@ G.figure('fighter', {
     const menu = h('nav.menu', run ? item('on', '繼續冒險', () => G.places.resume(run), 'pri') : null, item('go', run ? '重新出發' : '踏入深淵', anew, run ? '' : 'pri'), item('rose', '玫瑰花窗', () => A.go('rose', {}), '', hints), item('day', '每日試煉', () => A.go('select', { daily: 1 }), '', d.daily[M.today()] || !d.runs ? '' : '新'), item('book', [h('span.lw', '守窗人的'), '書櫃'], () => A.go('codex', {}))), pri = U.$('.pri', menu); see(pri);
     /* 第一次進來：從玫瑰窗慢慢降到門前 */
     if (o.first && !A.quiet()) { const v = S.eye(pri.vn); S.to(Object.assign({}, v, { y: v.y + 4.6, z: v.z + 1.5, pitch: v.pitch + .06 })); S.to(v, 3); }
-    const el = h('div.hub', h('header.top', h('div.brand', '萬獸聖窗'), h('div.cur', { tip: '<div class="tt"><h4>聖窗碎片</h4><p>每趟冒險帶回來的玻璃碎片，用來修復玫瑰花窗。</p></div>' }, U.icon('shard', '#8fe0ff'), shard), h('button.ib', { 'aria-label': '遊戲說明', onclick: () => { U.sfx('click'); G.help(); } }, U.icon('question')), h('button.ib', { 'aria-label': '設定', onclick: () => { U.sfx('click'); G.settings(); } }, U.icon('settings'))), bub, menu, d.asc ? h('div.ascl', { tip: () => `<div class="tt"><h4>深淵刻度 ${d.asc}</h4><p>目前解鎖的最高難度。以最高刻度通關可解鎖下一級。</p></div>` }, U.icon('skull', '#c78aff'), '刻度 ' + d.asc) : null);
+    const el = h('div.hub', h('header.top', h('div.brand', '萬獸聖窗'), d.asc ? h('div.cur.asc', { tip: () => `<div class="tt"><h4>深淵刻度 ${d.asc}</h4><p>目前解鎖的最高難度。以最高刻度通關可解鎖下一級。</p></div>` }, U.icon('skull', '#c78aff'), h('b.num', String(d.asc))) : null, h('div.cur', { tip: '<div class="tt"><h4>聖窗碎片</h4><p>每趟冒險帶回來的玻璃碎片，用來修復玫瑰花窗。</p></div>' }, U.icon('shard', '#8fe0ff'), shard), h('button.ib', { 'aria-label': '遊戲說明', onclick: () => { U.sfx('click'); G.help(); } }, U.icon('question')), h('button.ib', { 'aria-label': '設定', onclick: () => { U.sfx('click'); G.settings(); } }, U.icon('settings'))), G.beta(), bub, menu);
 
     /* 站在聖堂裡的人也會回應：指著誰，誰就往前站；點一下會擺個姿勢，點守窗人就聽他說話 */
     let hot = null, t0 = now(); const who = e => U.modals.length || (e.target.closest && e.target.closest('button,a,input')) ? null : S.at(e.clientX, e.clientY), move = e => { if (e.pointerType !== 'mouse') return; hot = who(e); document.body.style.cursor = hot ? 'pointer' : ''; }, poke = e => { const a = who(e); if (!a) return; if (a.cls === 'p_keeper') return next(); U.sfx('die_pick', { vol: .5 }); G.Anim.play(a, ['win', 'buff', 'attack'][Math.floor(Math.random() * 3)]); };
@@ -16740,6 +16805,7 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
+<script>document.querySelector('#bar i').style.width='86%'</script>
 <script>/* ==== src/ui/rose.js ==== */
 /* 玫瑰花窗：局外成長。三環三十六片玻璃，由內往外一片片點亮；正中央那一片永遠是黑的 */
 (function (G) {
@@ -16811,7 +16877,6 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
-<script>document.querySelector('#bar i').style.width='87%'</script>
 <script>/* ==== src/ui/codex.js ==== */
 /* 守窗人的書櫃：圖鑑、誓言、信件與紀錄 */
 (function (G) {
@@ -16968,6 +17033,7 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
+<script>document.querySelector('#bar i').style.width='91%'</script>
 <script>/* ==== src/ui/say.js ==== */
 /* 夥伴的即時台詞：探索時從頭像冒出來，戰鬥時從本人頭上冒出來。文字在 content/barks.js */
 (function (G) {
@@ -17065,7 +17131,6 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
-<script>document.querySelector('#bar i').style.width='92%'</script>
 <script>/* ==== src/ui/acting.js ==== */
 /* 事件的演出：去的人走到東西旁邊動手，成敗都演在場景裡；鏡頭把場景和旁邊的窗排成一組。
    人怎麼站、怎麼離開由 G.Dungeon3D 處理，這裡決定什麼時候做什麼動作 */
@@ -17336,6 +17401,7 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
+<script>document.querySelector('#bar i').style.width='96%'</script>
 <script>/* ==== src/ui/ledger.js ==== */
 /* 戰鬥的「算式列」：把一次攻擊拆成一眼看得懂的圖塊。
    左邊是骰子加上命中加值對上防禦，右邊是傷害圖塊，由左往右照順序算：
@@ -17681,7 +17747,6 @@ G.figure('fighter', {
 })(globalThis.G);
 
 </script>
-<script>document.querySelector('#bar i').style.width='97%'</script>
 <script>/* ==== src/ui/battlekeys.js ==== */
 /* 戰鬥的操作：選角、選技能、選骰、出手、解開被困的骰子，以及鍵盤、滾輪與右鍵。
    鍵盤配置：Q／E 換左邊、右邊的人，1～6 技能，Z X C V… 道具，A／D 選骰，滑鼠放在敵人身上點一下（或再按一次同一個數字）出手。

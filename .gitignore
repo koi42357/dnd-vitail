@@ -1,4 +1,4 @@
-# 網站輸出：由 tools/site.py 產生，它自己是另一個公開 repo（koi42357/vitrail）
+# 網站輸出：由 tools/site.py 產生，放在 gh-pages 分支
 /site/
 
 # 測試與截圖的輸出
