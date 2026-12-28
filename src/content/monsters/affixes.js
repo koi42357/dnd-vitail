@@ -9,7 +9,7 @@
   A('vampire', { name: '嗜血', c: '#d02040', desc: '恢復造成傷害的六成。', hooks: { foeHit(C, e, o) { if (e.u === o && e.n > 0) C.heal(o, e.n * .6, o); } } });
   A('venom', { name: '劇毒', c: '#7ed04a', desc: '攻擊命中時附加中毒。', hooks: { foeHit(C, e, o) { if (e.u === o) C.stack(e.t, 'poison', 1 + T(C)); } } });
   A('volatile', { name: '裂變', c: '#ff8a3a', desc: '死亡時爆炸，傷害全隊。', hooks: { whenDown: 1, death(C, e, o) { if (e.t === o) { C.ev('fx', { u: o.uid, fx: 'fireball' }); for (const h of C.up()) C.damage(null, h, 3 + 4 * T(C), 'fire', { dot: 1 }); } } } });
-  A('hexing', { name: '咒縛', c: '#b46bff', desc: '攻擊命中時附加厄咒。', hooks: { foeHit(C, e, o) { if (e.u === o) C.stack(e.t, 'jinx', 2); } } });
+  A('hexing', { name: '咒縛', c: '#b46bff', desc: '攻擊命中時附加反噬。', hooks: { foeHit(C, e, o) { if (e.u === o) C.stack(e.t, 'jinx', 2); } } });
   A('mending', { name: '不息', c: '#7ae08a', desc: '每回合恢復 7% 生命，燃燒或中毒時停止。', hooks: { roundEnd(C, e, o) { if (!o.dead && !o.st.burn && !o.st.poison) C.heal(o, o.max * .07, o); } } });
   A('blazing', { name: '熾燃', c: '#ff6a2a', desc: '攻擊命中時附加燃燒。', hooks: { foeHit(C, e, o) { if (e.u === o) C.stack(e.t, 'burn', 1 + T(C)); } } });
   A('gelid', { name: '凜寒', c: '#8fd8ff', desc: '攻擊命中時附加冰寒。', hooks: { foeHit(C, e, o) { if (e.u === o) C.stack(e.t, 'chill', 2); } } });

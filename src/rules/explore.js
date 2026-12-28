@@ -51,7 +51,7 @@
       const L = R.loot(run, rng, { boss: b.boss, elite: b.elite }), after = []; const E = X.ev(run, null, rng); if (b.then === 'seal') E.seal(); if (b.then === 'mimic') G.CHEST.loot.mimic(E); if (b.reward === 'escort') { E.relic(2, { luck: 1 }); run.flags.friend = 1; E.out('coin', '商店價格下降', true); } return { loot: L, log: E.log, after: E.after };
     },
     /* 100% 探索獎勵 */
-    fullOps: run => [{ t: '聖物', d: '罕見以上的聖物 3 選 1', go: E => { E.relic(3, { min: 2 }); return '三隻石獸同時睜開眼睛。'; } }, { t: '骰子', d: '高品質的骰子 3 選 1', go: E => { E.dice(3, { luck: 2 }); return '石獸吐出三顆骰子。'; } }, { t: '恢復', d: '全隊恢復 45% 生命、燈火 +40', go: E => { E.heal(.45); E.light(40); return '石獸低下頭，暖光流過每個人。'; } }],
+    fullOps: run => [{ t: '聖物', d: '罕見以上的聖物 3 選 1', go: E => { E.relic(3, { min: 2 }); return '三隻石獸同時睜開眼睛。'; } }, { t: '骰子', d: '特殊骰 3 選 1', go: E => { E.dice(3, { luck: 2 }); return '石獸吐出三顆骰子。'; } }, { t: '恢復', d: '全隊恢復 45% 生命、燈火 +40', go: E => { E.heal(.45); E.light(40); return '石獸低下頭，暖光流過每個人。'; } }],
     /* 首領戰勝利後前往下一層 */
     nextBiomes(run) { const L = X.BIO[(run.floor || 0) + 1]; return !L ? null : L.length <= 2 ? L : new G.RNG(run.seed + ':path' + run.floor).sample(L, 2); },
     afterBoss(run) { const n = R.healAll(run, .5); run.keys = run.keys; return n; }
@@ -76,7 +76,7 @@
       const k = Math.max(0, R.fire(run, 'rest', { v: .35 * (run.asc >= 10 ? .75 : 1) }).v); return [
         { id: 'rest', t: '圍火休息', icon: 'heart', d: `全隊恢復 ${Math.round(k * 100)}% 生命，每人癒合一道傷痕`, go: E => { E.heal(Math.min(1, k)); run.party.forEach((h, i) => { if (h.scars) E.scar(-1, i); }); return '難得地，沒有人作惡夢。'; } },
         { id: 'train', t: '磨練技藝', icon: 'anvil', d: '技能 3 選 1 強化', go: E => { E.card('up'); return '一遍又一遍，直到不需要思考。'; } },
-        { id: 'dice', t: '打磨骰子', icon: 'dice', d: '把一顆素玻璃骰變成隨機特殊骰', req: { test: r => r.dice.some(d => d.type === 'plain'), text: '沒有素骰' }, go: E => { const i = run.dice.findIndex(d => d.type === 'plain'); run.dice.splice(i, 1); E.out('dice', '一顆素玻璃骰被重新打磨', true); E.dice(3, { luck: .5 }); return '渾濁的玻璃底下，藏著別的顏色。'; } },
+        { id: 'dice', t: '打磨骰子', icon: 'dice', d: '把一顆素骰變成隨機特殊骰', req: { test: r => r.dice.some(d => d.type === 'plain'), text: '沒有素骰' }, go: E => { const i = run.dice.findIndex(d => d.type === 'plain'); run.dice.splice(i, 1); E.out('dice', '一顆素骰被重新打磨', true); E.dice(3, { luck: .5 }); return '渾濁的玻璃底下，藏著別的顏色。'; } },
         { id: 'talk', t: '徹夜長談', icon: 'star', d: '靈感 +3、燈火 +40' + (run.curses.length ? '，解除一個詛咒' : ''), go: E => { E.insp(3); E.light(40); if (run.curses.length) E.uncurse(); return '說了什麼誰也不記得，只記得大家都笑了。'; } }];
     },
     extra: run => R.fire(run, 'campExtra', { v: 0 }).v
