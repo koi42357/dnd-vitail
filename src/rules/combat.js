@@ -12,7 +12,7 @@
   /* 平衡旋鈕（依樓層）：hp 生命、dmg 傷害、atk 命中；由 tools/sim.html 大量模擬校準 */
   /* 各層的平衡表：索引是樓層。第四層以後沒有填的話，會從最後一層往上推算 */
   G.bal = (k, f) => { const a = G.BAL[k]; return a[f] != null ? a[f] : a[a.length - 1] * Math.pow(1.12, f - a.length + 1); };
-  G.BAL = { budget: [0, 2.2, 2.5, 2.85], ramp: .13, elite: 1.35, hp: [0, 2.1, 2.2, 2.2], dmg: [0, 2.92, 3.06, 3.17], atk: [0, 4, 4, 4], bossHp: [0, 1.05, 1.6, 1.85], bossDmg: [0, 2.1, 2.33, 2.49] };
+  G.BAL = { budget: [0, 2.2, 2.5, 2.85], ramp: .2, rampMax: 4, burst: [0, 3, 4, 5], elite: [0, 1.35, 1.35, 1.35], eliteDmg: [0, 1.3, 1.22, 1.25], hp: [0, 2.1, 2.2, 2.2], dmg: [0, 2.92, 3.06, 3.17], atk: [0, 4, 4, 4], bossHp: [0, 1.05, 1.6, 1.85], bossDmg: [0, 2.1, 2.33, 2.49] };
   let UID = 1;
 
   class Combat {
@@ -64,8 +64,8 @@
     /* ---------- 怪物 ---------- */
     spawn(g, i) {
       const d = G.get('monster', g.id), t = this.tier, asc = this.run.asc || 0; const pw = this.pow * (g.pow || 1), hpK = pw * (g.elite ? 1.55 : 1) * (1 + (asc >= 2 ? .16 : 0) + (asc >= 7 ? .14 : 0)); const max = Math.round(d.hp * hpK * G.bal(d.boss ? 'bossHp' : 'hp', t));
-      const f = { uid: 'f' + (UID++), side: 'foe', def: d, fig: d.art || d.id, name: (g.elite && g.affix ? G.get('affix', g.affix).name + '・' : '') + d.name, hp: max, max, block: 0, st: {}, row: d.row || 0, elite: !!g.elite, boss: !!d.boss, atk: d.atk + Math.round(G.bal('atk', t)) + (asc >= 5 ? 1 : 0), dk: G.bal(d.boss ? 'bossDmg' : 'dmg', t) * (1 + (pw - 1) * .75) * (g.elite ? 1.18 : 1) * (1 + (asc >= 3 ? .16 : 0) + (asc >= 9 ? .14 : 0)), ac: d.ac, fort: d.fort, ref: d.ref, will: d.will, mem: {}, cds: {}, slot: i, phase: 0 };
-      if (g.hp) f.hp = Math.round(max * g.hp); this.foes.push(f); this.addSrc(d, f); if (g.affix) { f.affix = g.affix; this.addSrc(G.get('affix', g.affix), f); } return f;
+      const f = { uid: 'f' + (UID++), side: 'foe', def: d, fig: d.art || d.id, name: (g.elite && g.affix ? G.get('affix', g.affix).name + '・' : '') + d.name, hp: max, max, block: 0, st: {}, row: d.row || 0, elite: !!g.elite, boss: !!d.boss, atk: d.atk + Math.round(G.bal('atk', t)) + (asc >= 5 ? 1 : 0), dk: G.bal(d.boss ? 'bossDmg' : 'dmg', t) * (1 + (pw - 1) * .75) * (g.elite ? G.bal('eliteDmg', t) : 1) * (1 + (asc >= 3 ? .16 : 0) + (asc >= 9 ? .14 : 0)), ac: d.ac, fort: d.fort, ref: d.ref, will: d.will, mem: {}, cds: {}, slot: i, phase: 0 };
+      if (g.hp) f.hp = Math.round(max * g.hp); this.foes.push(f); this.addSrc(d, f); if (g.elite) { this.addSrc(G.eliteRules, f); f.st.shard = 1; } if (g.affix) { f.affix = g.affix; this.addSrc(G.get('affix', g.affix), f); } return f;
     }
     summon(id, o) { if (this.live().length >= 5) return null; const used = this.live().map(f => f.slot); let s = 0; while (used.includes(s)) s++; const f = this.spawn(Object.assign({ id }, o), s); f.summoned = true; this.ev('summon', { u: f.uid }); this.fire('summon', { u: f }); if (this.phase === 'player' && this.round) { this.plan(f); this.ev('intents', {}); } return f; }
 
