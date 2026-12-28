@@ -20,7 +20,7 @@ def jobs():
     J = {'content': one(CHECK, 'tools/check.html'), 'content-mod': one(CHECK, 'tools/check.html?mods=example')}   # 內容有沒有打錯字、缺插圖、卡關的選項
     for n in (1, 2, 3): J[f'rules{n}'] = one(rd(f'rules{n}.js'))                                                  # 技能、狀態、聖物的規則細節
     J['cloud'] = one('window.__src = ' + json.dumps((ROOT / 'src/ui/cloud.js').read_text(encoding='utf-8')) + ';\n' + rd('cloud.js'))   # 用假的雲端測試存檔同步
-    J['coach'] = one(rd('coach.js'))                                                                              # 新手教學的流程與按鍵攔截
+    J['coach'] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('coach.js').replace('await T.rdy;', 'await T.rdy;WARP.play();', 1))]                                                                              # 新手教學的流程與按鍵攔截
     for f in ('coach-sizes', 'keys', 'keys-targets'): J[f] = json.loads(rd(f'ui/{f}.json'))                       # 手機上的教學；鍵盤、解骰、隊友技能
     for i, x in enumerate(('fighter,wizard,cleric', 'rogue,barbarian,monk', 'bard,paladin,warlock'), 1):         # 戰鬥版面：九個職業的全部技能 × 各種螢幕
         go = "await T.rdy;G.Meta.d.tips={battle:1};await T.battle({party:'%s',seed:'n1',lvl:5});'OK 進入戰鬥'" % x
