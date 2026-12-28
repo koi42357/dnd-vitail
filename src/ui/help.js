@@ -23,7 +23,7 @@
   G.help = function (tab) { const tabs = h('div.tabs.hlt'), body = h('div.tbody.scroll.hlp'); const show = k => { U.$$('button', tabs).forEach(b => b.classList.toggle('on', b.dataset.k === k)); const v = T[k][2](); U.clear(body); if (typeof v === 'string') body.innerHTML = v; else body.append(v); if (v.fit) v.fit(); body.scrollTop = 0; }; for (const k in T) tabs.append(h('button.tab', { 'data-k': k, onclick: () => { U.sfx('page'); show(k); } }, U.icon(T[k][1], '#e8c47a'), h('span', T[k][0]))); const MD = U.modal({ title: '遊戲說明', icon: 'question', wide: 1, body: [tabs, body], buttons: [{ t: '知道了', cls: 'gold' }] }); show(tab || (A.name === 'battle' ? 'battle' : A.name === 'delve' ? 'delve' : 'goal')); return MD; };
 
   /* ---------- 引導：在目標周圍打光，旁邊放說明。
-     一般步驟會攔住操作（Enter＝下一步、Esc＝略過）；有 done() 的步驟讓玩家真的動手做，成立時自動前進。
+     一般步驟會攔住操作（Enter＝下一步、Esc＝略過）；有 done() 的步驟讓玩家真的動手做，成立時自動前進；back() 成立時退回上一步。
      開著視窗、事件或 busy() 成立時先收起；換了場景就中斷，並以 cut(第幾步) 通知；看完或略過時呼叫 end(是不是略過)。
      keep：說明框不可以蓋住的東西 ---------- */
   const C = G.coach = { on: null, sees: () => false, block: () => !!(C.on && !C.on.classList.contains('pass')) };
@@ -36,7 +36,7 @@
       if (o.keep) { const K = [r].concat(o.keep().filter(Boolean).map(e => e.getBoundingClientRect())), over = ([x, y]) => K.reduce((a, q) => a + Math.max(0, Math.min(x + b.width, q.left + q.width) - Math.max(x, q.left)) * Math.max(0, Math.min(y + b.height, q.top + q.height) - Math.max(y, q.top)), 0), my = r.top + r.height / 2 - b.height / 2; let m = over(at); for (const c of [[cx - b.width / 2, up], [cx - b.width / 2, dn], [r.left - b.width - 24, my], [r.left + r.width + 24, my]].map(fit)) { const a = over(c); if (a < m - 40) { m = a; at = c; } } }
       box.style.left = at[0] + 'px'; box.style.top = at[1] + 'px'; };
     const next = () => { i++; cur = steps[i]; if (!cur) return fin(false); born = performance.now(); if (cur.skip && cur.skip()) return next(); if (cur.pre) cur.pre(); U.sfx('keeper', { vol: .5 }); U.put(U.clear(txt), [h('b', cur.t), h('p', { html: U.rich(cur.d) }), h('div.cft', h('small', steps.length > 1 ? `${i + 1}／${steps.length}` : ''), h('button.leave', { onclick: quit }, '略過教學'), cur.done ? h('em', cur.act || '試試看') : U.btn(steps.length < 2 ? '知道了' : i === steps.length - 1 ? '開始' : '下一步', () => next(), { cls: 'gold.sm' }))]); box.style.animation = 'none'; void box.offsetWidth; box.style.animation = ''; root.classList.toggle('pass', !!cur.done); place(); }; 
-    const off = A.tick(() => { if (A.name !== at) { const n = i; stop(); return o.cut && o.cut(n); } const hid = U.modals.length > 0 || !!document.querySelector('.evp:not(.out)') || !!(o.busy && o.busy()); root.style.display = hid ? 'none' : ''; C.on = hid ? null : root; if (hid) return; place(); if (cur && cur.done && cur.done()) next(); });
+    const off = A.tick(() => { if (A.name !== at) { const n = i; stop(); return o.cut && o.cut(n); } const hid = U.modals.length > 0 || !!document.querySelector('.evp:not(.out)') || !!(o.busy && o.busy()); root.style.display = hid ? 'none' : ''; C.on = hid ? null : root; if (hid) return; place(); if (cur && cur.done && cur.done()) next(); else if (cur && cur.back && cur.back()) { i -= 2; next(); } });
     const offK = U.keys(e => { if (!C.on || !cur || cur.done || U.modals.length || e.ctrlKey || e.metaKey || e.altKey || e.key === 'Tab' || /^F\d/.test(e.key)) return; if (e.key === 'Enter' || e.key === ' ') { if (!e.repeat && (steps.length > 1 || performance.now() - born > 450 /* 連按空白跳過動畫的人，別把剛跳出來的也按掉 */)) { U.sfx('click'); next(); } } else if (e.key === 'Escape') quit(); else if (!e.repeat && e.key.length < 10 && e.key !== 'Shift') nudge(); return true; });
     next(); return { stop, next };
   };
@@ -44,7 +44,7 @@
   C.battle = function (bt) {
     const { q, both, keep, busy } = seen(bt); let acts = ''; const now = () => bt.C.round + ':' + bt.C.heroes.map(x => x.acts).join(); bt.sel.h = bt.C.up()[0].uid; bt.refresh();
     C.run([{ el: () => both('.slots', '.sks'), side: 'up', t: '選一個技能', d: '點紅色的攻擊技能，骰子會自動配好。', act: touch() ? '點一個技能' : '點技能或按數字鍵', done: () => bt.sel.s != null || !!acts && acts !== now(), pre: () => { acts = now(); } },
-      { el: () => { const t = [...bt.u.values()].find(x => x.body.classList.contains('tgt')); return t ? t.body : both('.slots', '.sks'); }, t: '點敵人出手', d: '花掉這顆骰子和 1 個行動點。', act: touch() ? '點亮起的敵人' : '點敵人或再按數字鍵', skip: () => acts !== now(), done: () => acts !== now() }],
+      { el: () => { const t = [...bt.u.values()].find(x => x.body.classList.contains('tgt')); return t ? t.body : both('.slots', '.sks'); }, t: '點敵人出手', d: '花掉這顆骰子和 1 個行動點。', act: touch() ? '點亮起的敵人' : '點敵人或再按數字鍵', skip: () => acts !== now(), done: () => acts !== now(), back: () => bt.sel.s == null /* 又按掉了技能 */ }],
     { busy /* 出手的動畫要讓玩家好好看完 */, keep, end: skip => { M.d.tips.battle = 1; if (!skip) M.d.tips.later = Object.keys(LATER); M.save(); if (!skip) C.later(bt, 1); } });
   };
   const touch = () => matchMedia('(hover:none)').matches, seen = bt => {
