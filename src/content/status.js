@@ -22,7 +22,7 @@
   S('haste', { name: '加速', icon: 'wing', c: '#8affe0', dur: 1, text: n => `每回合多 1 個行動點。剩 ${n} 回合。`, hooks: { q_acts(C, e, u) { if (e.u === u) e.v += 1; } } });
   S('bless', { name: '祝福', icon: 'sun', c: '#ffe9a0', dur: 1, text: n => `攻擊檢定 +3、所有防禦 +1。剩 ${n} 回合。`, hooks: { q_atk(C, e, u) { if (e.u === u) e.v += 3; }, q_def(C, e, u) { if (e.u === u) e.v += 1; } } });
   S('might', { name: '激昂', icon: 'fist', c: '#ff9a5a', text: n => `每次攻擊傷害 +${n}（整場戰鬥）。`, hooks: { dmg(C, e, u, n) { if (e.u === u && !e.o.dot) e.add += n; } } });
-  S('hidden', { name: '隱匿', icon: 'mask', c: '#7a8ab8', dur: 1, text: () => '敵人的單體招式無法鎖定你，出手攻擊後現身。遊蕩者從隱匿中出手必為偷襲。' });
+  S('hidden', { name: '隱匿', icon: 'mask', c: '#7a8ab8', dur: 1, text: () => '敵人的單體招式無法鎖定你，出手攻擊後現身。盜賊從隱匿中出手必為偷襲。' });
   S('taunt', { name: '嘲諷', icon: 'shield', c: '#ffcf5a', dur: 1, text: () => '敵人的單體攻擊必須以你為目標。' });
   S('thorns', { name: '荊棘', icon: 'thorn', c: '#8ab85a', text: n => `被攻擊命中時反彈 ${n} 點傷害（敵人的荊棘只反彈近戰）。`, hooks: { foeHit(C, e, u, n) { if (e.t === u) C.damage(u, e.u, n, 'pierce', { dot: 1 }); }, hit(C, e, u, n) { if (e.t === u && u.side === 'foe' && e.a.skill && e.a.skill.reach === 'melee') C.damage(u, e.u, n, 'pierce', { dot: 1 }); } } });
   S('evade', { name: '閃避', icon: 'feather', c: '#c8e8ff', text: n => `完全避開接下來 ${n} 次攻擊（必中的招式除外）。先用不重要的攻擊騙掉它。` });

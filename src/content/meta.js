@@ -44,10 +44,10 @@
 
   /* ---- 異變：每日試煉固定兩個，自訂冒險可自由選擇 ---- */
   const X = (id, name, icon, c, desc, d) => G.defNode(id, Object.assign({ mut: 1, name, icon, c, desc }, d));
-  X('m_wild', '狂骰', 'dice', '#ff8ad0', '起始骰子全換成隨機特殊骰。', { apply(run, rng) { run.dice = Array.from({ length: 5 }, () => ({ type: R().pickDie(run, rng) })); } });
+  X('m_wild', '骰子大亂鬥', 'dice', '#ff8ad0', '起始骰子全換成隨機特殊骰。', { apply(run, rng) { run.dice = Array.from({ length: 5 }, () => ({ type: R().pickDie(run, rng) })); } });
   X('m_night', '長夜', 'moon', '#7a8ae0', '燈火上限 50；戰利品 +30%。', { apply(run) { run.lightMax = 50; run.light = 50; }, on: { loot(run, e) { e.v *= 1.3; } } });
-  X('m_cannon', '薄玻璃', 'broken', '#ff5a5a', '全隊傷害 +40%，最大生命 -30%。', { apply(run) { run.hpMul = .7; }, hooks: { dmg(C, e) { if (e.u && e.u.side === 'hero') e.mul *= 1.4; } } });
-  X('m_rush', '黃金熱', 'coin', '#ffd040', '起始金幣 +160；商店價格 +40%。', { apply(run) { run.gold += 160; }, on: { price(run, e) { e.v *= 1.4; } } });
+  X('m_cannon', '鋒利易碎', 'broken', '#ff5a5a', '全隊傷害 +40%，最大生命 -30%。', { apply(run) { run.hpMul = .7; }, hooks: { dmg(C, e) { if (e.u && e.u.side === 'hero') e.mul *= 1.4; } } });
+  X('m_rush', '淘金熱', 'coin', '#ffd040', '起始金幣 +160；商店價格 +40%。', { apply(run) { run.gold += 160; }, on: { price(run, e) { e.v *= 1.4; } } });
   X('m_pact', '不祥的行囊', 'curse', '#9a5ae0', '帶 2 個詛咒與 2 件罕見以上的聖物出發。', { apply(run, rng) { for (const c of rng.sample(G.all('curse'), 2)) R().addCurse(run, c.id); for (const id of R().pickRelics(run, rng, 2, { min: 2, slot: 'party' })) R().addRelic(run, id); } });
   X('m_polar', '非黑即白', 'moon', '#e8e0ff', '素骰全變成兩極骰（只擲出 1 或 20）。', { apply(run) { for (const d of run.dice) if (d.type === 'plain') d.type = 'polar'; } });
   X('m_vets', '百戰之身', 'sword', '#d8a060', '以 3 級出發；敵人傷害 +12%。', { apply(run) { R().gainXp(run, G.xpNeed(1) + G.xpNeed(2)); }, hooks: { dmg(C, e) { if (e.u && e.u.side === 'foe') e.mul *= 1.12; } } });
@@ -55,7 +55,7 @@
   X('m_haste', '急促的心跳', 'bolt', '#8affe0', '每回合每位英雄多 1 個行動點，但少抽 1 顆骰子。', { hooks: { q_acts(C, e) { if (e.u && e.u.side === 'hero' && e.v > 0) e.v += 1; }, q_draw(C, e) { e.v -= 1; } } });
   X('m_thorn', '荊棘冠冕', 'thorn', '#8ab85a', '雙方開戰時都有 3 層荊棘。', { hooks: { battleStart(C) { for (const u of C.units()) C.stack(u, 'thorns', 3); } } });
   X('m_arsenal', '傳家武具', 'gauntlet', '#c0c8d8', '每位英雄帶 1 件裝備出發。', { apply(run, rng) { run.party.forEach((h, i) => { const id = R().pickRelic(run, rng, { slot: 'hero' }); if (id) R().addRelic(run, id, i); }); } });
-  X('m_giant', '巨人行走', 'golem', '#a8a0a0', '敵人生命 +25%；每場第一回合多抽 2 顆骰子。', { hooks: { battleStart(C) { for (const f of C.foes) { f.max = Math.round(f.max * 1.25); f.hp = Math.round(f.hp * 1.25); } }, summon(C, e) { e.u.max = Math.round(e.u.max * 1.25); e.u.hp = Math.round(e.u.hp * 1.25); }, q_draw(C, e) { if (C.round === 1) e.v += 2; } } });
+  X('m_giant', '巨人出沒', 'golem', '#a8a0a0', '敵人生命 +25%；每場第一回合多抽 2 顆骰子。', { hooks: { battleStart(C) { for (const f of C.foes) { f.max = Math.round(f.max * 1.25); f.hp = Math.round(f.hp * 1.25); } }, summon(C, e) { e.u.max = Math.round(e.u.max * 1.25); e.u.hp = Math.round(e.u.hp * 1.25); }, q_draw(C, e) { if (C.round === 1) e.v += 2; } } });
 
   /* ---- 誓言（成就）：test(run, win, meta)；at:'live' 由遊戲當下觸發 ---- */
   const F = (id, n, name, desc, test, o) => G.def('feat', id, Object.assign({ n, name, desc, test }, o));

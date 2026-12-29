@@ -19,7 +19,7 @@
   V('gambler', { name: '骰子賭徒', art: 'p_gambler', text: '「一局定勝負。」他笑著說，「我從不作弊──除非你也作弊。」', ops: [
     { t: '賭 30 金幣', d: '擲出 11 以上，贏得雙倍', req: { gold: 30 }, use: { gold: 30 }, check: { s: 'luck', dc: 0, flat: 11 }, ok: E => { E.gold(60, 1); return '「漂亮。」他把金幣推過來。'; }, bad: () => '「運氣而已。」他疊起你的金幣。' },
     { t: '賭一顆骰子', d: '擲出 11 以上：特殊骰 3 選 1；輸了失去一顆素骰', req: { test: r => r.dice.length > 4 && r.dice.some(d => d.type === 'plain'), text: '沒有多餘的素骰' }, check: { s: 'luck', dc: 0, flat: 11 }, ok: E => { E.dice(3, { luck: 2.5 }); return '「它們跟著贏家比較開心。」'; }, bad: E => { const i = E.run.dice.findIndex(d => d.type === 'plain'); if (i >= 0) { E.run.dice.splice(i, 1); E.out('dice', '失去一顆素骰', false); } return '「會好好待它的。」'; } },
-    { t: '遊蕩者：換掉骰子', d: '趁他低頭數錢，換成妳袖子裡那顆。他也是老手。', req: { cls: 'rogue' }, check: { s: 'dex', dc: 0, tag: 'stealth' }, ok: E => { E.gold(70); E.die('lucky'); return '「七十年了！終於有人贏了我！」'; }, bad: E => { E.hurt(.15, E.hi); E.gold(-20); return '「手法不錯。罰金二十。」'; } },
+    { t: '盜賊：換掉骰子', d: '趁他低頭數錢，換成妳袖子裡那顆。他也是老手。', req: { cls: 'rogue' }, check: { s: 'dex', dc: 0, tag: 'stealth' }, ok: E => { E.gold(70); E.die('lucky'); return '「七十年了！終於有人贏了我！」'; }, bad: E => { E.hurt(.15, E.hi); E.gold(-20); return '「手法不錯。罰金二十。」'; } },
     bye('婉拒', '「下次吧。你們會回來的。」')] });
 
   V('lost_soldier', { name: '迷途亡魂', art: 'p_ghost', text: '三百年前的士兵：「戰爭結束了嗎？沒有人來換班。」', ops: [
@@ -93,7 +93,7 @@
   V('echo_well', { name: '回音井', art: 'p_pool', text: '你對井底喊「喂」。很久後，底下回了聲「來了」。', ops: [
     { t: '垂繩下去', d: '綁緊繩結，一個人慢慢往下放。', req: { item: 'rope' }, use: { item: 'rope' }, go: E => { E.gold(12); E.relic(2); return '井底的鸚鵡說牠是館長。'; } },
     { t: '直接跳', d: '反正底下都說「來了」。希望有水。', check: { s: 'dex', dc: 1 }, ok: E => { E.dice(3); E.gold(25); return `${E.name}帶回一個布包。`; }, bad: E => { E.hurt(.22, E.hi); E.gold(25); return '井很淺。是好消息，也是壞消息。'; } },
-    { t: '丟顆玻璃雷', d: '丟下去，摀住耳朵，看什麼會飛上來。', req: { item: 'bomb', soft: 1 }, use: { item: 'bomb' }, go: E => { E.gold(30); E.item(); E.item(); return '井底飛上來不少東西。'; } },
+    { t: '丟顆玻璃炸彈', d: '丟下去，摀住耳朵，看什麼會飛上來。', req: { item: 'bomb', soft: 1 }, use: { item: 'bomb' }, go: E => { E.gold(30); E.item(); E.item(); return '井底飛上來不少東西。'; } },
     { t: '跟它聊天', d: '再喊一句，等它回。它好像很久沒人陪了。', check: { s: 'cha', dc: 0, tag: 'charm' }, ok: E => { E.insp(2); E.reveal(['chest', 'shop', 'camp']); return '它知道很多事，也很寂寞。'; }, bad: E => { E.xp(3); return '它每次都改一個字，越改越傷人。'; } }] });
 
   V('ghost_smith', { name: '幽靈鐵匠', art: 'p_smith', text: '火花穿過鐵匠的身體。「工具和錢留下。活兒我來。」', ops: [

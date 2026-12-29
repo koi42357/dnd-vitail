@@ -25,7 +25,7 @@
   U.voice = (d, o) => { if (!d) return; const v = [].concat(d.voice || VO[(d.tags || []).find(t => VO[t])] || 'foe_growl'); o = o || {}; U.sfx(v[0], Object.assign({}, o, { rate: (v[1] || 1) * (o.rate || 1) })); };
   U.esc = G.esc; U.wait = ms => new Promise(r => setTimeout(r, ms));
   /* 說明文字：狀態名稱上色並可查詢 */
-  let RX = null, BY = null; U.rich = function (s) { if (!RX) { BY = {}; for (const d of G.all('status')) if (d.name) BY[d.name] = d; RX = new RegExp('「[^」]+」|' + Object.keys(BY).sort((a, b) => b.length - a.length).join('|'), 'g'); } const kw = m => `<b class="kw" data-st="${BY[m].id}" style="color:${BY[m].c}">${m}</b>`; /* 引號裡是技能名稱時不上色，例如「刻薄嘲諷」 */ return G.esc(String(s)).replace(RX, m => m[0] !== '「' ? kw(m) : BY[m.slice(1, -1)] ? '「' + kw(m.slice(1, -1)) + '」' : m).replace(/\n/g, '<br>'); };
+  let RX = null, BY = null; U.rich = function (s) { if (!RX) { BY = {}; for (const d of G.all('status')) if (d.name) BY[d.name] = d; RX = new RegExp('「[^」]+」|' + Object.keys(BY).sort((a, b) => b.length - a.length).join('|'), 'g'); } const kw = m => `<b class="kw" data-st="${BY[m].id}" style="color:${BY[m].c}">${m}</b>`; /* 引號裡是技能名稱時不上色，例如「冷嘲熱諷」 */ return G.esc(String(s)).replace(RX, m => m[0] !== '「' ? kw(m) : BY[m.slice(1, -1)] ? '「' + kw(m.slice(1, -1)) + '」' : m).replace(/\n/g, '<br>'); };
   U.p = (s, cls) => U.h('p' + (cls ? '.' + cls : ''), { html: U.rich(s) });
 
   /* ---------- 提示框 ---------- */

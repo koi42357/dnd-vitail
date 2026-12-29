@@ -7,14 +7,14 @@
   D('lead', 'dice1', { name: '鉛心骰', c: '#9098a8', rar: 1, desc: '點數必定是 9～15。', roll: (C, r) => r.int(9, 15) });
   D('bramble', 'dice1', { name: '荊棘骰', c: '#8ab85a', rar: 1, desc: '使用者獲得 2 層荊棘。', used(C, a) { C.stack(a.src, 'thorns', 2); } });
   D('mist', 'dice1', { name: '霧骰', c: '#a8b8d0', rar: 1, desc: '以 5 點以下使用時，獲得 1 次閃避。', used(C, a, d) { if (d.face <= 5) C.stack(a.src, 'evade', 1); } });
-  D('loan', 'dice1', { name: '借據骰', c: '#c08040', rar: 2, desc: '必定 16 點以上；使用後，下回合少抽 1 顆骰子。', roll: (C, r) => r.int(16, 20), used(C) { C.flags.debt = (C.flags.debt || 0) + 1; } });
+  D('loan', 'dice1', { name: '賒帳骰', c: '#c08040', rar: 2, desc: '必定 16 點以上；使用後，下回合少抽 1 顆骰子。', roll: (C, r) => r.int(16, 20), used(C) { C.flags.debt = (C.flags.debt || 0) + 1; } });
   D('choir', 'dice1', { name: '合唱骰', c: '#ffc0e8', rar: 2, desc: '從本回合使用的第三顆骰子起，點數 +6。', late: 6 });
   /* ---- 骰子包・星落 ---- */
   D('nova', 'dice2', { name: '新星骰', c: '#fff0c0', rar: 3, desc: '用它重擊時，依樓層對所有敵人造成 12／18／24 點神聖傷害。', hit(C, a, d, t, x) { if (x.r.crit) for (const f of C.live()) C.damage(a.src, f, 6 + 6 * T(C), 'holy', { dot: 1 }); } });
   D('comet', 'dice2', { name: '彗星骰', c: '#80c8ff', rar: 2, desc: '攻擊命中時，額外造成點數三分之一的傷害。', pure: 1, hit(C, a, d, t, x) { x.base += Math.ceil(d.face / 3); } });
   D('moon', 'dice2', { name: '月相骰', c: '#d0d8ff', rar: 1, desc: '奇數回合 18 點，偶數回合 6 點。', roll: C => C.round & 1 ? 18 : 6 });
   D('gate', 'dice2', { name: '星門骰', c: '#7a5ae0', rar: 2, desc: '使用後，免費重擲你所有 8 點以下的骰子。', used(C, a, d) { for (const x of C.dice.slice()) if (x !== d && C.usable(x) && x.face <= 8) C.reroll(x, true); } });
-  D('eclipse', 'dice2', { name: '蝕骰', c: '#403060', rar: 2, desc: '攻擊命中時，目標本回合骰值 -4。', hit(C, a, d, t) { C.foeDie(t, -4); } });
+  D('eclipse', 'dice2', { name: '日蝕骰', c: '#403060', rar: 2, desc: '攻擊命中時，目標本回合骰值 -4。', hit(C, a, d, t) { C.foeDie(t, -4); } });
   D('king', 'dice2', { name: '王者骰', c: '#ffc840', rar: 3, desc: '骰袋每有一種特殊骰，點數 +1（最多 +8）。', king: 1 });
   const add = (n, f) => { const o = G.diceRules.hooks[n]; G.diceRules.hooks[n] = function (C, e) { if (o) o(C, e); f(C, e); }; }; const plus = (C, d, order) => { const x = G.get('die', d.type); let v = 0; if (x.late && order >= 3) v += x.late; if (x.king) v += Math.min(8, new Set(C.run.dice.map(q => q.type).filter(q => q !== 'plain' && q !== 'king')).size); return v; };
   add('dieUse', (C, e) => { e.a.val += plus(C, e.die, e.a.order); }); add('attack', (C, e) => { if (e.pre && e.a.die) e.plus += plus(C, e.a.die, e.a.order); }); add('q_draw', (C, e) => { if (C.flags.debt) { e.v = Math.max(2, e.v - C.flags.debt); C.flags.debt = 0; } });
@@ -34,7 +34,7 @@
   /* ---- 聖物包・無光遺物：強大，但黑暗會收取代價 ---- */
   R('p2_wick', 'relic2', 2, '黑色燈芯', 'candle', '#8a7ab0', '燈火上限減半；敵人因黑暗得到的骰值加成，你的攻擊也享有，且傷害 +3。', { gain(run) { run.lightMax = Math.round((run.lightMax || 100) / 2); run.light = Math.min(run.light, run.lightMax); }, hooks: { q_atk(C, e) { if (hero(e)) e.v += C.dark; }, dmg(C, e) { if (hero(e) && C.dark && !e.o.dot) e.add += 3; } } });
   R('p2_eye', 'relic2', 3, '無光者之眼', 'eye', '#c060ff', '每回合多抽 2 顆骰子，但隨機一顆變成 1 點（保留的骰子與定石骰除外）。', { hooks: { q_draw(C, e) { e.v += 2; }, roundStart(C) { const L = C.dice.filter(d => C.usable(d) && !d.wasHeld && !G.get('die', d.type).solid); if (L.length) C.setFace(C.rng.pick(L), 1); } } });
-  R('p2_hollow', 'relic2', 3, '空心', 'heart', '#6a5a80', '全隊攻擊傷害 +7；紮營無法恢復生命。', { on: { rest(run, e) { e.v = -9; } }, hooks: { dmg(C, e) { if (hero(e) && !e.o.dot) e.add += 7; } } });
+  R('p2_hollow', 'relic2', 3, '挖空的心', 'heart', '#6a5a80', '全隊攻擊傷害 +7；紮營無法恢復生命。', { on: { rest(run, e) { e.v = -9; } }, hooks: { dmg(C, e) { if (hero(e) && !e.o.dot) e.add += 7; } } });
   R('p2_nail', 'relic2', 3, '第十三根釘', 'needle', '#d0c8e0', '你擲出的 13 點全變成 20 點。', { hooks: { dieRoll(C, e) { if (e.die.face === 13) e.die.face = 20; } } });
   R('p2_debt', 'relic2', 2, '影之借據', 'scroll', '#a08a40', '立刻獲得 150 金幣；之後獲得的金幣 -50%。', { gain(run) { run.gold += 150; run.stats.maxGold = Math.max(run.stats.maxGold || 0, run.gold); }, on: { goldGain(run, e) { e.v *= .5; } } });
   R('p2_liar', 'relic2', 2, '說謊的鏡子', 'mirror', '#90a8c8', '敵人的 20 點變 1 點，1 點變 20 點。', { hooks: { foePlan(C, e) { if (e.it.face === 20) e.it.face = 1; else if (e.it.face === 1) e.it.face = 20; } } });

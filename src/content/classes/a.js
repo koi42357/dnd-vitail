@@ -1,4 +1,4 @@
-/* 戰士（虎）、遊蕩者（狐）、野蠻人（熊） */
+/* 戰士（虎）、盜賊（狐）、野蠻人（熊） */
 (function (G) {
   'use strict';
   const { skill, talent, sub, mine } = G.H;
@@ -14,7 +14,7 @@
   F('f_slash', { name: '斬擊', icon: 'sword', kind: 'attack', reach: 'melee', vs: 'ac', type: 'slash', fx: 'slash', lv: [{ d: [1, 12] }, { d: [2, 8, 1] }, { d: [2, 8, 4], cl: .5 }], desc: (p, x) => `造成 ${x.d} 點斬擊傷害。${p.cl ? '命中時，另一名敵人也受到一半傷害。' : ''}`, use(C, a, p) { const r = C.strike(a, a.tgt); if (p.cl && r.hit) { const o = C.live().find(f => f !== a.tgt); if (o) C.damage(a.src, o, r.dmg * p.cl, 'slash', { a, dot: 1 }); } } });
   F('f_wall', { name: '盾牆', icon: 'shield', kind: 'support', target: 'self', anim: 'block', fx: 'guard', lv: [{ b: 6 }, { b: 9 }, { b: 11, all: 1 }], desc: p => `獲得 ${p.b}＋點數三分之一的護盾，並嘲諷敵人直到下回合。${p.all ? '隊友獲得一半的護盾。' : ''}`, use(C, a, p) { const n = p.b + Math.ceil(a.val / 3); C.block(a.src, n, a.src); C.stack(a.src, 'taunt', 1); if (p.all) for (const h of C.up()) if (h !== a.src) C.block(h, n / 2, a.src); } });
   F('f_trip', { name: '絆摔', icon: 'boot', kind: 'attack', reach: 'melee', vs: 'fort', type: 'blunt', fx: 'trip', cd: 1, lv: [{ d: [1, 6] }, { d: [1, 10, 1] }, { d: [1, 10, 2], t: 2 }], desc: (p, x) => `造成 ${x.d} 點鈍擊傷害。命中時使目標露出破綻${p.t ? '兩回合' : ''}。`, use(C, a, p) { if (C.strike(a, a.tgt).hit) C.stack(a.tgt, 'exposed', p.t || 1, a.src); } });
-  F('f_surge', { name: '動作如潮', icon: 'bolt', kind: 'trick', target: 'self', die: 0, acts: 0, res: 3, perTurn: 1, anim: 'buff', fx: 'buff', lv: [{ m: 1 }, { m: 8 }, { m: 12 }], desc: p => `多獲得 1 個行動點與 1 顆臨時骰${p.m > 1 ? `（至少 ${p.m} 點）` : ''}。`, use(C, a, p) { a.src.acts++; C.addDie({ face: Math.max(p.m, C.rng.die(20)) }); } });
+  F('f_surge', { name: '一鼓作氣', icon: 'bolt', kind: 'trick', target: 'self', die: 0, acts: 0, res: 3, perTurn: 1, anim: 'buff', fx: 'buff', lv: [{ m: 1 }, { m: 8 }, { m: 12 }], desc: p => `多獲得 1 個行動點與 1 顆臨時骰${p.m > 1 ? `（至少 ${p.m} 點）` : ''}。`, use(C, a, p) { a.src.acts++; C.addDie({ face: Math.max(p.m, C.rng.die(20)) }); } });
   F('f_cleave', { name: '橫掃', icon: 'axe', kind: 'attack', target: 'foes', reach: 'melee', vs: 'ac', type: 'slash', fx: 'sweep', cd: 1, rar: 1, lv: [{ d: [1, 8] }, { d: [1, 10, 2] }, { d: [2, 8, 2] }], desc: (p, x) => `對所有前排敵人造成 ${x.d} 點斬擊傷害。`, use(C, a) { for (const t of C.targets(a.src, a.s)) C.strike(a, t); } });
   F('f_precise', { name: '精準打擊', icon: 'target', kind: 'trick', target: 'die', die: 0, acts: 0, res: 2, changesDie: 1, anim: 'buff', fx: 'dice', rar: 1, lv: [{ n: 5 }, { n: 7 }, { n: 9 }], desc: p => `一顆骰子 +${p.n}。`, use(C, a, p) { C.boost(a.die, p.n); } });
   F('f_riposte', { name: '反擊架勢', icon: 'sword', kind: 'support', target: 'self', anim: 'block', fx: 'guard', cd: 1, rar: 1, lv: [{ b: 4 }, { b: 7 }, { b: 10 }], desc: p => `獲得 ${p.b} 點護盾，所有防禦 +2。直到下回合，敵人沒命中你時，反擊 1d10＋力量。`, use(C, a, p) { C.block(a.src, p.b, a.src); C.stack(a.src, 'riposte', 1); C.stack(a.src, 'aura', 1); } });
@@ -22,17 +22,17 @@
   F('f_rally', { name: '戰吼', icon: 'horn', kind: 'support', target: 'allies', anim: 'buff', fx: 'roar', cd: 2, rar: 1, lv: [{ b: 4 }, { b: 6 }, { b: 8 }], desc: p => `全隊獲得 ${p.b} 點護盾與祝福（檢定 +3、防禦 +1）。`, use(C, a, p) { for (const h of C.up()) { C.block(h, p.b, a.src); C.stack(h, 'bless', 1); } } });
   talent('fighter', 'tf_crit', { name: '重擊專精', icon: 'star', desc: '赫崗的重擊範圍 +1（骰面 19 以上）。', hooks: { q_crit: mine((C, e) => { e.v -= 1; }) } });
   talent('fighter', 'tf_iron', { name: '鐵壁', icon: 'shield', desc: '回合開始時保留一半護盾。', hooks: { q_keepBlock: mine((C, e) => { e.v = Math.max(e.v, .5); }) } });
-  talent('fighter', 'tf_wind', { name: '第二風', icon: 'heart', desc: '每場戰鬥第一次生命低於一半時，恢復 30% 生命。', hooks: { hurt(C, e, o) { if (e.t === o && !o.mem.wind && o.hp > 0 && o.hp < o.max / 2) { o.mem.wind = 1; C.heal(o, o.max * .3, o); } } } });
+  talent('fighter', 'tf_wind', { name: '緩過氣來', icon: 'heart', desc: '每場戰鬥第一次生命低於一半時，恢復 30% 生命。', hooks: { hurt(C, e, o) { if (e.t === o && !o.mem.wind && o.hp > 0 && o.hp < o.max / 2) { o.mem.wind = 1; C.heal(o, o.max * .3, o); } } } });
   talent('fighter', 'tf_flow', { name: '連擊之勢', icon: 'fist', desc: '鬥志在 3 點以上時，傷害 +3。', hooks: { dmg: mine((C, e, o) => { if (o.res >= 3 && !e.o.dot) e.add += 3; }) } });
   talent('fighter', 'tf_master', { name: '武器大師', icon: 'sword', desc: '攻擊沒命中時仍造成 80% 傷害（原為 50%）。', hooks: { q_graze: mine((C, e) => { e.v = Math.max(e.v, .8); }) } });
   talent('fighter', 'tf_sunder', { name: '破甲擊', icon: 'broken', desc: '近戰命中時，使目標護甲 -1（最多 4 層）。', hooks: { hit: mine((C, e, o) => { if (e.a.skill && e.a.skill.reach === 'melee') C.stack(e.t, 'sunder', 1, o); }) } });
-  sub('fighter', 'champion', { name: '冠軍', icon: 'crown', desc: '重擊範圍再 +2。每回合第一次打出重擊時，立刻獲得 1 個行動點，下回合多 1 顆骰子。', hooks: { q_crit: mine((C, e) => { e.v -= 2; }), crit: mine((C, e, o) => { if (o.mem.turn.champ) return; o.mem.turn.champ = 1; o.acts++; (C.flags.nextDice = C.flags.nextDice || []).push({}); C.ev('text', { u: o.uid, s: '再來！', c: '#ffd35a' }); }) } });
-  sub('fighter', 'battlemaster', { name: '戰鬥大師', icon: 'book', desc: '鬥志上限 +2，每回合開始獲得 1 點鬥志。鬥志技能的消耗 -1，使用後依樓層獲得 4／6／8 點護盾。', hooks: { q_resMax: mine((C, e) => { e.v += 2; }), roundStart(C, e, o) { C.gain(o, 1); }, skillCost: mine((C, e) => { if (e.res > 0) e.res = Math.max(1, e.res - 1); }), afterAct: mine((C, a, o) => { if (a.skill && a.skill.res > 0) C.block(o, 2 + 2 * C.tier, o); }) } });
+  sub('fighter', 'champion', { name: '劍豪', icon: 'crown', desc: '重擊範圍再 +2。每回合第一次打出重擊時，立刻獲得 1 個行動點，下回合多 1 顆骰子。', hooks: { q_crit: mine((C, e) => { e.v -= 2; }), crit: mine((C, e, o) => { if (o.mem.turn.champ) return; o.mem.turn.champ = 1; o.acts++; (C.flags.nextDice = C.flags.nextDice || []).push({}); C.ev('text', { u: o.uid, s: '再來！', c: '#ffd35a' }); }) } });
+  sub('fighter', 'battlemaster', { name: '沙場老將', icon: 'book', desc: '鬥志上限 +2，每回合開始獲得 1 點鬥志。鬥志技能的消耗 -1，使用後依樓層獲得 4／6／8 點護盾。', hooks: { q_resMax: mine((C, e) => { e.v += 2; }), roundStart(C, e, o) { C.gain(o, 1); }, skillCost: mine((C, e) => { if (e.res > 0) e.res = Math.max(1, e.res - 1); }), afterAct: mine((C, a, o) => { if (a.skill && a.skill.res > 0) C.block(o, 2 + 2 * C.tier, o); }) } });
 
-  /* ============ 遊蕩者 DEX ============ */
+  /* ============ 盜賊 DEX ============ */
   const sneakOk = (C, e, o) => o.st.hidden || e.r.ally || e.t.st.exposed;
   G.def('class', 'rogue', {
-    name: '遊蕩者', beast: '赤狐', hero: '芮因', main: 'dex', role: '爆發・操弄骰子', ac: 14, acDex: 4, saves: ['ref'], stats: { str: 10, dex: 17, con: 12, int: 13, wis: 10, cha: 14 }, hp: 45, hpLv: 4, color: '#e2622a',
+    name: '盜賊', beast: '赤狐', hero: '芮因', main: 'dex', role: '爆發・操弄骰子', ac: 14, acDex: 4, saves: ['ref'], stats: { str: 10, dex: 17, con: 12, int: 13, wis: 10, cha: 14 }, hp: 45, hpLv: 4, color: '#e2622a',
     res: { name: '詭計', max: 5, start: 2, icon: 'mask', c: '#4fd0a0' }, likes: '極端點數（1 翻過來就是 20）', expert: ['lock', 'trap', 'stealth'],
     blurb: '赤狐芮因從不跟命運講道理。她只在命運眨眼的時候，把骰子翻個面。', passive: ['偷襲', '每回合一次：命中「本回合隊友打過的敵人」「有破綻的敵人」，或從隱匿中命中時，額外造成偷襲傷害（4d6，隨等級提升）。'], start: ['r_stab', 'r_throw', 'r_sleight', 'r_vanish'],
     hooks: {
@@ -48,8 +48,8 @@
   R('r_backstab', { name: '背刺', icon: 'dagger', kind: 'attack', reach: 'melee', vs: 'ac', type: 'pierce', anim: 'stab', fx: 'backstab', cd: 2, rar: 1, lv: [{ d: [2, 8] }, { d: [3, 8] }, { d: [4, 8] }], desc: (p, x) => `造成 ${x.d} 點穿刺傷害。目標有破綻或你處於隱匿時，骰面 14 以上就會重擊。`, use(C, a) { C.strike(a, a.tgt); } });
   G.reg.class.rogue.hooks.attack = mine((C, e, o) => { if (e.a.skill && e.a.skill.id === 'r_backstab' && (o.st.hidden || e.t.st.exposed)) e.crit = Math.min(e.crit, 14); });
   R('r_envenom', { name: '淬毒之刃', icon: 'drop', kind: 'attack', reach: 'melee', vs: 'ac', type: 'pierce', anim: 'stab', fx: 'envenom', cd: 1, rar: 1, lv: [{ d: [1, 4], n: 6 }, { d: [1, 6], n: 8 }, { d: [1, 8], n: 11 }], desc: (p, x) => `造成 ${x.d} 點傷害，命中時附加 ${p.n} 層中毒。`, use(C, a, p) { if (C.strike(a, a.tgt).hit) C.stack(a.tgt, 'poison', p.n, a.src); } });
-  R('r_fan', { name: '刀扇', icon: 'fan', kind: 'attack', target: 'foes', reach: 'ranged', vs: 'ref', half: 1, type: 'pierce', anim: 'shoot', fx: 'fan', cd: 2, rar: 1, lv: [{ d: [1, 8] }, { d: [2, 6] }, { d: [2, 8, 1] }], desc: (p, x) => `對所有敵人造成 ${x.d} 點穿刺傷害，沒命中也有半傷。`, use(C, a) { for (const t of C.live()) C.strike(a, t); } });
-  R('r_study', { name: '弱點剖析', icon: 'eye', kind: 'support', target: 'foe', reach: 'ranged', offense: 0, anim: 'cast', fx: 'mark', acts: 0, cd: 2, rar: 1, lv: [{ g: 1 }, { g: 2 }, { g: 3 }], desc: p => `使一名敵人露出破綻，並獲得 ${p.g} 點詭計。不耗行動點。`, keepHidden: 1, use(C, a, p) { C.stack(a.tgt, 'exposed', 1, a.src); C.gain(a.src, p.g); } });
+  R('r_fan', { name: '漫天飛刀', icon: 'fan', kind: 'attack', target: 'foes', reach: 'ranged', vs: 'ref', half: 1, type: 'pierce', anim: 'shoot', fx: 'fan', cd: 2, rar: 1, lv: [{ d: [1, 8] }, { d: [2, 6] }, { d: [2, 8, 1] }], desc: (p, x) => `對所有敵人造成 ${x.d} 點穿刺傷害，沒命中也有半傷。`, use(C, a) { for (const t of C.live()) C.strike(a, t); } });
+  R('r_study', { name: '看穿破綻', icon: 'eye', kind: 'support', target: 'foe', reach: 'ranged', offense: 0, anim: 'cast', fx: 'mark', acts: 0, cd: 2, rar: 1, lv: [{ g: 1 }, { g: 2 }, { g: 3 }], desc: p => `使一名敵人露出破綻，並獲得 ${p.g} 點詭計。不耗行動點。`, keepHidden: 1, use(C, a, p) { C.stack(a.tgt, 'exposed', 1, a.src); C.gain(a.src, p.g); } });
   talent('rogue', 'tr_double', { name: '雙刃流', icon: 'dagger', desc: '每回合第一次「迅刺」不耗行動點。', hooks: { skillCost: mine((C, e, o) => { if (e.s.def.id === 'r_stab' && !(e.s.turn > 0)) e.acts = 0; }) } });
   talent('rogue', 'tr_venom', { name: '毒囊', icon: 'drop', desc: '偷襲附加 5 層中毒。', hooks: { sneak: mine((C, e, o) => C.stack(e.t, 'poison', 5, o)) } });
   talent('rogue', 'tr_slip', { name: '滑溜', icon: 'feather', desc: '護甲 +2。敵人沒命中芮因時，獲得 1 點詭計。', hooks: { q_ac: mine((C, e) => { e.v += 2; }), foeMiss(C, e, o) { if (e.t === o) C.gain(o, 1); } } });
