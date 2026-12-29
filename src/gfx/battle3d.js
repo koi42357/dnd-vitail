@@ -136,7 +136,12 @@
       if (G.audio && G.audio.damage) { G.audio.damage(e, t.u, t.side, big, this.pan(a)); if (e.crit && !e.dot && t.side === 'foe' && !t.u.boss && e.hp > 0 && G.ui && G.ui.voice) G.ui.voice(t.u.def, { vol: .5, rate: 1.15, delay: .14, pan: this.pan(a) }); }
       this.on(e); if (e.dot) await this.wait(.1);
     }
-    async e_heal(e) { const t = this.n(e.tg); if (t) { t.v.hp = e.hp; t.a.crack = this.crackOf(t); t.a.flash = .5; t.a.flashC = [.5, 1, .6]; for (let i = 0; i < 8; i++) this.fx.add({ t: 'star', p: [t.a.x + rnd(-.5, .5), rnd(.1, 1), t.a.z + .3], v: [0, rnd(1, 2), 0], c: '#8af0a0', s: .2, s1: .03, life: .8 }); } this.on(e); await this.wait(.05); }
+    /* 治療：腳下亮起一圈光，玻璃葉片往上飄，身上的裂紋慢慢癒合。補得越多越亮 */
+    async e_heal(e) {
+      const t = this.n(e.tg); if (t) { t.v.hp = e.hp; const a = t.a, k = G.clamp((e.n || 0) / t.v.max * 2.5, .25, 1), c0 = a.crack, c1 = this.crackOf(t); a.flash = .3 + k * .3; a.flashC = [.55, 1, .65]; a.sweep = -.5; this.tween(.7, q => { if (a.crack >= c1) a.crack = Math.max(c1, c0 + (c1 - c0) * q); });
+        this.fx.ring([a.x, .04, a.z + .1], '#8af0a0', { flat: 1, s: .4, s1: 2 + k * 1.4, life: .6 }); this.fx.add({ t: 'glow', p: G.fxAt(a, .3), c: '#5ad080', s: 1.2 + k, s1: 2 + k, life: .55, a: .35 + k * .25 }); this.st.light([a.x, .9, a.z + .9], [.7 * k, 1.5 * k, .8 * k], 4, .7);
+        for (let i = 0, n = 7 + Math.round(k * 11); i < n; i++) { const q = i / n * 6.283; this.fx.add({ t: i % 3 ? 'leaf' : 'star', p: [a.x + Math.cos(q) * .6, a.y + rnd(0, a.height * .4), a.z + .3 + Math.sin(q) * .25], v: [-Math.sin(q) * .5, rnd(1, 2), 0], c: ['#8af0a0', '#d8ffb0', '#ffffff'][i % 3], s: i % 3 ? .24 : .16, s1: .05, life: rnd(.7, 1.15), vr: rnd(-3, 3), rot: q, age: -rnd(0, .18) }); } } this.on(e); await this.wait(.05);
+    }
     async e_block(e) { const t = this.n(e.tg); if (t) { t.v.block = e.block; this.wards.gain(t); SND('shield', { pan: this.pan(t.a), vol: .6 }); } this.on(e); await this.wait(.04); }
     async e_status(e) { const t = this.n(e.tg); if (t) { if (e.v > 0) t.v.st[e.id] = e.v; else delete t.v.st[e.id]; if (e.n > 0) { const S = G.get('status', e.id); this.fx.add({ t: 'ring', p: G.fxAt(t.a, .5, .2), c: S.c, s: 1.8, s1: .5, life: .3, a: .7 }); SND((G.ST_SOUND || {})[e.id] || (S.bad ? 'debuff' : 'buff'), { pan: this.pan(t.a), vol: .5 }); } } this.on(e); if (e.n > 0) await this.wait(.07); }
     async e_res(e) { const t = this.n(e.u); if (t) t.v.res = e.v; this.on(e); }
