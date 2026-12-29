@@ -1,6 +1,6 @@
 /* 戰鬥的「算式列」：把一次攻擊拆成一眼看得懂的圖塊。
    左邊是骰子加上命中加值對上防禦，右邊是傷害圖塊，由左往右照順序算：
-   （技能骰＋屬性＋加成）× 重擊 ＋ 固定加傷 × 弱點、破綻…－ 護盾 ＝ 最後打掉的生命。
+   （技能骰＋屬性＋加成）× 連擊 × 重擊 ＋ 固定加傷 × 弱點、破綻…－ 護盾 ＝ 最後打掉的生命。固定加傷一招只加一次，所以排在連擊後面。
    數字來源是 rules/combat.js 的帳本（C.led），出手前的預估與實際打出去的那一擊共用同一種畫法。 */
 (function (G) {
   'use strict';
@@ -14,15 +14,15 @@
     out.push({ cls: 'dice', c: T[1], i: T[2], t: real ? n2(K.roll) : span(D[0] + (D[2] || 0), D[0] * D[1] + (D[2] || 0)), tip: tip(`${T[0]}傷害 ${G.dtext(D)}`, `<p>擲 ${D[0]} 顆 ${D[1]} 面骰${D[2] ? `，再加 ${D[2]}` : ''}${real ? `，擲出 ${n2(K.roll)}` : ''}。</p>`) });
     const low = K.mul.find(m => m.n === '擦傷' || m.n === '半傷'), mul = K.mul.filter(m => m !== low), fin = (low ? [low] : []).concat(K.fin), wall = () => { if (K.bl > 0) out.push({ k: '－', cls: 'blk', c: '#a8ccff', i: 'shield', t: String(K.bl), tip: tip('護盾', '<p>先由護盾承受，打不穿就不會掉血。</p>') }); return out; };
     if (room < 3) {
-      const all = L => G.sum(L.map(x => x.v)), by = L => L.reduce((a, x) => a * x.v, 1), hits = K.hits > 1 ? [{ n: '連擊', v: K.hits }] : [], up = (K.mod ? [{ n: G.STATS[K.stat] || '屬性', v: K.mod }] : []).concat(K.base), X = mul.concat(fin, hits), P = up.concat(K.add, K.post), m = by(X), v = Math.round(((all(up) * by(mul) + all(K.add)) * by(fin) + all(K.post)) * by(hits));
+      const all = L => G.sum(L.map(x => x.v)), by = L => L.reduce((a, x) => a * x.v, 1), hits = K.hits > 1 ? [{ n: '連擊', v: K.hits }] : [], up = (K.mod ? [{ n: G.STATS[K.stat] || '屬性', v: K.mod }] : []).concat(K.base), X = hits.concat(mul, fin), P = up.concat(K.add, K.post), m = by(X), v = Math.round(((all(up.filter(x => !x.once)) * by(hits) + all(up.filter(x => x.once))) * by(mul) + all(K.add)) * by(fin) + all(K.post));
       if (m !== 1) out.push({ k: '×', cls: 'mul' + (m < 1 ? ' dn' : ''), t: n2(m), tip: tip('倍率', list(X.map(x => ({ n: x.n, v: x.v, k: '×' })))) }); if (v) out.push({ k: v < 0 ? '－' : '＋', t: (!real && P.some(x => x.D) ? '約' : '') + Math.abs(v), tip: tip('加傷（倍率算進去以後）', list(P)) }); return wall();
     }
     const add = x => ({ k: x.v < 0 ? '－' : '＋', c: x.c, i: x.i, t: x.D && !real ? '約' + Math.round(Math.abs(x.v)) : n2(Math.abs(x.v)), tip: tip(x.n, `<p>傷害 <b>${sgn(x.v)}</b>${x.D ? `（${G.dtext(x.D)}${real ? '' : ' 的平均'}）` : ''}</p>`) }), by = x => ({ k: '×', cls: 'mul' + (x.v < 1 ? ' dn' : ''), c: x.c, i: x.i, t: n2(x.v), tip: tip(x.n, `<p>傷害變成 <b>${n2(x.v)}</b> 倍</p>`) });
-    const sum = (L, n) => { const v = G.sum(L.map(x => x.v)); return { k: v < 0 ? '－' : '＋', t: !real && L.some(x => x.D) ? '約' + Math.round(Math.abs(v)) : n2(Math.abs(v)), tip: tip(n, list(L)) }; }; let B = K.base.map(add), A = K.add.map(add), M = mul.map(by), F = fin.map(by); const count = () => 1 + (K.mod ? 1 : 0) + B.length + A.length + M.length + F.length + (K.hits > 1 ? 1 : 0) + (K.bl > 0 ? 1 : 0) + (K.post.length ? 1 : 0);
-    if (count() > room && A.length > 1) A = [sum(K.add, `加傷 ${A.length} 項`)]; if (count() > room && B.length > 1) B = [sum(K.base, `加成 ${B.length} 項`)];
+    const sum = (L, n) => { const v = G.sum(L.map(x => x.v)); return { k: v < 0 ? '－' : '＋', t: !real && L.some(x => x.D) ? '約' + Math.round(Math.abs(v)) : n2(Math.abs(v)), tip: tip(n, list(L)) }; }; const late = K.hits > 1 ? K.base.filter(x => x.once) : [], early = K.base.filter(x => !late.includes(x)); let B = early.map(add), O = late.map(add), A = K.add.map(add), M = mul.map(by), F = fin.map(by); const count = () => 1 + (K.mod ? 1 : 0) + B.length + O.length + A.length + M.length + F.length + (K.hits > 1 ? 1 : 0) + (K.bl > 0 ? 1 : 0) + (K.post.length ? 1 : 0);
+    if (count() > room && A.length > 1) A = [sum(K.add, `加傷 ${A.length} 項`)]; if (count() > room && B.length > 1) B = [sum(early, `加成 ${B.length} 項`)]; if (count() > room && O.length > 1) O = [sum(late, `加成 ${O.length} 項`)];
     if (count() > room) { const w = x => ['弱點', '抗性', '擦傷', '半傷'].includes(x.n), o = fin.filter(x => !w(x)); if (o.length > 1) F = fin.filter(w).map(by).concat(Object.assign(by({ n: `倍率 ${o.length} 項`, v: o.reduce((a, x) => a * x.v, 1) }), { tip: tip(`倍率 ${o.length} 項`, list(o.map(q => ({ n: q.n, v: q.v, k: '×' })))) })); }
-    if (count() > room && B.length === 1 && K.mod) { B = [sum([{ n: G.STATS[K.stat] || '屬性', v: K.mod }].concat(K.base), '屬性與加成')]; } else if (K.mod) out.push({ k: '＋', t: String(K.mod), tip: tip(G.STATS[K.stat] || '屬性', '<p>這招會加上的屬性加值。</p>') });
-    out.push(...B, ...M, ...A, ...F); const pv = G.sum(K.post.map(x => x.v)); if (pv) out.push(add({ n: K.post.map(x => x.n).join('、'), v: pv, i: K.post[0].i, c: K.post[0].c })); if (K.hits > 1) out.push({ k: '×', cls: 'mul', t: String(K.hits), tip: tip('連擊', `<p>打 ${K.hits} 下。</p>`) }); return wall();
+    if (count() > room && B.length === 1 && K.mod) { B = [sum([{ n: G.STATS[K.stat] || '屬性', v: K.mod }].concat(early), '屬性與加成')]; } else if (K.mod) out.push({ k: '＋', t: String(K.mod), tip: tip(G.STATS[K.stat] || '屬性', '<p>這招會加上的屬性加值。</p>') });
+    out.push(...B); if (K.hits > 1) out.push({ k: '×', cls: 'mul', t: String(K.hits), tip: tip('連擊', `<p>打 ${K.hits} 下。</p>`) }); out.push(...O, ...M, ...A, ...F); const pv = G.sum(K.post.map(x => x.v)); if (pv) out.push(add({ n: K.post.map(x => x.n).join('、'), v: pv, i: K.post[0].i, c: K.post[0].c })); return wall();
   }
   const tile = (t, i) => [t.k ? h('i.lop', t.k) : null, h('div.tl' + (t.cls ? '.' + t.cls.split(' ').join('.') : ''), { style: { '--c': t.c || '#cdbf9f', '--i': i }, tip: t.tip }, h('b', t.i ? U.icon(t.i, t.c || '#ffe9c0') : null, t.t))];
 
