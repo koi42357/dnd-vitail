@@ -8,25 +8,24 @@
 (function (G) {
   'use strict';
   const M = G.audioMusic, T = M.theme, D = M.def;
-  const FD = { D: ['dum', 1], d: ['dum', .62], T: ['tak', .8], t: ['tak', .42], K: ['kah', .8], k: ['kah', .42] };                         // 框鼓
-  const TK = { O: ['taiko', 1], o: ['taiko', .62], u: ['taiko', .36], R: ['stick', .7], r: ['stick', .35] };                // 大鼓
-  const SH = { x: ['shaker', .9], s: ['shaker', .42], T: ['tamb', .85], t: ['tamb', .42] };                                                 // 沙鈴、鈴鼓
-  const AN = { A: ['anvil', .9], a: ['anvil', .45], b: ['anvil', .6, -5], c: ['anvil', .4, 7], W: ['wood', .9], w: ['wood', .45] };           // 鐵砧、木魚
-  /* 樂器錄音版的鼓組（x 開頭＝錄音，見 samples.js） */
-  const XFD = { D: ['xDum', 1], d: ['xDum', .62], T: ['xTak', .8], t: ['xTak', .42], K: ['xKah', .8], k: ['xKah', .42] }, XTK = { O: ['xTai', 1], o: ['xTai', .62], u: ['xTai', .36] }, XSH = { x: ['xShk', .9], s: ['xShk', .42] }, XAN = { A: ['xAnv', .9], a: ['xAnv', .45], b: ['xAnv', .6, -5] };
+  /* 樂器名稱 x 開頭＝錄音（對照表 samples.js，沒載到時自動用合成的替身），其他是 dsp.js 合成的：合唱與碎玻璃沒有合適的錄音 */
+  const FD = { D: ['xDum', 1], d: ['xDum', .62], T: ['xTak', .8], t: ['xTak', .42], K: ['xKah', .8], k: ['xKah', .42] };                   // 框鼓
+  const TK = { O: ['xTai', 1], o: ['xTai', .62], u: ['xTai', .36], R: ['xStk', .7], r: ['xStk', .35] };                     // 大鼓
+  const SH = { x: ['xShk', .9], s: ['xShk', .42], T: ['xTam', .85], t: ['xTam', .42] };                                     // 沙鈴、鈴鼓
+  const AN = { A: ['xAnv', .9], a: ['xAnv', .45], b: ['xAnv', .6, -5], c: ['xAnv', .4, 7], W: ['xWood', .9], w: ['xWood', .45] };        // 鐵砧、木魚
   const solo = { viol: 'xVln', low: 'xVc', flute: 'xFl', glass: 'xGls' };   // 主旋律：小提琴低八度時換大提琴
   /* 鼓組：平常輪播 g，段落最後一小節用 f（過門） */
   const groove = (b, p, S, o) => b.hit(p, b.last && S.f ? b.pick('f' + p, S.f) : S.g[b.i % S.g.length], o);
 
   /* ==================== 標題：莊嚴的 3/4 薩拉邦德 ==================== */
   D('title', {
-    bpm: 58, m: 3, key: 62, sc: 'minor', gain: .592,
+    bpm: 58, m: 3, key: 62, sc: 'minor', gain: .622,
     parts: {
-      lead: { i: 'glass', g: .85, wet: .5, pr: 2 }, ping: { i: 'gbell', g: .2, wet: .6, pan: .1 },
-      org: { i: 'organS', g: .23, wet: .45, pr: 2 }, ped: { i: 'organS', g: .42, wet: .35, pr: 2 }, cho: { i: 'choirO', g: .3, dry: .45, wet: 1, pr: 2 },
-      cel: { i: 'gbell', g: .26, wet: .6, pan: .4, lv: .12, damp: 1, r: 1 }, harp: { i: 'harp', g: .42, wet: .4, pan: -.35, lv: .2, damp: 1, r: .8 }, ctr: { i: 'viol', g: .36, wet: .45, pan: -.2, lv: .28 },
-      cello: { i: 'str', g: .3, wet: .35, lv: .3, lp: 1300 }, str: { i: 'str', g: .16, wet: .5, lv: .42, pan: .15, lp: 3800 },
-      bell: { i: 'bell', g: .42, dry: .6, wet: .8, pr: 2 }, drum: { i: 'dum', g: .6, wet: .35, lv: .62, kit: FD }, shim: { i: 'rise', g: .26, wet: .7 }
+      lead: { i: 'xGls', g: .90, wet: .5, pr: 2 }, ping: { i: 'xGlk', g: .2, wet: .6, pan: .1 },
+      org: { i: 'xOrgS', g: .23, wet: .45, pr: 2 }, ped: { i: 'xOrgS', g: .42, wet: .35, pr: 2 }, cho: { i: 'choirO', g: .3, dry: .45, wet: 1, pr: 2 },
+      cel: { i: 'xGlk', g: .26, wet: .6, pan: .4, lv: .12, damp: 1, r: 1 }, harp: { i: 'xHarp', g: .42, wet: .4, pan: -.35, lv: .2, damp: 1, r: .8 }, ctr: { i: 'xVc', g: .36, wet: .45, pan: -.2, lv: .28 },
+      cello: { i: 'xLow', g: .3, wet: .35, lv: .3, lp: 2400 }, str: { i: 'xPad', g: .16, wet: .5, lv: .42, pan: .15, lp: 3800 },
+      bell: { i: 'xBell', g: .34, dry: .6, wet: .8, pr: 2 }, drum: { i: 'xDum', g: .6, wet: .35, lv: .62, kit: FD }, shim: { i: 'xRise', g: .13, wet: .7 }
     },
     sec: {
       I: { n: 4, ch: 'Dm|Dm|Bb/D|A/D', dyn: [.62, .85], cho: .7, ld: '_:3|_:3|10:2 8|9:3' },
@@ -45,8 +44,8 @@
       b.pad('org', { n: 4, lo: 55, hi: 75, v: S.q ? .75 : .9 }).low('ped', { lo: 38 }).low('cello', { lo: 38 });
       if (S.cho) b.pad('cho', { n: 4, lo: 45, hi: 67, sw: 1, v: S.cho });
       if (S.str) b.pad('str', { n: 4, lo: 62, hi: 84, sw: 1, v: .9 });
-      b.mel('lead', S.ld, vi ? { i: 'viol', o: -1, orn: .2, v: .8 } : { orn: b.pass ? .22 : 0 }); if (!vi) b.mel('ping', S.ld, { v: .85 });
-      if (S.ct) b.mel('ctr', S.ct, { o: vi ? 0 : -1, v: .9, i: vi ? 'glass' : null });
+      b.mel('lead', S.ld, vi ? { i: 'xVc', o: -1, orn: .2, v: .8 } : { orn: b.pass ? .22 : 0 }); if (!vi) b.mel('ping', S.ld, { v: .85 });
+      if (S.ct) b.mel('ctr', S.ct, { o: vi ? 0 : -1, v: .9, i: vi ? 'xGls' : null });
       if (S.cel === 1 && b.i % 4 === 3) b.arp('cel', b.pick('cf', ['. . . . 2 3 4 5 6 7 8 9', '. . . . 9 8 7 6 5 4 3 2', '. . 3 5 4 6 5 7 6 8 7 9']), { st: .25, lo: 69, v: .6, ln: 1 });
       if (S.cel === 2) b.arp('cel', b.pick('cp', ['7 5 4 2 4 5', '3 5 7 8 7 5', '8 7 5 . 4 5', '2 4 5 7 5 4']), { lo: 62, v: .58, ln: 1 });
       if (S.cel === 3 && b.i % 2) b.arp('cel', '. . 5 7 8 10', { lo: 62, v: .5, ln: 1.5 });
@@ -57,11 +56,11 @@
 
   /* ==================== 據點：豎琴與提琴的大調版主題 ==================== */
   D('sanctum', {
-    bpm: 72, m: 4, key: 65, sc: 'major', gain: .799,
+    bpm: 72, m: 4, key: 65, sc: 'major', gain: .823,
     parts: {
-      viol: { i: 'viol', g: .66, wet: .32, pr: 2, pan: .08 }, flute: { i: 'flute', g: .55, wet: .4, pr: 2, pan: .15 }, harp: { i: 'harp', g: .56, wet: .28, pan: -.25, pr: 2, damp: 1, r: .7 },
-      str: { i: 'str', g: .17, wet: .4, pr: 2, lp: 2600 }, cho: { i: 'choirO', g: .2, wet: .7, dry: .5, lv: .38 }, lute: { i: 'lute', g: .5, wet: .22, pan: .32, lv: .2 },
-      bass: { i: 'bass', g: .5, wet: .1, lv: .28 }, cel: { i: 'gbell', g: .22, wet: .55, pan: .45, lv: .3 }, drum: { i: 'dum', g: .5, wet: .2, lv: .68, kit: FD }, bell: { i: 'bell', g: .22, dry: .5, wet: .8 }
+      viol: { i: 'xVln', g: .66, wet: .32, pr: 2, pan: .08 }, flute: { i: 'xFl', g: .59, wet: .4, pr: 2, pan: .15 }, harp: { i: 'xHarp', g: .56, wet: .28, pan: -.25, pr: 2, damp: 1, r: .7 },
+      str: { i: 'xPad', g: .17, wet: .4, pr: 2, lp: 2600 }, cho: { i: 'xHn', g: .2, wet: .7, dry: .5, lv: .38 }, lute: { i: 'xLut', g: .5, wet: .22, pan: .32, lv: .2 },
+      bass: { i: 'xBass', g: .5, wet: .1, lv: .28 }, cel: { i: 'xGlk', g: .22, wet: .55, pan: .45, lv: .3 }, drum: { i: 'xDum', g: .5, wet: .2, lv: .68, kit: FD }, bell: { i: 'xBell', g: .13, dry: .5, wet: .8 }
     },
     sec: {
       I: { n: 4, ch: 'F|C/E|Bb/D|Csus4:2 C:2', dyn: [.7, .85], hp: 1 },
@@ -91,14 +90,14 @@
 
   /* ==================== 地窖：低沉、鐘聲、稀疏的動機碎片 ==================== */
   D('crypt', {
-    bpm: 54, m: 4, key: 60, sc: 'minor', gain: .616, echo: [.833, .42, 2200],
+    bpm: 54, m: 4, key: 60, sc: 'minor', gain: .647, echo: [.833, .42, 2200],
     parts: {
-      dron: { i: 'str', g: .34, wet: .3, pr: 2, lp: 480, a: 1.2, r: 1.8 }, cho: { i: 'choirO', g: .32, dry: .5, wet: .9, lv: .2, pr: 2 }, viol: { i: 'viol', g: .66, wet: .42, pr: 2, pan: -.1 },
-      glass: { i: 'glass', g: .46, dry: .6, wet: .9, pr: 2, pan: .2 }, bell: { i: 'bell', g: .55, dry: .55, wet: .9, pr: 2 }, harp: { i: 'harp', g: .42, wet: .4, pan: .35, echo: .4, lv: .12 },
-      drum: { i: 'dum', g: .66, wet: .35, lv: .42, kit: FD }, ost: { i: 'pizz', g: .5, wet: .25, lv: .58, pan: -.2 }, tick: { i: 'stick', g: .3, wet: .5, lv: .52, pan: .5, kit: TK }, low: { i: 'strT', g: .22, wet: .3, lv: .74, lp: 1500 }, shim: { i: 'rise', g: .16, wet: .8, lv: .1 }
+      dron: { i: 'xLow', g: .43, wet: .3, pr: 2, lp: 1100, a: 1.2, r: 1.8 }, cho: { i: 'choirO', g: .32, dry: .5, wet: .9, lv: .2, pr: 2 }, viol: { i: 'xVln', g: .73, wet: .42, pr: 2, pan: -.1 },
+      glass: { i: 'xGls', g: .50, dry: .6, wet: .9, pr: 2, pan: .2 }, bell: { i: 'xBell', g: .33, dry: .55, wet: .9, pr: 2 }, harp: { i: 'xHarp', g: .46, wet: .4, pan: .35, echo: .4, lv: .12 },
+      drum: { i: 'xDum', g: .66, wet: .35, lv: .38, kit: FD }, ost: { i: 'xPiz', g: .5, wet: .25, lv: .46, pan: -.2 }, tick: { i: 'xStk', g: .3, wet: .5, lv: .42, pan: .5, kit: TK }, low: { i: 'xTrem', g: .22, wet: .3, lv: .62, lp: 1500 }, shim: { i: 'xRise', g: .05, wet: .8, lv: .1 }
     },
     sec: {
-      I: { n: 4, ch: 'Cm|Cm|Db/C|Cm', dyn: [.7, .85], bl: 1 },
+      I: { n: 4, ch: 'Cm|Cm|Db/C|Cm', dyn: [.95, 1], bl: 1 },
       A: { ch: 'Cm|Eb/Bb|Ab|Ab|Cm|Ab|G7|Cm', dyn: [.85, 1], bl: 1, vl: '5,:3 1|7,:1.5 6,:.5 5,:2|_:4|_:4|5,:3 1|3:1.5 2:.5 1:2|L,:2 2:2|1:4', gl: '_:4|_:4|_ 10:2 8|_ 12:2 _|_:4|_:4|_:4|_:2 5:2' },
       B: { ch: 'Ab|Eb/G|Fm|Cm/Eb|Db|Ab/C|G7sus4|G7', dyn: [.8, 1], cho: 1, gl: '8:3 10|7:3 5|8:2 6:2|5:4|6:2 4:2|5 6 3:2|4:2 5:2|L:4', hp: 1 },
       C: { ch: 'Cm|G/B|Gm/Bb|F/A|Ab|Cm/G|Fm|G', dyn: [.85, 1.05], cho: 1, bl: 2, vl: '5:2 8 9|9:3 L|9:2 7 8|8:3 #6|8:2 7 6|5:4|6:2 5 4|5:2 L,:2', hp: 2 },
@@ -125,8 +124,8 @@
   D('fungal', {
     bpm: 88, m: 4, key: 60, sc: 'whole', gain: .830, echo: [.511, .45, 3000], swing: .04,
     parts: {
-      bub: { i: 'bub', g: .5, wet: .25, echo: .4, pan: -.25, pr: 2 }, kal: { i: 'kali', g: .46, wet: .3, echo: .25, pan: .3, lv: .16 }, pad: { i: 'glass', g: .24, wet: .55, pr: 2 }, flute: { i: 'flute', g: .55, wet: .45, pr: 2, pan: .08, echo: .12 },
-      cho: { i: 'choirO', g: .22, wet: .8, dry: .5, lv: .48 }, bass: { i: 'pizz', g: .62, wet: .16, lv: .28 }, drum: { i: 'dum', g: .55, wet: .25, lv: .46, kit: FD }, wood: { i: 'wood', g: .3, wet: .35, lv: .56, pan: .45, kit: AN }, shk: { i: 'shaker', g: .22, wet: .2, lv: .66, pan: -.4, kit: SH }, cel: { i: 'gbell', g: .22, wet: .5, echo: .4, pan: .5, lv: .34 }
+      bub: { i: 'xMar', g: .42, wet: .25, echo: .4, pan: -.25, pr: 2 }, kal: { i: 'xKal', g: .58, wet: .3, echo: .25, pan: .3, lv: .16 }, pad: { i: 'xGls', g: .25, wet: .55, pr: 2 }, flute: { i: 'xFl', g: .69, wet: .45, pr: 2, pan: .08, echo: .12 },
+      cho: { i: 'choirO', g: .22, wet: .8, dry: .5, lv: .38 }, bass: { i: 'xPiz', g: .62, wet: .16, lv: .28 }, drum: { i: 'xDum', g: .47, wet: .25, lv: .38, kit: FD }, wood: { i: 'xWood', g: .26, wet: .35, lv: .44, pan: .45, kit: AN }, shk: { i: 'xShk', g: .22, wet: .2, lv: .55, pan: -.4, kit: SH }, cel: { i: 'xGlk', g: .22, wet: .5, echo: .4, pan: .5, lv: .34 }
     },
     sec: {
       I: { n: 4, ch: 'Cwt|Cwt|Bbwt|Dwt', dyn: [.65, .85], sp: 1 },
@@ -156,11 +155,11 @@
   D('foundry', {
     bpm: 100, m: 4, key: 52, sc: 'phryg', gain: .681,
     parts: {
-      low: { i: 'str', g: .32, wet: .2, pr: 2, lp: 420 }, br: { i: 'brass', g: .62, wet: .32, pr: 2, cut: [420, 1900, 700], pan: -.08 }, anv: { i: 'anvil', g: .3, wet: .4, pan: .38, lv: .08, pr: 2, kit: AN }, anf: { i: 'anvil', g: .16, dry: .3, wet: .9, pan: -.5, hi: .5, kit: AN },
-      ost: { i: 'strS', g: .5, wet: .16, lv: .34, pan: -.18 }, bass: { i: 'bass', g: .6, wet: .08, lv: .28 }, mach: { i: 'taiko', g: .62, wet: .2, lv: .46, pr: 2, kit: TK }, stm: { i: 'shaker', g: .2, wet: .2, lv: .38, pan: -.42, kit: SH }, cho: { i: 'choirS', g: .34, wet: .5, lv: .66 }, cel: { i: 'gbell', g: .2, wet: .5, pan: .5, lv: .18 }, str: { i: 'strT', g: .17, wet: .4, lv: .56, lp: 3000 }, bell: { i: 'bell', g: .34, dry: .6, wet: .7 }
+      low: { i: 'xLow', g: .38, wet: .2, pr: 2, lp: 1000 }, br: { i: 'xBra', g: .67, wet: .32, pr: 2, cut: [420, 1900, 700], pan: -.08 }, anv: { i: 'xAnv', g: .3, wet: .4, pan: .38, lv: .08, pr: 2, kit: AN }, anf: { i: 'xAnv', g: .16, dry: .3, wet: .9, pan: -.5, hi: .5, kit: AN },
+      ost: { i: 'xOst', g: .5, wet: .16, lv: .34, pan: -.18 }, bass: { i: 'xBass', g: .6, wet: .08, lv: .28 }, mach: { i: 'xTai', g: .55, wet: .2, lv: .36, pr: 2, kit: TK }, stm: { i: 'xShk', g: .2, wet: .2, lv: .32, pan: -.42, kit: SH }, cho: { i: 'xBrs', g: .37, wet: .5, lv: .5 }, cel: { i: 'xGlk', g: .2, wet: .5, pan: .5, lv: .18 }, str: { i: 'xTrem', g: .17, wet: .4, lv: .44, lp: 3000 }, bell: { i: 'xBell', g: .20, dry: .6, wet: .7 }
     },
     sec: {
-      I: { n: 4, ch: 'Em|Em|F/E|Em', dyn: [.7, .9], sp: 1 },
+      I: { n: 4, ch: 'Em|Em|F/E|Em', dyn: [.92, 1], sp: 1 },
       A: { ch: 'Em|G|Am|Em/B|Em|C|Dm|Em', dyn: [.9, 1], br: '5,:3 1|7,:1.5 6,:.5 5,:2|4,:3 6,|5,:4|5,:3 1|3:1.5 2:.5 1:2|7,:2 2:2|1:4' },
       B: { ch: 'F|Em|F|G|Am|F|Dm|Em', dyn: [.9, 1.05], str: 1, br: '4,:2 6,:2|5,:4|6,:2 2:2|7,:3 1|4:2 3 1|2:1.5 1:.5 6,:2|4,:2 2:2|1:4' },
       C: { ch: 'Em|Em|Em|Em|G|G|F|F', dyn: [.85, 1], sp: 2, br: '_:4|_:2 1:.5 1:.5 2|_:4|_:2 3:.5 2:.5 1|_:4|_:2 3:.5 3:.5 5|_:4|4:1.5 3:.5 2:2' },
@@ -186,13 +185,13 @@
 
   /* ==================== 霜封迴廊：多利亞聖歌、平行五度、高音玻璃 ==================== */
   D('frost', {
-    bpm: 54, m: 4, key: 57, sc: 'dorian', gain: .602, echo: [.555, .5, 5000],
+    bpm: 54, m: 4, key: 57, sc: 'dorian', gain: .638, echo: [.555, .5, 5000],
     parts: {
-      chant: { i: 'choirO', g: .5, dry: .7, wet: .75, pr: 2, a: .16, r: .5 }, hi: { i: 'glass', g: .3, dry: .6, wet: .9, pr: 2, pan: .2 }, sop: { i: 'choirO', g: .24, dry: .5, wet: 1, lv: .34, pan: -.15, a: .2 }, cel: { i: 'gbell', g: .3, wet: .5, echo: .45, pan: .4, lv: .1 }, harp: { i: 'harp', g: .4, wet: .45, pan: -.35, lv: .26, damp: 1, r: .9 },
-      org: { i: 'organS', g: .18, wet: .5, pr: 2 }, ped: { i: 'organS', g: .34, wet: .3, lv: .22 }, str: { i: 'str', g: .16, wet: .5, lv: .46, lp: 4500, pan: .1 }, drum: { i: 'dum', g: .6, wet: .5, lv: .56, kit: FD }, bell: { i: 'bell', g: .26, dry: .5, wet: .9, pan: -.3, pr: 2 }, shim: { i: 'rise', g: .2, wet: .9 }
+      chant: { i: 'xPad', g: .53, dry: .7, wet: .75, pr: 2, a: .16, r: .5 }, hi: { i: 'xGls', g: .34, dry: .6, wet: .9, pr: 2, pan: .2 }, sop: { i: 'choirO', g: .24, dry: .5, wet: 1, lv: .34, pan: -.15, a: .2 }, cel: { i: 'xGlk', g: .3, wet: .5, echo: .45, pan: .4, lv: .1 }, harp: { i: 'xHarp', g: .4, wet: .45, pan: -.35, lv: .26, damp: 1, r: .9 },
+      org: { i: 'xOrgS', g: .20, wet: .5, pr: 2 }, ped: { i: 'xOrgS', g: .34, wet: .3, lv: .22 }, str: { i: 'xPad', g: .16, wet: .5, lv: .4, lp: 4500, pan: .1 }, drum: { i: 'xDum', g: .51, wet: .5, lv: .45, kit: FD }, bell: { i: 'xBell', g: .17, dry: .5, wet: .9, pan: -.3, pr: 2 }, shim: { i: 'xRise', g: .06, wet: .9 }
     },
     sec: {
-      I: { n: 4, ch: 'A5|A5|G5|A5', dyn: [.65, .8], hi: '12:4|12:2 11:2|9:4|8:4' },
+      I: { n: 4, ch: 'A5|A5|G5|A5', dyn: [.85, .95], hi: '12:4|12:2 11:2|9:4|8:4' },
       A: { ch: 'A5|Em/G|D5|A5|A5|Am/C|Em|A5', dyn: [.85, 1], ct: '5:1.5 4:.5 5 8|7 6 5:2|4 5 6 4|5:4|5 8 9 8|10:1.5 9:.5 8:2|7 8 9 7|8:4', hi: '_:4|_:4|_:4|12 11 9:2|_:4|_:4|_:4|_ 12 15:2' },
       B: { ch: 'Am|Em|D|G|Am|C|G/B|Am', dyn: [.85, 1.05], cel: 1, ct: '1:2 3 4|5:3 4|6 5 4:2|2:4|3:2 5 4|3:1.5 4:.5 5:2|2 4 3 2|1:4', hi: '8:4|7:4|6:4|9:4|8:4|10:4|9:4|8:4' },
       C: { ch: 'F|G|Am|Am|F|G|A5|A5', dyn: [.85, 1.1], cel: 1, hp: 1, ct: '8:2 10:2|9:2 7:2|8:1.5 9:.5 10:2|8:4|10:2 8:2|11:2 9:2|12:3 11|8:4', hi: '_:4|_:4|_:2 15:2|12:4|_:4|_:4|_:4|15:2 12:2' },
@@ -212,10 +211,10 @@
 
   /* ==================== 倒懸聖堂：管風琴、三度關係的不協和聖詠、托卡塔 ==================== */
   D('cathedral', {
-    bpm: 66, m: 4, key: 60, sc: 'minor', gain: .622,
+    bpm: 66, m: 4, key: 60, sc: 'minor', gain: .697,
     parts: {
-      ped: { i: 'organF', g: .5, wet: .35, pr: 2, lp: 1500 }, man: { i: 'organS', g: .2, wet: .5, pr: 2 }, full: { i: 'organF', g: .13, wet: .5, lv: .4, pr: 2, lp: 5000 }, toc: { i: 'organS', g: .3, wet: .35, lv: .46, a: .012, r: .1, pan: .15 }, cho: { i: 'choirA', g: .24, dry: .5, wet: .9, lv: .16, pr: 2 }, glass: { i: 'glass', g: .62, dry: .65, wet: .75, pr: 2, pan: .15 },
-      str: { i: 'strT', g: .16, wet: .4, lv: .5, lp: 3500 }, timp: { i: 'timp', g: .55, wet: .35, lv: .58, pr: 2 }, bell: { i: 'bell', g: .46, dry: .6, wet: .9, pr: 2 }, brs: { i: 'brass', g: .3, wet: .45, lv: .74, cut: [350, 1700, 700] }, shim: { i: 'rise', g: .24, wet: .8 }
+      ped: { i: 'xOrgF', g: .5, wet: .35, pr: 2, lp: 2600 }, man: { i: 'xOrgS', g: .16, wet: .5, pr: 2 }, full: { i: 'xOrgF', g: .11, wet: .5, lv: .34, pr: 2, lp: 5000 }, toc: { i: 'xOrgS', g: .35, wet: .35, lv: .38, a: .012, r: .1, pan: .15 }, cho: { i: 'choirA', g: .20, dry: .5, wet: .9, lv: .16, pr: 2 }, glass: { i: 'xGls', g: .81, dry: .65, wet: .75, pr: 2, pan: .15 },
+      str: { i: 'xTrem', g: .14, wet: .4, lv: .42, lp: 3500 }, timp: { i: 'xTimp', g: .55, wet: .35, lv: .46, pr: 2 }, bell: { i: 'xBell', g: .39, dry: .6, wet: .9, pr: 2 }, brs: { i: 'xBra', g: .34, wet: .45, lv: .6, cut: [350, 1700, 700] }, shim: { i: 'xRise', g: .12, wet: .8 }
     },
     sec: {
       I: { n: 4, ch: 'Cm|Abm/B|Cm|G7b9', dyn: [.7, .9], gl: '_:4|10:4|8:4|6:2 5:2' },
@@ -240,10 +239,10 @@
 
   /* ==================== 血玫瑰庭園：華麗帶毒的大鍵琴圓舞曲 ==================== */
   D('garden', {
-    bpm: 138, m: 3, key: 67, sc: 'minor', gain: .728,
+    bpm: 138, m: 3, key: 67, sc: 'minor', gain: .772,
     parts: {
-      hR: { i: 'hpsi', g: .56, wet: .2, pan: .16, pr: 2, damp: 1, r: .16 }, hL: { i: 'hpsi', g: .34, wet: .16, pan: -.2, lv: .12, damp: 1, r: .1 }, pad: { i: 'str', g: .17, wet: .42, pr: 2, lp: 2800 }, bass: { i: 'pizz', g: .62, wet: .15, lv: .26 }, viol: { i: 'viol', g: .44, wet: .3, lv: .34, pan: .3 },
-      cel: { i: 'gbell', g: .22, wet: .5, lv: .3, pan: .5 }, tamb: { i: 'tamb', g: .2, wet: .2, lv: .5, pan: .42, kit: SH }, drum: { i: 'dum', g: .55, wet: .2, lv: .46, kit: FD }, cho: { i: 'choirA', g: .17, dry: .6, wet: .8, lv: .62 }, str: { i: 'strS', g: .34, wet: .2, lv: .56, pan: -.3 }, glass: { i: 'glass', g: .3, wet: .7, hi: .42, pan: -.1 }, bell: { i: 'bell', g: .22, wet: .8, dry: .5 }
+      hR: { i: 'xHps', g: .63, wet: .2, pan: .16, pr: 2, damp: 1, r: .16 }, hL: { i: 'xHps', g: .34, wet: .16, pan: -.2, lv: .12, damp: 1, r: .1 }, pad: { i: 'xPad', g: .17, wet: .42, pr: 2, lp: 2800 }, bass: { i: 'xPiz', g: .62, wet: .15, lv: .26 }, viol: { i: 'xVc', g: .48, wet: .3, lv: .34, pan: .3 },
+      cel: { i: 'xGlk', g: .22, wet: .5, lv: .3, pan: .5 }, tamb: { i: 'xTam', g: .2, wet: .2, lv: .4, pan: .42, kit: SH }, drum: { i: 'xDum', g: .45, wet: .2, lv: .38, kit: FD }, cho: { i: 'xHn', g: .17, dry: .6, wet: .8, lv: .5 }, str: { i: 'xOst', g: .34, wet: .2, lv: .44, pan: -.3 }, glass: { i: 'xGls', g: .3, wet: .7, hi: .42, pan: -.1 }, bell: { i: 'xBell', g: .14, wet: .8, dry: .5 }
     },
     sec: {
       A: { n: 16, ch: 'Gm|Bb|Cm|D|Gm|Eb|D7|Gm|Gm|Bb/F|Cm/Eb|D|Gm/Bb|Eb|D7|Gm', dyn: [.9, 1], ld: '5m:2 8|7:1.5 6:.5 5|4m:2 6|5t:3|5m:2 8|10:1.5 9:.5 8|L:2 9|8:3|5:.5 4:.5 5:.5 6:.5 7:.5 8:.5|7:.5 6:.5 5:.5 4:.5 3:.5 5:.5|4:.5 5:.5 6:.5 8:.5 6:.5 4:.5|5:.5 #4:.5 5:2|5:.5 6:.5 7:.5 8:.5 9:.5 10:.5|10:.5 9:.5 8:.5 7:.5 6:.5 8:.5|L:.5 8:.5 9:.5 L:.5 5:.5 L:.5|8:3', ct: '3:3|5:2 3|1:3|L,:3|3:3|3:2 1|2:3|3:3|3:3|5:3|4:3|2:3|3:3|3:3|2:3|1:3' },
@@ -271,7 +270,7 @@
     bpm: 96, m: 4, key: 62, sc: 'minor', gain: .72, fresh: 1,
     parts: {
       pad: { i: 'xPad', g: .17, wet: .34, pr: 2, lp: 5200 }, lead: { i: 'xVln', g: .74, wet: .3, pan: .1, pr: 2 }, gls: { i: 'xGlk', g: .2, wet: .42, pan: .32, pr: 1, ring: 1.4 }, hook: { i: 'xHarp', g: .43, wet: .22, pan: -.28, lv: .1, ring: 1 }, bass: { i: 'xBass', g: .62, wet: .1, lv: .2, pr: 2, damp: 1 },
-      fd: { i: 'xDum', g: .72, ring: .45, wet: .2, lv: .26, pr: 2, kit: XFD }, ost: { i: 'xOst', g: .42, wet: .22, lv: .38, pan: -.12 }, shk: { i: 'xShk', g: .2, wet: .14, lv: .46, pan: .4, kit: XSH }, cho: { i: 'xHn', g: .24, wet: .5, lv: .42, pan: -.2 }, tai: { i: 'xTai', g: .56, ring: .8, wet: .3, lv: .42, kit: XTK }, brs: { i: 'xBrs', g: .42, ring: .55, wet: .34, lv: .44, pan: .12 }, shim: { i: 'xRise', g: .17, wet: .4 }, bell: { i: 'xBell', g: .26, wet: .5 }
+      fd: { i: 'xDum', g: .72, wet: .2, lv: .26, pr: 2, kit: FD }, ost: { i: 'xOst', g: .42, wet: .22, lv: .38, pan: -.12 }, shk: { i: 'xShk', g: .2, wet: .14, lv: .46, pan: .4, kit: SH }, cho: { i: 'xHn', g: .24, wet: .5, lv: .42, pan: -.2 }, tai: { i: 'xTai', g: .56, wet: .3, lv: .42, kit: TK }, brs: { i: 'xBrs', g: .42, wet: .34, lv: .44, pan: .12 }, shim: { i: 'xRise', g: .17, wet: .4 }, bell: { i: 'xBell', g: .26, wet: .5 }
     },
     sec: {
       I: { n: 2, ch: 'Dm|Dm', dyn: [.8, 1], hk: 1 },
@@ -304,7 +303,7 @@
     bpm: 112, m: 4, key: 64, sc: 'minor', gain: .675, fresh: 1,
     parts: {
       pad: { i: 'xPad', g: .165, wet: .32, pr: 2, lp: 5200 }, lead: { i: 'xVln', g: .72, wet: .28, pr: 2, pan: .12 }, hps: { i: 'xHps', g: .36, wet: .18, pan: -.26, lv: .12, damp: 1, r: .16 }, gls: { i: 'xGlk', g: .19, wet: .4, pan: .36, ring: 1.2 }, bass: { i: 'xBass', g: .62, wet: .09, lv: .2, pr: 2, damp: 1 }, ost: { i: 'xOst', g: .44, wet: .2, lv: .36, pan: -.1 },
-      fd: { i: 'xDum', g: .7, ring: .45, wet: .18, lv: .26, pr: 2, kit: XFD }, anv: { i: 'xAnv', g: .16, wet: .3, lv: .48, pan: .45, kit: XAN }, shk: { i: 'xShk', g: .2, wet: .12, lv: .44, pan: -.42, kit: XSH }, cho: { i: 'xHn', g: .19, wet: .45, lv: .42, pan: -.2 }, chs: { i: 'xBrs', g: .42, ring: .55, wet: .4, lv: .42, pan: -.16 }, tai: { i: 'xTai', g: .56, ring: .8, wet: .28, lv: .42, kit: XTK }, brs: { i: 'xBrs', g: .42, ring: .55, wet: .32, lv: .46, pan: .14 }, shim: { i: 'xRise', g: .17, wet: .4 }, bell: { i: 'xBell', g: .24, wet: .5 }
+      fd: { i: 'xDum', g: .7, wet: .18, lv: .26, pr: 2, kit: FD }, anv: { i: 'xAnv', g: .16, wet: .3, lv: .48, pan: .45, kit: AN }, shk: { i: 'xShk', g: .2, wet: .12, lv: .44, pan: -.42, kit: SH }, cho: { i: 'xHn', g: .19, wet: .45, lv: .42, pan: -.2 }, chs: { i: 'xBrs', g: .42, wet: .4, lv: .42, pan: -.16 }, tai: { i: 'xTai', g: .56, wet: .28, lv: .42, kit: TK }, brs: { i: 'xBrs', g: .42, wet: .32, lv: .46, pan: .14 }, shim: { i: 'xRise', g: .17, wet: .4 }, bell: { i: 'xBell', g: .24, wet: .5 }
     },
     sec: {
       I: { n: 2, ch: 'Em|Em', dyn: [.85, 1] },
@@ -337,7 +336,7 @@
     bpm: 126, m: 4, key: 60, sc: 'minor', gain: .6, fresh: 1,
     parts: {
       pad: { i: 'xOrgS', g: .15, wet: .34, pr: 2 }, lead: { i: 'xVln', g: .82, wet: .28, pr: 2, pan: .12 }, gls: { i: 'xGlk', g: .22, wet: .4, pan: .38, ring: .8 }, org: { i: 'xOrgF', g: .1, r: .18, wet: .32, lv: .4, lp: 4800, pan: -.1 }, hps: { i: 'xHps', g: .32, wet: .18, pan: -.3, lv: .14, damp: 1, r: .14 }, bass: { i: 'xBass', g: .62, wet: .08, lv: .2, pr: 2, damp: 1 }, ost: { i: 'xOst', g: .44, wet: .2, lv: .34, pan: -.08 },
-      fd: { i: 'xDum', g: .68, ring: .45, wet: .18, lv: .26, pr: 2, kit: XFD }, shk: { i: 'xShk', g: .19, wet: .12, lv: .44, pan: .44, kit: XSH }, cho: { i: 'xHn', g: .22, wet: .45, lv: .42, pan: -.2 }, chs: { i: 'xBrs', g: .3, ring: .55, wet: .4, lv: .42, pan: -.16 }, tai: { i: 'xTai', g: .56, ring: .8, wet: .28, lv: .42, kit: XTK }, timp: { i: 'xTimp', g: .5, ring: .6, wet: .28, lv: .42 }, brs: { i: 'xBrs', g: .42, ring: .55, wet: .32, lv: .46, pan: .14 }, shim: { i: 'xRise', g: .17, wet: .4 }, bell: { i: 'xBell', g: .28, wet: .5 }
+      fd: { i: 'xDum', g: .68, wet: .18, lv: .26, pr: 2, kit: FD }, shk: { i: 'xShk', g: .19, wet: .12, lv: .44, pan: .44, kit: SH }, cho: { i: 'xHn', g: .22, wet: .45, lv: .42, pan: -.2 }, chs: { i: 'xBrs', g: .3, wet: .4, lv: .42, pan: -.16 }, tai: { i: 'xTai', g: .56, wet: .28, lv: .42, kit: TK }, timp: { i: 'xTimp', g: .5, wet: .28, lv: .42 }, brs: { i: 'xBrs', g: .42, wet: .32, lv: .46, pan: .14 }, shim: { i: 'xRise', g: .17, wet: .4 }, bell: { i: 'xBell', g: .28, wet: .5 }
     },
     sec: {
       I: { n: 2, ch: 'Cm|Ab:2 G:2', dyn: [.9, 1] },
@@ -368,10 +367,10 @@
 
   /* ==================== 精英：7/8（2+2+3）壓迫 ==================== */
   D('elite', {
-    bpm: 128, m: 3.5, key: 54, sc: 'phryg', gain: .599, fresh: 1,
+    bpm: 128, m: 3.5, key: 54, sc: 'phryg', gain: .617, fresh: 1,
     parts: {
-      low: { i: 'str', g: .3, wet: .2, pr: 2, lp: 700 }, cho: { i: 'choirO', g: .22, wet: .6, dry: .6, pr: 2 }, br: { i: 'brass', g: .62, wet: .3, pr: 2, cut: [450, 2300, 900] }, ost: { i: 'strS', g: .5, wet: .12, lv: .2, pan: -.12, pr: 2 }, bass: { i: 'bass', g: .6, wet: .05, lv: .28, damp: 1 }, tai: { i: 'taiko', g: .66, wet: .2, lv: .32, pr: 2, kit: TK }, fd: { i: 'tak', g: .5, wet: .16, lv: .44, kit: FD, pan: .12 },
-      anv: { i: 'anvil', g: .18, wet: .35, lv: .56, pan: .42, kit: AN }, str: { i: 'strT', g: .2, wet: .3, lv: .4, lp: 4000, pan: .1 }, chs: { i: 'choirS', g: .38, wet: .4, lv: .62 }, gls: { i: 'gbell', g: .34, wet: .5, pan: .36, lv: .08, ring: 1.2 }, hps: { i: 'hpsi', g: .28, wet: .14, pan: -.35, lv: .7, damp: 1, r: .1 }, bell: { i: 'bell', g: .34, wet: .7, dry: .6 }, shim: { i: 'rise', g: .24, wet: .5 }
+      low: { i: 'xLow', g: .3, wet: .2, pr: 2, lp: 1500 }, cho: { i: 'xHn', g: .18, wet: .6, dry: .6, pr: 2 }, br: { i: 'xBra', g: .76, wet: .3, pr: 2, cut: [450, 2300, 900] }, ost: { i: 'xOst', g: .44, wet: .12, lv: .2, pan: -.12, pr: 2 }, bass: { i: 'xBass', g: .6, wet: .05, lv: .28, damp: 1 }, tai: { i: 'xTai', g: .49, wet: .2, lv: .32, pr: 2, kit: TK }, fd: { i: 'xTak', g: .5, wet: .16, lv: .44, kit: FD, pan: .12 },
+      anv: { i: 'xAnv', g: .16, wet: .35, lv: .48, pan: .42, kit: AN }, str: { i: 'xTrem', g: .24, wet: .3, lv: .4, lp: 4000, pan: .1 }, chs: { i: 'xBrs', g: .38, wet: .4, lv: .5 }, gls: { i: 'xGlk', g: .39, wet: .5, pan: .36, lv: .08, ring: 1.2 }, hps: { i: 'xHps', g: .31, wet: .14, pan: -.35, lv: .58, damp: 1, r: .1 }, bell: { i: 'xBell', g: .26, wet: .7, dry: .6 }, shim: { i: 'xRise', g: .13, wet: .5 }
     },
     sec: {
       I: { n: 4, ch: 'F#m|F#m|G/F#|F#m', dyn: [.8, 1] },
@@ -397,10 +396,10 @@
 
   /* ==================== 首領：史詩合唱、定音鼓、弦樂疾馳 ==================== */
   D('boss', {
-    bpm: 138, m: 4, key: 65, sc: 'minor', gain: .532, fresh: 1,
+    bpm: 138, m: 4, key: 65, sc: 'minor', gain: .596, fresh: 1,
     parts: {
-      cho: { i: 'choirA', g: .24, wet: .55, dry: .75, pr: 2, lp: 1700 }, low: { i: 'str', g: .3, wet: .2, pr: 2, lp: 900 }, bell: { i: 'bell', g: .42, wet: .7, dry: .7, pr: 2 }, mel: { i: 'choirA', g: .62, wet: .5, dry: .8, pr: 2, a: .07, r: .25 }, org: { i: 'organF', g: .09, wet: .35, lv: .3, lp: 5000 }, timp: { i: 'timp', g: .7, wet: .28, lv: .2, pr: 2, ring: .32, r: .4 }, ost: { i: 'strS', g: .46, wet: .12, lv: .26, pan: -.14, pr: 2 }, osh: { i: 'strS', g: .26, wet: .16, lv: .5, pan: .28 },
-      br: { i: 'brass', g: .54, wet: .3, lv: .4, cut: [500, 2900, 1300], pan: .1, pr: 2 }, brs: { i: 'brS', g: .44, wet: .3, lv: .56 }, tai: { i: 'taiko', g: .66, wet: .22, lv: .44, kit: TK, pr: 2 }, fd: { i: 'tak', g: .4, wet: .14, lv: .6, kit: FD, pan: .15 }, cym: { i: 'cym', g: .3, wet: .4, lv: .5 }, chs: { i: 'choirS', g: .4, wet: .4, lv: .5 }, gls: { i: 'gbell', g: .26, wet: .5, pan: .36, ring: 1.2 }, shim: { i: 'rise', g: .3, wet: .5 }
+      cho: { i: 'choirA', g: .20, wet: .55, dry: .75, pr: 2, lp: 1700 }, low: { i: 'xLow', g: .3, wet: .2, pr: 2, lp: 1800 }, bell: { i: 'xBell', g: .29, wet: .7, dry: .7, pr: 2 }, mel: { i: 'xPad', g: .84, wet: .5, dry: .8, pr: 2, a: .07, r: .25 }, org: { i: 'xOrgF', g: .08, wet: .35, lv: .3, lp: 5000 }, timp: { i: 'xTimp', g: .63, wet: .28, lv: .2, pr: 2, ring: .32, r: .4 }, ost: { i: 'xOst', g: .40, wet: .12, lv: .26, pan: -.14, pr: 2 }, osh: { i: 'xOst', g: .23, wet: .16, lv: .5, pan: .28 },
+      br: { i: 'xBra', g: .64, wet: .3, lv: .4, cut: [500, 2900, 1300], pan: .1, pr: 2 }, brs: { i: 'xBrs', g: .57, wet: .3, lv: .56 }, tai: { i: 'xTai', g: .48, wet: .22, lv: .44, kit: TK, pr: 2 }, fd: { i: 'xTak', g: .4, wet: .14, lv: .6, kit: FD, pan: .15 }, cym: { i: 'xCym', g: .3, wet: .4, lv: .5 }, chs: { i: 'xBrs', g: .34, wet: .4, lv: .5 }, gls: { i: 'xGlk', g: .31, wet: .5, pan: .36, ring: 1.2 }, shim: { i: 'xRise', g: .17, wet: .5 }
     },
     sec: {
       I: { n: 4, ch: 'Fm|Gb/F|Fm|C7b9', dyn: [.75, 1.05], roll: 1, ml: '_:4|_:4|_:4|_:4' },
@@ -415,7 +414,7 @@
     bar(b) {
       const S = b.S, c = b.ch[0].c, tr = 36 + (c.b % 12), t0 = tr < 38 ? tr + 12 : tr;
       b.pad('cho', { n: 4, lo: 48, hi: 70, sw: 1, v: S.q ? .7 : 1 }).low('low', { lo: 29, oct: 1 }); if (S.ml) b.mel('mel', S.ml, { o: 0, par: [-12], dv: .75, leg: 1 }); if (S.br) b.mel('br', S.br, { o: S.grand ? -1 : -1, par: S.grand ? [] : [-12], dv: .7, leg: .9 });
-      if (S.gl) { b.mel('gls', S.gl, { v: 1.2 }); b.mel('mel', S.gl, { i: 'glass', v: .8 }); } if (!S.q) b.pad('org', { n: 4, lo: 56, hi: 78 });
+      if (S.gl) { b.mel('gls', S.gl, { v: 1.2 }); b.mel('mel', S.gl, { i: 'xGls', v: .8 }); } if (!S.q) b.pad('org', { n: 4, lo: 56, hi: 78 });
       const w = S.q ? '0 . . . 0 . . .' : b.pick('os', ['0 0 0 2 0 0 0 2 0 0 0 2 0 2 1 2', '0 0 2 0 0 2 0 0 2 0 0 2 0 0 2 1', '0 . 0 0 0 . 0 0 2 . 0 0 1 0 2 1']); b.arp('ost', w, { st: S.q ? .5 : .25, bass: 41, v: .85, ln: .2, acc: 4 }); if (!S.q) b.arp('osh', b.pick('oh', ['3 4 5 4 3 4 5 6', '5 4 3 5 4 3 5 4', '3 5 4 6 5 7 6 5']), { bass: 53, v: .8, ln: .3 });
       if (S.roll || b.last) for (let k = 0; k < 16; k++) b.note('timp', k * .25, 41, .2, (S.roll ? .25 + (b.i * 16 + k) / 90 : .3 + k * .04)); else { b.note('timp', 0, t0, 1, 1); if (!S.q) { b.note('timp', 1.5, t0, .5, .6); b.note('timp', 2, t0, 1, .8); if (b.i % 2) { b.note('timp', 3, t0, .5, .6); b.note('timp', 3.5, t0, .5, .7); } } }
       if (S.hit) for (const t of b.i % 2 ? [0, .5, 1.5, 2.5] : [0, 1.5]) for (const k of [0, 1, 2]) b.note('chs', t, b.rung(c, 53, k), .5, t ? .75 : 1); if (!S.q && !S.roll) { groove(b, 'tai', { g: b.pick('tg', [['O..o..O.o.O.o...', 'O..o..O.o.O.o.oo'], ['O.....o.O.o...o.', 'O.....o.O.o.o.oo']]), f: ['O.O.O.O.OoOoOOOO', 'O..O..O.O.O.oooo'] }); b.hit('fd', '....T..k....T.tk'); if (b.i % 4 === 0) for (const k of [0, 1, 2]) b.note('brs', 0, b.rung(c, 48, k), 1, .95); }
@@ -426,10 +425,10 @@
   /* ==================== 最終首領：主題的黑暗大調變形；前段 4/4、後段回到 3/4 原拍 ==================== */
   const FIN = { m: 3, bpm: 174 };
   D('finalboss', {
-    bpm: 148, m: 4, key: 62, sc: 'dharm', gain: .509, fresh: 1,
+    bpm: 148, m: 4, key: 62, sc: 'dharm', gain: .560, fresh: 1,
     parts: {
-      cho: { i: 'choirA', g: .21, wet: .55, dry: .75, pr: 2, lp: 1700 }, low: { i: 'organF', g: .3, wet: .25, pr: 2, lp: 1100 }, bell: { i: 'bell', g: .42, wet: .7, dry: .7, pr: 2 }, mel: { i: 'choirA', g: .62, wet: .5, dry: .8, pr: 2, a: .06, r: .22 }, gls: { i: 'gbell', g: .42, wet: .45, pan: .3, pr: 2, ring: .8 }, org: { i: 'organF', g: .09, wet: .35, lv: .26, lp: 5200 }, timp: { i: 'timp', g: .7, wet: .28, lv: .22, pr: 2, ring: .32, r: .4 }, ost: { i: 'strS', g: .46, wet: .12, lv: .24, pan: -.14, pr: 2 }, osh: { i: 'strS', g: .28, wet: .16, lv: .48, pan: .28 },
-      br: { i: 'brass', g: .58, wet: .3, lv: .36, cut: [500, 3100, 1300], pan: .1, pr: 2 }, brs: { i: 'brS', g: .44, wet: .3, lv: .54 }, tai: { i: 'taiko', g: .66, wet: .22, lv: .42, kit: TK, pr: 2 }, fd: { i: 'tak', g: .4, wet: .14, lv: .58, kit: FD, pan: .15 }, cym: { i: 'cym', g: .32, wet: .4, lv: .46 }, chs: { i: 'choirS', g: .4, wet: .4, lv: .48 }, hps: { i: 'hpsi', g: .3, wet: .16, pan: -.36, lv: .6, damp: 1, r: .1 }, shim: { i: 'rise', g: .3, wet: .5 }, shat: { i: 'crash', g: .3, wet: .6, lv: .3 }
+      cho: { i: 'choirA', g: .16, wet: .55, dry: .75, pr: 2, lp: 1700 }, low: { i: 'xOrgF', g: .3, wet: .25, pr: 2, lp: 2000 }, bell: { i: 'xBell', g: .29, wet: .7, dry: .7, pr: 2 }, mel: { i: 'xPad', g: .93, wet: .5, dry: .8, pr: 2, a: .06, r: .22 }, gls: { i: 'xGlk', g: .55, wet: .45, pan: .3, pr: 2, ring: .8 }, org: { i: 'xOrgF', g: .08, wet: .35, lv: .26, lp: 5200 }, timp: { i: 'xTimp', g: .57, wet: .28, lv: .22, pr: 2, ring: .32, r: .4 }, ost: { i: 'xOst', g: .40, wet: .12, lv: .24, pan: -.14, pr: 2 }, osh: { i: 'xOst', g: .24, wet: .16, lv: .48, pan: .28 },
+      br: { i: 'xBra', g: .68, wet: .3, lv: .36, cut: [500, 3100, 1300], pan: .1, pr: 2 }, brs: { i: 'xBrs', g: .53, wet: .3, lv: .54 }, tai: { i: 'xTai', g: .45, wet: .22, lv: .42, kit: TK, pr: 2 }, fd: { i: 'xTak', g: .4, wet: .14, lv: .58, kit: FD, pan: .15 }, cym: { i: 'xCym', g: .32, wet: .4, lv: .46 }, chs: { i: 'xBrs', g: .32, wet: .4, lv: .48 }, hps: { i: 'xHps', g: .3, wet: .16, pan: -.36, lv: .6, damp: 1, r: .1 }, shim: { i: 'xRise', g: .17, wet: .5 }, shat: { i: 'crash', g: .3, wet: .6, lv: .3 }
     },
     sec: {
       /* 前段：四四拍，主題被扭成帶 b2、b6 的大調 */
@@ -449,7 +448,7 @@
     bar(b) {
       const S = b.S, c = b.ch[0].c, w3 = b.m === 3, tr = 36 + (c.b % 12), t0 = tr < 38 ? tr + 12 : tr, e = b.i % 8 === 7;
       b.pad('cho', { n: 4, lo: 50, hi: 72, sw: 1, v: S.q ? .7 : 1, tie: !w3 }).low('low', { lo: 26, oct: 1, v: S.q ? .6 : 1 });
-      if (S.ml) { const hi = w3 && b.i >= 8; b.mel('mel', S.ml, { par: hi ? [-12, 12] : [-12], dv: .7, leg: 1 }); b.mel('gls', S.ml, { o: 1, v: .8 }); } if (S.gl) { b.mel('gls', S.gl, { v: 1.2 }); b.mel('mel', S.gl, { i: 'glass', v: .85 }); }
+      if (S.ml) { const hi = w3 && b.i >= 8; b.mel('mel', S.ml, { par: hi ? [-12, 12] : [-12], dv: .7, leg: 1 }); b.mel('gls', S.ml, { o: 1, v: .8 }); } if (S.gl) { b.mel('gls', S.gl, { v: 1.2 }); b.mel('mel', S.gl, { i: 'xGls', v: .85 }); }
       if (S.br) b.mel('br', S.br, { o: -1, par: S.grand ? [] : [-12], dv: .7, leg: .9 }); if (!S.q) b.pad('org', { n: 4, lo: 57, hi: 79, tie: false, leg: .95 });
       if (S.q) b.arp('ost', '0 . . . 0 . . .', { bass: 38, ln: .4, v: .8 }); else if (w3) { b.arp('ost', b.pick('o3', ['0 0 2 0 1 0 2 0 1 2 1 0', '0 0 0 2 0 0 0 2 0 2 1 2', '0 2 1 2 0 2 1 2 0 2 1 2']), { st: .25, bass: 38, ln: .18, v: .8, acc: 4 }); b.arp('osh', b.pick('h3', ['3 4 5 4 5 6', '6 5 4 5 4 3', '3 5 4 6 5 7']), { bass: 50, ln: .3, v: .8 }); }
       else { b.arp('ost', b.pick('os', ['0 0 0 1 0 0 0 1 0 0 0 2 0 1 2 1', '0 0 2 0 0 2 0 0 2 0 0 2 0 0 1 2', '0 . 0 0 1 . 0 0 2 . 0 0 1 0 2 1']), { st: .25, bass: 38, ln: .2, v: .85, acc: 4 }); b.arp('osh', b.pick('oh', ['3 4 5 4 3 4 5 6', '5 4 3 5 4 3 5 4', '6 5 4 3 5 4 3 2']), { bass: 50, v: .8, ln: .3 }); }
@@ -463,9 +462,9 @@
 
   /* ==================== 營火：極簡溫暖 ==================== */
   D('camp', {
-    bpm: 60, m: 4, key: 65, sc: 'major', gain: 1.000, swing: .03,
+    bpm: 60, m: 4, key: 65, sc: 'major', gain: .980, swing: .03,
     parts: {
-      lute: { i: 'lute', g: .62, wet: .2, pan: -.12, pr: 2, damp: 1, r: .6 }, flute: { i: 'flute', g: .5, wet: .36, pan: .18, pr: 2 }, str: { i: 'str', g: .15, wet: .35, lv: .24, lp: 1700 }, bass: { i: 'bass', g: .4, wet: .1, lv: .38 }, cel: { i: 'gbell', g: .2, wet: .5, pan: .42, lv: .16 }, viol: { i: 'viol', g: .36, wet: .3, pan: -.2, lv: .44 }, drum: { i: 'kah', g: .4, wet: .2, lv: .66, kit: FD }
+      lute: { i: 'xLut', g: .62, wet: .2, pan: -.12, pr: 2, damp: 1, r: .6 }, flute: { i: 'xFl', g: .5, wet: .36, pan: .18, pr: 2 }, str: { i: 'xPad', g: .15, wet: .35, lv: .24, lp: 1700 }, bass: { i: 'xBass', g: .4, wet: .1, lv: .38 }, cel: { i: 'xGlk', g: .2, wet: .5, pan: .42, lv: .16 }, viol: { i: 'xVc', g: .36, wet: .3, pan: -.2, lv: .44 }, drum: { i: 'xKah', g: .4, wet: .2, lv: .66, kit: FD }
     },
     sec: {
       A: { ch: 'F|C/E|Dm7|Bb|F/A|Gm7|Csus4|C', dyn: [.8, .95], fl: '5:3 8|7 6 5:2|_:4|_:2 4 6|5:4|2:1.5 3:.5 4:2|5:2 4:2|2:4' },
@@ -483,9 +482,9 @@
 
   /* ==================== 商人：5/8 跛行、撥弦、俏皮 ==================== */
   D('merchant', {
-    bpm: 116, m: 2.5, key: 69, sc: 'minor', gain: .781,
+    bpm: 116, m: 2.5, key: 69, sc: 'minor', gain: .797,
     parts: {
-      lute: { i: 'lute', g: .58, wet: .16, pan: .14, pr: 2, ring: .9 }, piz: { i: 'pizz', g: .5, wet: .14, pan: -.24, lv: .16 }, bass: { i: 'pizz', g: .68, wet: .1, pr: 2 }, kal: { i: 'kali', g: .4, wet: .25, pan: .4, lv: .26 }, pad: { i: 'str', g: .13, wet: .4, pr: 2, lp: 2200 }, wood: { i: 'wood', g: .34, wet: .2, lv: .3, pan: .3, kit: AN }, tamb: { i: 'tamb', g: .22, wet: .15, lv: .42, pan: -.4, kit: SH }, fd: { i: 'kah', g: .55, wet: .14, lv: .36, kit: FD }, fl: { i: 'flute', g: .4, wet: .3, pan: .22, lv: .46 }, cel: { i: 'gbell', g: .2, wet: .4, pan: .5, lv: .2 }, viol: { i: 'viol', g: .34, wet: .24, lv: .64, pan: -.3 }
+      lute: { i: 'xLut', g: .65, wet: .16, pan: .14, pr: 2, ring: .9 }, piz: { i: 'xPiz', g: .5, wet: .14, pan: -.24, lv: .16 }, bass: { i: 'xPiz', g: .68, wet: .1, pr: 2 }, kal: { i: 'xKal', g: .50, wet: .25, pan: .4, lv: .26 }, pad: { i: 'xPad', g: .13, wet: .4, pr: 2, lp: 2200 }, wood: { i: 'xWood', g: .29, wet: .2, lv: .3, pan: .3, kit: AN }, tamb: { i: 'xTam', g: .22, wet: .15, lv: .42, pan: -.4, kit: SH }, fd: { i: 'xKah', g: .47, wet: .14, lv: .36, kit: FD }, fl: { i: 'xFl', g: .46, wet: .3, pan: .22, lv: .46 }, cel: { i: 'xGlk', g: .2, wet: .4, pan: .5, lv: .2 }, viol: { i: 'xVln', g: .34, wet: .24, lv: .64, pan: -.3 }
     },
     sec: {
       I: { n: 4, ch: 'Am|Am|E7|Am', dyn: [.8, .95] },
@@ -507,7 +506,7 @@
   /* ==================== 勝利短曲：動機的四度上跳收束在大調 ==================== */
   D('victory', {
     bpm: 114, m: 4, key: 62, sc: 'major', gain: .718, loop: false, tail: 1,
-    parts: { gls: { i: 'gbell', g: .5, wet: .4, pan: .2, pr: 2 }, lead: { i: 'glass', g: .55, wet: .4, pr: 2 }, br: { i: 'brass', g: .42, wet: .3, cut: [600, 3000, 1400], pr: 2 }, cho: { i: 'choirA', g: .26, wet: .5, pr: 2 }, org: { i: 'organF', g: .15, wet: .35 }, harp: { i: 'harp', g: .5, wet: .3, pan: -.3 }, bass: { i: 'bass', g: .55, wet: .1 }, timp: { i: 'timp', g: .6, wet: .3, pr: 2 }, bell: { i: 'bell', g: .4, wet: .7 }, cym: { i: 'cym', g: .26, wet: .4 } },
+    parts: { gls: { i: 'xGlk', g: .60, wet: .4, pan: .2, pr: 2 }, lead: { i: 'xGls', g: .61, wet: .4, pr: 2 }, br: { i: 'xBra', g: .47, wet: .3, cut: [600, 3000, 1400], pr: 2 }, cho: { i: 'xHn', g: .21, wet: .5, pr: 2 }, org: { i: 'xOrgF', g: .13, wet: .35 }, harp: { i: 'xHarp', g: .44, wet: .3, pan: -.3 }, bass: { i: 'xBass', g: .55, wet: .1 }, timp: { i: 'xTimp', g: .53, wet: .3, pr: 2 }, bell: { i: 'xBell', g: .52, wet: .7 }, cym: { i: 'xCym', g: .26, wet: .4 } },
     sec: { W: { n: 3, ch: 'D:2 Bm:2|G:2 A:2|D', rit: .12, ld: '5:.5 8 9:.5 10:2|11 10:.5 9:.5 9 12|15:4' } },
     form: ['W'],
     bar(b) {
@@ -518,8 +517,8 @@
 
   /* ==================== 失敗短曲：玻璃琴獨奏動機，唱到一半碎掉 ==================== */
   D('defeat', {
-    bpm: 73, m: 3, key: 62, sc: 'minor', gain: .793, loop: false, tail: 1.3,
-    parts: { lead: { i: 'glass', g: .8, wet: .6, pr: 2 }, ping: { i: 'gbell', g: .26, wet: .6 }, org: { i: 'organS', g: .16, wet: .5, pr: 2 }, low: { i: 'str', g: .3, wet: .3, lp: 500 }, cr: { i: 'crash', g: .5, wet: .7, pr: 2 }, bell: { i: 'bell', g: .4, wet: .8 }, dr: { i: 'taiko', g: .6, wet: .4 }, cho: { i: 'choirO', g: .16, wet: .8 } },
+    bpm: 73, m: 3, key: 62, sc: 'minor', gain: .753, loop: false, tail: 1.3,
+    parts: { lead: { i: 'xGls', g: .8, wet: .6, pr: 2 }, ping: { i: 'xGlk', g: .26, wet: .6 }, org: { i: 'xOrgS', g: .16, wet: .5, pr: 2 }, low: { i: 'xLow', g: .3, wet: .3, lp: 1200 }, cr: { i: 'crash', g: .5, wet: .7, pr: 2 }, bell: { i: 'xBell', g: .32, wet: .8 }, dr: { i: 'xTai', g: .6, wet: .4 }, cho: { i: 'choirO', g: .16, wet: .8 } },
     sec: { W: { n: 3, ch: 'Dm|F/C|Bb', rit: .35, ld: '5:2 8|7:1.5 6:.5 5|4:1.1 _:1.9' } },
     form: ['W'],
     bar(b) {
