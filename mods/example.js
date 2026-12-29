@@ -7,8 +7,8 @@
   const { skill, talent, mine } = G.H, { monster } = G.M;
 
   /* ---------- 特殊骰 ----------
-     hit＝用它攻擊命中時；x.base 是這一擊的基礎傷害。pure:1 表示沒有副作用，傷害預覽也會把它算進去 */
-  G.def('die', 'ex_even', { name: '對稱骰', c: '#9ad8c8', rar: 1, desc: '以偶數點攻擊命中時，傷害 +6。', pure: 1, hit(C, a, d, t, x) { if (d.face % 2 === 0) x.base += 6; } });
+     hit＝用它攻擊命中時；x.once 是一招對每個敵人只加一次的傷害（x.base 則是每一擊都加）。pure:1 表示沒有副作用，傷害預覽也會把它算進去 */
+  G.def('die', 'ex_even', { name: '對稱骰', c: '#9ad8c8', rar: 1, desc: '以偶數點攻擊命中時，傷害 +6。', pure: 1, hit(C, a, d, t, x) { if (d.face % 2 === 0) x.once += 6; } });
 
   /* ---------- 聖物（全隊生效）與裝備（slot:'hero'，由一位英雄配戴） ----------
      hooks＝戰鬥中的效果；on＝探索時的效果。rar：1 常見、2 罕見、3 稀有、4 首領 */
