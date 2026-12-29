@@ -8,7 +8,7 @@
   M('n_bleed', { name: '割傷', icon: 'claw', bad: 1, desc: '全隊帶著 3 層流血開戰', hooks: { battleStart(C) { for (const h of C.up()) C.stack(h, 'bleed', 3); } } });
   M('n_hex', { name: '符文印記', icon: 'rune', bad: 1, desc: '前兩回合全隊受到反噬', hooks: { battleStart(C) { for (const h of C.up()) C.stack(h, 'jinx', 2); } } });
   M('n_bless', { name: '祝福', icon: 'sun', desc: '前兩回合攻擊檢定 +3、防禦 +1', hooks: { battleStart(C) { for (const h of C.up()) C.stack(h, 'bless', 2); } } });
-  M('n_might', { name: '激昂', icon: 'fist', desc: '全隊攻擊傷害 +3', hooks: { battleStart(C) { for (const h of C.up()) C.stack(h, 'might', 3); } } });
+  M('n_might', { name: '激昂', icon: 'fist', desc: '全隊傷害 +3', hooks: { battleStart(C) { for (const h of C.up()) C.stack(h, 'might', 3); } } });
   M('n_shield', { name: '庇護', icon: 'shield', desc: '開戰時全隊獲得 14 點護盾', hooks: { roundStart(C) { if (C.round === 1) for (const h of C.up()) C.block(h, 14); } } });
   M('n_dice', { name: '好手氣', icon: 'dice', desc: '第一回合多抽 2 顆骰子', hooks: { q_draw(C, e) { if (C.round === 1) e.v += 2; } } });
   M('n_twenty', { name: '命運眷顧', icon: 'star', desc: '開戰時獲得一顆 20 點的臨時骰', hooks: { roundStart(C) { if (C.round === 1) C.addDie({ face: 20 }); } } });
