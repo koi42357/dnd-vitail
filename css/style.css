@@ -512,3 +512,5 @@ html{font-size:calc(clamp(11.5px,3.25vh,13px)*var(--ts))}
 .led.br.open .ldb,.led.br.meas .ldb{display:flex}.led.br.open .lds,.led.br.meas .lds{display:none}.led.br.open .sum{cursor:pointer}
 @media(hover:hover){.led.br:hover:not(.shut) .ldb{display:flex}.led.br:hover:not(.shut) .lds{display:none}}
 .led.br.open,.led.br.meas{width:100%;padding:calc(.2*var(--q)) calc(1*var(--q))}
+/* 書櫃的聖物：大圖示加名字，底色跟著稀有度 */
+.cgrid{padding:0 .15rem}.cgrid.rg{grid-template-columns:repeat(auto-fill,minmax(7.4rem,1fr))}.rg .cfoe{height:auto;min-height:7.6rem;justify-content:center;gap:.5rem;padding:.4rem .2rem;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--rc) 34%,#241c34),#15101d 72%);outline-color:color-mix(in srgb,var(--rc) 45%,#0000)}.rg .cfoe .ic{font-size:3.5rem;filter:drop-shadow(0 .2rem .3rem #000)}.rg .cfoe i:not(.ic){font:900 2.6rem/3.5rem var(--num);opacity:.4}.rg .cfoe.un{opacity:.55;pointer-events:none}
