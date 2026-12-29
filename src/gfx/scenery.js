@@ -13,7 +13,7 @@
     garden: { big: [['d_arch', 1.12, [1.3, .4, .45]]], low: [['d_bush', .9]], pier: [['d_vine', .92]], boss: ['b_bed', 1.42, [2.2, .6, .8]] }
   };
   /* 這個地方會用到的圖（載入畫面先畫好，進戰鬥才不會頓） */
-  G.setFigs = (id, boss) => { const s = SETS[id]; if (!s) return []; return [].concat(s.big || [], s.low || [], s.hang || [], s.pier || []).map(q => q[0]).concat(boss && s.boss ? [s.boss[0]] : []).filter(f => G.art.figures[f]); };
+  G.setFigs = (id, boss) => { const s = SETS[id]; if (!s) return []; return [].concat(s.big || [], G.gfx.quality < .5 ? [] : s.low || [], s.hang || [], s.pier || []).map(q => q[0]).concat(boss && s.boss ? [s.boss[0]] : []).filter(f => G.art.figures[f]); };
   G.setS = () => G.gfx.quality < .5 ? .4 : G.gfx.quality < .7 ? .5 : .8;
   const make = (q, o) => { const F = G.art.figures[q[0]]; if (!F) return null; const h = (F.gy || F.h) * G.PX * (o.scale || q[1]); return Object.assign({ fig: q[0], scale: q[1], c: q[2], h, y: F.hang ? TOP - h : 0, hang: !!F.hang }, o); };
   /* 決定戰場的擺設。用自己的亂數，不影響其他東西。wins 是有花窗的間，torch 是有火把的柱子 */
