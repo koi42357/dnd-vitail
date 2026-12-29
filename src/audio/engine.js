@@ -333,7 +333,7 @@
     /* ---- 以下為選用：預先準備、列出名稱、除錯、離線渲染 ---- */
     preload(id) { try { preload(id); } catch (e) { warn('p' + id, String(e)); } },
     names() { return { sfx: Object.keys(getBank().X).filter(k => k[0] !== '_'), music: Object.keys(T()), ambience: Object.keys(AMB), alias: Object.keys(ALIAS) }; },
-    state() { return ctx ? { state: ctx.state, time: ctx.currentTime, track: cur && cur.id, section: cur && cur.secs[cur.secI].name, bars: cur && cur.bars, intensity: cur ? cur.x : X, music: rig.count('m', now()), sfx: rig.count('s', now()), miss: rig.miss, drop: rig.drop, cache: bank.m.size, mb: +(bank.bytes / 1e6).toFixed(1), rec: Object.keys(bank.R).filter(i => bank.R[i].st === 2), recMb: +(Object.values(bank.R).reduce((n, r) => n + r.b, 0) / 1e6).toFixed(1), foley: Object.keys(bank.F).length, ambReal: !!(amb && amb.real), pending: bank.wait.size, worker: !!bank.w } : { state: 'off', track: wantM }; },
+    state() { return ctx ? { state: ctx.state, time: ctx.currentTime, track: cur && cur.id, section: cur && (cur.secs[cur.secI] || {}).name, bars: cur && cur.bars, intensity: cur ? cur.x : X, music: rig.count('m', now()), sfx: rig.count('s', now()), miss: rig.miss, drop: rig.drop, cache: bank.m.size, mb: +(bank.bytes / 1e6).toFixed(1), rec: Object.keys(bank.R).filter(i => bank.R[i].st === 2), recMb: +(Object.values(bank.R).reduce((n, r) => n + r.b, 0) / 1e6).toFixed(1), foley: Object.keys(bank.F).length, ambReal: !!(amb && amb.real), pending: bank.wait.size, worker: !!bank.w } : { state: 'off', track: wantM }; },
     tap(node) { if (rig) rig.outNode.connect(node); },
     /* 離線渲染成 AudioBuffer：{ sfx | music | ambience, secs, intensity, seed, pass, sec, xs:[[秒,強度]…], vol, solo:[聲部] } */
     async render(o) {
