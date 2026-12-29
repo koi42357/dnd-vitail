@@ -504,3 +504,11 @@ html{font-size:calc(clamp(11.5px,3.25vh,13px)*var(--ts))}
 @media (hover:none) and (max-height:560px) and (min-aspect-ratio:13/10){
 .hs{gap:calc(.8*var(--q))}.hfc{width:calc(4.1*var(--q));height:calc(4.1*var(--q))}.hfc::after{inset:calc(-.5*var(--q)) calc(-.4*var(--q))}.zn{top:3.6rem;bottom:0}
 }
+/* 算傷害的欄位：平常只有「命中 6–20」，滑過去或點一下才換成整條算式 */
+.lds{display:flex;align-items:center;justify-content:center;gap:.7rem;margin:0 auto;white-space:nowrap;cursor:pointer}
+.lds .lw{font:900 1.1rem/2.1rem var(--serif);color:var(--rc)}.lds .ldn{display:flex;align-items:center;gap:.15rem;font:900 1.75rem/2.1rem var(--num);color:#fff;text-shadow:0 0 .2em #000}.lds .ldn .ic{width:1.1em;height:1.1em;vertical-align:0}.lds .lp{white-space:normal;text-align:left}
+.lds .lc{display:grid;opacity:.55}.lds .lc .ic{width:.85rem;height:.85rem}
+.led.br{width:auto;min-width:0;margin:0 auto;padding:calc(.2*var(--q)) calc(3*var(--q))}.led.br .ldb{display:none}
+.led.br.open .ldb,.led.br.meas .ldb{display:flex}.led.br.open .lds,.led.br.meas .lds{display:none}.led.br.open .sum{cursor:pointer}
+@media(hover:hover){.led.br:hover:not(.shut) .ldb{display:flex}.led.br:hover:not(.shut) .lds{display:none}}
+.led.br.open,.led.br.meas{width:100%;padding:calc(.2*var(--q)) calc(1*var(--q))}
