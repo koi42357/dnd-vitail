@@ -198,6 +198,8 @@ class Page:
 
     def on_event(self, m):
         k = m.get('method')
+        if k in ('Inspector.targetCrashed', 'Inspector.detached'):   # 分頁沒了就不會再有回應，直接報錯，不要等到逾時
+            raise RuntimeError('瀏覽器分頁已經關掉（多半是記憶體用太多被系統收走）')
         if k == 'Page.loadEventFired':
             self.loaded.set()
         elif k == 'Runtime.consoleAPICalled':

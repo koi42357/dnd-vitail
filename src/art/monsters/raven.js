@@ -23,7 +23,7 @@
       if (o.split) for (const sg of [-1, 1]) cells.push(cell(g, edge(u0, u1, sg).concat([m1, m0]), cols[k], t + s * sg * .08 - c * sg * .12, -s * sg, c * sg));
       else cells.push(cell(g, edge(u0, u1, -1).concat([m1], edge(u0, u1, 1).reverse(), [m0]), cols[k], t, 0, 0));
     }
-    return raw(g, A.concat(B.slice(0, -1).reverse()), cells, { lead: o.lead || 3, inner: 1.3, glow: o.glow || 0 });
+    return raw(g, A.concat(B.slice(0, -1).reverse()), cells, { lead: o.lead || 3, inner: 1.3, glow: o.glow || 0, hush: o.hush == null ? 1 : o.hush });
   }
   /* 沿骨線排羽毛：dir=1 由尾端往前疊 */
   function fan(g, bone, n, o) { const B = walk(geo.flatten(bone, false, 4), 40); for (let j = 0; j < n; j++) { const i = o.rev ? j : n - 1 - j, u = i / (n - 1), p = B[Math.round(lerp((o.u || [0, 1])[0], (o.u || [0, 1])[1], u) * 40)]; feather(g, p[0], p[1], at(o.a, u) + g.R.range(-2.5, 2.5), at(o.L, u) * g.R.range(.95, 1.05), at(o.W, u), typeof o.cols === 'function' ? o.cols(i) : o.cols, { t: o.t, bend: at(o.bend || 0, u), split: o.split, lead: o.lead, tip: o.tip }); } }

@@ -24,10 +24,40 @@
       C.run.items.forEach((id, i) => { if (C.run.items.indexOf(id) !== i || C.itemWhy(id)) return; const d = G.get('item', id); const TL = ['foe', 'ally', 'down', 'die'].includes(d.target) ? C.itemTargets(id) : [null]; for (const y of TL.slice(0, 5)) O.push({ t: 'item', i, tid: y && (y.uid || y.id), id }); }); return O;
     },
     do(C, o) { return o.t === 'act' ? C.act(C.get(o.h), o.si, o.die, o.tid) : C.useItem(o.i, o.tid); },
-    best(C, o) {
-      o = o || {}; const opts = B.options(C); if (!opts.length) return null; const base = B.value(C); let best = null, bv = base + (o.min == null ? .4 : o.min); const reps = o.reps || 1;
-      for (const x of opts) { let v = 0; for (let r = 0; r < reps; r++) { const c = C.clone(); c.rng.s = (c.rng.s + r * 7919) >>> 0; if (!B.do(c, x)) { v = -1e9; break; } v += B.value(c); } v /= reps; if (x.t === 'item') v -= C.bt && (C.bt.boss || C.bt.elite) ? 3 : 9; if (o.noise) v += (Math.random() - .5) * o.noise; x.v = v - base; if (v > bv) { bv = v; best = x; } } return best;
+    /* 選出最好的一步。遇到改骰子、生出新骰子的招式與道具，會多想一步：改完接著出手能多拿多少分，
+       再扣掉這顆骰子不改也能拿到的分數。改骰子本身不加分，只看一步的話永遠不會用千術、導氣。
+       寫成產生器，每試一種就停一下：模擬用 best 一口氣跑完，介面用 G.Advice.think 分段算，手機才不會卡住。
+       回傳的那一步帶著 follow（改完要接的那一步），給守窗人說理由用 */
+    *think(C, o) {
+      o = o || {}; const opts = B.options(C); if (!opts.length) return null; const base = B.value(C), reps = o.reps || 1, was = new Set(C.dice.map(d => d.id)), plain = {}, later = []; let best = null, bv = base + (o.min == null ? .4 : o.min);
+      const put = (x, v) => { if (x.t === 'item') v -= C.bt && (C.bt.boss || C.bt.elite) ? 3 : 9; if (o.noise) v += (Math.random() - .5) * o.noise; x.v = v - base; if (v > bv) { bv = v; best = x; } };   // 道具用掉就沒了，所以要多扣一點
+      for (const x of opts) {
+        const id = B.dieOf(x), L = []; let v = 0;
+        for (let r = 0; r < reps; r++) { const c = C.clone(); c.rng.s = (c.rng.s + r * 7919) >>> 0; if (!B.do(c, x)) break; L.push(c); v += B.value(c); }
+        yield; if (L.length < reps) continue; v /= reps;
+        const c = L[0], d = id && c.dice.find(q => q.id === id), more = c.phase === 'player' && (id ? d && !d.held && !d.used : c.dice.some(q => !was.has(q.id)));
+        if (more) later.push([x, L, v, id]); else { if (x.die && !(plain[x.die] > v)) plain[x.die] = v; put(x, v); }
+      }
+      for (const [x, L, v0, id] of later) {
+        let v = 0, all = true;
+        const n = yield* B.next(L[0], id ? [id] : L[0].dice.filter(q => !was.has(q.id)).map(q => q.id)); if (!n) all = false; else { v = n.v; x.follow = n.o; }
+        /* 骰子重擲第二次時只驗證同一步，不必整個重想；新骰子的編號每次不同，照順序對 */
+        for (const c of L.slice(1)) { if (!all) break; const k = L[0].dice.findIndex(q => q.id === n.o.die); v += B.do(c, Object.assign({}, n.o, { die: c.dice[k] && c.dice[k].id })) ? B.value(c) : v0; yield; }
+        if (id && all && plain[id] == null) { const n = yield* B.next(C, [id]); plain[id] = n ? n.v : base; }
+        v = all ? v / L.length - (id ? Math.max(0, plain[id] - base) : 0) : v0; if (v <= v0) { v = v0; delete x.follow; } put(x, v);
+      }
+      return best;
     },
+    /* 改的是哪顆骰子；不是改骰子的招式就是 null */
+    dieOf(x) { return x.t === 'item' ? G.get('item', x.id).target === 'die' ? x.tid : null : G.get('skill', x.id).target === 'die' ? x.die : null; },
+    /* 用指定的骰子出手，最好的一步是什麼 */
+    *next(C, ids) {
+      let m = null; for (const h of C.up()) for (let si = 0; si < h.skills.length; si++) {
+        const s = h.skills[si], d = s.def, t = d.target || 'foe'; if (d.die === 0 || t === 'die' || C.why(h, s)) continue; const TL = ['foe', 'ally', 'other'].includes(t) ? C.targets(h, s) : [null];
+        for (const id of ids) { const q = C.dice.find(z => z.id === id); if (!q || !C.dieOk(h, s, q)) continue; for (const y of TL) { const c = C.clone(); if (!c.act(c.get(h.uid), si, id, y && y.uid)) continue; const v = B.value(c); if (!m || v > m.v) m = { v, o: { t: 'act', h: h.uid, si, die: id, tid: y && y.uid, id: d.id } }; yield; } }
+      } return m;
+    },
+    best(C, o) { const g = B.think(C, o); let r; do r = g.next(); while (!r.done); return r.value; },
     turn(C, o) { let n = 0; while (C.phase === 'player' && n++ < 40) { const x = B.best(C, o); if (!x) break; if (!B.do(C, x)) break; if (o && o.log) o.log.push(x.id); } if (C.phase === 'player') C.endTurn(); },
     battle(C, o) { let n = 0; while (C.phase !== 'over' && n++ < 40) B.turn(C, o); if (C.phase !== 'over') { C.win = false; C.phase = 'over'; } return C.win; }
   };

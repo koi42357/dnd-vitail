@@ -3,7 +3,7 @@
 (function (G) {
   'use strict';
   const D = (id, d) => G.def('die', id, d);
-  D('plain', { name: '素玻璃骰', c: '#b8c4d8', rar: 0, desc: '普通的二十面骰。' });
+  D('plain', { name: '素骰', c: '#b8c4d8', rar: 0, desc: '普通的二十面骰。' });
   D('gilded', { name: '鎏金骰', c: '#f0b840', rar: 2, desc: '不會低於 8 點。', roll: (C, r) => Math.max(8, r.die(20)) });
   D('ember', { name: '餘燼骰', c: '#ff7a2a', rar: 1, desc: '用它攻擊命中時，附加 3 層燃燒。', hit(C, a, d, t) { C.stack(t, 'burn', 3, a.src); } });
   D('frost', { name: '霜骰', c: '#7ad0ff', rar: 1, desc: '用它攻擊命中時，附加 3 層冰寒。', hit(C, a, d, t) { C.stack(t, 'chill', 3, a.src); } });

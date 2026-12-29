@@ -31,7 +31,7 @@
   <div id="sfx" style="display:grid;gap:16px"></div>
   <section><h2>離線檢查</h2><div class="r"><button id="t1">完整檢查（約四分鐘）</button><button id="t2">快速檢查</button></div><pre id="log">把每個音效與曲子離線算出來，檢查峰值、響度、爆音與分層。</pre></section>
 </main>
-<script src="../src/core/ns.js"></script><script src="../src/audio/dsp.js"></script><script src="../src/audio/sfx.js"></script><script src="../src/audio/music.js"></script><script src="../src/audio/tracks.js"></script><script src="../src/audio/engine.js"></script>
+<script src="../src/core/ns.js"></script><script src="../src/audio/dsp.js"></script><script src="../src/audio/samples.js"></script><script src="../src/audio/foley.js"></script><script src="../src/audio/sfx.js"></script><script src="../src/audio/music.js"></script><script src="../src/audio/tracks.js"></script><script src="../src/audio/engine.js"></script>
 <script>
 const A = G.audio, $ = id => document.getElementById(id), el = (t, p, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 const MUS = 'title:標題 sanctum:據點 crypt:地窖 fungal:蕈菇溶洞 foundry:熔窯 frost:冰霜修道院 cathedral:無光聖堂 garden:血薔薇園 battle1:戰鬥一 battle2:戰鬥二 battle3:戰鬥三 elite:精英 boss:首領 finalboss:最終首領 camp:營火 merchant:商人 victory:勝利 defeat:失敗';
@@ -47,7 +47,10 @@ const SFX = {
   '戰鬥：命中（武器）': 'fx_slash:斬擊 fx_sweep:橫掃 fx_whirl:旋風斬 fx_heavy:重劈 fx_execute:處決 fx_lust:嗜血 fx_stab:突刺 fx_rapier:花劍 fx_backstab:背刺 fx_envenom:淬毒 fx_impact:盾擊 fx_trip:絆摔 fx_mace:日輪錘 fx_smash:蠻力重擊 fx_hammer:審判之鎚 fx_wrath:制裁 fx_dive:俯衝 fx_punch:拳 fx_kick:踢 fx_palm:掌勁 fx_flurry:連打 fx_claw:爪 fx_bite:咬 fx_whip:鞭 fx_knife:飛刀 fx_fan:刀扇 fx_arrow:箭 fx_axe:擲斧',
   '戰鬥：命中（法術）': 'fx_missile:飛彈 fx_eldritch:魔能爆 fx_beam:光束 fx_prism:稜光 fx_wave:氣勁 fx_nova:震波 fx_fireball:火球 fx_breath:吐息 fx_guide:導引箭 fx_brand:聖印 fx_souls:靈魂 fx_whisper:低語 fx_sound:嘲諷 fx_stone:石化 fx_smoke:煙霧 fx_dust:沙塵 fx_petal:花瓣 fx_crow:鴉群 fx_acid:酸液 fx_engulf:吞沒',
   '戰鬥：法術與狀態': 'fire:火 ice:冰 bolt:雷 poison:毒 holy:聖光 shadow:暗影 arcane:奧術 mind:心靈 song:戰歌 roar:咆哮 quake:震地 drain:吸取 bless:祝福 curse:詛咒 heal:治療 buff:強化 debuff:弱化 stun:暈眩 freeze:冰封 summon:召喚',
-  '戰鬥：玻璃與演出': 'glass_crack:龜裂 glass_shatter:碎裂 glass_shatter_big:全螢幕碎裂 hero_down:英雄倒下 revive:復活 turn_player:我方回合 turn_enemy:敵方回合 boss_intro:首領登場 foe_growl:低吼 foe_shriek:尖嘯 foe_clank:鎧甲 foe_squish:黏液 foe_hiss:嘶聲 foe_chant:誦唱',
+  '戰鬥：玻璃與演出': 'glass_crack:龜裂 glass_shatter:碎裂 glass_shatter_big:全螢幕碎裂 hero_down:英雄倒下 revive:復活 turn_player:我方回合 turn_enemy:敵方回合 boss_intro:首領登場',
+  '戰鬥：受傷': 'hurt:英雄受傷 hurt_big:英雄重傷 dot_fire:燃燒 dot_poison:中毒 dot_bleed:流血 dot_cold:凍傷 dot_dark:咒蝕',
+  '怪物叫聲': 'foe_growl:低吼 foe_shriek:尖嘯 foe_clank:鎧甲 foe_squish:黏液 foe_hiss:嘶聲 foe_chant:誦唱 foe_bone:骨響 foe_bark:吠叫 foe_cackle:尖笑 foe_skitter:蟲足 foe_rock:石吼',
+  '首領叫聲': 'boss_bonelord:萬骨墓王 boss_mother:孢子聖母 boss_smith:熔窯匠主 boss_abbot:凜冬院長 boss_queen:血薔薇女王 boss_dragon:碎光之龍',
   '其他': 'bell:鐘聲 camp_fire:營火 merchant_hi:商人招呼 keeper:守窗人 mystery:謎團 whisper:低語 dread:恐懼'
 };
 const ALLSFX = Object.values(SFX).flatMap(s => s.split(' ').map(x => x.split(':')[0]));

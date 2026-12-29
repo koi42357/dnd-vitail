@@ -54,9 +54,9 @@
       const far = L => L.filter(q => from[q.k] > maxd * .3); let q = spread(far(room()).length ? far(room()) : cells(), [{ x: s.x, y: s.y }]); add('elite', q, { seal: 1 }); q = spread(far(dead()).length ? far(dead()) : far(cells()), m.ents); add('seal', q, { guard: 'puzzle' }); q = spread(far(room()).length ? far(room()) : cells(), m.ents.concat({ x: s.x, y: s.y })); add('seal', q, { guard: 'fight' });
       /* 寶箱優先放死路；營地在中段；商人與聖燭分散 */
       const nCh = 2; for (let i = 0; i < nCh; i++) { q = pickAt(dead(), room()); add('chest', q, {}); } const mid = room().filter(a => from[a.k] > maxd * .35 && from[a.k] < maxd * .85); add('camp', pickAt(mid, cells()), {}); add('shop', pickAt(room().filter(a => from[a.k] > maxd * .2), cells().filter(a => from[a.k] > 2)), {}); for (let i = 0; i < (rng.chance(.6) ? 2 : 1); i++) add('candle', spread(cells(), E('candle').concat({ x: s.x, y: s.y })), {});
-      for (let i = 0; i < 4; i++) add('event', spread(cells().filter(a => from[a.k] > 1), E('event').concat(E('seal'))), {});
-      /* 怪物：走廊的咽喉點與房間，離起點至少 3 步 */
-      for (let i = 0; i < (run.floor < 3 ? 3 : 4); i++) { const L = cells().filter(a => from[a.k] >= 3); q = spread(L.length ? L : cells(), E('mob').concat(E('elite'))); if (q) add('mob', q, { ai: rng.weighted([{ v: 'patrol', w: 4 }, { v: 'guard', w: 3 }, { v: 'sleep', w: 2 }, { v: 'hunt', w: 2 }]).v, d: rng.int(0, 3) }); }
+      for (let i = 0; i < 5; i++) add('event', spread(cells().filter(a => from[a.k] > 1), E('event').concat(E('seal'))), {});
+      /* 怪物：走廊的咽喉點與房間，離起點至少 3 步。加上聖印守衛與事件，每層約 3 場普通戰 */
+      for (let i = 0; i < (run.floor < 3 ? 1 : 2); i++) { const L = cells().filter(a => from[a.k] >= 3); q = spread(L.length ? L : cells(), E('mob').concat(E('elite'))); if (q) add('mob', q, { ai: rng.weighted([{ v: 'patrol', w: 4 }, { v: 'guard', w: 3 }, { v: 'sleep', w: 2 }, { v: 'hunt', w: 2 }]).v, d: rng.int(0, 3) }); }
       for (let i = 0; i < 3; i++) { const L = corr().filter(a => from[a.k] >= 2); q = pickAt(L, cells()); if (q) add('trap', q, { seen: 0 }); }
       /* 密室：在某面牆後多挖一格，藏一份獎勵 */
       const sc = []; for (const c of D.walk(m)) if (c.c.r !== 0) for (let d = 0; d < 4; d++) { const nx = c.x + DX[d], ny = c.y + DY[d]; if (nx < 0 || ny < 0 || nx >= m.w || ny >= m.h || D.at(m, nx, ny)) continue; let n = 0; for (let z = 0; z < 4; z++) if (D.at(m, nx + DX[z], ny + DY[z])) n++; if (n === 1) sc.push({ c, d, nx, ny }); }
@@ -72,7 +72,7 @@
       for (const e of m.ents) {
         if (e.k === 'event') { let L = evs.filter(x => w(x) > 0); if (!L.length) L = evs; if (!L.length) continue; const x = rng.weighted(L, w); e.ev = x.id; run.seen.events.push(x.id); }
         else if (e.k === 'chest') e.kind = rng.weighted([{ v: 'plain', w: 3 }, { v: 'locked', w: 3 }, { v: 'trapped', w: 2 }, { v: 'gold', w: 1.2 }, { v: 'cursed', w: 1.2 }, { v: 'mimic', w: m.ents.some(z => z.kind === 'mimic') ? 0 : 1 }]).v;
-        else if (e.k === 'trap') e.kind = rng.pick(G.all('trap').filter(t => !t.biome || t.biome.includes(run.biome)).map(t => t.id)) || 'spikes';
+        else if (e.k === 'trap') { /* 這一趟出現最少次的先出：全部輪過一遍才會重複。舊存檔沒有這份紀錄，從零開始記 */ const sn = run.seen.traps || (run.seen.traps = []), L = G.all('trap').filter(t => !t.biome || t.biome.includes(run.biome)).map(t => t.id), n = id => sn.filter(x => x === id).length, lo = Math.min(...L.map(n)); e.kind = rng.pick(L.filter(id => n(id) === lo)) || 'spikes'; sn.push(e.kind); }
         else if (e.k === 'secret') e.kind = rng.weighted([{ v: 'relic', w: 3 }, { v: 'dice', w: 3 }, { v: 'spring', w: 2 }, { v: 'gold', w: 2 }]).v;
         else if (e.k === 'seal') { if (e.guard === 'puzzle') { const L = G.all('event').filter(x => x.special === 'seal'); e.ev = (rng.weighted(L, x => (run.seen.events.includes(x.id) ? 1e-9 : 1) * (old[rec[x.id] || 0] || 1)) || {}).id; } if (e.ev) run.seen.events.push(e.ev); }
         if (e.k === 'mob' || e.k === 'elite' || (e.k === 'seal' && e.guard === 'fight')) { const g = G.Run.pickGroup(run, rng, { elite: e.k === 'elite' }); run.seen.groups.push(g.id); e.g = g.id; const lead = g.m[0]; e.fig = G.get('monster', lead).art || lead; if (e.ai === 'patrol') D.patrol(m, e, rng); }

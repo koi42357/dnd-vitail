@@ -49,7 +49,7 @@
   X('m_cannon', '薄玻璃', 'broken', '#ff5a5a', '全隊傷害 +40%，最大生命 -30%。', { apply(run) { run.hpMul = .7; }, hooks: { dmg(C, e) { if (e.u && e.u.side === 'hero') e.mul *= 1.4; } } });
   X('m_rush', '黃金熱', 'coin', '#ffd040', '起始金幣 +160；商店價格 +40%。', { apply(run) { run.gold += 160; }, on: { price(run, e) { e.v *= 1.4; } } });
   X('m_pact', '不祥的行囊', 'curse', '#9a5ae0', '帶 2 個詛咒與 2 件罕見以上的聖物出發。', { apply(run, rng) { for (const c of rng.sample(G.all('curse'), 2)) R().addCurse(run, c.id); for (const id of R().pickRelics(run, rng, 2, { min: 2, slot: 'party' })) R().addRelic(run, id); } });
-  X('m_polar', '非黑即白', 'moon', '#e8e0ff', '素玻璃骰全變成兩極骰（只擲出 1 或 20）。', { apply(run) { for (const d of run.dice) if (d.type === 'plain') d.type = 'polar'; } });
+  X('m_polar', '非黑即白', 'moon', '#e8e0ff', '素骰全變成兩極骰（只擲出 1 或 20）。', { apply(run) { for (const d of run.dice) if (d.type === 'plain') d.type = 'polar'; } });
   X('m_vets', '百戰之身', 'sword', '#d8a060', '以 3 級出發；敵人傷害 +12%。', { apply(run) { R().gainXp(run, G.xpNeed(1) + G.xpNeed(2)); }, hooks: { dmg(C, e) { if (e.u && e.u.side === 'foe') e.mul *= 1.12; } } });
   X('m_inspire', '靈感泉湧', 'star', '#ffe95a', '靈感上限 8 並全滿；每場戰鬥後靈感 +1。', { apply(run) { run.inspMax = 8; run.insp = 8; }, on: { battleEnd(run) { R().insp(run, 1); } } });
   X('m_haste', '急促的心跳', 'bolt', '#8affe0', '每回合每位英雄多 1 個行動點，但少抽 1 顆骰子。', { hooks: { q_acts(C, e) { if (e.u && e.u.side === 'hero' && e.v > 0) e.v += 1; }, q_draw(C, e) { e.v -= 1; } } });

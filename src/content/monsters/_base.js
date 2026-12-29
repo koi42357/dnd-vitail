@@ -23,6 +23,9 @@
   S('reflect', { name: '鏡面', icon: 'mirror', c: '#c8d8f0', dur: 1, text: () => '法術造成的生命損失，一半反彈給施法者。', hooks: { hurt(C, e, u) { if (e.t === u && e.u && e.u.side === 'hero' && e.o.a && e.o.a.skill && e.o.a.skill.kind === 'spell') C.damage(u, e.u, e.n * .5, e.type, { dot: 1 }); } } });
   S('doom', { name: '處刑點名', icon: 'axe', c: '#ff3a5a', bad: 1, text: () => '渡鴉的下一斧會落在這裡。嘲諷或隱匿可避開。' });
   S('shielded', { name: '王權', icon: 'crown', c: '#ffd35a', text: () => '有僕從存活時，受到的傷害 -30%。', hooks: { dmg(C, e, u) { if (e.t === u && C.live().length > 1 && !e.o.dot) e.mul *= .7; } } });
+  S('shard', { name: '碎光', icon: 'gem', c: '#ffe08a', text: () => '生命低於一半時迸發：甩開所有負面狀態、獲得激昂，用過的招式立刻能再用。' });
+  /* 菁英共通：胸口的聖印在生命過半時迸發，一場一次 */
+  G.eliteRules = { name: '碎光', icon: 'gem', c: '#ffe08a', hooks: { hurt(C, e, o) { if (e.t !== o || !o.st.shard || o.hp <= 0 || o.hp >= o.max / 2) return; C.clear(o, 'shard'); C.cleanse(o); o.cds = {}; C.stack(o, 'might', G.bal('burst', C.tier)); C.ev('fx', { u: o.uid, fx: 'revive' }); C.ev('text', { u: o.uid, s: '碎光迸發！', c: '#ffe08a' }); C.ev('intents', {}); } } };
   G.M = { mine: G.H.mine, /* 渡鴉收回自己的點名（別隻渡鴉點的不動） */ unname(C, f) { const id = f.mem.name; f.mem.name = null; if (id && C.get(id) && !C.live().some(x => x !== f && x.mem.name === id)) C.clear(C.get(id), 'doom'); }, alive: C => C.live().length, hurtAlly: (C, f) => C.live().filter(x => x !== f && x.hp < x.max * .75).sort((a, b) => a.hp / a.max - b.hp / b.max)[0], monster: (id, d) => G.def('monster', id, Object.assign({ tags: [], weak: [], resist: [], immune: [], row: 0, cr: 1 }, d)) };
   G.indexStatuses();
 })(globalThis.G);
