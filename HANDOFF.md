@@ -241,9 +241,9 @@ sudo apt-get install -y fonts-noto-cjk
 | 對話 | 負責 | 只改這些 |
 |---|---|---|
 | 統籌（只有一個） | 排順序、合併、打包、試玩版、上線 | `index.html`、`src/core/`、`src/manifest.js`、`src/content/news.js`、`HANDOFF.md`、`docs/`、`tools/build.py`、`tools/site.py`、`tools/playtest/` |
-| 插圖 | 怪物、角色、事件物件、圖示的畫法 | `src/art/`、`src/ui/icons.js` |
+| 插圖 | 怪物、角色、事件物件的畫法，整體畫風 | `src/art/` |
 | 場景與動態 | 房間、光、鏡頭、站位、招式動作、特效 | `src/gfx/`、`src/content/biomes.js` 的顏色、燈光與材質 |
-| UI/UX | 介面、操作、手機版面、新手教學 | `src/ui/`（`icons.js` 除外）、`css/`、`tests/ui/` |
+| UI/UX | 介面、圖示、操作、手機版面、新手教學 | `src/ui/`（圖示 `icons.js` 照插圖定的畫風）、`css/`、`tests/ui/` |
 | 音樂 | 曲子與編曲 | `src/audio/music.js`、`src/audio/tracks.js` |
 | 音效 | 打擊聲、叫聲、環境聲、介面聲、整體音量、換曲 | `src/audio/` 的其他檔案、`tools/audio.html` |
 | 世界與劇情 | 世界的來龍去脈、人物的動機、真相怎麼揭開；只管故事，不動機制 | 設定文件，不改程式 |
