@@ -47,7 +47,7 @@
     { t: '偷偷用手壓', d: '假裝看風景，手指悄悄搭上左盤。失敗：受到詛咒', check: { s: 'dex', dc: 2, tag: 'lie' }, ok: E => { E.relic(2); return '天秤假裝沒看見。'; }, bad: E => { E.curse(); return '天秤沒有臉，但它在瞪你。'; } }] });
 
   V('broken_hero', { name: '無頭英雄像', art: 'p_headless', text: '舉劍的石像沒有頭。臺座最後一行：「他回頭了。」', ops: [
-    { t: '修好他的頭', d: '在碎石堆裡找出他的臉，一塊一塊拼回去。', check: { s: 'int', dc: 0, tag: 'smith' }, ok: E => { E.card('stat'); return `石像點了點劍，為${E.name}授勳。`; }, bad: E => { E.xp(4); return '裝成別尊的頭了。他有點困惑。'; } },
+    { t: '修好他的頭', d: '在碎石堆裡找出他的臉，一塊一塊拼回去。', check: { s: 'int', dc: 0, tag: 'smith' }, ok: E => { E.card('stat'); return `石像點了點劍，為${E.name}授勳。`; }, bad: E => { E.xp(4); return '裝成別座石像的頭了。他有點困惑。'; } },
     { t: '學他的姿勢', d: '站到他旁邊，把武器舉到一樣高。小心閃到腰。', check: { s: 'str', dc: 0, tag: 'guard' }, ok: E => { E.next1('n_might'); E.xp(4); return `${E.name}學會了三百年前的架勢。`; }, bad: E => { E.hurt(.08, E.hi); return '抽筋了。英雄不好當。'; } },
     { t: '拿走他的劍', d: '扳開石手指。他握了三百年，不會輕易放。', check: { s: 'str', dc: 2, tag: 'force' }, ok: E => { E.relic(2, { slot: 'hero' }); return '石手鬆開了。劍該給往前走的人。'; }, bad: E => { E.hurt(.15, E.hi); return '石像的手握得更緊了。'; } }] });
 

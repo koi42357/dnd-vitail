@@ -13,7 +13,7 @@
     { t: '把笛子還他', d: '恢復少許生命，燈火 +8', go: E => { E.heal(.2); E.light(8); return '風吹過骨骸，響起搖籃曲。'; } },
     { t: '拿去賣', d: '換金幣，但可能受詛咒「失語」', go: E => { E.gold(38); if (E.rng.chance(.4)) E.curse('hush'); return '笛子偶爾會自己嗚一聲。'; } }] });
   V('tax_tomb', { name: '收稅官之墓', art: 'p_sarcophagus', biome: ['crypt'], text: '墓碑寫著：「過路費：隨意，但我會記得。」', ops: [
-    { t: '繳 20 金幣', d: '有收據，還有贈品', req: { gold: 20 }, use: { gold: 20 }, go: E => { E.key(1); E.item(); E.reveal(['chest']); return '滑出鑰匙和贈品，附收據。'; } },
+    { t: '繳 20 金幣', d: '有收據，還有贈品', req: { gold: 20 }, use: { gold: 20 }, go: E => { E.key(1); E.item(); E.reveal(['chest']); return '墓碑底下滑出鑰匙和贈品，還附收據。'; } },
     { t: '竄改帳冊', d: '趁沒人，替自己改幾筆。失敗：罰 25 金幣，反噬進下一戰', check: { s: 'int', dc: 1, tag: 'lie' }, ok: E => { E.gold(70); return `照${E.name}算，是他欠你們。`; }, bad: E => { E.gold(-25); E.next1('n_hex'); return '「逃漏稅，罰款加倍。」'; } },
     { t: '踢開帳冊', d: '引來一場菁英戰', go: E => { E.fight({ biome: 'crypt', elite: 1, note: '稅務糾紛' }); return '收稅官從沒受過這種氣。'; } }] });
   V('widow', { name: '守墓的寡婦', art: 'p_widow', biome: ['crypt'], text: '她提著熄滅的燈：「你們有看見我先生的名字嗎？」', ops: [
@@ -75,9 +75,9 @@
     { t: '說出自己的', d: '對著冰牆，說出一件你一直沒說的事。', check: { s: 'cha', dc: 0, tag: 'insight' }, ok: E => { E.scar(-1); E.insp(2); return `${E.name}說完，冰也化了。`; }, bad: E => { E.insp(1); return '你沒說出口。冰似乎也懂。'; } },
     { t: '整塊搬走', d: '抱住整塊冰往外拖。祕密比看起來重。', check: { s: 'str', dc: 1, tag: 'force' }, ok: E => { E.item('holywater'); E.item('elixir'); return '融成水，祕密都不剩。'; }, bad: E => { E.hurt(.12, E.hi); return '凍傷了。祕密果然很沉。'; } }] });
   V('ice_organ', { name: '冰管風琴', art: 'p_organ', biome: ['frost'], text: '冰音管裡凍著唱詩班。琴鍵很乾淨，像在等人。', ops: [
-    { t: '彈首溫暖的歌', d: '哈口氣暖手，彈一首大家小時候都聽過的歌。', check: { s: 'cha', dc: 1, tag: 'music' }, ok: E => { E.heal(.3); E.relic(1); return '班員們唱完那個音，安心倒下。'; }, bad: E => { E.hurt(.1, 'all'); return '不協和音震出了冰刀。'; } },
+    { t: '彈首溫暖的歌', d: '哈口氣暖手，彈一首大家小時候都聽過的歌。', check: { s: 'cha', dc: 1, tag: 'music' }, ok: E => { E.heal(.3); E.relic(1); return '唱詩班把那個音唱完，安心睡著了。'; }, bad: E => { E.hurt(.1, 'all'); return '不協和音震出了冰刀。'; } },
     { t: '彈奏戰歌', d: '挑最響的鍵，彈一首出征的曲子。失敗：引來戰鬥', check: { s: 'cha', dc: -1, tag: 'music' }, ok: E => { E.next1('n_might'); return '步伐自己踏上了拍子。'; }, bad: E => { E.fight({ biome: 'frost', note: '被吵醒的聽眾' }); return '有聽眾了。牠們不喜歡。'; } },
-    { t: '敲下音管', d: '骰子 3 選 1，燈火 -5', go: E => { E.dice(3); E.light(-5); return '班員點頭，遞出口袋裡的東西。'; } }] });
+    { t: '敲下音管', d: '骰子 3 選 1，燈火 -5', go: E => { E.dice(3); E.light(-5); return '冰裡的歌手點點頭，遞出口袋裡的東西。'; } }] });
   V('vow_brother', { name: '緘默修士', art: 'p_monk', biome: ['frost'], text: '修士舉著木牌：「我發誓不再說話。」背面：「好啦，可以問一個。」', ops: [
     { t: '怎麼離開？', d: '標示聖印、菁英、營火與首領之門', go: E => { E.reveal(['seal', 'gate', 'elite', 'camp']); return '他畫了地圖，首領還有小鬍子。'; } },
     { t: '怎麼變強？', d: '幾項成長中選 1 項', go: E => { E.card('level'); return '只有一個動作，但你們懂了。'; } },
