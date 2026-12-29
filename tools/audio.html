@@ -31,7 +31,7 @@
   <div id="sfx" style="display:grid;gap:16px"></div>
   <section><h2>離線檢查</h2><div class="r"><button id="t1">完整檢查（約四分鐘）</button><button id="t2">快速檢查</button></div><pre id="log">把每個音效與曲子離線算出來，檢查峰值、響度、爆音與分層。</pre></section>
 </main>
-<script src="../src/core/ns.js"></script><script src="../src/audio/dsp.js"></script><script src="../src/audio/samples.js"></script><script src="../src/audio/sfx.js"></script><script src="../src/audio/music.js"></script><script src="../src/audio/tracks.js"></script><script src="../src/audio/engine.js"></script>
+<script src="../src/core/ns.js"></script><script src="../src/audio/dsp.js"></script><script src="../src/audio/samples.js"></script><script src="../src/audio/foley.js"></script><script src="../src/audio/sfx.js"></script><script src="../src/audio/music.js"></script><script src="../src/audio/tracks.js"></script><script src="../src/audio/engine.js"></script>
 <script>
 const A = G.audio, $ = id => document.getElementById(id), el = (t, p, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 const MUS = 'title:標題 sanctum:據點 crypt:地窖 fungal:蕈菇溶洞 foundry:熔窯 frost:冰霜修道院 cathedral:無光聖堂 garden:血薔薇園 battle1:戰鬥一 battle2:戰鬥二 battle3:戰鬥三 elite:精英 boss:首領 finalboss:最終首領 camp:營火 merchant:商人 victory:勝利 defeat:失敗';
