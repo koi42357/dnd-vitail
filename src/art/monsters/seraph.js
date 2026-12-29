@@ -28,7 +28,7 @@
         else cells.push(cell(g, edge(u0, u1, -1).concat([m1], edge(u0, u1, 1).reverse(), [m0]), cols[k], t0 + ao, 0, 0));
       }
     }
-    return raw(g, A.concat(B.slice(0, -1).reverse()), cells, { lead: o.lead || 2.8, inner: o.inner == null ? 1.2 : o.inner, glow: o.glow || 0 });
+    return raw(g, A.concat(B.slice(0, -1).reverse()), cells, { lead: o.lead || 2.8, inner: o.inner == null ? 1.2 : o.inner, glow: o.glow || 0, hush: 1 });
   }
   /* 沿翼骨排一層羽毛（先畫外側，內側疊在上面） */
   function fan(g, bone, n, o) { const B = walk(geo.flatten(bone, false, 4), 40); for (let i = n - 1; i >= 0; i--) { const u = i / (n - 1), p = B[Math.round(lerp(o.u[0], o.u[1], u) * 40)]; feather(g, p[0], p[1], at(o.a, u), at(o.L, u) * g.R.range(.97, 1.03), at(o.W, u), o.cols, { t: o.t, bend: at(o.bend || 0, u), split: o.split, lead: o.lead, tip: o.tip }); } }

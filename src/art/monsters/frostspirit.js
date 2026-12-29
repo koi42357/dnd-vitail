@@ -10,8 +10,8 @@
   /* 一束髮流／一片裙瓣：沿曲線分節，顏色由根部漸變到尖端 */
   const lock = (g, cols, c, w, o) => {
     const [L, R] = sides(c, w), m = L.length - 1, n = cols.length; o = Object.assign({ lead: 3.4, t: .54 }, o);
-    for (let k = 0; k < n; k++) { const a = Math.round(m * k / n), b = Math.round(m * (k + 1) / n); g.s(cols[k], L.slice(a, b + 1).concat(R.slice(a, b + 1).reverse()), { lead: o.lead, t: o.t + (k % 2 ? -.04 : .03), glow: k > n - 3 ? .12 : 0, cut: o.cut, vol: .3 }); }
-    if (o.ink !== 0) g.ink(c, o.ink || 3, { taper: 'both', a: .75 });
+    for (let k = 0; k < n; k++) { const a = Math.round(m * k / n), b = Math.round(m * (k + 1) / n); g.s(cols[k], L.slice(a, b + 1).concat(R.slice(a, b + 1).reverse()), { lead: o.lead, t: o.t + (k % 2 ? -.04 : .03), glow: k > n - 3 ? .12 : 0, cut: o.cut, vol: .3, hush: 1 }); }
+    if (o.ink !== 0) g.ink(c, o.ink || 3, { taper: 'both', a: G.art.clear ? .4 : .75 });
   };
   /* 雪花：六臂菱晶 */
   const flake = (g, x, y, r, glow) => { for (let i = 0; i < 6; i++) g.at(x, y, { r: i * 60 }, g => { g.s('ice', `#${-r * .1},${-r * .12} 0,${-r * .62} ${r * .1},${-r * .12}`, { lead: 2, t: .56, glow }); g.s('white', `#0,${-r * .44} ${r * .14},${-r * .7} 0,${-r} ${-r * .14},${-r * .7}`, { lead: 2, t: .56, glow }); if (r > 20) { g.ink(`0,${-r * .4} ${r * .24},${-r * .58}`, 2.4, { c: 'ice', taper: 'none', glow }); g.ink(`0,${-r * .4} ${-r * .24},${-r * .58}`, 2.4, { c: 'ice', taper: 'none', glow }); } }); g.circle('white', x, y, r * .17, { n: 6, lead: 2, glow }); };
