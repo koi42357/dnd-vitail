@@ -75,7 +75,7 @@
       (q, e) => { if (e.m === 1) q.t = Math.min(.74, q.t + .1); else if (e.m === 2) { const d = Math.hypot(q.c[0] - cx, q.c[1] - cy); q.t = Math.max(.06, q.t + (d < R ? .1 : -.05)); } else if (e.m === 3) q.t = Math.min(.95, q.t + .16); }, { edge: Art.lancetPts(W, H, 1), glow: o.glow });
   };
 
-  /* 一扇小圓窗：道具、重擲、建議 */
+  /* 一扇小圓窗：道具、重擲 */
   Lit.roundel = (key, o) => {
     if (grown['R' + key]) return grown['R' + key]; const { W = 160, z = 2.3, c, S = 1 } = o, m = W / 2, r = W / 2 - 3, deep = mix(c, '#07050f', .7), dark = mix(c, '#0a0716', .5), body = mix(c, '#0c0a1a', .26), edge = Array.from({ length: 40 }, (_, i) => [m + Math.cos(i / 40 * TAU) * r, m + Math.sin(i / 40 * TAU) * r, 1]);
     return grown['R' + key] = Lit.bake('R' + key, W, W, S, g => {

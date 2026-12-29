@@ -26,7 +26,7 @@ window.LAY = async name => {
   const shape = e => { const r = box(e), [x, y] = mid(r); return e.matches('.itm, .tb, .slot, .pip, .hal>span') ? { x, y, r: Math.min(r.width, r.height) * .47, left: r.left, right: r.right, top: r.top, bottom: r.bottom } : r; };
   const over = (a, b) => { if (a.r && b.r) return a.r + b.r - Math.hypot(a.x - b.x, a.y - b.y) > 1; if (b.r) [a, b] = [b, a]; if (!a.r) return hit(a, b); return a.r - Math.hypot(a.x - Math.max(b.left, Math.min(b.right, a.x)), a.y - Math.max(b.top, Math.min(b.bottom, a.y))) > 1; };
   const face = () => { const h = S.el.querySelector('.ht.on .hal'), r = box(h), z = parseFloat(getComputedStyle(h.parentNode).getPropertyValue('--hz')) || box(h.parentNode).width * .4; return { x: r.left, y: r.top, r: z * .45, left: r.left - z * .45, right: r.left + z * .45, top: r.top - z * .45, bottom: r.top + z * .45 }; };
-  /* 下緣每一樣東西：英雄、道具、骰子、重擲與建議、招式、結束回合。[元素, 屬於哪個按鈕, 形狀] */
+  /* 下緣每一樣東西：英雄、道具、骰子、重擲、招式、結束回合。[元素, 屬於哪個按鈕, 形狀] */
   const BTN = '.ht, .itm:not(.nul), .slot, .tls .tb, .skb, .btn.end', PART = '.ht:not(.on), .ht.on .hal>span, .oap .pip, .itm:not(.nul), .slot, .tls .tb, .tls .tb>span, .skb, .btn.end', side = '.itm:not(.nul), .slot, .tls .tb, .tls .tb>span, .skb, .btn.end';
   const parts = () => [...q$(PART).filter(seen).map(e => [e, e.closest(BTN), shape(e)]), [me(), me(), face()]], label = e => (e.closest(BTN).className.split(' ')[0] + ' ' + (e.closest(BTN).getAttribute('aria-label') || e.closest(BTN).textContent)).slice(0, 12);
   const draw = () => { S.skills(); S.heroes(); S.ctl(); S.dicePos(true); S.place(true); still(); };
@@ -56,7 +56,7 @@ window.LAY = async name => {
         for (const [e, o, r] of P) if (e.matches(BTN) && !e.matches('.slot')) { const w = (r.right - r.left) * .3, h = (r.bottom - r.top) * .3, [x, y] = mid(r); for (const [a, b] of [[0, 0], [-w, 0], [w, 0], [0, -h], [0, h]]) { const z = document.elementFromPoint(x + a, y + b); if (!z || z.closest(BTN) !== o) { tap.push(`${n} 招時 ${label(e)} 被 ${z ? z.className || z.tagName : '畫面外'} 擋住`); break; } } }
       }
       /* 有鍵盤就要看得到每一個快捷鍵；手機沒有鍵盤，一個都不要出現 */
-      const kb = [['招式', S.eSk.querySelectorAll('.skb>kbd')], ['道具', S.eIt.querySelectorAll('.itm>kbd')], ['重擲與建議', S.el.querySelectorAll('.tls .tb>kbd')], ['結束回合', S.bEnd.querySelectorAll('kbd')], ['換骰子', S.el.querySelectorAll('.tw>kbd')], ['換人', S.eTabs.querySelectorAll(':scope>kbd')]];
+      const kb = [['招式', S.eSk.querySelectorAll('.skb>kbd')], ['道具', S.eIt.querySelectorAll('.itm>kbd')], ['重擲', S.el.querySelectorAll('.tls .tb>kbd')], ['結束回合', S.bEnd.querySelectorAll('kbd')], ['換骰子', S.el.querySelectorAll('.tw>kbd')], ['換人', S.eTabs.querySelectorAll(':scope>kbd')]];
       for (const [w, L] of kb) { const v = [...L].filter(seen); if (touch ? v.length : !L.length || v.length !== L.length) keys.push(`${w}：${L.length} 個裡看得到 ${v.length} 個`); for (const e of v) { const r = box(e); if (r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight + 1) keys.push(`${w}的「${e.textContent}」超出畫面`); } }
       /* 職業資源：上限加到最高（副職業＋聖物）、資源全滿，再加上最貴技能的花費預覽 */
       const m0 = hr.resMax, r0 = hr.res; hr.resMax = hr.res = hr.def.res.max + 3; hr.skills = [...all].sort((a, b) => (b.res || 0) - (a.res || 0)).slice(0, 6).map(d => ({ id: d.id, def: d, lv: 1, cd: 0, uses: 0, turn: 0 })); draw();
