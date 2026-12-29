@@ -55,7 +55,7 @@
   const LATER = {
     hero: { stuck: 1, when: bt => { const x = bt.C.get(bt.sel.h); return x && !x.acts && bt.left(); }, el: bt => bt.el.querySelector('.ht.on'), t: '輪到誰', d: () => `金色光球是行動點，每人每回合 2 個。${touch() ? '點旁邊的英雄' : '點旁邊的英雄，或按 Q、E '}換人。` },
     end: { stuck: 1, when: bt => !bt.left(), el: bt => bt.bEnd, t: '結束回合', d: '行動完就換敵人動。' },
-    led: { when: bt => bt.sel.s != null && bt.el.querySelector('.hint .led'), el: bt => bt.el.querySelector('.hint .led'), t: '這一擊怎麼算', d: '左邊過門檻就命中，最右邊是會打掉的生命。' },
+    led: { when: bt => bt.sel.s != null && bt.el.querySelector('.hint .led'), el: bt => bt.el.querySelector('.hint .led'), t: '這一擊怎麼算', d: () => (touch() ? '點一下' : '滑過去') + '就看得到整條算式。' },
     foe: { when: () => 1, el: bt => { const x = [...bt.u.values()].find(x => !x.hero && !x.off && x.top.firstChild); return x && x.top; }, t: '敵人也攤牌了', d: '頭上是牠要做的事。先處理最痛的。' },
     dice: { when: bt => bt.C.dice.some(d => !d.used && !d.stolenBy && !d.st.veil && (d.face === 20 || d.face === 1)), el: bt => bt.el.querySelector('.slots'), t: '命運攤在桌上', d: '20 必定重擊，1 必定失手。' }
   };

@@ -50,6 +50,10 @@
         const L = [...S.eHint.querySelectorAll('.eq>*,.ldm .tl b,.ldm .lop,.ldr>.lop,.sum')].filter(seen), me = `${id}${live ? '（打出去）' : ''}`, W = Math.min(...[...S.eHint.querySelectorAll('.ldm .tl b')].map(e => parseFloat(getComputedStyle(e).fontSize))); if (!L.length) bad.push(me + '：沒有畫出來');
         const B = L.map(e => [e, shape(e, !e.matches('.sum,.ed,.lrs'))]); for (const [e, a] of B) if (a.left < 0 || a.right > innerWidth || a.top < -1 || a.bottom > innerHeight) bad.push(`${me}：「${e.textContent}」超出畫面`); if (W < 9.5) bad.push(`${me}：字縮到 ${W.toFixed(1)} px`);
         for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) { const c = cross(B[i][1], B[j][1], 1.5); if (c) bad.push(`${me}：「${B[i][0].textContent}」和「${B[j][0].textContent}」疊了 ${c.join('×')}`); }
+        /* 平常收成一句，數字要和攤開的一樣；點一下攤開，再點傷害收起來 */
+        const Q = q => S.eHint.querySelector(q), sum = Q('.sum'), want = sum && sum.textContent !== '？' && K.res !== 'miss' ? sum.textContent : ''; G.ui.ledOpen = 0; S.info = () => G.ui.ledger(K, { brief: 1, live, hp: 925, max: 925, block: live ? 0 : 18, room: S.rm, plain: '不造成傷害', pick: '先選一顆骰子' }); S.ctl(); const s = Q('.lds'), n = Q('.ldn'), r = s.getBoundingClientRect();
+        if (!seen(s) || seen(Q('.ldb'))) bad.push(me + '：沒有收起來'); if ((n ? n.textContent : '') !== want) bad.push(`${me}：收起來寫「${n && n.textContent}」，攤開是「${want}」`); if (r.left < 0 || r.right > innerWidth) bad.push(me + '：收起來還是超出畫面');
+        s.click(); if (seen(s) || !seen(Q('.ldb')) || !G.ui.ledOpen) bad.push(me + '：點了沒有攤開'); (sum ? Q('.sum') : Q('.ldr')).click(); if (!seen(Q('.lds')) || G.ui.ledOpen) bad.push(me + '：點了沒有收回去');
       }
       S.info = info; G.Meta.d.set.text = 1; G.app.apply(); out.push(line(name, '算式・' + tag, bad));
     } return end(name, out);

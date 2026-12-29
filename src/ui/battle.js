@@ -67,7 +67,7 @@
         /* 名牌；矮螢幕時往上讓，不被骰盤蓋住 */ push('lx', () => pw, lo);
         /* 直拿時敵人站得高、腳邊是英雄的頭，血條改放在牠自己頭上；會蓋到旁邊那隻的臉就再往上，和牠的齊頭 */
         const over = x => { let y = x.qy - x.ph; for (const o of M) if (o !== x && Math.abs(o.px - x.lx) < pw / 2 + o.bw * .35 && y + x.ph > o.qy && y < o.qy + o.bh * .5) y = Math.min(y, o.qy - x.ph); return Math.max(y - .2 * em, /* 首領戰：上面還有首領的預告和自己的預告 */ (B ? 5.2 * em + (B.th || 0) + (x.th || 0) : 6.3 * em) + (x.sh || 0), this.law && x.lx - pw / 2 < this.lawQ[2] && x.lx + pw / 2 > this.lawQ[0] ? this.lawQ[3] + (x.sh || 0) + 2 : 0); };
-        for (const x of M) { if (x.pw !== pw) { x.pw = pw; x.plate.style.width = pw + 'px'; x.plate.style.setProperty('--pw', pw + 'px'); } if (force || !x.ph) x.ph = x.plate.offsetHeight; const y = k && nar ? over(x) : Math.min(base[k] + (nar ? 2 : .35 * em), (this.hudY || 1e9) - x.ph - 3); x.hy = k && nar ? Math.min(x.qy, y - (x.sh || 0)) : x.qy; put(x.plate, x.lx - pw / 2, y); up.push([x.lx - pw / 2, y - (x.sh || 0), x.lx + pw / 2, y + x.ph]); x.y = y; }
+        for (const x of M) { if (x.pw !== pw) { x.pw = pw; x.plate.style.width = pw + 'px'; x.plate.style.setProperty('--pw', pw + 'px'); } if (force || !x.ph) x.ph = x.plate.offsetHeight; const y = k && nar ? over(x) : Math.min(base[k] + (nar ? 2 : .35 * em), (this.hudY || 1e9) - x.ph - 3); x.hy = k && nar ? Math.min(x.qy, y - (x.sh || 0)) : x.qy; put(x.plate, x.lx - pw / 2, y); up.push([x.lx - pw / 2, y - (x.sh || 0) - (k && nar ? 4 : 0) /* 命中預測會高出一點 */, x.lx + pw / 2, y + x.ph]); x.y = y; }
         return { M, lo, hi, pw, push };
       });
       rows.forEach(({ M, lo, hi, pw, push }, k) => {
@@ -171,15 +171,15 @@
     info() {
       const s = this.sel, C = this.C, hr = C.get(s.h), run = this.run, room = this.rm; if (this.busy) return this.live ? this.liveLed() : null; if (this.ul) return null; if (s.rr) return U.plainLed(`花 1 點靈感重擲一顆骰子（還有 ${run.insp} 點）。`);
       if (s.item != null) { const d = G.get('item', run.items[s.item]); return U.plainLed(d.desc.replace(/探索：[^。]*。/g, ''), d.name, d.c); }
-      if (s.s != null && hr) { const k = hr.skills[s.s], F = this.foc, text = U.skillDesc(run, hr.ref, k.id, k.lv, C, hr); return this.K ? U.ledger(this.K, { hp: F.hp, max: F.max, block: F.block, room, pick: TOUCH() ? '點一顆骰子' : 'A D 或點一顆骰子', plain: h('span', { html: U.rich(text) }) }) : U.plainLed(text); }
+      if (s.s != null && hr) { const k = hr.skills[s.s], F = this.foc, text = U.skillDesc(run, hr.ref, k.id, k.lv, C, hr); return this.K ? U.ledger(this.K, { brief: 1, hp: F.hp, max: F.max, block: F.block, room, pick: TOUCH() ? '點一顆骰子' : 'A D 或點一顆骰子', plain: h('span', { html: U.rich(text) }) }) : U.plainLed(text); }
       if (this.live && performance.now() < this.liveT) return this.liveLed(); const f = this.hv && C.get(this.hv); return f && f.side === 'foe' && !f.dead ? this.foeLed(f) : null;
     }
     /* 剛打出去的那一下：換成實際擲出的數字 */
-    liveLed() { const K = this.live, u = this.C.get(K.t); return U.ledger(K, { live: 1, hp: 1, max: u && u.max, room: this.rm, plain: { hit: '生效了', resist: '被抵抗，沒有效果', miss: '沒有效果' }[K.res] }); }
+    liveLed() { const K = this.live, u = this.C.get(K.t); return U.ledger(K, { brief: 1, live: 1, hp: 1, max: u && u.max, room: this.rm, plain: { hit: '生效了', resist: '被抵抗，沒有效果', miss: '沒有效果' }[K.res] }); }
     /* 敵人的意圖，用同一種畫法 */
     foeLed(f) {
       const C = this.C, I = C.intentInfo(f); if (!I) return null; if (I.stunned) return U.plainLed('暈眩中，這回合不會行動。'); const m = f.intent.m, t = I.tg.slice().sort((a, b) => b.dmg * b.hits - a.dmg * a.hits)[0]; if (!t || !(m.d || m.vs)) return m.text ? U.plainLed(m.text) : null;
-      const u = C.get(t.id), K = Object.assign(C.led(f, u, I.vs || 'ac'), { foe: 1, D: m.d, type: m.type || 'blunt', val: I.roll, bon: I.atk, total: I.roll + I.atk, def: t.def, res: t.crit ? 'crit' : t.hit ? 'hit' : m.half && m.d ? 'half' : 'miss', half: m.half, crit: 20, need: G.clamp(t.def - I.atk, 2, 21), est: m.d ? t.dmg : null, hits: t.hits }); return U.ledger(K, { hp: u.hp, block: u.block, max: u.max, plain: '沒有直接傷害' });
+      const u = C.get(t.id), K = Object.assign(C.led(f, u, I.vs || 'ac'), { foe: 1, D: m.d, type: m.type || 'blunt', val: I.roll, bon: I.atk, total: I.roll + I.atk, def: t.def, res: t.crit ? 'crit' : t.hit ? 'hit' : m.half && m.d ? 'half' : 'miss', half: m.half, crit: 20, need: G.clamp(t.def - I.atk, 2, 21), est: m.d ? t.dmg : null, hits: t.hits }); return U.ledger(K, { brief: 1, hp: u.hp, block: u.block, max: u.max, plain: '沒有直接傷害' });
     }
     /* ---------- 預覽 ---------- */
     preview() {
