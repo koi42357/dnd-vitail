@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<title>萬獸聖窗的角色與怪物</title>
+<meta name="claude:search" content="把《萬獸聖窗》的全部插圖照同一個比例站成一排：九位英雄、三層的怪物、六個首領、人物與物件、陷阱。每一張都會動，點開可以放大，看出招、受傷、倒下，也能切換有沒有黑線的樣子。可以搜尋、篩選、照身高排序。也叫插圖總覽、角色圖鑑、怪物圖鑑。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<style>
+:root{--bg:#17101f;--up:#271a36;--line:#43305a;--ink:#f6ecd9;--dim:#b9a9c4;--gold:#eebb52;--serif:"Noto Serif TC","Source Han Serif TC","PMingLiU",serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.5 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 14px;padding:10px max(2vw,16px);align-items:center}
+h1{font:900 24px/1.1 var(--serif);margin:0 10px 0 0}
+nav input{flex:1 1 150px;max-width:260px}
+nav input,nav select{height:44px;padding:0 14px;background:var(--up);border:1px solid var(--line);border-radius:22px;font-size:16px}
+fieldset{border:0;margin:0;padding:0;display:flex;gap:2px;background:var(--up);border-radius:22px;overflow-x:auto;scrollbar-width:none}
+fieldset button{height:44px;padding:0 15px;border-radius:22px;white-space:nowrap;color:var(--dim);flex:none}
+button[aria-pressed=true]{background:var(--ink);color:#1b1226;font-weight:700}
+.sw{margin-left:auto}.sw button[aria-pressed=true]{background:var(--gold)}
+section{padding:26px max(2vw,16px) 34px;background:radial-gradient(60% 90% at 50% 100%,var(--g),transparent)}
+section:nth-of-type(odd){background-color:#1b1226}
+h2{font:900 clamp(26px,3vw,40px)/1 var(--serif);margin:0;color:var(--c)}
+.row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:26px 6px}
+.row button{display:block;text-align:center;border-radius:12px;max-width:100%}
+.row canvas{display:block;max-width:100%;height:auto;margin:auto;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--c) 26%,transparent));transition:filter .2s}
+.row button:hover canvas{filter:drop-shadow(0 0 26px color-mix(in srgb,var(--c) 70%,transparent))}
+.row b{display:block;font:700 17px/1.3 var(--serif);border-top:2px solid var(--c);padding:6px 8px 0;max-width:15em;margin:auto}
+dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#120c19;color:var(--ink);overflow:hidden}
+dialog[open]{display:grid;grid-template-rows:1fr auto}
+#big{width:100%;height:100%;display:block;background:radial-gradient(50% 60% at 50% 62%,var(--g,#3b2750),transparent)}
+#bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:center;padding:10px 16px 18px}
+#bar h2{flex:0 1 auto;font-size:28px;text-align:center}
+.nx{width:52px;height:52px;border-radius:50%;background:var(--up);font-size:24px}
+#x{position:absolute;right:16px;top:14px;z-index:2}
+@media(max-width:700px){nav{position:static}.sw{margin-left:0}.row b{font-size:15px}}
+</style></head><body>
+<nav><h1>角色與怪物</h1><input id="q" type="search" placeholder="搜尋名字" aria-label="搜尋名字">
+<fieldset id="kind"></fieldset>
+<select id="sort" aria-label="排序"><option value="">遊戲順序</option><option value="tall">高的在前</option><option value="short">矮的在前</option></select>
+<fieldset class="sw" id="look"><button data-v="now" aria-pressed="true">現在</button><button data-v="old" aria-pressed="false">有黑線</button></fieldset></nav>
+<main id="m"></main>
+<dialog id="d" aria-label="放大"><button class="nx" id="x" aria-label="關閉">✕</button><canvas id="big"></canvas>
+<div id="bar"><button class="nx" id="pv" aria-label="上一個">‹</button><h2 id="nm"></h2><fieldset id="act"><button data-v="">站著</button><button data-v="attack">出招</button><button data-v="hurt">受傷</button><button data-v="down">倒下</button></fieldset>
+<fieldset id="look2"><button data-v="now">現在</button><button data-v="old">有黑線</button></fieldset><button class="nx" id="nt" aria-label="下一個">›</button></div></dialog>
+<script>globalThis.G={clamp:(v,a,b)=>Math.max(a,Math.min(b,v))}</script><script src="anim.js"></script>
+<script>{
+const $=i=>document.getElementById(i),GR=[['hero','英雄','#ffd58a','#4a3420'],['t1','第一層','#6fd39a','#17402f'],['t2','第二層','#ff9a5c','#4c2413'],['t3','第三層','#ff7f9e','#4d1730'],['boss','首領','#c59bff','#38205c'],['prop','人物與物件','#e8c988','#3a2c22'],['trap','陷阱','#8fc7d8','#1c3642']];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,dpr=Math.min(2,devicePixelRatio||1);let D=[],look='now',kind='',cur=null,list=[];
+const IM={},img=(f,k)=>{const n=k+'-'+f.s;return IM[n]||(IM[n]=Object.assign(new Image(),{src:`img/${n}.webp`}))};
+/* 和遊戲的 src/gfx/stage.js 同一套骨架：每個部件繞自己的支點轉，再跟著上一層動 */
+const xf=(p,r,x,y,sx,sy)=>{const a=r*Math.PI/180,c=Math.cos(a),s=Math.sin(a),A=c*sx,B=s*sx,C=-s*sy,E=c*sy;return[A,B,C,E,p[0]+x-(A*p[0]+C*p[1]),p[1]+y-(B*p[0]+E*p[1])]},mul=(m,n)=>[m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]];
+const actor=f=>({f,T:{a:{fig:f,parts:f.now.map(p=>({id:p[0]}))}},rig:f.rig,pose:{},t:f.seed,root:[0,0,0,1,1],anim:null,still:calm});
+function draw(x,a,k,ox,oy,s){const f=a.f,im=img(f,k);if(!im.complete||!im.naturalWidth)return false;const R=a.root,M={},R0=xf([f.w/2,f.gy],R[2],R[0],R[1],R[3],R[4]),P=f[k],by=Object.fromEntries(P.map(p=>[p[0],p]));
+  const mat=id=>{if(M[id])return M[id];const p=by[id];if(!p)return R0;const q=a.pose[id],u=p[1]&&p[1]!==id?mat(p[1]):R0;return M[id]=q?mul(u,xf(p[2],q[0],q[1],q[2],q[3]||1,q[4]||1)):u};
+  for(const p of P){const m=mat(p[0]),b=p[3],u=p[4];x.setTransform(m[0]*s,m[1]*s,m[2]*s,m[3]*s,m[4]*s+ox,m[5]*s+oy);x.drawImage(im,u[0],u[1],u[2],u[3],b[0],b[1],b[2]-b[0],b[3]-b[1])}return true}
+const io=new IntersectionObserver(E=>E.forEach(e=>{e.target._on=e.isIntersecting}),{rootMargin:'300px'});
+function build(){const q=$('q').value.trim(),st=$('sort').value,m=$('m');m.replaceChildren();io.disconnect();list=[];
+  for(const [g,n,c,bg] of GR){if(kind&&kind!==g)continue;let L=D.filter(f=>f.gr===g&&(!q||f.n.includes(q)));if(!L.length)continue;if(st)L=L.slice().sort((a,b)=>(b.gy-b.top-a.gy+a.top)*(st==='tall'?1:-1));list.push(...L);
+    const s=document.createElement('section'),h=document.createElement('h2'),r=document.createElement('div');s.style.setProperty('--c',c);s.style.setProperty('--g',bg);h.textContent=n;r.className='row';s.append(h,r);m.append(s);
+    for(const f of L){const b=document.createElement('button'),v=document.createElement('canvas'),t=document.createElement('b'),k=innerWidth<700?.3:.4;f.col=[c,bg];f.cs=k;f.W=(f.x1-f.x0+36)*k;f.H=(f.gy-f.top+58)*k;v.width=f.W*dpr;v.height=f.H*dpr;v.style.width=f.W+'px';t.textContent=f.n;b.append(v,t);b.onclick=()=>open(f);r.append(b);f.cv=v;f.last='';f.a=f.a||actor(f);io.observe(v)}}}
+function open(f){cur=Object.assign(actor(f),{t:0});act='';$('nm').textContent=f.n;$('d').style.setProperty('--c',f.col[0]);$('big').style.setProperty('--g',f.col[1]);press('act','');press('look2',look);if(!$('d').open)$('d').showModal()}
+const press=(i,v)=>$(i).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));let act='',idle=0;
+const setLook=v=>{look=v;press('look',v);press('look2',v)};
+$('act').onclick=e=>{const b=e.target.closest('button');if(!b||!cur)return;act=b.dataset.v;press('act',act);cur.anim=null;cur.pose={};idle=0;if(act)G.Anim.play(cur,act)};
+$('look').onclick=$('look2').onclick=e=>{const b=e.target.closest('button');if(b)setLook(b.dataset.v)};
+const go=n=>{const i=list.indexOf(cur.f);open(list[(i+n+list.length)%list.length])};$('pv').onclick=()=>go(-1);$('nt').onclick=()=>go(1);$('x').onclick=()=>$('d').close();$('d').onclose=()=>{cur=null};
+addEventListener('keydown',e=>{if(!cur||e.target.closest('input'))return;if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
+$('q').oninput=$('sort').onchange=build;$('kind').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.v;press('kind',kind);build();scrollTo(0,0)};
+let t0=0,n=0;function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-t0)/1000);t0=t;n++;
+  if(cur){const c=$('big'),w=c.clientWidth,h=c.clientHeight,f=cur.f;if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);
+    G.Anim.step(cur,dt);if(act&&(!cur.anim||cur.anim.t>=cur.anim.dur)){idle+=dt;if(idle>.8){idle=0;cur.anim=null;cur.pose={};G.Anim.play(cur,act)}}
+    const s=Math.min(h*.8/(f.gy-f.top),w*.86/(f.x1-f.x0+90))*dpr;draw(x,cur,look,w*dpr/2-(f.x0+f.x1)/2*s,h*dpr*.94-f.gy*s,s);return}
+  if(n%2)return;
+  for(const f of list){const v=f.cv;if(!v._on||calm&&f.last===look)continue;const x=v.getContext('2d');G.Anim.step(f.a,dt*2);if(img(f,look).complete){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,v.width,v.height);if(draw(x,f.a,look,(18-f.x0)*f.cs*dpr,(38-f.top)*f.cs*dpr,f.cs*dpr))f.last=look}}}
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;D.forEach((f,i)=>{f.gr=f.g==='foe'?'t'+f.t:f.g;f.seed=i*1.7%6;f.x0=Math.min(...f.now.map(p=>p[3][0]));f.x1=Math.max(...f.now.map(p=>p[3][2]));f.top=Math.min(f.top,...f.now.map(p=>p[3][1]))});
+  $('kind').innerHTML='<button data-v="" aria-pressed="true">全部</button>'+GR.map(g=>`<button data-v="${g[0]}" aria-pressed="false">${g[1]}</button>`).join('');build();requestAnimationFrame(frame)});
+}</script></body></html>
