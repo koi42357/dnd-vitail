@@ -22,7 +22,7 @@
       const vm = (v0 + v1) / 2, nx = -s * vm, ny = c * vm; cells.push(cell(g, q, cols[Math.min(cols.length - 2, Math.floor(k / rows * (cols.length - 1)))], t0 - .12 + k / rows * .16 - (nx * .2 + ny * .28), nx, ny));
     }
     for (let j = 0; j < lanes; j++) { const v0 = -1 + 2 * j / lanes, v1 = -1 + 2 * (j + 1) / lanes, q = [M(.82, v0)]; for (let i = 1; i <= 4; i++) q.push(M(lerp(.82, 1, i / 4), v0)); for (let i = 4; i >= 0; i--) q.push(M(lerp(.82, 1, i / 4), v1)); cells.push(cell(g, q, cols[cols.length - 1], t0 + .1, 0, 0)); }
-    return raw(g, A.concat(B.slice(0, -1).reverse()), cells, { lead: o.lead || 3.2, inner: 1.2, glow: o.glow || 0 });
+    return raw(g, A.concat(B.slice(0, -1).reverse()), cells, { lead: o.lead || 3.2, inner: 1.2, glow: o.glow || 0, hush: 1 });
   }
   /* 荊棘：主藤＋纏繞的細藤＋刺 */
   function vine(g, path, W, n, o) {

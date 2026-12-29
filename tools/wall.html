@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>全部畫面</title>
+<meta name="claude:search" content="《萬獸聖窗》每一個畫面的截圖牆，照大廳、圖鑑與說明、迷宮、事件、戰鬥、獎勵、結局分區。可以搜尋、篩選、調整大小，點一張放大後用左右鍵翻看。深色底的圖庫，類似 contact sheet、screen gallery。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@900&display=swap">
+<style>
+:root{--bg:#171130;--up:#2a1f52;--ink:#f6efe0;--gold:#f2c14e;--rose:#d63a5e;--w:380px}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2{font-family:"Noto Serif TC","Songti TC",serif;font-weight:900;margin:0;line-height:1.1}h1{font-size:30px;white-space:nowrap}h2{font-size:34px;color:var(--gold)}
+header{position:sticky;top:0;z-index:2;background:var(--bg);padding:12px max(2.5vw,16px);display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap}
+nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+nav button{flex:none;min-height:44px;padding:0 16px;border-radius:22px 22px 4px 4px;background:var(--up)}nav button[aria-pressed=true]{background:var(--rose);font-weight:700}
+#q{font:inherit;color:inherit;background:var(--up);border:0;border-radius:4px;height:44px;padding:0 14px;width:180px;margin-left:auto}#size{width:120px;height:44px;accent-color:var(--gold)}
+section{padding:24px max(2.5vw,16px) 40px}section h2{margin-bottom:18px}
+.wall{display:grid;gap:22px 16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--w)),1fr))}
+.wall button{padding:0;text-align:left;display:block}.wall img{display:block;width:100%;aspect-ratio:16/9;background:var(--up);border-radius:4px}.wall button:hover img{outline:3px solid var(--gold)}.wall span{display:block;padding-top:6px;font-weight:700}
+#none{padding:18vh 16px;text-align:center;font-size:22px}
+dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;margin:0;background:#0b0818;color:inherit}dialog[open]{display:grid;grid-template-rows:56px minmax(0,1fr)}
+dialog div{display:flex;align-items:center;padding:0 8px 0 20px;gap:4px}dialog b{flex:1;font-size:18px}dialog button{width:48px;height:48px;font-size:26px;line-height:1}dialog img{width:100%;height:100%;object-fit:contain}
+@media(max-width:700px){#q{margin:0;flex:1}h1{font-size:26px}}
+</style></head><body>
+<header><h1>全部畫面</h1><nav id="nav"></nav><input id="q" type="search" placeholder="搜尋" aria-label="搜尋"><input id="size" type="range" min="220" max="900" value="380" aria-label="大小"></header>
+<main id="main"></main>
+<dialog id="big"><div><b id="cap"></b><button id="prev" aria-label="上一張">‹</button><button id="next" aria-label="下一張">›</button><button id="shut" aria-label="關閉">×</button></div><img id="pic" alt=""></dialog>
+<script>{
+const D = /*DATA*/[], $ = i => document.getElementById(i), G = [...new Set(D.map(d => d.g))], el = (t, o, ...c) => { const e = Object.assign(document.createElement(t), o); e.append(...c); return e; };
+let pick = '', L = D, at = 0;
+const show = i => { at = (i + L.length) % L.length; $('pic').src = L[at].i; $('pic').alt = $('cap').textContent = L[at].g + '・' + L[at].n; if (!$('big').open) $('big').showModal(); };
+const draw = () => {
+  const q = $('q').value.trim(); L = D.filter(d => (!pick || d.g === pick) && (d.g + d.n).includes(q));
+  $('nav').replaceChildren(...['', ...G].map(g => { const b = el('button', { textContent: g || '全部', onclick() { pick = g; draw(); scrollTo(0, 0); } }); b.setAttribute('aria-pressed', g === pick); return b; }));
+  $('main').replaceChildren(...G.filter(g => L.some(d => d.g === g)).map(g => el('section', {}, el('h2', { textContent: g }), el('div', { className: 'wall' }, ...L.filter(d => d.g === g).map(d => el('button', { onclick() { show(L.indexOf(d)); } }, el('img', { src: d.i, alt: '', loading: 'lazy' }), el('span', { textContent: d.n })))))));
+  if (!L.length) $('main').append(el('div', { id: 'none', textContent: '沒有這個畫面' }));
+};
+$('q').oninput = () => { pick = ''; draw(); }; $('size').oninput = e => document.documentElement.style.setProperty('--w', e.target.value + 'px');
+$('prev').onclick = () => show(at - 1); $('next').onclick = () => show(at + 1); $('shut').onclick = () => $('big').close(); $('pic').onclick = () => $('big').close();
+addEventListener('keydown', e => { if ($('big').open && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); show(at + (e.key === 'ArrowLeft' ? -1 : 1)); } });
+draw();
+}</script></body></html>

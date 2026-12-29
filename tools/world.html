@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<title>萬獸聖窗的世界觀</title>
+<meta name="claude:search" content="把《萬獸聖窗》的世界觀設定攤開成一頁：左邊是每一條設定，右邊是遊戲裡用到它的文字、機制和角色，和設定打架的標紅色，還留著的舊故事標紫色。可以搜尋、篩選、排序。最上面是一排彩繪玻璃窗，每一扇是一條設定，紅得越多就越有問題。也叫世界觀總覽、設定對照、設定檢查表。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<style>
+:root{--bg:#1b1226;--up:#271a36;--line:#43305a;--ink:#f6ecd9;--dim:#b9a9c4;--ok:#eebb52;--clash:#ff6a4d;--old:#a596f0;--none:#6fc0cc;--serif:"Noto Serif TC","Source Han Serif TC","PMingLiU",serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.6 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+header,main,nav{padding-inline:max(3vw,16px)}
+header{background:radial-gradient(90% 120% at 50% 100%,#4a2c5e,#1b1226 72%);padding-top:28px}
+h1{font:900 clamp(30px,4vw,48px)/1.1 var(--serif);margin:0 0 20px;letter-spacing:.04em}
+
+#glass{display:flex;gap:26px;align-items:end;overflow-x:auto;padding:4px 0 18px;scrollbar-color:var(--line) transparent}
+#glass div{display:flex;gap:6px;align-items:end;flex:var(--n) 1 0;min-width:calc(var(--n)*38px)}
+#glass a{flex:1 1 0;max-width:58px;display:flex;flex-direction:column;align-items:center;color:inherit;text-decoration:none}
+#glass svg{display:block;width:100%;height:auto;transition:filter .2s}#glass a:hover svg{filter:brightness(1.35)}
+#glass b{font:700 13px/1.15 var(--serif);writing-mode:vertical-rl;letter-spacing:.1em;height:9em;margin-top:8px;white-space:nowrap}
+#glass a.void b{color:var(--old)}
+#glass a.new b,#glass a.shown b{color:var(--ok)}#glass a.none b{color:var(--none)}
+
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-block:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 18px;padding-block:10px;align-items:center}
+nav input{flex:1 1 200px;max-width:340px;height:44px;padding:0 14px;background:var(--up);border:1px solid var(--line);border-radius:22px;font-size:16px}
+nav fieldset{border:0;margin:0;padding:0;display:flex;gap:2px;background:var(--up);border-radius:22px}
+nav fieldset button{height:44px;padding:0 15px;border-radius:22px;white-space:nowrap;color:var(--dim)}
+nav button[aria-pressed=true]{background:var(--ink);color:#1b1226;font-weight:700}
+nav button[data-v=clash]:not([aria-pressed=true]){color:var(--clash)}nav button[data-v=old]:not([aria-pressed=true]){color:var(--old)}nav button[data-v=new]:not([aria-pressed=true]){color:var(--ok)}
+nav button[data-v=clash][aria-pressed=true]{background:var(--clash)}nav button[data-v=old][aria-pressed=true]{background:var(--old)}nav button[data-v=new][aria-pressed=true]{background:var(--ok)}
+nav button u{text-decoration:none;font-weight:700;margin-left:.35em}
+nav select{height:44px;padding:0 12px;border-radius:22px;border:1px solid var(--line);background:var(--up);font-size:16px}
+
+h2{font:700 20px/1.3 var(--serif);margin:56px 0 0;color:var(--dim)}
+section{display:grid;grid-template-columns:minmax(324px,22vw) minmax(0,1fr);gap:20px 36px;padding:32px 0 36px;border-top:1px solid var(--line)}
+h2+section{margin-top:14px}
+.say{position:sticky;top:92px;align-self:start}
+h3{font:900 22px/1.6 var(--serif);margin:0;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+.new h3,.shown h3{font-size:19px;line-height:1.75;font-weight:700}
+.void h3{color:var(--dim);text-decoration:line-through;text-decoration-color:#a596f0b0;text-decoration-thickness:2px}
+.none h3{color:var(--none)}
+.chips{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:18px}
+.chips button{text-align:left;min-height:36px;padding:5px 13px;border-radius:9px;border:1.5px solid currentColor;line-height:1.45;font-size:15px}
+.chips button u{text-decoration:none;font-weight:700;margin-left:.5em}
+.clash{color:var(--clash)}.old{color:var(--old)}
+.chips button[aria-pressed=true]{background:var(--clash);color:#1b1226;border-color:var(--clash)}.chips .old[aria-pressed=true]{background:var(--old);border-color:var(--old)}
+
+.cards{columns:320px;column-gap:14px}
+article{break-inside:avoid;display:grid;grid-template-columns:72px minmax(0,1fr);gap:2px 13px;background:var(--up);border-radius:10px;padding:12px 14px 12px 10px;margin-bottom:14px}
+article.has-clash{box-shadow:inset 0 0 0 1.5px var(--clash)}article.all-old{box-shadow:inset 0 0 0 1.5px #a596f088}
+.pic{background-image:url(art.webp);background-size:1200% auto;aspect-ratio:160/192;width:72px;flex:none;display:block}
+.pic.i{background-image:url(icon.webp);background-size:1600% auto;aspect-ratio:1;width:48px;margin:4px 12px}
+.pics{display:flex;flex-direction:column;gap:4px;align-items:center}.pic+.pic,.pic:has(+.pic){width:50px}
+h4{font:700 17px/1.4 var(--serif);margin:0 0 2px}h4 small{font:400 13px/1 "Noto Sans TC",sans-serif;color:var(--dim);margin-left:.5em;white-space:nowrap}
+.tag{display:block;font-size:14px;font-weight:700;line-height:1.45;margin-top:3px}
+p{margin:5px 0 0;line-height:1.55;font-size:15px;color:#d9cce0;white-space:pre-line;overflow-wrap:anywhere}
+p>b{font-weight:400;color:var(--dim);font-size:13px;margin-right:.6em}
+p mark{background:none;color:var(--ok);font-weight:700}
+.none p mark{color:var(--none)}
+p.clash,p.old{color:var(--ink)}p.clash mark{color:var(--clash)}p.old mark{color:var(--old)}
+p.clash.w{color:var(--clash)}p.old.w,.void p.old{color:#d9cce0}
+i.o{display:inline-block;width:1.5em;height:.72em;border-radius:3px;background:#ffffff24;vertical-align:-.02em;margin:0 .1em}
+.more{color:var(--dim);font-size:14px;min-height:32px;margin-top:2px}.more:hover{color:var(--ink)}
+
+.bars{columns:380px;column-gap:14px;margin-bottom:16px}
+.bar{break-inside:avoid;position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:0 12px;align-items:center;background:var(--up);border-radius:8px;padding:5px 14px 5px 6px;margin-bottom:6px;min-height:62px;overflow:hidden}
+.bar::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:#eebb5238}
+.bar.clash{color:inherit}.bar.clash::before{background:#ff6a4d4d}.bar.old{color:inherit}.bar.old::before{background:#a596f040}
+.bar.zero{box-shadow:inset 0 0 0 1.5px var(--clash)}
+.bar>*{position:relative}.bar .pic{width:44px}.bar .pic.i{width:36px;margin:4px}
+.bar strong{display:block;font:700 15px/1.35 var(--serif)}.bar strong small{font:400 13px/1 "Noto Sans TC";color:var(--dim);margin-left:.5em}
+.bar p{margin:0;font-size:14px;line-height:1.4}
+.bar em{font:900 24px/1 var(--serif);font-style:normal;color:var(--ok)}.bar.clash em{color:var(--clash)}.bar.old em{color:var(--old)}
+.neg em{color:var(--dim)}
+
+.wall{margin-bottom:22px}.wall>.tag{margin:0 0 10px;font-size:16px}
+.wall ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px 6px}
+.wall li{text-align:center;font-size:13px;line-height:1.35;color:var(--clash)}.wall li.y{color:var(--ok)}
+.wall li .pic{margin:0 auto 3px}.wall.lamp ul{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}.wall.lamp .pic{width:92px}
+.wall svg{width:22px;height:30px;display:block;margin:2px auto 0}
+#none{padding:80px 0;text-align:center;color:var(--dim);font:700 22px var(--serif)}
+@media(max-width:900px){section{grid-template-columns:minmax(0,1fr)}.say{position:static}.chips{flex-direction:row;flex-wrap:wrap}h2{margin-top:40px}}
+@media(max-width:700px){nav{position:static;gap:8px}nav input{max-width:none;flex-basis:100%}nav fieldset{overflow-x:auto;max-width:100%}nav fieldset button{padding:0 12px}h3{font-size:22px}#glass{gap:18px}#glass div{flex:none;width:calc(var(--n)*40px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#glass svg{transition:none}}
+</style></head><body>
+<header><h1>萬獸聖窗的世界觀</h1><div id="glass"></div></header>
+<nav>
+<input id="q" type="search" placeholder="搜尋" aria-label="搜尋" autocomplete="off">
+<fieldset id="kind"></fieldset><fieldset id="type"></fieldset>
+<select id="sort" aria-label="排序"><option value="">照設定排</option><option value="clash">打架最多的先</option><option value="all">用到最多的先</option></select>
+</nav>
+<main id="main"></main>
+<script>
+{
+const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const GROUP = { andy: '你說好的', shown: '給你看過，還沒回', new: '你還沒看過', none: '你沒提過，遊戲裡一直在用', void: '你說不用了，遊戲裡還在' };
+const S = { q: '', kind: '', type: '', sort: '', tag: '', open: new Set() }; let D;
+const txt = (t, m) => { const f = s => esc(s).replace(/●/g, '<i class="o"></i>'); return m && m.length ? f(t.slice(0, m[0])) + '<mark>' + f(t.slice(m[0], m[1])) + '</mark>' + f(t.slice(m[1])) : f(t); };
+const pic = f => { if (Array.isArray(f)) return f.map(pic).join(''); if (!f) return ''; const i = f[0] === 'i', L = i ? D.icons : D.figs, N = i ? 16 : 12, n = L.indexOf(f), rows = Math.ceil(L.length / N); return `<span class="pic${i ? ' i' : ''}" style="background-position:${n % N / (N - 1) * 100}% ${rows > 1 ? Math.floor(n / N) / (rows - 1) * 100 : 0}%"></span>`; };
+const LAMP = y => `<svg viewBox="0 0 22 30" fill="none" stroke="${y ? '#eebb52' : '#ff6a4d'}" stroke-width="1.8"${y ? '' : ' stroke-dasharray="3 2.4"'}><path d="M11 1v4M6 8l5-3 5 3M5 9h12l-2 15H7zM6 27h10"${y ? ' fill="#eebb52"' : ''}/></svg>`;
+
+/* 一條設定有幾處 */
+const count = r => { const K = r.uses.flatMap(u => u.L.map(l => l[4])).concat(r.bars.map(b => b.kind), r.wall ? 'clash' : [], r.lamp ? 'clash' : []); return { clash: K.filter(k => k === 'clash').length, old: K.filter(k => k === 'old').length, all: K.length }; };
+
+/* 最上面那排窗：高度是遊戲裡用到幾處，紅色是打架，紫色是舊故事 */
+function glass() {
+  const top = Math.sqrt(Math.max(...D.rows.map(r => r.c.all))), C = { andy: '#eebb52', shown: '#eebb52', new: '#eebb52', none: '#6fc0cc', void: '#a596f0' };
+  const pane = (r, i) => { const H = 60 + Math.round(170 * Math.sqrt(r.c.all) / top), a = r.c.clash / r.c.all, b = r.c.old / r.c.all, soft = r.g === 'new' || r.g === 'shown', arch = `M2 ${H - 2}V24C2 13 10 6 20 2C30 6 38 13 38 24V${H - 2}Z`, y = 4, h = H - 6; let lead = '';
+    for (let k = -4; k * 14 < H; k++) lead += `M0 ${k * 14 + 28}L40 ${k * 14}M0 ${k * 14}L40 ${k * 14 + 28}`;
+    return `<a class="${r.g}" href="#r-${r.id}" title="${r.c.all}"><svg viewBox="0 0 40 ${H}"><defs><clipPath id="g${i}"><path d="${arch}"/></clipPath></defs><g clip-path="url(#g${i})"><rect width="40" height="${H}" fill="${C[r.g]}" opacity="${soft ? .32 : 1}"/><rect y="${H - 2 - h * (a + (r.g === 'void' ? 0 : b))}" width="40" height="${h * (r.g === 'void' ? 0 : b)}" fill="#a596f0"/><rect y="${H - 2 - h * a}" width="40" height="${h * a}" fill="#ff5a3c"/><path d="${lead}" stroke="#1b1226" stroke-width="1.6" opacity=".75"/><path d="M0 0H20V${H}H0Z" fill="#fff" opacity=".1"/></g><path d="${arch}" fill="none" stroke="${soft ? '#eebb52' : '#0f0918'}" stroke-width="3"${soft ? ' stroke-dasharray="6 5"' : ''}/></svg><b>${esc(r.n)}</b></a>`; };
+  let i = 0; $('#glass').innerHTML = ['andy', 'new', 'none', 'void'].map(g => { const L = D.rows.filter(r => r.g === g || g === 'new' && r.g === 'shown'); return `<div style="--n:${L.length}">${L.map(r => pane(r, i++)).join('')}</div>`; }).join('');
+}
+
+/* 篩選：留下符合的句子，一句都不剩的卡片和設定就收起來 */
+function pick(r) {
+  const q = S.q.trim().toLowerCase(), tag = S.tag.startsWith(r.id + '|') ? S.tag.slice(r.id.length + 1) : '', has = (...a) => !q || a.some(x => x && x.toLowerCase().includes(q)), title = has(r.n, r.t);
+  if (S.kind === 'new' && r.g !== 'new' && r.g !== 'shown') return null;
+  const kind = (k, t) => (S.kind === 'clash' || S.kind === 'old' ? k === S.kind : true) && (!tag || t === tag), type = c => !S.type || D.cards[c].g === S.type;
+  const uses = r.uses.filter(u => type(u.c)).map(u => { const c = D.cards[u.c]; return { c: u.c, L: u.L.filter(l => kind(l[4], l[3]) && (title || has(c.n, c.s, c.y, l[1], l[3], l[0]))) }; }).filter(u => u.L.length);
+  const bars = r.bars.filter(b => type(b.c) && kind(b.kind, b.tag) && (title || has(D.cards[b.c].n, b.op, b.t, b.tag)));
+  const wall = w => w && kind('clash', w.tag) && (!S.type || S.type === D.cards[w.L[0][0]].g) && (title || has(w.tag, ...w.L.map(x => D.cards[x[0]].n))) ? w : null;
+  const o = { uses, bars, wall: wall(r.wall), lamp: wall(r.lamp) }; return uses.length || bars.length || o.wall || o.lamp ? o : null;
+}
+const line = (l, k) => `<p class="${l[4]}${l[2].length ? '' : ' w'}" title="${esc(l[5])}">${l[0] ? `<b>${esc(l[0])}</b>` : ''}${txt(l[1], l[2])}</p>`;
+function cardOf(r, u) {
+  const c = D.cards[u.c], key = r.id + u.c, L = u.L.filter(l => !l[6]), head = u.L.find(l => l[6]), open = S.open.has(key) || S.q || L.length < 6, tags = [...new Map(u.L.filter(l => l[3] && l[4]).map(l => [l[3], l[4]]))], bad = u.L.some(l => l[4] === 'clash');
+  const show = open ? L : (bad ? L.filter(l => l[4] === 'clash').concat(L.filter(l => l[4] !== 'clash')) : L).slice(0, 4), name = head && head[4] ? `<span class="${head[4]}">${esc(c.n)}</span>` : esc(c.n);
+  return `<article class="${bad ? 'has-clash' : r.g !== 'void' && u.L.every(l => l[4] === 'old') ? 'all-old' : ''}"><div class="pics">${pic(c.f)}</div><div><h4>${name}<small>${esc(c.s || c.y)}</small></h4>${tags.map(([t, k]) => `<span class="tag ${k}">${esc(t)}</span>`).join('')}${show.map(line).join('')}${open ? '' : `<button class="more" data-open="${esc(key)}">還有 ${L.length - show.length} 句</button>`}</div></article>`;
+}
+const barOf = (b, max) => { const c = D.cards[b.c]; return `<div class="bar ${b.kind}${b.n ? '' : ' zero'}${b.n < 0 ? ' neg' : ''}" style="--w:${Math.abs(b.n) / max * 100}%">${pic(c.f)}<div><strong>${esc(b.op || c.n)}${b.op ? `<small>${esc(c.n)}</small>` : ''}</strong>${b.t ? `<p>${txt(b.t)}</p>` : ''}${b.tag ? `<span class="tag ${b.kind}">${esc(b.tag)}</span>` : ''}</div><em>${b.n > 0 ? '+' : ''}${String(b.n).replace('-', '−')}</em></div>`; };
+const wallOf = (w, lamp) => { const n = w.L.filter(x => !x[1]).length; return `<div class="wall${lamp ? ' lamp' : ''}"><span class="tag clash">${esc(w.tag)}</span><ul>${w.L.slice().sort((a, b) => b[1] - a[1]).map(([c, y]) => `<li class="${y ? 'y' : ''}">${pic(D.cards[c].f)}${esc(D.cards[c].n)}${lamp ? LAMP(y) : ''}</li>`).join('')}</ul></div>`; };
+function rowOf(r, v) {
+  const T = new Map(); const hit = (t, k, n) => { if (t && k) { const o = T.get(t) || { k, n: 0 }; o.n += n; T.set(t, o); } };
+  r.bars.forEach(b => hit(b.tag, b.kind, 1)); r.uses.forEach(u => u.L.forEach(l => hit(l[3], l[4], 1))); if (r.wall) hit(r.wall.tag, 'clash', r.wall.L.filter(x => !x[1]).length); if (r.lamp) hit(r.lamp.tag, 'clash', r.lamp.L.filter(x => !x[1]).length);
+  const chips = [...T].filter(x => S.kind === 'clash' || S.kind === 'old' ? x[1].k === S.kind : 1).sort((a, b) => (a[1].k === 'old') - (b[1].k === 'old') || b[1].n - a[1].n), max = Math.max(1, ...r.bars.map(b => Math.abs(b.n))), rank = u => u.L.some(l => l[4] === 'clash') ? 0 : u.L.every(l => l[4] === 'old') ? 2 : 1;
+  return `<section id="r-${r.id}" class="${r.g}"><div class="say"><h3>${esc(r.t)}</h3>${chips.length ? `<div class="chips">${chips.map(([t, o]) => `<button class="${o.k}" data-tag="${esc(r.id + '|' + t)}" aria-pressed="${S.tag === r.id + '|' + t}">${esc(t)}<u>${o.n}</u></button>`).join('')}</div>` : ''}</div><div>${v.lamp ? wallOf(v.lamp, 1) : ''}${v.bars.length ? `<div class="bars">${v.bars.map(b => barOf(b, max)).join('')}</div>` : ''}<div class="cards">${v.uses.slice().sort((a, b) => rank(a) - rank(b)).map(u => cardOf(r, u)).join('')}</div>${v.wall ? wallOf(v.wall) : ''}</div></section>`;
+}
+function draw() {
+  const seg = (id, key, L) => { $(id).innerHTML = L.map(([v, t, n]) => `<button data-k="${key}" data-v="${v}" aria-pressed="${S[key] === v}">${t}${n ? `<u>${n}</u>` : ''}</button>`).join(''); }, sum = k => D.rows.reduce((a, r) => a + r.c[k], 0);
+  seg('#kind', 'kind', [['', '全部'], ['clash', '打架', sum('clash')], ['old', '舊故事', D.old], ['new', '還沒看過', D.rows.filter(r => r.g === 'new' || r.g === 'shown').length]]);
+  seg('#type', 'type', [['', '全部'], ['文字', '文字'], ['機制', '機制'], ['角色', '角色']]);
+  let L = D.rows.map(r => [r, pick(r)]).filter(x => x[1]), g = ''; if (S.sort) L.sort((a, b) => b[0].c[S.sort] - a[0].c[S.sort]);
+  $('#main').innerHTML = L.map(([r, v]) => { const h = !S.sort && r.g !== g ? `<h2>${GROUP[g = r.g]}</h2>` : ''; return h + rowOf(r, v); }).join('') || '<div id="none">找不到</div>';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.k) { S[b.dataset.k] = b.dataset.v; S.tag = ''; draw(); }
+  else if (b.dataset.tag) { const id = b.closest('section').id, y = b.getBoundingClientRect().top; S.tag = S.tag === b.dataset.tag ? '' : b.dataset.tag; draw(); const n = [...document.querySelectorAll('[data-tag]')].find(x => x.dataset.tag === b.dataset.tag); if (n) { scrollBy({ top: n.getBoundingClientRect().top - y, behavior: 'instant' }); n.focus({ preventScroll: true }); } }
+  else if (b.dataset.open) { S.open.add(b.dataset.open); draw(); }
+});
+$('#q').addEventListener('input', e => { S.q = e.target.value; S.tag = ''; draw(); });
+$('#sort').addEventListener('change', e => { S.sort = e.target.value; draw(); });
+fetch('data.json').then(r => r.json()).then(d => { D = d; for (const r of D.rows) r.c = count(r); const K = new Set(); for (const r of D.rows) for (const u of r.uses) for (const l of u.L) if (l[4] === 'old') K.add(u.c + l[0] + l[1]); D.old = K.size; glass(); draw(); if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); } }).catch(e => { $('#main').innerHTML = '<div id="none">讀不到資料</div>'; console.error(e); });
+}
+</script>
+</body></html>

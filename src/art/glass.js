@@ -108,6 +108,9 @@
     }
     return list;
   }
+  /* 1＝只留外輪廓和臉、盔甲等結構線，切塊只當深淺；0＝原本每一塊玻璃都有鉛線的畫法。改這個數字就能整個換回去。
+     個別形狀可以再加 hush:1（羽毛、花瓣這種成群的小片：彼此之間只留同色的深線，整群外圍仍是鉛線）或 hush:2（臉上的小塊：完全不要黑邊） */
+  Art.clear = 1;
   Art.shatter = shatter;
 
   /* ===== 部件畫布 ===== */
@@ -123,9 +126,11 @@
     pts(p) { p = parse(p); return this.tf ? p.map(this.tf) : p; }
     /* 玻璃形狀 */
     s(color, path, o) {
-      o = o || {};
+      o = o || {}; const clear = Art.clear; if (clear && o.cut && o.cut !== '0') o = Object.assign({}, o, { inner: 0, jit: (o.jit == null ? .13 : o.jit) * .62 });
       const poly = flatten(this.pts(path), true);
       let cut = o.cut; if (cut && cut[0] !== '0' && this.tf && cut.includes('@')) cut = cut.replace(/@([-\d.]+),([-\d.]+)/, (m, a, b) => { const q = this.tf([+a, +b, 0]); return '@' + q[0] + ',' + q[1]; });
+      /* 沒有切割的大塊補上深淺，不然會變成一片死平 */
+      if (clear && !this.fig.flat && (!cut || cut === '0') && o.lead !== 0 && o.vol !== 0) { const q = bbox(poly), w = Math.min(q[2] - q[0], q[3] - q[1]); if (w > 62) { cut = 'x' + Math.round(Math.max(34, w * .36)); o = Object.assign({}, o, { inner: 0, jit: o.jit == null ? .075 : o.jit }); } }
       const sh = shatter(poly, cut, this.R), bb = bbox(poly), cx = (bb[0] + bb[2]) / 2, cy = (bb[1] + bb[3]) / 2, hw = Math.max(8, (bb[2] - bb[0]) / 2), hh = Math.max(8, (bb[3] - bb[1]) / 2), vol = o.vol == null ? .8 : o.vol, jit = o.jit == null ? .13 : o.jit;
       const cols = Array.isArray(color) ? color.map(c => this.col(c)) : [this.col(color)];
       const cells = sh.map((q, i) => {
@@ -134,7 +139,7 @@
         const hexc = o.hexFn ? this.col(o.hexFn(c[0], c[1], this.R)) : cols.length === 1 ? cols[0] : cols[Math.min(cols.length - 1, Math.floor((o.grad ? G.clamp((o.grad === 'x' ? (c[0] - bb[0]) / (bb[2] - bb[0]) : (c[1] - bb[1]) / (bb[3] - bb[1])) + this.R.range(-.1, .1), 0, .999) : this.R.next()) * cols.length))];
         return { q, c, t: G.clamp(t, .06, .97), hex: hexc, hj: this.R.range(-.05, .05), nx: G.clamp(nx * .8 + this.R.range(-.5, .5), -1, 1), ny: G.clamp(ny * .8 + this.R.range(-.5, .5), -1, 1) };
       });
-      const op = { k: 's', poly, cells, bb, lead: o.lead == null ? 4.6 : o.lead, inner: o.inner == null ? 1.9 : o.inner, glow: o.glow || 0, a: o.a == null ? 1 : o.a, scale: null, clip: this.clipTo };
+      const op = { k: 's', poly, cells, bb, lead: o.lead == null ? 4.6 : o.lead, inner: o.inner == null ? 1.9 : o.inner, glow: o.glow || 0, a: o.a == null ? 1 : o.a, scale: null, clip: this.clipTo, rim: clear && o.inner === 0 && (o.lead == null || o.lead >= 3), hush: clear && o.lead !== 0 && o.hush || 0 };
       const sm = cut && /s(\d+)/.exec(cut); if (sm) op.scale = { s: +sm[1], hex: cols[0], seed: this.R.int(1, 1e9), dir: o.dir || 0, t: o.t == null ? .5 : o.t, vol };
       this.ops.push(op); return op;
     }
@@ -186,7 +191,9 @@
 
   /* ===== 將一個部件畫到畫布 ===== */
   function paint(x, ops, S, data) {
+    let under = !data;
     for (const o of ops) {
+      if (o.hush === 1 && under) { under = false; x.lineJoin = 'round'; x.strokeStyle = LEAD; for (const q of ops) if (q.hush === 1 && !q.clip) { trace(x, q.poly); x.lineWidth = q.lead * 1.15; x.stroke(); } }
       x.save();
       if (o.clip) { trace(x, o.clip); x.clip(); }
       if (o.k === 's') {
@@ -196,7 +203,7 @@
           if (o.lead > 0) { trace(x, o.poly); x.lineWidth = o.lead; x.strokeStyle = 'rgb(127,127,0)'; x.stroke(); }
           x.restore(); continue;
         }
-        x.globalAlpha = o.a;
+        x.globalAlpha = o.a; const fit = Art.clear && o.cells.length > 1; if (fit) { x.save(); trace(x, o.poly); x.clip(); } /* 凹形切開後會有連接線跑到外面 */
         for (const c of o.cells) {
           const b = bbox(c.q), base = ramp(c.hex, c.t, c.hj), hi = ramp(c.hex, Math.min(1, c.t + .2), c.hj), lo = ramp(c.hex, Math.max(0, c.t - .17), c.hj);
           const g = x.createLinearGradient(b[0], b[1], G.lerp(b[0], b[2], .75), b[3]); g.addColorStop(0, css(hi)); g.addColorStop(.45, css(base)); g.addColorStop(1, css(lo));
@@ -204,10 +211,16 @@
           const sz = Math.min(b[2] - b[0], b[3] - b[1]);
           if (sz > 9 && o.inner > 0) { x.save(); trace(x, c.q); x.clip(); x.lineWidth = Math.min(11, sz * .34); x.strokeStyle = css(ramp(c.hex, Math.max(0, c.t - .3), c.hj), .32); x.stroke(); x.restore(); }
         }
+        if (fit) x.restore();
+        /* 邊緣透光：靠近鉛條的一圈亮一點，左上受光、右下壓暗 */
+        if (o.rim && !o.open && o.cells.length) { const bw = o.bb[2] - o.bb[0], bh = o.bb[3] - o.bb[1], m = Math.min(bw, bh); if (m > 26) { const hx = o.cells[0].hex, t = o.cells[0].t; x.save(); trace(x, o.poly); x.clip(); x.lineWidth = Math.min(20, m * .2); const g = x.createLinearGradient(o.bb[0], o.bb[1], o.bb[2], o.bb[3]); g.addColorStop(0, css(ramp(hx, Math.min(1, t + .32)), .6)); g.addColorStop(.5, css(ramp(hx, Math.min(1, t + .1)), .16)); g.addColorStop(1, css(ramp(hx, Math.max(0, t - .3)), .5)); x.strokeStyle = g; trace(x, o.poly); x.stroke(); x.restore(); } }
         if (o.scale) drawScales(x, o);
         x.globalAlpha = 1;
         if (o.cells.length > 1 && o.inner > 0) { x.strokeStyle = LEAD; x.lineWidth = o.inner; for (const c of o.cells) { trace(x, c.q); x.stroke(); } }
-        if (o.lead > 0) {
+        if (o.hush && o.cells.length) { const c = o.cells[0]; trace(x, o.poly); x.lineWidth = o.lead * .5; x.strokeStyle = css(ramp(c.hex, Math.max(.02, c.t - .36)), .85); x.stroke(); }
+        /* 兩段接在一起的長條（蛇身）：open 1＝起點、2＝終點那一端不描邊，接縫才不會多一條黑線 */
+        else if (Art.clear && o.open) { const q = o.poly, n = q.length, h = n / 2; x.lineWidth = o.lead; x.strokeStyle = LEAD; x.beginPath(); q.forEach((p, i) => i && !(i === h && o.open & 2) ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); if (!(o.open & 1)) x.lineTo(q[0][0], q[0][1]); x.stroke(); }
+        else if (o.lead > 0) {
           trace(x, o.poly); x.lineWidth = o.lead; x.strokeStyle = LEAD; x.stroke();
           if (o.lead > 2.5) { x.save(); x.translate(-o.lead * .16, -o.lead * .2); trace(x, o.poly); x.lineWidth = Math.max(.6, o.lead * .16); x.strokeStyle = 'rgba(176,178,205,.42)'; x.stroke(); x.restore(); }
         }
@@ -222,7 +235,7 @@
     const rows = []; for (let y = b[1] - h; y < b[3] + h * 2; y += h * .72) rows.push(y);
     const list = o.scale.dir ? rows : rows.reverse();
     let k = 0;
-    for (const y of list) { const off = (Math.round((y - b[1]) / (h * .72)) & 1) ? w / 2 : 0; for (let px = b[0] - w; px < b[2] + w; px += w) { const cx = px + off + w / 2, ny = (y - (b[1] + b[3]) / 2) / Math.max(8, (b[3] - b[1]) / 2), nx = (cx - (b[0] + b[2]) / 2) / Math.max(8, (b[2] - b[0]) / 2); const t = G.clamp(o.scale.t + (-nx * .22 - ny * .3) * o.scale.vol + R.range(-.15, .15), .05, .95); x.beginPath(); x.moveTo(cx - w / 2, y - h * .2); x.lineTo(cx + w / 2, y - h * .2); x.quadraticCurveTo(cx + w / 2, y + h * .55, cx, y + h); x.quadraticCurveTo(cx - w / 2, y + h * .55, cx - w / 2, y - h * .2); const g = x.createLinearGradient(cx, y - h * .2, cx, y + h); g.addColorStop(0, css(ramp(o.scale.hex, Math.max(0, t - .22)))); g.addColorStop(1, css(ramp(o.scale.hex, Math.min(1, t + .14)))); x.fillStyle = g; x.fill(); x.lineWidth = o.inner; x.strokeStyle = LEAD; x.stroke(); k++; } }
+    for (const y of list) { const off = (Math.round((y - b[1]) / (h * .72)) & 1) ? w / 2 : 0; for (let px = b[0] - w; px < b[2] + w; px += w) { const cx = px + off + w / 2, ny = (y - (b[1] + b[3]) / 2) / Math.max(8, (b[3] - b[1]) / 2), nx = (cx - (b[0] + b[2]) / 2) / Math.max(8, (b[2] - b[0]) / 2); const t = G.clamp(o.scale.t + (-nx * .22 - ny * .3) * o.scale.vol + R.range(-.15, .15), .05, .95); x.beginPath(); x.moveTo(cx - w / 2, y - h * .2); x.lineTo(cx + w / 2, y - h * .2); x.quadraticCurveTo(cx + w / 2, y + h * .55, cx, y + h); x.quadraticCurveTo(cx - w / 2, y + h * .55, cx - w / 2, y - h * .2); const g = x.createLinearGradient(cx, y - h * .2, cx, y + h); g.addColorStop(0, css(ramp(o.scale.hex, Math.max(0, t - .22)))); g.addColorStop(1, css(ramp(o.scale.hex, Math.min(1, t + .14)))); x.fillStyle = g; x.fill(); if (o.inner > 0) { x.lineWidth = o.inner; x.strokeStyle = LEAD; } else { x.lineWidth = 1; x.strokeStyle = css(ramp(o.scale.hex, Math.max(0, t - .3)), .8); } x.stroke(); k++; } }
     x.restore();
   }
   /* 部件完成後疊上手工玻璃紋理 */
@@ -243,7 +256,7 @@
 
   function record(fig) {
     if (fig._rec) return fig._rec;
-    return fig._rec = fig.parts.map((p, i) => { const ops = []; const pen = new Pen(fig, ops); pen.R = new G.RNG(fig.id + ':' + p.id + (fig.seed || '')); let pv = p.pv; if (p.tf) { pen.at(p.tf.dx || 0, p.tf.dy || 0, p.tf, g => { p.draw(g); if (pv) pv = g.pts([[pv[0], pv[1], 0]])[0]; }); } else p.draw(pen); let b = [1e9, 1e9, -1e9, -1e9]; for (const o of ops) { if (o.clip) continue; const m = (o.lead || 0) / 2 + 2; b = [Math.min(b[0], o.bb[0] - m), Math.min(b[1], o.bb[1] - m), Math.max(b[2], o.bb[2] + m), Math.max(b[3], o.bb[3] + m)]; } if (b[0] > b[2]) b = [0, 0, 1, 1]; return { id: p.id, ops, bb: b, pv: pv || [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], par: p.par, z: p.z == null ? i : p.z }; });
+    return fig._rec = fig.parts.map((p, i) => { const ops = []; const pen = new Pen(fig, ops); pen.R = new G.RNG(fig.id + ':' + p.id + (fig.seed || '')); let pv = p.pv; if (p.tf) { pen.at(p.tf.dx || 0, p.tf.dy || 0, p.tf, g => { p.draw(g); if (pv) pv = g.pts([[pv[0], pv[1], 0]])[0]; }); } else p.draw(pen); if (Art.clear) for (const o of ops) if (o.inner > 0 && o.cells && o.cells.length > 1) { o.inner = 0; o.rim = o.lead >= 3; } let b = [1e9, 1e9, -1e9, -1e9]; for (const o of ops) { if (o.clip) continue; const m = (o.lead || 0) / 2 + 2; b = [Math.min(b[0], o.bb[0] - m), Math.min(b[1], o.bb[1] - m), Math.max(b[2], o.bb[2] + m), Math.max(b[3], o.bb[3] + m)]; } if (b[0] > b[2]) b = [0, 0, 1, 1]; return { id: p.id, ops, bb: b, pv: pv || [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], par: p.par, z: p.z == null ? i : p.z }; });
   }
   Art.record = record;
 
