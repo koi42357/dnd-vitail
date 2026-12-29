@@ -54,9 +54,9 @@
       const far = L => L.filter(q => from[q.k] > maxd * .3); let q = spread(far(room()).length ? far(room()) : cells(), [{ x: s.x, y: s.y }]); add('elite', q, { seal: 1 }); q = spread(far(dead()).length ? far(dead()) : far(cells()), m.ents); add('seal', q, { guard: 'puzzle' }); q = spread(far(room()).length ? far(room()) : cells(), m.ents.concat({ x: s.x, y: s.y })); add('seal', q, { guard: 'fight' });
       /* 寶箱優先放死路；營地在中段；商人與聖燭分散 */
       const nCh = 2; for (let i = 0; i < nCh; i++) { q = pickAt(dead(), room()); add('chest', q, {}); } const mid = room().filter(a => from[a.k] > maxd * .35 && from[a.k] < maxd * .85); add('camp', pickAt(mid, cells()), {}); add('shop', pickAt(room().filter(a => from[a.k] > maxd * .2), cells().filter(a => from[a.k] > 2)), {}); for (let i = 0; i < (rng.chance(.6) ? 2 : 1); i++) add('candle', spread(cells(), E('candle').concat({ x: s.x, y: s.y })), {});
-      for (let i = 0; i < 4; i++) add('event', spread(cells().filter(a => from[a.k] > 1), E('event').concat(E('seal'))), {});
-      /* 怪物：走廊的咽喉點與房間，離起點至少 3 步 */
-      for (let i = 0; i < (run.floor < 3 ? 3 : 4); i++) { const L = cells().filter(a => from[a.k] >= 3); q = spread(L.length ? L : cells(), E('mob').concat(E('elite'))); if (q) add('mob', q, { ai: rng.weighted([{ v: 'patrol', w: 4 }, { v: 'guard', w: 3 }, { v: 'sleep', w: 2 }, { v: 'hunt', w: 2 }]).v, d: rng.int(0, 3) }); }
+      for (let i = 0; i < 5; i++) add('event', spread(cells().filter(a => from[a.k] > 1), E('event').concat(E('seal'))), {});
+      /* 怪物：走廊的咽喉點與房間，離起點至少 3 步。加上聖印守衛與事件，每層約 3 場普通戰 */
+      for (let i = 0; i < (run.floor < 3 ? 1 : 2); i++) { const L = cells().filter(a => from[a.k] >= 3); q = spread(L.length ? L : cells(), E('mob').concat(E('elite'))); if (q) add('mob', q, { ai: rng.weighted([{ v: 'patrol', w: 4 }, { v: 'guard', w: 3 }, { v: 'sleep', w: 2 }, { v: 'hunt', w: 2 }]).v, d: rng.int(0, 3) }); }
       for (let i = 0; i < 3; i++) { const L = corr().filter(a => from[a.k] >= 2); q = pickAt(L, cells()); if (q) add('trap', q, { seen: 0 }); }
       /* 密室：在某面牆後多挖一格，藏一份獎勵 */
       const sc = []; for (const c of D.walk(m)) if (c.c.r !== 0) for (let d = 0; d < 4; d++) { const nx = c.x + DX[d], ny = c.y + DY[d]; if (nx < 0 || ny < 0 || nx >= m.w || ny >= m.h || D.at(m, nx, ny)) continue; let n = 0; for (let z = 0; z < 4; z++) if (D.at(m, nx + DX[z], ny + DY[z])) n++; if (n === 1) sc.push({ c, d, nx, ny }); }

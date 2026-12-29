@@ -41,7 +41,7 @@
 
   /* ---------- 浮出訊息 ---------- */
   U.feat = f => { U.sfx('levelup'); U.toast(`${f.desc}（碎片 +${f.n}）`, { title: '誓言達成・' + f.name, icon: 'trophy', c: '#ffe08a', big: 1, t: 3600 }); };
-  U.toast = function (s, o) { o = o || {}; let box = U.$('#toasts'); if (!box) { box = U.h('div#toasts', { 'aria-live': 'polite' }); D.body.append(box); } const t = U.h('div.toast' + (o.big ? '.big' : ''), o.icon ? U.icon(o.icon, o.c) : null, U.h('div', o.title ? U.h('b', o.title) : null, U.h('span', s))); box.append(t); while (box.children.length > 4) box.firstChild.remove(); if (o.sfx) U.sfx(o.sfx); setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 450); }, o.t || 2600); };
+  U.toast = function (s, o) { o = o || {}; let box = U.$('#toasts'); if (!box) { box = U.h('div#toasts', { 'aria-live': 'polite' }); D.body.append(box); } const t = U.h('div.toast' + (o.big ? '.big' : ''), o.id ? { 'data-id': o.id } : null, o.icon ? U.icon(o.icon, o.c) : null, U.h('div', o.title ? U.h('b', o.title) : null, U.h('span', s))); /* 同一個 id 只留最新的一則 */ if (o.id) for (const q of [...box.children]) if (q.dataset.id === o.id) q.remove(); box.append(t); while (box.children.length > 4) box.firstChild.remove(); if (o.sfx) U.sfx(o.sfx); setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 450); }, o.t || 2600); };
 
   /* 滑鼠點過的按鈕不留焦點，免得之後按空白或 Enter 又觸發一次 */
   addEventListener('click', e => { const b = e.detail > 0 && e.target.closest && e.target.closest('button'); if (b && b === D.activeElement && !b.closest('.modal')) b.blur(); });

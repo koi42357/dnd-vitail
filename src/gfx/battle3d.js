@@ -4,6 +4,7 @@
   'use strict';
   const { OX, OZ } = G.ARENA, rnd = (a, b) => a + Math.random() * (b - a), sm = G.smooth, out = t => 1 - Math.pow(1 - t, 3), inn = t => t * t;
   const LIFT = -.085, LIFTP = -.13; /* 腳底線往上挪的量（畫面高度的一半為 1） */
+  const FWD = () => innerWidth / innerHeight < .95 ? 1.9 : 0; /* 直拿時敵人站得很後面：整個隊形（連鏡頭和燈）往前移，才不會被場景的柱子擋住 */
   const PITCH = -.022; /* 鏡頭略微往下看 */
   const TALL = () => innerHeight < 560 ? .55 : .52; /* 最高的角色最多佔畫面高度的幾成 */
   const tone = h => G.art.color.hex2rgb(h).map(v => Math.pow(v, 2.2));
@@ -14,12 +15,17 @@
   const SIL = new Map(), CELL = .07, silhouette = id => {
     let e = SIL.get(id); if (e) return e; const f = G.art.figures[id], S = G.PX / CELL, c = G.art.still(id, { scale: S, cache: false }), w = c.width, H = c.height, d = c.getContext('2d').getImageData(0, 0, w, H).data, m = new Uint8Array(w * H), col = new Float32Array(w); let sum = 0;
     for (let y = 0; y < H; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 90) { m[y * w + x] = 1; col[x]++; sum++; }
-    let a = 0, l = 0, r = w; for (let x = 0; x < w; x++) { a += col[x]; if (a < sum * .05) l = x; if (a < sum * .95) r = x; } e = { m, w, h: H, sum, gy: (f.gy || f.h) * S, l: (w / 2 - l) * CELL, r: (r - w / 2) * CELL }; SIL.set(id, e); return e;
+    let a = 0, l = 0, r = w; for (let x = 0; x < w; x++) { a += col[x]; if (a < sum * .05) l = x; if (a < sum * .95) r = x; } let top = 0; while (top < H - 1 && !m.subarray(top * w, (top + 1) * w).some(Boolean)) top++; e = { m, w, h: H, top, sum, gy: (f.gy || f.h) * S, l: (w / 2 - l) * CELL, r: (r - w / 2) * CELL }; SIL.set(id, e); return e;
   };
-  /* b 站在 a 前面、中心相距 dx、a 在畫面上高出 up 時，a 被遮住的比例 */
-  const covered = (a, b, dx, up) => {
+  /* b 站在 a 前面、中心相距 dx 時，a 被遮住的比例 */
+  const covered = (a, b, dx) => {
     const A = silhouette(a.u.fig), B = silhouette(b.u.fig), ka = a.a.scale, kb = b.a.scale, fa = a.a.flip, fb = b.a.flip; let n = 0;
-    for (let y = 0; y < A.h; y++) { const v = Math.round(B.gy - ((A.gy - y) * ka + (up || 0) / CELL) / kb); if (v < 0 || v >= B.h) continue; for (let x = 0; x < A.w; x++) if (A.m[y * A.w + x]) { const u = Math.round(B.w / 2 + ((x - A.w / 2) * fa * ka - dx / CELL) * fb / kb); if (u >= 0 && u < B.w && B.m[v * B.w + u]) n++; } } return n / Math.max(1, A.sum);
+    for (let y = 0; y < A.h; y++) { const v = Math.round(B.gy - (A.gy - y) * ka / kb); if (v < 0 || v >= B.h) continue; for (let x = 0; x < A.w; x++) if (A.m[y * A.w + x]) { const u = Math.round(B.w / 2 + ((x - A.w / 2) * fa * ka - dx / CELL) * fb / kb); if (u >= 0 && u < B.w && B.m[v * B.w + u]) n++; } } return n / Math.max(1, A.sum);
+  };
+  /* 直拿用：站在 (x, z) 的 a 被更靠近鏡頭的 b 遮住多少，臉在的上半身加倍計算。far：鏡頭離舞台多遠，PY：鏡頭多高 */
+  const PY = 10, hidden = (p, q, far) => {
+    const A = silhouette(p.n.u.fig), B = silhouette(q.n.u.fig), ka = p.n.a.scale, kb = q.n.a.scale, k = (far - q.z) / (far - p.z), top = A.top; let n = 0, all = 0;
+    for (let y = top; y < A.h; y += 2) { const Y = (A.gy - y) * CELL * ka, v = Math.round(B.gy - ((Y - PY) * k + PY) / kb / CELL), w = y < top + (A.gy - top) * .5 ? 2 : 1, sky = v < 0 || v >= B.h; for (let x = 0; x < A.w; x += 2) if (A.m[y * A.w + x]) { all += w; if (sky) continue; const u = Math.round(B.w / 2 + ((p.x + (x - A.w / 2) * CELL * p.n.a.flip * ka) * k - q.x) * q.n.a.flip / kb / CELL); if (u >= 0 && u < B.w && B.m[v * B.w + u]) n += w; } } return n / Math.max(1, all);
   };
   /* 左右相鄰兩者的最小間距：讓站後面的那個最多被擋住 lim */
   const spacing = (l, r, rFront, lim) => { let q = .9; while (q < 3.4 && (rFront ? covered(l, r, q) : covered(r, l, -q)) > lim) q += .08; return q; };
@@ -39,25 +45,33 @@
     living(side) { return [...this.units.values()].filter(n => n.side === side && !n.gone); }
     /* 站位：英雄在左、敵人在右，前後排錯開；首領居中，僕從站兩側 */
     layout(now) {
-      const P = innerWidth / innerHeight < .95, kx = P ? .73 : 1, kz = P ? 3.2 : 1; /* 直向螢幕：橫向靠攏、前後拉開，搭配抬高的鏡頭（見 frame），後排會高出前排 */
-      const put = (n, x, z) => { n.home = [OX + x * kx, OZ + Math.max(-2.5, z * kz)]; if (now || n.fresh) { n.a.x = n.home[0]; n.a.z = n.home[1]; n.fresh = 0; } else this.tween(.45, t => { n.a.x = G.lerp(sx, n.home[0], t); n.a.z = G.lerp(sz, n.home[1], t); }, sm); const sx = n.a.x, sz = n.a.z; };
+      if (innerWidth / innerHeight < .95) return this.stairs(now);
+      const put = (n, x, z) => { n.home = [OX + x, OZ + z]; if (now || n.fresh) { n.a.x = n.home[0]; n.a.z = n.home[1]; n.fresh = 0; } else this.tween(.45, t => { n.a.x = G.lerp(sx, n.home[0], t); n.a.z = G.lerp(sz, n.home[1], t); }, sm); const sx = n.a.x, sz = n.a.z; };
       const H = this.living('hero').sort((a, b) => a.u.i - b.u.i); let x = -1.35; H.forEach((n, i) => { if (i) x -= Math.max(1.36, (H[i - 1].w + n.w) * .5 * 1.2); put(n, x, [.45, -.4, .4, -.4][i]); });
       const F = this.living('foe'), B = F.find(n => n.u.boss); if (B) { put(B, 2.9, -.55); const m = F.filter(n => n !== B); m.forEach((n, i) => put(n, [1.15, 4.75, 1.9, 4.1][i], [.75, .7, 1.25, 1.3][i])); } else { const fr = F.filter(n => !n.u.row).sort((a, b) => a.u.slot - b.u.slot), bk = F.filter(n => n.u.row).sort((a, b) => a.u.slot - b.u.slot); if (!fr.length) fr.push(...bk.splice(0, bk.length)); 
         /* 前排在左、後排在右，依輪廓寬度排開；放不下時一起縮緊。敵人面向左邊，所以同一排由右邊的站前面，才不會擋到臉 */
         const row = fr.concat(bk), X = []; if (!row.length) return; /* 最後一個敵人剛消失時也可能重排（旋轉手機、自動降畫質） */ let q = 0; row.forEach((n, i) => { if (i) q += spacing(row[i - 1], n, i !== fr.length, .13); X.push(q); });
-        const last = row[row.length - 1], x0 = Math.max(P ? .85 : 1.3, (P ? .15 : .5) + row[0].L), lim = this.limit(P), k = q ? Math.min(1, Math.max(.45, (lim - x0 - last.R) / q)) : 1;
+        const last = row[row.length - 1], x0 = Math.max(1.3, .5 + row[0].L), lim = this.limit(), k = q ? Math.min(1, Math.max(.45, (lim - x0 - last.R) / q)) : 1;
         const zf = (f, j) => f ? .45 - (fr.length - 1 - j) * .22 : -.55 - (bk.length - 1 - j) * .2;
-        if (!P || !bk.length) { row.forEach((n, i) => { const f = i < fr.length; put(n, (x0 + X[i] * k) / kx, zf(f, f ? i : i - fr.length)); }); return; }
-        /* 直向：後排在畫面上會高出前排，逐一找最不被擋住的位置 */
-        const w = X[fr.length - 1], kf = w ? Math.min(1, Math.max(.45, (lim - x0 - fr[fr.length - 1].R) / w)) : 1, on = fr.map((n, i) => ({ n, x: x0 + X[i] * kf, z: zf(1, i) }));
-        bk.forEach((n, j) => { const z = zf(0, j); let best = null; for (let x = x0 - .25; x <= Math.max(x0, lim - n.R * .8); x += .13) { let c = -.015 * x; for (const o of on) { const up = Math.abs(o.z - z) * kz * .34; c += o.z > z ? covered(n, o.n, o.x - x, up) : covered(o.n, n, x - o.x, up); } if (!best || c < best.c) best = { c, x }; } on.push({ n, x: best.x, z }); });
-        for (const o of on) put(o.n, o.x / kx, o.z); }
+        row.forEach((n, i) => { const f = i < fr.length; put(n, x0 + X[i] * k, zf(f, f ? i : i - fr.length)); }); }
+    }
+    /* 直拿：兩排。英雄在前排左邊攤開，敵人在後排高出一截；敵人的位置用輪廓一個一個試，挑大家的臉和身形露出最多的 */
+    stairs(now) {
+      const put = (n, x, z) => { const sx = n.a.x, sz = n.a.z; n.home = [OX + x, OZ + z + FWD()]; if (now || n.fresh) { n.a.x = n.home[0]; n.a.z = n.home[1]; n.fresh = 0; } else this.tween(.45, t => { n.a.x = G.lerp(sx, n.home[0], t); n.a.z = G.lerp(sz, n.home[1], t); }, sm); };
+      const H = this.living('hero').sort((a, b) => a.u.i - b.u.i), F = this.living('foe'), B = F.find(n => n.u.boss), row = F.filter(n => n !== B).sort((a, b) => a.u.row - b.u.row || a.u.slot - b.u.slot), N = row.length, mob = B && N; /* 首領帶著小怪：英雄再往前站，矮的畫面兩側還有空位就站開 */
+      const asp = innerWidth / innerHeight, wide = G.clamp(asp / .5, 1, 1.6), S = mob ? G.clamp(5.1 + (asp - .462) * 28, 5.1, 8.6) : 4.7 * wide, far = G.clamp(22 + (asp - .462) * 40, 22, 26) * (mob ? 1.22 : 1) /* frame() 算出來的鏡頭距離，大約值 */, on = [], set = (n, x, z) => { const o = { n, x, z }; on.push(o); return o; };
+      const Z = [-1.6, -2.4, -3.2], step = 1.25 * Math.min(1.3, wide), hide = (a, b) => a.z < b.z ? hidden(a, b, far) : hidden(b, a, far);
+      H.forEach((n, i) => set(n, -S / 2 + .68 + (H.length - 1 - i) * step, [1.9, 1.65, 1.4, 1.8][i] + (mob ? .8 : 0))); if (B) set(B, S / 2 - B.R - .1, -1.5);
+      const M = row.map((n, i) => { const lo = -S / 2 + n.L * .8, hi = S / 2 - n.R * .9, mid = N < 2 ? hi : G.lerp(lo, hi, B ? i / N : (i + 1) / (N + .001)); return Object.assign(set(n, G.clamp(mid, lo, hi), Z[n.u.row ? 1 : i % 2 && N > 3 ? 1 : 0]), { lo, hi, mid }); });
+      const cost = m => { let c = .12 * Math.abs(m.x - m.mid); for (const o of on) if (o !== m) { const h = hide(m, o); c += h * h * 4 + h * .5; } return c; };
+      for (let t = 0; t < 3; t++) { let moved = 0; for (const m of M) { let best = [cost(m) - .01, m.x, m.z]; for (const z of Z) { if (m.n.u.row && z === Z[0]) continue; for (let x = m.lo; x <= m.hi + .001; x += (m.hi - m.lo) / 14 || 9) { m.x = x; m.z = z; const c = cost(m); if (c < best[0]) { best = [c, x, z]; moved = 1; } } } m.x = best[1]; m.z = best[2]; } if (!moved) break; }
+      /* 同一排的錯開一點點，前後才分明 */ on.forEach((o, i) => put(o.n, o.x, o.z - i * .01));
     }
     /* 敵方最右邊可以站到哪裡：以「不必把鏡頭拉遠」為準 */
-    limit(P) { const H = this.living('hero'), xa = Math.min(-1.5, ...H.map(n => n.home[0] - OX - Math.max(n.w * .5, n.L))) - .15, tall = Math.max(...[...this.units.values()].filter(n => !n.gone).map(n => n.a.height)), t = Math.tan((P ? 17 : 13.5) * Math.PI / 180), dz = (tall + .55) / (2 * t) / TALL(); return P ? 3.35 : G.clamp(xa + 2 * t * innerWidth / innerHeight * dz * 1.04 - .15, 4.1, 5.4); }
+    limit() { const H = this.living('hero'), xa = Math.min(-1.5, ...H.map(n => n.home[0] - OX - Math.max(n.w * .5, n.L))) - .15, tall = Math.max(...[...this.units.values()].filter(n => !n.gone).map(n => n.a.height)), t = Math.tan(13.5 * Math.PI / 180), dz = (tall + .55) / (2 * t) / TALL(); return G.clamp(xa + 2 * t * innerWidth / innerHeight * dz * 1.04 - .15, 4.1, 5.4); }
     /* 讓雙方剛好填滿畫面 */
     frame(now) {
-      const L = [...this.units.values()].filter(n => !n.gone), xa = Math.min(...L.map(n => n.home[0] - Math.max(n.side === 'hero' ? n.w * .5 : 0, n.L))) - .15, xb = Math.max(...L.map(n => n.home[0] + n.R)) + .2, asp = innerWidth / innerHeight, port = asp < .95, fov = (port ? 34 : 27) * Math.PI / 180, hw = Math.max(port ? 2.6 : 3.2, (xb - xa) / 2), tall = Math.max(...L.map(n => n.a.height)); let dz = hw / (Math.tan(fov / 2) * asp); dz = Math.max(dz, (tall + .55) / (2 * Math.tan(fov / 2)) / (port ? .42 : TALL())); const cam = () => ({ x: (xa + xb) / 2, y: port ? 7 : 1.5, z: OZ + .4 + dz, fov, sy: port ? .126 + LIFTP - 7 / (dz * Math.tan(fov / 2)) : (innerHeight < 560 ? 0 : LIFT) + G.clamp(.2316 - 1.5 / (dz * Math.tan(fov / 2)), -.32, -.1) }); let b = cam(); /* 橫向畫面：不論鏡頭多遠，腳底線都固定在畫面高度的 57% 左右（桌面再往上挪一點，下方留給算式列） */
+      const L = [...this.units.values()].filter(n => !n.gone), xa = Math.min(...L.map(n => n.home[0] - Math.max(n.side === 'hero' ? n.w * .5 : 0, n.L))) - .15, xb = Math.max(...L.map(n => n.home[0] + n.R)) + .2, asp = innerWidth / innerHeight, port = asp < .95, fov = (port ? 34 : 27) * Math.PI / 180, hw = Math.max(port ? 2.6 : 3.2, (xb - xa) / 2), tall = Math.max(...L.map(n => n.a.height)); let dz = hw / (Math.tan(fov / 2) * asp); dz = Math.max(dz, (tall + .55) / (2 * Math.tan(fov / 2)) / (port ? .42 : TALL())); const cam = () => ({ x: (xa + xb) / 2, y: port ? PY : 1.5, z: OZ + .4 + FWD() + dz, fov, sy: port ? .126 + LIFTP - PY / (dz * Math.tan(fov / 2)) : (innerHeight < 560 ? 0 : LIFT) + G.clamp(.2316 - 1.5 / (dz * Math.tan(fov / 2)), -.32, -.1) }); let b = cam(); /* 橫向畫面：不論鏡頭多遠，腳底線都固定在畫面高度的 57% 左右（桌面再往上挪一點，下方留給算式列） */
       /* 橫拿的手機：畫面矮，血條和算式會擠在一起。鏡頭退一點、戰場往上一點，頭頂仍留得住空間 */ if (!port && innerHeight <= 560 && (innerWidth >= 760 || asp >= 1.3)) { b.fov = 2 * Math.atan(Math.tan(fov / 2) / .93); b.sy = b.sy * .93 - .055; }
       /* 直向畫面：介面變高（技能多、字大）就把整個戰場往上移，血條和腳才不會被頭像列蓋住；頭頂會碰到上方資訊時，鏡頭再退遠一點 */
       if (port && this.hud) { const H = innerHeight, sp = Math.sin(PITCH), cp = Math.cos(PITCH), t = Math.tan(fov / 2), at = (y, z) => (.5 - ((cp * (y - b.y) - sp * (b.z - z)) / (sp * (y - b.y) + cp * (b.z - z)) / t - b.sy) / 2) * H; for (let i = 0; i < 5; i++) { const heads = L.map(n => at(n.a.height, n.home[1])), foot = Math.max(...L.map(n => at(0, n.home[1]))), up = foot + this.hud.plate - this.hud.top, room = Math.min(...L.map((n, j) => heads[j] - this.hud.head(n))); if (up > Math.max(0, room) + 1 && i < 4) { dz *= 1 + (up - Math.max(0, room)) / (foot - Math.min(...heads)); b = cam(); continue; } b.sy -= G.clamp(up, 0, Math.max(0, room)) / H * 2; break; } }
@@ -75,7 +89,7 @@
       this.t += dt; const st = this.st; for (const w of this.timers.slice()) { w.t -= dt; if (w.t <= 0) { this.timers.splice(this.timers.indexOf(w), 1); w.r(); } } for (const w of this.tw.slice()) { w.t += dt; const k = Math.min(1, w.t / w.d); w.fn(w.ease(k)); if (k >= 1) { this.tw.splice(this.tw.indexOf(w), 1); w.res(); } }
       const c = this.cam, w = this.want, q = 1 - Math.exp(-dt * 7); for (const k in c) c[k] += (w[k] - c[k]) * q; const b = this.base; if (!b) return; const f = this.free || { dx: 0, dy: 0, dz: 1 };
       st.cam.fov = b.fov * c.zoom; st.cam.p = [b.x + c.x + Math.sin(this.t * .35) * .07 + f.dx, b.y + c.y + Math.sin(this.t * .5) * .03 + f.dy, OZ + .4 + (b.z - OZ - .4) * f.dz]; st.cam.yaw = 0; st.cam.pitch = PITCH; st.cam.roll = c.roll; st.cam.sy = b.sy * (2 - c.zoom); st.cam.sx = 0;
-      this.dim += (this.dimW - this.dim) * q; st.lamp = { p: [b.x, 3.3, OZ + 3.6], c: this.th.lamp.map(v => v * .95 * this.dim), r: 14 }; st.post.expo = 1.06 * (.72 + .28 * this.dim);
+      this.dim += (this.dimW - this.dim) * q; st.lamp = { p: [b.x, 3.3, OZ + 3.6 + FWD()], c: this.th.lamp.map(v => v * .95 * this.dim), r: 14 }; st.post.expo = 1.06 * (.72 + .28 * this.dim);
       const D = DUST[this.th.id]; st.fx.ambient(st, D, [b.x - 6, .1, OZ - 1.4, b.x + 6, 3.4, OZ + 2.4], .45);
       for (const n of this.units.values()) { if (n.gone) continue; const a = n.a, S = n.v.st; const hid = S.hidden || S.phased; const ta = hid ? .42 : 1; a.alpha += (ta - a.alpha) * q; const cold = S.chill ? Math.min(1, S.chill / 6) : 0, rock = S.fortify ? 1 : 0; a.tint = [1 - cold * .35 - rock * .3, 1 - cold * .08 - rock * .28, 1 - rock * .22]; for (const id in S) { const A = G.AURA[id]; if (!A || a.alpha < .1) continue; n.au[id] = (n.au[id] || 0) + dt * A[0]; while (n.au[id] > 1) { n.au[id]--; A[1](this, a); } } if (n.v.hp > 0 && n.v.hp / n.v.max < .25 && n.side === 'hero' && Math.random() < dt * 3) st.fx.add({ t: 'shard', p: [a.x + rnd(-.3, .3), a.height * rnd(.3, .9), a.z + .2], v: [rnd(-.4, .4), .2, 0], c: G.art.color.hex2rgb(n.u.def.color || '#ffffff'), s: .1, life: 1, g: 5, vr: 8, a: .8 }); }
       for (const [uid, m] of this.marks) { const n = this.units.get(uid); if (!n || n.gone) continue; const r = Math.max(1.1, n.w * 1.05); st.fx.add({ t: 'ring', p: [n.a.x, .03, n.a.z + .1], c: m.c, s: r * (1 + Math.sin(this.t * 5) * .03), life: Math.max(.02, dt * 1.6), flat: 1, layer: 'under', a: m.a || .9 }); if (m.rune) st.fx.add({ t: 'rune', p: [n.a.x, .02, n.a.z + .1], c: m.c, s: r * 1.15, life: Math.max(.02, dt * 1.6), flat: 1, layer: 'under', a: .5, rot: this.t * .5 }); }

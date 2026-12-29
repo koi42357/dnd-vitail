@@ -68,7 +68,7 @@
     /* 一扇窗：圖樣（或人）、好處與壞處、成功率、底下的人選 */
     pane(m) {
       const Q = hints(m), off = m.why ? '.off' : ''; m.gl = h('div.gl', m.c ? h('span.stt', U.icon(m.si), m.stat) : null, h('div.bnd' + (m.c ? '' : '.fre'), h('span.ok', icons(Q.ok)), m.c ? m.pc = h('b.pc') : m.cost.length ? h('span.csts', m.cost.map(c => [U.icon(c.i, c.c || '#ffd35a'), typeof c.n === 'number' ? String(c.n) : null])) : null, h('span.no', icons(Q.bad))), m.why ? h('em', m.why) : null);
-      m.el = h('button.op' + off + (m.who ? '.wh' : ''), { 'aria-label': m.t + (m.c ? `，${m.stat}檢定，成功率 ${Math.round(m.hs[m.hi].p * 100)}%` : '') + (m.why ? '，' + m.why : ''), onclick: () => this.tap(m), onpointerenter: e => e.pointerType === 'mouse' && this.focus(m) }, m.gl, h('b.t', this.o.solo ? null : h('kbd', String(m.i + 1)), m.t));
+      m.el = h('button.op' + off + (m.who ? '.wh' : ''), { 'aria-label': m.t + (m.c ? `，${m.stat}檢定，成功率 ${Math.round(m.hs[m.hi].p * 100)}%` : '') + (m.why ? '，' + m.why : ''), onclick: () => this.tap(m), onpointerenter: e => e.pointerType === 'mouse' && this.focus(m) }, m.gl, h('b.t', this.o.solo ? null : h('kbd', String(m.i + 1)), h('span', m.t)));
       m.box = h('div.wn', m.el, m.hs.length ? m.hr = h('div.hs', h('kbd.kbd', 'Q'), m.fs = m.hs.map(x => h('button.hfc' + (x.off ? '.off' : off), { style: { '--hc': x.c }, 'aria-label': x.hr.name, onclick: () => this.pick(m, x.k) }, U.mini(x.cls), h('span', x.hr.name))), h('kbd.kbd', 'E')) : null); paint(m); return m.box;
     }
     end(v) { if (this.over) return; this.over = 1; this.off(); this.res(v); }
