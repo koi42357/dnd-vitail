@@ -53,7 +53,7 @@
   talent('paladin', 'tp_smite', { name: '至聖斬', icon: 'sun', desc: '「神聖懲擊」的門檻由 15 點降為 12 點。' });
   talent('paladin', 'tp_wall', { name: '壁壘', icon: 'shield', desc: '瓦爾坦每次獲得護盾時多 3 點。', hooks: { gainBlock(C, e, o) { if (e.t === o) e.n += 3; } } });
   talent('paladin', 'tp_oath', { name: '堅誓', icon: 'candle', desc: '誓言上限 +2，戰鬥開始時多 2 點誓言。', hooks: { q_resMax: mine((C, e) => { e.v += 2; }), q_resStart: mine((C, e) => { e.v += 2; }) } });
-  talent('paladin', 'tp_scale', { name: '龍鱗', icon: 'scale', desc: '每次受到的攻擊傷害 -2。', hooks: { dmg(C, e, o) { if (e.t === o && !e.o.dot) e.add -= 2; } } });
+  talent('paladin', 'tp_scale', { name: '龍鱗', icon: 'scale', desc: '受到的每一擊傷害 -2。', hooks: { dmg(C, e, o) { if (e.t === o && !e.o.dot) e.each -= 2; } } });
   talent('paladin', 'tp_zeal', { name: '熱忱', icon: 'heart', desc: '觸發神聖懲擊時，恢復 5 點生命。', hooks: { smite: mine((C, e, o) => C.heal(o, 5, o)) } });
   talent('paladin', 'tp_pres', { name: '威儀', icon: 'crown', desc: '魅力檢定 +3。全隊意志防禦 +2。', check: { cha: 3 }, hooks: { q_will(C, e) { if (e.u.side === 'hero') e.v += 2; } } });
   sub('paladin', 'devotion', { name: '奉獻誓言', icon: 'sun', desc: '神聖懲擊同時恢復傷勢最重的隊友 4 點生命。戰鬥開始時全隊守護光環兩回合。', hooks: { smite: mine((C, e, o) => { const t = C.up().sort((a, b) => a.hp / a.max - b.hp / b.max)[0]; C.heal(t, 4, o); }), roundStart(C) { if (C.round === 1) for (const h of C.up()) C.stack(h, 'aura', 2); } } });
@@ -80,7 +80,7 @@
   M('m_hundred', { name: '百裂拳', icon: 'fist', kind: 'attack', reach: 'melee', vs: 'ac', type: 'blunt', anim: 'stab', fx: 'flurry', noMod: 1, hits: (C, a, p) => p.k, res: 2, cd: 2, rar: 2, lv: [{ d: [1, 4, 1], k: 4 }, { d: [1, 6, 1], k: 4 }, { d: [1, 6, 2], k: 5 }], desc: p => `連續攻擊 ${p.k} 次，每次 ${G.dtext(p.d)} 點傷害（每次都享有連環加成）。`, use(C, a, p) { for (let i = 0; i < p.k; i++) { const t = a.tgt.dead ? C.live().find(f => f.row === 0) || C.live()[0] : a.tgt; if (t) C.strike(a, t); } } });
   M('m_calm', { name: '止水', icon: 'drop', kind: 'support', target: 'self', anim: 'buff', fx: 'heal', cd: 2, rar: 1, lv: [{ h: 7 }, { h: 11 }, { h: 15 }], desc: p => `恢復 ${p.h}＋感知的生命，移除所有負面狀態，獲得 1 點氣。`, use(C, a, p) { C.cleanse(a.src); C.heal(a.src, p.h + C.mod(a.src, 'wis'), a.src); C.gain(a.src, 1); } });
   M('m_wave', { name: '月輪氣勁', icon: 'moon', kind: 'attack', target: 'foes', vs: 'ref', half: 1, type: 'arcane', stat: 'wis', anim: 'cast', fx: 'wave', res: 3, cd: 2, rar: 1, lv: [{ d: [2, 6] }, { d: [2, 8, 2] }, { d: [3, 8, 2] }], desc: (p, x) => `對所有敵人造成 ${x.d} 點奧術傷害，沒命中也有半傷。`, use(C, a) { for (const t of C.live()) C.strike(a, t); } });
-  talent('monk', 'tm_iron', { name: '鐵拳', icon: 'fist', desc: '「徒手連擊」與「百裂拳」每擊傷害 +2。', hooks: { dmg: mine((C, e) => { const s = e.o.a && e.o.a.skill; if (s && (s.id === 'm_fist' || s.id === 'm_hundred')) e.add += 2; }) } });
+  talent('monk', 'tm_iron', { name: '鐵拳', icon: 'fist', desc: '「徒手連擊」與「百裂拳」每擊傷害 +2。', hooks: { dmg: mine((C, e) => { const s = e.o.a && e.o.a.skill; if (s && (s.id === 'm_fist' || s.id === 'm_hundred')) e.each += 2; }) } });
   talent('monk', 'tm_wind', { name: '疾風', icon: 'wing', desc: '相同點數也能延續連環，且連環不會因較小的骰子中斷。' });
   talent('monk', 'tm_tide', { name: '驚濤', icon: 'spiral', desc: '每層連環的傷害由 +2 提升為 +4。' });
   talent('monk', 'tm_empty', { name: '空明', icon: 'feather', desc: '每場戰鬥開始時，閃避接下來 2 次攻擊。', hooks: { battleStart(C, e, o) { C.stack(o, 'evade', 2); } } });

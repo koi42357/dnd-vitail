@@ -18,7 +18,7 @@
   R('clover', 1, '四葉玻璃', 'clover', '#5ad07a', '每回合開始時，你最低的骰子 +3。', { hooks: { roundStart(C) { const d = C.dice.filter(x => C.usable(x)).sort((a, b) => a.face - b.face)[0]; if (d) C.boost(d, 3); } } });
   R('thimble', 1, '銀頂針', 'shield', '#c8d0d8', '每位英雄每回合第一次受到的攻擊傷害 -4。', { hooks: { damaged(C, e) { if (e.t.side === 'hero' && !e.o.dot && e.t.mem.thim !== C.round) { e.t.mem.thim = C.round; e.n -= 4; } } } });
   R('chalk', 1, '守護白堊', 'rune', '#f0f0f0', '全隊護甲 +1。', { hooks: { q_ac(C, e) { if (hero(e)) e.v += 1; } } });
-  R('wolftooth', 1, '狼牙項鍊', 'tooth', '#e8e0d0', '重擊依樓層額外造成 6／8／10 點傷害。', { hooks: { strike(C, e) { if (hero(e) && e.r.crit) e.base += 2 + T(C); } } });
+  R('wolftooth', 1, '狼牙項鍊', 'tooth', '#e8e0d0', '重擊依樓層額外造成 6／8／10 點傷害。', { hooks: { strike(C, e) { if (hero(e) && e.r.crit) e.once += 2 + T(C); } } });
   R('herbbag', 1, '草藥包', 'herb', '#7ae08a', '紮營恢復量 +15%；中毒與流血每回合多消退 1 層。', { on: { rest(run, e) { e.v += .15; } }, hooks: { roundEnd(C) { for (const h of C.up()) for (const s of ['poison', 'bleed']) if (h.st[s]) C.stack(h, s, -1); } } });
   R('skeleton_key', 1, '萬能鑰匙', 'key', '#f0c060', '開鎖檢定 +5；立刻獲得 1 把鑰匙，之後每進入一層再獲得 1 把。', { check: { tag: { lock: 5 } }, gain(run) { run.keys++; }, on: { floor(run) { run.keys++; } } });
   R('journal', 1, '旅人日誌', 'tome', '#c89060', '獲得的經驗 +15%。', { on: { xp(run, e) { e.v *= 1.15; } } });
@@ -71,7 +71,7 @@
   /* ---- 英雄裝備 ---- */
   g('g_giant', 1, '巨人腕帶', 'gauntlet', '#e08a4a', '力量 +2。', { stats: { str: 2 } }); g('g_cat', 1, '靈貓手套', 'claw', '#5ad0a0', '敏捷 +2。', { stats: { dex: 2 } }); g('g_bear', 1, '熊心護符', 'heart', '#d06a4a', '體質 +2、最大生命 +4。', { stats: { con: 2 }, maxHp: 4 }); g('g_sage', 1, '賢者額冠', 'crown', '#8fa8ff', '智力 +2。', { stats: { int: 2 } }); g('g_owl', 1, '鴞目墜飾', 'eye', '#d8c890', '感知 +2。', { stats: { wis: 2 } }); g('g_mane', 1, '獅鬃領針', 'amulet', '#ff8ad0', '魅力 +2。', { stats: { cha: 2 } });
   g('g_blade', 1, '鏡刃', 'dagger', '#d8e0f0', '武器攻擊傷害 +3。', { hooks: { dmg: mine((C, e) => { const s = e.o.a && e.o.a.skill; if (s && s.kind === 'attack' && !e.o.dot) e.add += 3; }) } });
-  g('g_orb', 1, '共鳴法珠', 'orb', '#9aa8ff', '法術傷害 +3（多段法術每段 +1）。', { hooks: { dmg: mine((C, e) => { const s = e.o.a && e.o.a.skill; if (s && s.kind === 'spell' && !e.o.dot) e.add += s.hits ? 1 : 3; }) } });
+  g('g_orb', 1, '共鳴法珠', 'orb', '#9aa8ff', '法術傷害 +3。', { hooks: { dmg: mine((C, e) => { const s = e.o.a && e.o.a.skill; if (s && s.kind === 'spell' && !e.o.dot) e.add += 3; }) } });
   g('g_plate', 1, '聖堂護胸', 'shield', '#c0c8d8', '護甲 +2。', { hooks: { q_ac: mine((C, e) => { e.v += 2; }) } });
   g('g_symbol', 1, '木刻聖徽', 'sun', '#ffe9a0', '治療量 +4，意志防禦 +2。', { hooks: { heal: mine((C, e) => { e.n += 4; }), q_will: mine((C, e) => { e.v += 2; }) } });
   g('g_cloak', 2, '暮色斗篷', 'cloak', '#7a7ab8', '戰鬥開始時處於隱匿。', { hooks: { battleStart(C, e, o) { C.stack(o, 'hidden', 1); } } });
@@ -85,7 +85,7 @@
   g('g_brand', 2, '火紋戒指', 'ring', '#ff7a2a', '攻擊命中時，附加 2 層燃燒。', { hooks: { hit: mine((C, e, o) => C.stack(e.t, 'burn', 2, o)) } });
   g('g_spikes', 2, '刺甲', 'thorn', '#a0a86a', '戰鬥開始時依樓層獲得 4／6／8 層荊棘，護甲 +1。', { hooks: { battleStart(C, e, o) { C.stack(o, 'thorns', 2 + T(C) * 2); }, q_ac: mine((C, e) => { e.v += 1; }) } });
   g('g_feather', 3, '不落羽', 'feather', '#ff8a5a', '每場戰鬥第一次倒下時，立刻以 35% 生命站起。', { hooks: { lethal(C, e, o) { if (e.t === o && !e.save && !o.mem.feather) { o.mem.feather = 1; o.hp = Math.round(o.max * .35); e.save = true; C.ev('text', { u: o.uid, s: '不落！', c: '#ff8a5a' }); } } } });
-  g('g_greed', 3, '貪婪之戒', 'ring', '#ffd040', '傷害 +6（多段技能每段 +2）。代價：最大生命 -12。', { maxHp: -12, hooks: { dmg: mine((C, e) => { if (!e.o.dot) e.add += e.o.a && e.o.a.skill && e.o.a.skill.hits ? 2 : 6; }) } });
+  g('g_greed', 3, '貪婪之戒', 'ring', '#ffd040', '傷害 +6。代價：最大生命 -12。', { maxHp: -12, hooks: { dmg: mine((C, e) => { if (!e.o.dot) e.add += 6; }) } });
   g('g_third', 3, '第三隻手', 'gauntlet', '#e0a0c0', '每回合多 1 個行動點。代價：護甲 -2。', { hooks: { q_acts: mine((C, e) => { if (e.v > 0) e.v += 1; }), q_ac: mine((C, e) => { e.v -= 2; }) } });
   g('g_oath', 3, '誓約之鍊', 'chain', '#ffe08a', '使用 15 點以上的骰子時，全隊依樓層獲得 3／4／5 點護盾。', { hooks: { dieUsed: mine((C, e) => { if (e.die.face >= 15) for (const h of C.up()) C.block(h, 2 + T(C)); }) } });
 })(globalThis.G);

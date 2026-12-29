@@ -8,7 +8,7 @@
   D('ember', { name: '餘燼骰', c: '#ff7a2a', rar: 1, desc: '用它攻擊命中時，附加 3 層燃燒。', hit(C, a, d, t) { C.stack(t, 'burn', 3, a.src); } });
   D('frost', { name: '霜骰', c: '#7ad0ff', rar: 1, desc: '用它攻擊命中時，附加 3 層冰寒。', hit(C, a, d, t) { C.stack(t, 'chill', 3, a.src); } });
   D('venom', { name: '毒牙骰', c: '#7ed04a', rar: 1, desc: '用它攻擊命中時，附加 4 層中毒。', hit(C, a, d, t) { C.stack(t, 'poison', 4, a.src); } });
-  D('blood', { name: '血骰', c: '#d02040', rar: 1, desc: '攻擊命中時傷害 +7；每次使用都會失去 2 點生命。', pure: 1, hit(C, a, d, t, x) { x.base += 7; }, used(C, a) { if (!a.src.down) C.lose(a.src, 2); } });
+  D('blood', { name: '血骰', c: '#d02040', rar: 1, desc: '攻擊命中時傷害 +7；每次使用都會失去 2 點生命。', pure: 1, hit(C, a, d, t, x) { x.once += 7; }, used(C, a) { if (!a.src.down) C.lose(a.src, 2); } });
   D('polar', { name: '兩極骰', c: '#e8e0ff', rar: 2, desc: '只會擲出 1 或 20。', roll: (C, r) => r.chance(.5) ? 20 : 1 });
   D('lucky', { name: '幸運骰', c: '#4ad08a', rar: 1, desc: '重擲它不消耗靈感（每回合一次）。', free: 1 });
   D('mirror', { name: '鏡骰', c: '#c8d8f0', rar: 2, desc: '每當你使用另一顆骰子，它就變成相同的點數（凍結時除外）。', mirror: 1 });
