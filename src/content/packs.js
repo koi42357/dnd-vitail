@@ -11,7 +11,7 @@
   D('choir', 'dice1', { name: '合唱骰', c: '#ffc0e8', rar: 2, desc: '從本回合使用的第三顆骰子起，點數 +6。', late: 6 });
   /* ---- 骰子包・星落 ---- */
   D('nova', 'dice2', { name: '新星骰', c: '#fff0c0', rar: 3, desc: '用它重擊時，依樓層對所有敵人造成 12／18／24 點神聖傷害。', hit(C, a, d, t, x) { if (x.r.crit) for (const f of C.live()) C.damage(a.src, f, 6 + 6 * T(C), 'holy', { dot: 1 }); } });
-  D('comet', 'dice2', { name: '彗星骰', c: '#80c8ff', rar: 2, desc: '攻擊命中時，額外造成點數三分之一的傷害。', pure: 1, hit(C, a, d, t, x) { x.base += Math.ceil(d.face / 3); } });
+  D('comet', 'dice2', { name: '彗星骰', c: '#80c8ff', rar: 2, desc: '攻擊命中時，額外造成點數三分之一的傷害。', pure: 1, hit(C, a, d, t, x) { x.once += Math.ceil(d.face / 3); } });
   D('moon', 'dice2', { name: '月相骰', c: '#d0d8ff', rar: 1, desc: '奇數回合 18 點，偶數回合 6 點。', roll: C => C.round & 1 ? 18 : 6 });
   D('gate', 'dice2', { name: '星門骰', c: '#7a5ae0', rar: 2, desc: '使用後，免費重擲你所有 8 點以下的骰子。', used(C, a, d) { for (const x of C.dice.slice()) if (x !== d && C.usable(x) && x.face <= 8) C.reroll(x, true); } });
   D('eclipse', 'dice2', { name: '日蝕骰', c: '#403060', rar: 2, desc: '攻擊命中時，目標本回合骰值 -4。', hit(C, a, d, t) { C.foeDie(t, -4); } });
@@ -39,7 +39,7 @@
   R('p2_debt', 'relic2', 2, '影之借據', 'scroll', '#a08a40', '立刻獲得 150 金幣；之後獲得的金幣 -50%。', { gain(run) { run.gold += 150; run.stats.maxGold = Math.max(run.stats.maxGold || 0, run.gold); }, on: { goldGain(run, e) { e.v *= .5; } } });
   R('p2_liar', 'relic2', 2, '說謊的鏡子', 'mirror', '#90a8c8', '敵人的 20 點變 1 點，1 點變 20 點。', { hooks: { foePlan(C, e) { if (e.it.face === 20) e.it.face = 1; else if (e.it.face === 1) e.it.face = 20; } } });
   R('p2_skin', 'relic2', 2, '褪下的玻璃皮', 'cloak', '#b8d8e8', '全隊護甲 -2；每回合開始依樓層獲得 5／7／9 點護盾。', { hooks: { q_ac(C, e) { if (hero(e)) e.v -= 2; }, roundStart(C) { for (const h of C.up()) C.block(h, 3 + 2 * T(C)); } } });
-  R('p2_tongue', 'relic2', 2, '無聲之舌', 'mask', '#c04a7a', '法術傷害 +6（多段法術每段 +2）；每場第一回合全隊沉默。', { hooks: { dmg(C, e) { const s = e.o.a && e.o.a.skill; if (hero(e) && s && s.kind === 'spell' && !e.o.dot) e.add += s.hits ? 2 : 6; }, roundStart(C) { if (C.round === 1) for (const h of C.up()) C.stack(h, 'silence', 1); } } });
+  R('p2_tongue', 'relic2', 2, '無聲之舌', 'mask', '#c04a7a', '法術傷害 +6；每場第一回合全隊沉默。', { hooks: { dmg(C, e) { const s = e.o.a && e.o.a.skill; if (hero(e) && s && s.kind === 'spell' && !e.o.dot) e.add += 6; }, roundStart(C) { if (C.round === 1) for (const h of C.up()) C.stack(h, 'silence', 1); } } });
   R('p2_step', 'relic2', 1, '倒走的靴子', 'boot', '#7a6a9a', '踏入新格子時，全隊恢復 1 點生命；燈火消耗加倍。', { on: { lightLoss(run, e) { if (e.step) { e.v *= 2; for (const h of run.party) G.Run.heal(run, h, 1); } } } });
   R('p2_crown', 'relic2', 3, '碎玻璃王冠', 'crown', '#e8e0ff', '每有一位英雄倒下，每回合多抽 1 顆骰子、攻擊傷害 +8。', { hooks: { q_draw(C, e) { e.v += C.heroes.filter(h => h.down).length; }, dmg(C, e) { if (hero(e) && !e.o.dot) e.add += 8 * C.heroes.filter(h => h.down).length; } } });
 })(globalThis.G);

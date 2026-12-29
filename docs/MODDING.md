@@ -55,8 +55,8 @@ on:    { rest(run, e, hero) { e.v += .1; } }       // run＝這一趟冒險
 | `dieUse` | 骰子放上技能、還沒結算 | `e.u` `e.die` `e.a.val`（可改點數） |
 | `dieUsed` | 用掉骰子之後 | `e.u` `e.die` `e.a` |
 | `attack` | 計算命中 | `e.plus`（加值）`e.crit`（重擊門檻）`e.force='hit'`（必中）`e.noCrit=1`（不會重擊）；`e.pre` 表示只是預覽 |
-| `strike` | 計算基礎傷害 | `e.base` `e.mul` `e.type` `e.r.hit` `e.r.crit` |
-| `dmg` | 傷害套用前 | `e.u` 攻擊者、`e.t` 目標、`e.n`、`e.type`、`e.add`（加法）`e.mul`（倍率）、`e.o.dot`（持續傷害） |
+| `strike` | 計算基礎傷害 | `e.once`（一招只加一次）`e.base`（每一擊都加）`e.mul` `e.type` `e.r.hit` `e.r.crit` |
+| `dmg` | 傷害套用前 | `e.u` 攻擊者、`e.t` 目標、`e.n`、`e.type`、`e.add`（加傷，一招對每個敵人只加一次）`e.each`（每一擊都加）`e.mul`（倍率）、`e.o.dot`（持續傷害） |
 | `damaged` | 傷害算完、扣護盾之前，最後一次調整的機會 | `e.t` `e.u` `e.n`（可改，例如設上限）`e.type` `e.o.dot` |
 | `hit` `missed` `crit` | 英雄打中／失手／重擊 | `e.u` `e.t` `e.a` |
 | `hurt` `lethal` `death` | 失去生命／即將倒下（`e.save=true` 可救回）／倒下 | `e.t` `e.u` `e.n` |
@@ -105,7 +105,7 @@ C.ev('text', { u: 單位.uid, s: '跳出來的字', c: '#ffd35a' })
 ```js
 G.def('die', 'my_die', { name, c: '#顏色', rar: 1, desc,
   roll: (C, r) => Math.max(8, r.die(20)),          // 自訂擲法（選填）
-  hit(C, a, d, t, x) { x.base += 5; }, pure: 1,     // 用它打中時；pure 表示沒有副作用，預覽會算進去
+  hit(C, a, d, t, x) { x.once += 5; }, pure: 1,     // 用它打中時；pure 表示沒有副作用，預覽會算進去
   used(C, a, d) { … } });                           // 使用後
 ```
 
