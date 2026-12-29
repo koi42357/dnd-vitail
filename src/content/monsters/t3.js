@@ -3,7 +3,7 @@
   'use strict';
   const { monster } = G.M;
   monster('seraph', {
-    name: '墮翼熾天使', tier: 3, cr: 1.6, hp: 72, ac: 16, fort: 15, ref: 16, will: 18, atk: 10, row: 1, weak: ['shadow'], resist: ['holy', 'fire'], immune: ['charm', 'fear'], tags: ['celestial'], voice: ['foe_chant', 1.3],
+    name: '折翼天使', tier: 3, cr: 1.6, hp: 72, ac: 16, fort: 15, ref: 16, will: 18, atk: 10, row: 1, weak: ['shadow'], resist: ['holy', 'fire'], immune: ['charm', 'fear'], tags: ['celestial'], voice: ['foe_chant', 1.3],
     desc: '畫裡掉出來的天使，仍在執行沒人下的命令。', trait: ['審判', '在一名英雄身上留下光痕，下一次打中他的攻擊更準、更痛。'], tip: '替被標記的人上護盾，或讓別人嘲諷。',
     moves: { beam: { name: '聖光束', w: 3, d: [2, 9, 3], type: 'holy', vs: 'ref', ranged: 1, anim: 'cast', fx: 'beam' }, judge: { name: '宣判', w: 2.2, cd: 2, tg: 'one', ranged: 1, kind: 'curse', anim: 'cast', fx: 'mark', use(C, f, a) { for (const h of a.tg) { C.stack(h, 'marked', 1); C.stack(h, 'exposed', 2); } }, text: '光痕與破綻' }, wings: { name: '羽翼屏障', w: 1.6, cd: 3, tg: 'allies', kind: 'guard', anim: 'buff', fx: 'holy', use(C, f) { for (const x of C.live()) { C.stack(x, 'aura', 1); C.block(x, 12); } }, text: '全體防禦提升與護盾' } },
   });
