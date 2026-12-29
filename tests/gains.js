@@ -1,0 +1,16 @@
+/* 治療與護盾的預覽：每個職業每一招、每件道具，預覽的數字要和真的做下去一樣 */
+await T.rdy; const out = [], errs0 = []; let n = 0, heals = 0, wards = 0, spill = 0; const say = (n, v, d) => out.push((v ? 'OK ' : 'NG ') + n + (v || d == null ? '' : '：' + d)); G.Meta.d.tips = { battle: 1, delve: 1 };
+const cls = G.all('class').map(c => c.id), bad = [], stay = [], sum = (C, k) => C.heroes.map(h => h[k]);
+const check = (S, o, sup, tag) => {
+  const C = S.C; for (const x of S.u.values()) { x.gain = null; x.pre.className = 'pre'; } S.gains(o, sup); const g = C.heroes.map(h => S.u.get(h.uid).gain), tx = C.heroes.map(h => { const x = S.u.get(h.uid); return x.pre.classList.contains('gain') ? x.pre.textContent : ''; });
+  const lo = [], hi = []; for (let r = 0; r < 4; r++) { const c = C.clone(); c.rng.s = (c.rng.s + r * 7919) >>> 0; if (!G.Bot.do(c, o) || c.phase === 'over') return; c.heroes.forEach((h, i) => { const a = C.heroes[i], v = [Math.max(0, (h.down ? 0 : h.hp) - (a.down ? 0 : a.hp)), Math.max(0, h.block - a.block)]; lo[i] = (lo[i] || [1e9, 1e9]).map((q, j) => Math.min(q, v[j])); hi[i] = (hi[i] || [0, 0]).map((q, j) => Math.max(q, v[j])); }); }
+  n++; C.heroes.forEach((h, i) => { const a = g[i] || { hp: 0, bl: 0 }; if (hi[i][0]) heals++; if (hi[i][1]) wards++; if (/\d+$/.test(tx[i]) && S.u.get(h.uid).pre.querySelector('s')) spill++; if (a.hp < lo[i][0] || a.hp > hi[i][0] || a.bl < lo[i][1] || a.bl > hi[i][1] || (hi[i][0] || hi[i][1]) && !tx[i]) bad.push(tag + ' ' + h.name + ' ' + JSON.stringify([a, lo[i], hi[i], tx[i]])); });
+};
+for (let k = 0; k < cls.length; k += 3) {
+  const party = [0, 1, 2].map(i => cls[(k + i) % cls.length]); await T.battle({ party: party.join(), seed: 'g' + k, lvl: 6, floor: 2, biome: 'crypt' }); const S = G.app.bt, C = S.C;
+  for (const h of C.heroes) { h.hp = Math.round(h.max * (h.i ? .95 : .4)); h.res = h.resMax; h.skills = G.all('skill').filter(s => s.cls === h.cls).map(d => Object.assign({}, h.skills[0], { id: d.id, def: d, lv: 1, cd: 0, uses: 0, turn: 0 })); }
+  for (const h of C.heroes) h.skills.forEach((s, si) => { if (C.why(h, s)) return; const t = s.def.target || 'foe'; if (t === 'die') return; const L = ['foe', 'ally', 'other'].includes(t) ? C.targets(h, s) : [null]; const die = s.def.die === 0 ? null : C.dice.find(d => C.dieOk(h, s, d)); if (s.def.die !== 0 && !die) return; for (const u of L) { const w = JSON.stringify([sum(C, 'hp'), sum(C, 'block'), C.rng.s, C.run.insp]); check(S, { t: 'act', h: h.uid, si, die: die && die.id, tid: u && u.uid }, t !== 'foe' && t !== 'foes', s.def.name); if (w !== JSON.stringify([sum(C, 'hp'), sum(C, 'block'), C.rng.s, C.run.insp])) stay.push(s.def.name); } });
+  if (!k) { C.run.items = G.all('item').map(i => i.id); C.run.items.forEach((id, i) => { if (C.itemWhy(id)) return; const d = G.get('item', id); if (d.target === 'die' || d.target === 'none') return; for (const u of ['foe', 'ally', 'down'].includes(d.target) ? C.itemTargets(id) : [null]) check(S, { t: 'item', i, tid: u && u.uid }, 1, d.name); }); }
+}
+say(`${n} 種出手，預覽都在實際結果裡面`, !bad.length, bad.slice(0, 6).join('；')); say('治療、護盾、補滿浪費都有出現', heals > 5 && wards > 5 && spill > 0, [heals, wards, spill].join()); say('看預覽不會動到真的戰局', !stay.length, stay.join()); say('畫面上沒有建議', !/建議/.test(document.body.textContent) && !G.app.bt.hint);
+out.push('errs ' + JSON.stringify(errs.concat(G.app.errs || []))); out.join('\n')
