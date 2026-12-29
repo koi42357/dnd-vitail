@@ -245,7 +245,8 @@ sudo apt-get install -y fonts-noto-cjk
 | UI/UX | 介面、操作、手機版面、新手教學 | `src/ui/`（`icons.js` 除外）、`css/`、`tests/ui/` |
 | 音樂 | 曲子與編曲 | `src/audio/music.js`、`src/audio/tracks.js` |
 | 音效 | 打擊聲、叫聲、環境聲、介面聲、整體音量、換曲 | `src/audio/` 的其他檔案、`tools/audio.html` |
-| 文本 | 事件、對白、名字、說明 | `src/content/events/`、`barks.js`、`banter.js`，以及 `src/content/` 其他檔案裡玩家看得到的文字（只動引號裡的字） |
+| 世界與劇情 | 世界的來龍去脈、人物的動機、真相怎麼揭開；只管故事，不動機制 | 設定文件，不改程式 |
+| 文本（故事定案後才開） | 事件、對白、名字、說明 | `src/content/events/`、`barks.js`、`banter.js`，以及 `src/content/` 其他檔案裡玩家看得到的文字（只動引號裡的字） |
 | 平衡 | 所有數字：傷害、血量、機率、場數、獎勵、難度 | `src/rules/` 與 `src/content/` 裡的數值（`G.BAL` 也在這裡）、`tools/balance.py`、`tools/balance.js`、`tools/sim.js`、`tests/baseline/` |
 | 機制 | 規則怎麼運作：招式與首領的玩法、狀態、守窗人的建議、規則的錯誤 | `src/rules/` 的邏輯、`src/content/` 的效果與掛勾、`tests/rules*.js` |
 | 試玩 | 實際玩、抓問題、寫成可以重現的步驟 | `tests/` 與 `tools/` 的其他檔案，不改遊戲 |
