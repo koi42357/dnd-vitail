@@ -63,7 +63,7 @@ README = """# {full}
 """
 
 
-MADE = ('所有插圖、特效、音樂與音效都由程式即時產生，整個遊戲就是一個 `index.html`。', '所有插圖、特效、音效與曲譜都由程式即時產生。音樂用的樂器錄音全部是 CC0，來源列在 [audio/README.md](audio/README.md)。')
+MADE = ('所有插圖、特效、音樂與音效都由程式即時產生，整個遊戲就是一個 `index.html`。', '所有插圖、特效與曲譜都由程式即時產生。樂器與音效的錄音全部是 CC0，來源列在 [audio/README.md](audio/README.md)。')
 
 
 def news():
