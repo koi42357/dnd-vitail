@@ -7,7 +7,7 @@
   V('nameless_altar', { name: '無名聖壇', art: 'p_altar', text: '石壇的碗底刻著：「給得越多，留下越多。」', ops: [
     { t: '獻上鮮血', d: '一人失去 25% 生命，最大生命 +10', who: 1, go: E => { E.hurt(.25, E.hi); E.maxHp(10, E.hi); return `${E.name}的心跳更有力了。`; } },
     { t: '獻上金幣', d: '40 金幣換聖物', req: { gold: 40 }, use: { gold: 40 }, go: E => { E.relic(2); return '金幣融化，變成別的東西。'; } },
-    { t: '誠心祈禱', d: '跪下來，把心裡的話說給碗底聽。也許有人在。', check: { s: 'wis', dc: 0, tag: 'holy' }, ok: E => { if (!E.uncurse()) E.insp(2); E.heal(.15); return '一隻手輕輕放在你頭上。'; }, bad: E => { E.light(-8); return '沒有回答，只有燈焰縮了一下。'; } },
+    { t: '誠心祈禱', d: '跪下來，把心裡的話說給碗底聽。也許有人在。', check: { s: 'wis', dc: 0, tag: 'holy' }, ok: E => { if (!E.uncurse()) E.insp(2); E.heal(.15); E.light(20); return '一隻手輕輕放在你頭上。'; }, bad: E => { E.light(-8); return '沒有回答，只有燈焰縮了一下。'; } },
     { t: '搬走石壇', d: '紮穩馬步，整座抬走。很值錢，但會受詛咒', check: { s: 'str', dc: 2, tag: 'force' }, ok: E => { E.gold(75); E.curse(); return '純銀的。只是影子多了一隻手。'; }, bad: E => { E.hurt(.18, E.hi); return '石壇沒動，你的腰動了。'; } }] });
 
   V('still_spring', { name: '倒映之泉', art: 'p_fountain', text: '倒影裡少了一個人。但數來數去，誰都在。', ops: [
