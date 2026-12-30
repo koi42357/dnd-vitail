@@ -38,7 +38,7 @@ section{display:grid;grid-template-columns:minmax(324px,22vw) minmax(0,1fr);gap:
 h2+section{margin-top:14px}
 .say{position:sticky;top:92px;align-self:start}
 h3{font:900 22px/1.6 var(--serif);margin:0;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
-.new h3,.shown h3,.try h3{font-size:19px;line-height:1.75;font-weight:700}
+.new h3,.shown h3,.try h3{font-size:19px;line-height:1.75;font-weight:700;word-break:normal}
 .void h3{color:var(--dim);text-decoration:line-through;text-decoration-color:#a596f0b0;text-decoration-thickness:2px}
 .none h3{color:var(--none)}
 .chips{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:18px}
@@ -95,7 +95,7 @@ i.o{display:inline-block;width:1.5em;height:.72em;border-radius:3px;background:#
 <script>
 {
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const GROUP = { andy: '你說好的', try: '你提的，還在看效果', shown: '給你看過，還沒回', new: '你還沒看過', none: '你沒提過，遊戲裡一直在用', void: '你說不用了，遊戲裡還在' };
+const GROUP = { andy: '你說好的', try: '你說可以試試看，還在看效果', shown: '給你看過，還沒回', new: '你還沒看過', none: '你沒提過，遊戲裡一直在用', void: '你說不用了，遊戲裡還在' };
 const S = { q: '', kind: '', type: '', sort: '', tag: '', open: new Set() }; let D;
 const txt = (t, m) => { const f = s => esc(s).replace(/●/g, '<i class="o"></i>'); return m && m.length ? f(t.slice(0, m[0])) + '<mark>' + f(t.slice(m[0], m[1])) + '</mark>' + f(t.slice(m[1])) : f(t); };
 const pic = f => { if (Array.isArray(f)) return f.map(pic).join(''); if (!f) return ''; const i = f[0] === 'i', L = i ? D.icons : D.figs, N = i ? 16 : 12, n = L.indexOf(f), rows = Math.ceil(L.length / N); return `<span class="pic${i ? ' i' : ''}" style="background-position:${n % N / (N - 1) * 100}% ${rows > 1 ? Math.floor(n / N) / (rows - 1) * 100 : 0}%"></span>`; };
