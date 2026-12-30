@@ -13,9 +13,9 @@
     desc: '他下令一整座城陪葬。如今他們都站起來了。', trait: ['不朽王權', '生命低於一半後，有骨兵存活時受到的傷害 -30%。每回合開始，一名骨兵會搶走你點數最高的骰子獻給他，他就用那個點數出手。打倒那名骨兵，骰子馬上還你。'], tip: '第二階段先打舉著骰子的骨兵。鎚子能阻止骨兵重組。', say: { phase: ['「起來。誰准你們躺下？」'], vigil: '「都給我起來。我還沒說可以睡！」', tax: '「最好的，都該獻給王。」', down: '「又一位臣民。退下。」', win: '「退朝。」', death: '「……終於，准我退位了。」' },
     intro: '王座上的骨頭坐直了。「終於有人來朝見了。」', introVigil: '王座上的骨頭坐直了。「站崗的人呢？是誰准他們睡的？」', /* 守過夜：進場換成 introVigil，第二階段台詞用 say.vigil */
     moves: {
-      cleave: { name: '王者巨劍', w: 4, d: [2, 8, 3], type: 'slash', anim: 'heavy', fx: 'heavy' },
-      harvest: { name: '收割', w: 2, cd: 2, tg: 'weak', d: [2, 7, 1], type: 'shadow', vs: 'fort', anim: 'stab', fx: 'drain', on: (C, f, h, d) => C.heal(f, d, f), text: '恢復等量生命' },
-      decree: { name: '死者敕令', big: 1, w: 2.5, cd: 3, tg: 'all', d: [1, 8], vs: 'will', half: 1, type: 'shadow', anim: 'cast', fx: 'dark', on: (C, f, h) => C.stack(h, 'fear', 1), text: '附加恐懼' },
+      cleave: { name: '王者巨劍', w: 4, d: [2, 8, 4], type: 'slash', anim: 'heavy', fx: 'heavy' },
+      harvest: { name: '收割', w: 2, cd: 2, tg: 'weak', d: [2, 7, 2], type: 'shadow', vs: 'fort', anim: 'stab', fx: 'drain', on: (C, f, h, d) => C.heal(f, d, f), text: '恢復等量生命' },
+      decree: { name: '死者敕令', big: 1, w: 2.5, cd: 3, tg: 'all', d: [1, 8, 1], vs: 'will', half: 1, type: 'shadow', anim: 'cast', fx: 'dark', on: (C, f, h) => C.stack(h, 'fear', 1), text: '附加恐懼' },
       legion: { name: '喚起亡者', w: 5, cd: 4, tg: 'self', kind: 'summon', anim: 'cast', fx: 'summon', when: few(3), use(C, f) { called(f); const n = f.phase ? 2 : 1; for (let i = 0; i < n; i++) if (C.live().length < 4) C.summon('skeleton', { pow: .55 }); }, text: '召喚骸骨僕從' }
     },
     hooks: {
