@@ -279,7 +279,9 @@
   /* 背景預熱：每個音效先算好第一個變體，第一次播放就不會延遲；其餘變體等真的用到才補算（省記憶體） */
   const FIRST = ['glass_crack', 'glass_shatter_big', 'ui_click', 'ui_hover', 'ui_open', 'ui_back', 'ui_confirm', 'page', 'keeper'];
   const early = () => { if (!bank) { for (const k of FIRST) if (getBank().X[k]) bank.need(['s', k, 0], 0); bank.foley(); } };          // 遊戲一開機就先備妥開場音效
-  function prewarm() { for (const k in bank.X) if (k[0] !== '_') bank.need(['s', k, 0], 2); }
+  function prewarm() {   // 有實錄的不用先合成；實錄太久沒到就照舊全部備好
+    Promise.race([bank.foley(), new Promise(r => setTimeout(r, 4000))]).then(() => { for (const k in bank.X) if (k[0] !== '_' && !bank.F[k]) bank.need(['s', k, 0], 2); });
+  }
   function resume() { if (ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !hidden()) { const p = ctx.resume(); if (p && p.catch) p.catch(() => { }); } }
 
   const A = G.audio = {
