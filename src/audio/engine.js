@@ -229,7 +229,12 @@
   /* ---------- 戰鬥的受傷聲：誰挨打、被什麼持續傷害、上了什麼狀態，聽得出來 ---------- */
   const PITCH = { barbarian: .84, paladin: .9, fighter: .93, cleric: .99, warlock: 1, monk: 1.06, wizard: 1.09, bard: 1.14, rogue: 1.18 };   // 英雄受傷聲的音高
   const DOT = { fire: 'dot_fire', poison: 'dot_poison', slash: 'dot_bleed', cold: 'dot_cold' };
-  G.ST_SOUND = { burn: 'dot_fire', poison: 'dot_poison', bleed: 'dot_bleed', chill: 'dot_cold', stun: 'stun' };
+  G.ST_SOUND = { burn: 'dot_fire', poison: 'dot_poison', bleed: 'dot_bleed', chill: 'dot_cold', stun: 'stun', soulfire: 'soul_light' };
+  /* 戰鬥事件本身就該有聲音的（骨手、起身、靈魂之火熄掉、燈火被扣）：事件 → [音效, 選項] */
+  const EVENT = {
+    summon: e => e.hand && ['hand_rise'], handRise: () => ['hand_grab'], handBreak: () => ['hand_break'], handOpen: () => ['hand_open'], handFall: () => ['hand_break', { rate: .82, vol: .7 }],
+    riseAll: e => [e.laid ? 'rise_laid' : 'rise_all'], light: e => e.n < 0 && ['lamp_drain'], status: e => e.id === 'soulfire' && !e.n && !e.v && ['soul_out']   // 被治療熄掉是 n:0；自己燒完是 n:-1，不出聲
+  };
 
   /* ---------- 別名：畫面程式用的簡稱與招式特效名（fx_…）→ [音效, 播放速度] ---------- */
   const ALIAS = {
@@ -311,9 +316,11 @@
     /* 扣血時呼叫：e＝規則的 dmg 事件，u＝受傷的單位，side＝'hero'|'foe'，share＝這一下佔生命上限幾成 */
     damage(e, u, side, share, pan) {
       if (!(e.n > 0) || e.cost) return;
-      if (e.dot) A.sfx(DOT[e.type] || 'dot_dark', { pan });
+      if (e.dot) A.sfx(side === 'hero' && e.type === 'shadow' && !e.src ? 'soul_burn' : DOT[e.type] || 'dot_dark', { pan });   // 只有靈魂之火是沒有來源的暗影持續傷害
       else if (side === 'hero') A.sfx(e.crit || share > .28 ? 'hurt_big' : 'hurt', { pan, rate: PITCH[u.cls] || 1 });
     },
+    /* 戰場每演一個規則事件就呼叫一次 */
+    event(e) { const f = EVENT[e.t], q = f && f(e); if (q) A.sfx(q[0], q[1]); },
     music(track, o = {}) {
       track = track || null; const fade = Math.max(.05, o && o.fade != null ? +o.fade : 1.5); if (track && !T()[track]) { warn('m' + track, '沒有這首曲子：' + track); return; }
       wantM = track; wantFade = fade; if (!A.on) { if (track) try { early(); preload(track, 1); if (bank.w) prewarm(); } catch (e) { /* 啟動後會再試一次 */ } return; }
