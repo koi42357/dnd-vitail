@@ -25,7 +25,7 @@ await (async () => {
   await new Promise(r => vitrailLoad(['rules', 'art', 'content'], '../', r));
   const all = k => G.all(k), get = (k, id) => G.get(k, id), where = new Map();
   for (const f in SRC) for (const [n, t] of lits(SRC[f])) if (!where.has(t)) where.set(t, f + ':' + n);
-  const LAB = { name: '名字', text: '文字', desc: '說明', line: '進場', hint: '路線', blurb: '介紹', intro: '登場', tip: '訣竅', trait: '特性', passive: '特性', title: '稱號', seen: '發現時', hit: '踩到時', t: '選項', d: '選項', ok: '成功', bad: '失敗', crit: '大成功', fumble: '大失敗', go: '結果', say: '說的話', death: '死前', down: '擊倒英雄', win: '獲勝', phase: '變身', ending: '結局', hero: '名字', beast: '種族', role: '站位', likes: '喜歡', field: '使用', moves: '招式', battle: '使用' };
+  const LAB = { vigil: '守過夜，變身', tax: '搶走骰子', introVigil: '守過夜，登場', lore: '描述', name: '名字', text: '文字', desc: '說明', line: '進場', hint: '路線', blurb: '介紹', intro: '登場', tip: '訣竅', trait: '特性', passive: '特性', title: '稱號', seen: '發現時', hit: '踩到時', t: '選項', d: '選項', ok: '成功', bad: '失敗', crit: '大成功', fumble: '大失敗', go: '結果', say: '說的話', death: '死前', down: '擊倒英雄', win: '獲勝', phase: '變身', ending: '結局', hero: '名字', beast: '種族', role: '站位', likes: '喜歡', field: '使用', moves: '招式', battle: '使用' };
   const SKIP = new Set(['id', 'reg', 'art', 'icon', 'sfx', 'voice', 'c', 'color', 'tag', 'win_', 'hooks', 'on', 'layers', 'en', 'cls', 'fx', 'anim']);
   const cards = [], card = (type, id, name, fig, o) => { const c = Object.assign({ uid: type + ':' + id, type, id, name, fig, lines: [] }, o); cards.push(c); return c; };
   const add = (c, k, t, x) => { if (typeof t === 'string' && HAN.test(t)) c.lines.push(Object.assign({ k, t, at: where.get(t) || '' }, x)); };
@@ -74,7 +74,7 @@ await (async () => {
   const ops = (card, L) => (L || []).forEach(o => { for (const k of ['go', 'ok', 'crit', 'bad', 'fumble']) if (o[k]) fx(card, o.t, LAB[k], o[k], { d: typeof o.d === 'string' ? o.d : '' }); });
   for (const e of all('event')) { const u = (e.special === 'seal' ? '機關:' : '事件:') + e.id; ops(u, e.ops); for (const n of Object.values(e.nodes || {})) ops(u, n.ops); }
   for (const t of all('trap')) ops('陷阱:' + t.id, t.ops);
-  { const run = G.newRun({ seed: 'w', party: all('class').slice(0, 3).map(c => c.id) }); run.floor = 1; ops('機制:campfire', G.Camp.ops(run)); ops('機制:gate', G.Explore.fullOps(run));
+  { const run = G.newRun({ seed: 'w', party: all('class').slice(0, 3).map(c => c.id) }); run.floor = 1; run.biome = 'crypt'; /* 地窖的營火多一個守夜 */ ops('機制:campfire', G.Camp.ops(run)); ops('機制:gate', G.Explore.fullOps(run));
     const put = (card, name, n, d, t) => light.push({ card, name, k: '', n, d: d || '', t: t || '' });
     put('機制:candle', '熄滅的聖燭', +G.Explore.candle.toString().match(/light\(run, ?(\d+)/)[1]);
     const F = G.Dungeon.enterFloor.toString().match(/light\(run, ?run\.asc >= 1 \? (\d+) : (\d+)/) || G.Dungeon.enterFloor.toString().match(/light\(run, ?(\d+)/); if (F) put('機制:floor', '走進下一層', +F[F.length - 1]);
@@ -85,6 +85,6 @@ await (async () => {
   { const c = card('機制', 'dark', '燈火的四種亮度', ic('lantern', '#ffc46a')); for (const d of G.Run.DARK) add(c, d.name, d.desc); }
   { const run = G.newRun({ seed: 'w', party: all('class').slice(0, 3).map(c => c.id) }), c = card('機制', 'light', '燈火', ic('lantern', '#ffc46a')); if (typeof run.light === 'number') add(c, '', `${run.party.length} 個人共用同一份燈火，最多 ${run.lightMax || 100}。`); }
   card('機制', 'step', '走進新的一格', ic('boot', '#d8c8a8')); card('機制', 'floor', '走進下一層', ic('gate', '#ffd35a')); card('機制', 'candle', '熄滅的聖燭', ic('candle', '#ffe08a')); card('機制', 'gate', '完整探索的獎勵', 'f:p_gate');
-  { const c = card('機制', 'campfire', '營火', 'f:p_camp'); for (const o of G.Camp.ops(G.newRun({ seed: 'w', party: all('class').slice(0, 3).map(c => c.id) }))) { add(c, '選項', o.t); add(c, o.t, o.d); for (const [, t] of lits(o.go.toString())) add(c, o.t, t); } }
+  { const c = card('機制', 'campfire', '營火', 'f:p_camp'); for (const o of G.Camp.ops(Object.assign(G.newRun({ seed: 'w', party: all('class').slice(0, 3).map(c => c.id) }), { floor: 1, biome: 'crypt' }))) { add(c, '選項', o.t); add(c, o.t, o.d); for (const [, t] of lits(o.go.toString())) add(c, o.t, t); } }
   return JSON.stringify({ version: G.version, cards, light });
 })()
