@@ -7,7 +7,7 @@
   V('nameless_altar', { name: '無名聖壇', art: 'p_altar', text: '石壇的碗底刻著：「給得越多，留下越多。」', ops: [
     { t: '獻上鮮血', d: '一人失去 25% 生命，最大生命 +10', who: 1, go: E => { E.hurt(.25, E.hi); E.maxHp(10, E.hi); return `${E.name}的心跳更有力了。`; } },
     { t: '獻上金幣', d: '40 金幣換聖物', req: { gold: 40 }, use: { gold: 40 }, go: E => { E.relic(2); return '金幣融化，變成別的東西。'; } },
-    { t: '誠心祈禱', d: '跪下來，把心裡的話說給碗底聽。也許有人在。', check: { s: 'wis', dc: 0, tag: 'holy' }, ok: E => { if (!E.uncurse()) E.insp(2); E.heal(.15); E.light(20); return '一隻手輕輕放在你頭上。'; }, bad: E => { E.light(-8); return '沒有回答，只有燈焰縮了一下。'; } },
+    { t: '誠心祈禱', d: '跪下來，把心裡的話說給碗底聽。也許有人在。', check: { s: 'wis', dc: 0, tag: 'holy' }, ok: E => { if (!E.uncurse()) E.insp(2); E.heal(.15); E.light(20); return '一隻手輕輕放在你頭上。'; }, bad: E => { E.light(-8); return '沒有回答，只有燈籠暗了一下。'; } },
     { t: '搬走石壇', d: '紮穩馬步，整座抬走。很值錢，但會受詛咒', check: { s: 'str', dc: 2, tag: 'force' }, ok: E => { E.gold(75); E.curse(); return '純銀的。只是影子多了一隻手。'; }, bad: E => { E.hurt(.18, E.hi); return '石壇沒動，你的腰動了。'; } }] });
 
   V('still_spring', { name: '倒映之泉', art: 'p_fountain', text: '倒影裡少了一個人。但數來數去，誰都在。', ops: [
@@ -37,7 +37,7 @@
   V('wet_library', { name: '受潮的藏書', art: 'p_lectern', text: '講臺上的書還乾著，因為有「人」一直在翻。', ops: [
     { t: '加入閱讀', d: '在那個「人」旁邊坐下，跟著一起讀。它翻頁很快。', check: { s: 'int', dc: 0, tag: 'lore' }, ok: E => { E.card('up'); return `書翻到${E.name}最需要的那章。`; }, bad: E => { E.xp(5); return '原來是食譜。還滿有意思的。'; } },
     { t: '撕幾頁帶走', d: '兩件道具，但可能受詛咒', go: E => { E.item('scrollward'); E.item('incense'); if (E.rng.chance(.35)) E.curse('hush'); return '書小聲地「噓」了一下。'; } },
-    { t: '拿來當柴燒', d: '燈火 +40', go: E => { E.light(40); return '知識就是熱量。別看標題。'; } },
+    { t: '拿來當柴燒', d: '圍著火堆取暖，燈火 +40', go: E => { E.light(40); return '知識就是熱量。別看標題。'; } },
     { t: '法師：和「人」討論', d: '對著空椅子攤開筆記。總算有誰能跟他聊了。', req: { cls: 'wizard' }, check: { s: 'int', dc: -2, tag: 'arcane' }, ok: E => { E.stat('int', 2); E.insp(1); return '銀狼對著空氣大笑。沒人敢問。'; }, bad: E => { E.xp(6); return '他們為了一個逗號吵起來。'; } }] });
 
   V('judging_scale', { name: '審判天秤', art: 'p_scale', text: '天秤左盤空著，右盤堆著光：「公平是一種昂貴的東西。」', ops: [
@@ -72,7 +72,7 @@
   V('glass_tree', { name: '玻璃之樹', art: 'p_tree', text: '玻璃的樹上，結著發光的果實。', ops: [
     { t: '摘下果實', d: '踮起腳尖，挑最亮的那顆。葉子全是刀口。', check: { s: 'dex', dc: 0 }, ok: E => { E.maxHp(4); return '一人一瓣，像第一次看見的彩虹。'; }, bad: E => { E.hurt(.1, E.hi); E.heal(.15); return '手割破了，果實還是很甜。'; } },
     { t: '用聖水澆它', d: '慢慢倒在樹根上。它渴了很久。', req: { item: 'holywater', soft: 1 }, use: { item: 'holywater' }, go: E => { E.maxHp(7); E.shard(6); return '樹開滿花，每朵都是小小的聖窗。'; } },
-    { t: '折根樹枝', d: '當火把，但全隊流血進下一戰', go: E => { E.light(30); E.item('oil'); E.next1('n_bleed'); return '樹枝亮了很久，你也流血很久。'; } },
+    { t: '折根樹枝', d: '樹枝自己會發光，帶著照亮前面的路，但全隊流血進下一戰', go: E => { E.light(30); E.item('oil'); E.next1('n_bleed'); return '樹枝亮了很久，你也流血很久。樹汁聞起來像酒，你順手裝了一瓶。'; } },
     { t: '野蠻人：抱抱它', d: '布倫覺得它看起來很冷。', req: { cls: 'barbarian' }, go: E => { E.stat('con', 2, E.run.party.findIndex(h => h.cls === 'barbarian')); return '樹也抱了回去。'; } }] });
 
   V('old_bones', { name: '前人的遺骸', art: 'p_bones', text: '他的日記停在：「如果你讀到這裡，千萬不要──」', ops: [
@@ -115,7 +115,7 @@
 
   V('sleeping_beast', { name: '擋路的巨獸', art: 'p_furball', text: '一團比馬車還大的毛球，睡在走廊正中央。', ops: [
     { t: '從旁邊擠過', d: '縮起肚子貼著牆，從牠旁邊蹭過去。千萬別吵醒牠。', check: { s: 'dex', dc: 0, tag: 'stealth' }, ok: E => { E.item(); return `${E.name}從牠毛裡摸出一樣東西。`; }, bad: E => { E.hurt(.12, 'all'); return '牠翻了個身。只是翻了個身。'; } },
-    { t: '梳理牠的毛', d: '慢慢梳開打結的毛，也許牠會睡得更熟。', check: { s: 'wis', dc: 0, tag: 'wild' }, ok: E => { E.heal(.25); E.next1('n_shield'); return '你們靠著牠睡著了，很暖。'; }, bad: E => { E.light(-10); return '牠打了個噴嚏，燈差點熄了。'; } },
+    { t: '梳理牠的毛', d: '慢慢梳開打結的毛，也許牠會睡得更熟。', check: { s: 'wis', dc: 0, tag: 'wild' }, ok: E => { E.heal(.25); E.next1('n_shield'); return '你們靠著牠睡著了，很暖。'; }, bad: E => { E.light(-10); return '牠打了個噴嚏，你們嚇得一動也不敢動。'; } },
     { t: '在耳邊大吼', d: '湊到牠耳邊，用盡全力喊「起床」。牠有起床氣嗎？', check: { s: 'cha', dc: 1, tag: 'force' }, ok: E => { E.gold(30); return '牠嘆氣挪開，底下有個錢箱。'; }, bad: E => { E.hurt(.2, E.hi); return '牠也吼了回來。'; } }] });
 
   V('candle_procession', { name: '燭火行列', art: 'p_lamp', text: '一排蠟燭自己在走，最短的那根跟得很吃力。', ops: [
@@ -140,5 +140,5 @@
   G.LETTERS = LET;
   V('letter', { name: '前人的筆記', art: 'p_lectern', w: 1.6, again: 1, /* 每次的內容都不同，不受「最近遇過」限制 */ need: run => (run.story || 0) < LET.length, text: run => { const L = LET[Math.min(LET.length - 1, run.story || 0)]; return `石臺上壓著一張舊筆記。\n${L[1]}`; }, ops: [
     { t: '收好筆記', icon: 'scroll', d: '聖窗碎片 +12，靈感 +1', go: E => { E.run.story = (E.run.story || 0) + 1; E.run.flags.letter = 1; E.shard(12); E.insp(1); return LET[E.run.story - 1][2] + '（收錄於圖鑑「筆記」）'; } },
-    { t: '在燈上燒掉', d: '燈火 +30，但下次還會遇見它', go: E => { E.light(30); return '灰燼排成了一個笑臉。'; } }] });
+    { t: '燒來取暖', d: '燈火 +30，但下次還會遇見它', go: E => { E.light(30); return '灰燼排成了一個笑臉。'; } }] });
 })(globalThis.G);
