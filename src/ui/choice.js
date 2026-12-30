@@ -7,7 +7,7 @@
   /* ---------- 每個選項要用哪個屬性、誰去、幾成把握、要花什麼 ---------- */
   const cost = o => { const u = o.use || {}, L = []; if (u.gold) L.push({ i: 'coin', n: u.gold }); if (u.item) { const d = G.get('item', u.item); L.push({ i: d.icon, c: d.c, n: d.name }); } if (u.insp) L.push({ i: 'star', n: u.insp }); if (u.key) L.push({ i: 'key', n: '' }); return L; };
   const model = (run, ops) => ops.map((x, i) => {
-    const o = x.o, c = o.check, m = { x, i, o, c, t: o.t, d: o.d, why: x.why, cost: cost(o), who: !c && !!o.who, only: o.req && o.req.cls, hi: null, hs: [] };
+    const o = x.o, c = o.check, m = { x, i, o, c, t: o.t, d: run.whole && o.d ? o.d.replace(/聖窗碎片 \+(\d+)/, (_, n) => `金幣 +${n * 2}`) : o.d, why: x.why, cost: cost(o), who: !c && !!o.who, only: o.req && o.req.cls, hi: null, hs: [] };
     if (c || m.who) m.hs = run.party.map((hr, k) => ({ k, hr, cls: hr.cls, c: G.get('class', hr.cls).color, off: hr.hp <= 0, p: c ? CK.chance(run, k, c) : null }));
     if (c) { m.hi = CK.best(run, c); m.stat = G.STATS[c.s] || '運氣'; m.si = G.STATS[c.s] ? 'stat_' + c.s : 'dice20'; } return m;
   });

@@ -43,7 +43,7 @@
     fight(o) { this.after.push(Object.assign({ t: 'fight' }, o || {})); } seal() { this.run.seals++; this.out('seal', `碎光聖印 ${this.run.seals}／3`, true); this.gotSeal = 1; } reveal(k) { G.Dungeon.reveal(this.run, k); this.out('map', '地圖上出現新的標記', true); }
     /* 下一場戰鬥的暫時效果 */
     next1(id) { (this.run.flags.next = this.run.flags.next || []).push(id); const d = G.get('mod', id); this.out(d.icon || 'horn', `下一場戰鬥：${d.desc}`, !d.bad); }
-    shard(n) { this.run.shards += n; this.out('shard', `聖窗碎片 +${n}`, true); } goto(n) { this.next = n; }
+    shard(n) { if (this.run.whole) return this.gold(n * 2, 1); /* 花窗拼完了，改給金幣 */ this.run.shards += n; this.out('shard', `聖窗碎片 +${n}`, true); } goto(n) { this.next = n; }
   }
   G.Ev = Ev;
   const V = G.Event = {
