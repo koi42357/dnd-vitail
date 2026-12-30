@@ -1,7 +1,7 @@
 /* 戰鬥手段比一比：每一招、每件道具、每種骰子，實際多換到多少。node 直接跑，不用瀏覽器。
    做法：同一場仗打兩遍。一遍用了它，一遍那顆骰子和行動點空著，其他人照樣出手、敵人照樣打過來，連打兩回合，兩遍的差就是它的價值。
    場地固定：第二層、5 級、沒有天賦和聖物，敵人隨機三隻（或一隻），弱點與抗性拿掉。量不到的：收掉敵人、連續好幾回合的配合。
-   用法：node tools/sheet/means.js <職業編號|item|die> [每格場數]，輸出 JSON。make_means.py 會一次跑完並做成頁面 */
+   用法：node tools/sheet/means.js <職業編號|item|die> [每格場數]，輸出 JSON */
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '../..'); globalThis.window = globalThis;
 const run1 = f => (0, eval)(fs.readFileSync(path.join(ROOT, 'src', f + '.js'), 'utf8')); run1('manifest'); const F = globalThis.VITRAIL_FILES; for (const g of ['core', 'rules', 'content']) for (const f of F[g]) if (!/barks|banter|news/.test(f)) try { run1(f); } catch (e) { if (g !== 'content') process.stderr.write(f + ' ' + e.message + '\n'); }
