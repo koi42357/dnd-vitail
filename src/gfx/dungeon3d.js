@@ -27,7 +27,7 @@
       this.ents = new Map(); this.tw = []; this.cam = { x: 0, z: 0, yaw: 0, back: BACK, y: EYE, pitch: -.035, sx: 0, sy: 0, zoom: 1 }; this.bob = 0; this.busy = false; this.focused = null; this.lampK = 1;
     }
     /* ---------- 建場景 ---------- */
-    figs(run) { const L = new Set(['p_chest_open', 'p_chest_empty', 'p_lamp', 'p_lamp_off', 'p_shard', 'p_stairs', 'p_bones', 'p_barrels', 'p_merchant', 'p_camp', 'mimic']); for (const e of run.map.ents) for (const f of this.figOf(e, run)) L.add(f); const H = (G.HALLS || {})[run.biome]; if (H) for (const f of H.low.concat(H.tall)) L.add(f); return [...L].filter(f => G.art.figures[f]); }
+    figs(run) { const L = new Set(['p_chest_open', 'p_chest_empty', 'p_lamp', 'p_lamp_off', 'p_shard', 'p_stairs', 'p_bones', 'p_barrels', 'p_merchant', 'p_camp', 'mimic']); for (const e of run.map.ents) for (const f of this.figOf(e, run)) L.add(f); const H = (G.HALLS || {})[run.biome]; if (H) for (const f of H.low.concat(H.tall)) L.add(f); if (run.biome === 'crypt') L.add('p_vigil'); /* 守夜、躺好的骨兵 */ return [...L].filter(f => G.art.figures[f]); }
     figOf(e, run) {
       const mem = g => G.get('group', g).m.slice(0, 3).map(id => G.get('monster', id).art || id);
       if (e.k === 'mob' || e.k === 'elite') return mem(e.g); if (e.k === 'seal') return e.guard === 'fight' ? mem(e.g) : [G.get('event', e.ev).art || 'p_altar'];
@@ -86,6 +86,13 @@
         pool(a.x, a.z, big ? 1.75 : 1.4, k, .5 * sm1 * g); card('beam', bx, 0, bz, big ? 1.15 : .85, 3.9, k, (.22 + .34 * far) * sm1 * g);
         if (w && !o.near && !this.th.rough /* 岩壁凹凸不平，貼上去會被切成一塊一塊 */) { const x = (e.x * S) + w[0] * 1.96, z = (e.y * S) + w[1] * 1.96, u = [w[1] * 1.9, w[0] * 1.9]; add('pool', [[x - u[0], 3.5, z - u[1]], [x + u[0], 3.5, z + u[1]], [x + u[0], -.3, z + u[1]], [x - u[0], -.3, z - u[1]]], k, .42 * g); }
       }
+    }
+    /* 替他們守夜：營火旁邊躺下兩個骨兵，中間那盞燈最後亮起來。o.vig 是演到哪裡（秒）；守完之後再回來看，他們還睡在那裡 */
+    vigil(o, t) { if (o.vig == null) o.vig = t; const a = new G.Actor('p_vigil', { bill: true, scale: .72, S: G.gfx.quality < .7 ? .6 : 1, back: .85 }); a.px = 1.95; a.pz = .3; a.vig = 1; o.a.push(a); this.st.actors.push(a); this.put(o); return a; }
+    vigilTick(o, dt) {
+      if (!G.Run.vigil(this.run) || !G.art.figures.p_vigil) return; let a = o.a.find(x => x.vig); if (!a) { if (!o.a.length) return; a = this.vigil(o, this.focused === o ? 0 : 9); } o.vig += dt * (calm() ? 4 : 1); const t = o.vig, on = (s, d) => out3(G.clamp((t - s) / d, 0, 1)), set = (id, x, y) => { const q = a.pose[id]; if (q) { q[3] *= Math.max(.001, x); q[4] *= Math.max(.001, y); } };
+      const k1 = on(.1, .7), k2 = on(.55, .7), lamp = on(1.25, .35), fire = on(1.6, .45); set('back', k1 && 1, k1); set('front', k2 && 1, k2); set('kit', k1, k1); set('helm', k2, k2); set('stone', lamp, lamp); set('lamp', lamp, lamp); set('flame', fire, fire); set('glow', fire, fire);
+      if (t >= 1.6 && !a.lit) { a.lit = 1; if (t < 2.4) { const p = this.spot(a, 'flame'); this.st.fx.flash(p, '#ffd890', .9, .3); this.st.fx.ring(p, '#ffe0a0', { s: .2, s1: 1.8, life: .6 }); snd('candle_light'); } }
     }
     put(o) { const e = o.e, nr = 1 - (o.near || 0), x = (o.vx == null ? e.x : o.vx) * S + o.off[0] * nr, z = (o.vz == null ? e.y : o.vz) * S + o.off[1] * nr, r = this.st.right || [1, 0, 0], f = this.st.fwd || [0, 0, 1]; for (const a of o.a) { a.x = x + r[0] * (a.px || 0) + f[0] * (a.pz || 0); a.z = z + r[2] * (a.px || 0) + f[2] * (a.pz || 0); a.y = a.py || 0; } if (o.light) o.light.p = [x + f[0] * .7, o.e.k === 'camp' ? .7 : 1.4, z + f[2] * .7]; }
     /* 走廊的擺設放哪裡（圖和清單在 art/props/halls.js 的 G.HALLS）。tall 立在走道盡頭正對著你的牆前，low 放在兩側牆腳。
@@ -170,7 +177,7 @@
       /* 提燈：亮度、半徑、霧氣都跟著燈火變化 */
       const L = run.light / 100, k = this.lampK += (L - this.lampK) * Math.min(1, dt * 2.5), f = [Math.sin(c.yaw), -Math.cos(c.yaw)], r = [Math.cos(c.yaw), Math.sin(c.yaw)]; st.lamp = { p: [st.cam.p[0] + f[0] * .5 + r[0] * .45, 1.45 + Math.sin(st.time * 2.1) * .03, st.cam.p[2] + f[1] * .5 + r[1] * .45], c: this.th.lamp.map((v, i) => v * [1, .92, .8][i] * (.3 + .85 * k)), r: 5.5 + 8 * k, k: 1 };
       /* 燈火越弱，牆上的火把與環境光也跟著黯淡 */ const ak = .28 + .72 * G.clamp(k * 1.25, 0, 1), am = this.th.amb; this.theme.amb = { u: am.u.map(v => v * ak), d: am.d.map(v => v * ak) }; st.bakeK = .42 + .58 * G.clamp(k * 1.3, 0, 1); this.theme.fog.d = this.th.fog.d * (1.05 + (1 - k) * 1.5); st.post.desat = Math.max(0, .35 - k) * .9;
-      for (const o of this.ents.values()) { this.put(o); if (o.e.k === 'gate') this.gateTick(o, dt); if (o.shard) { o.shard.y += Math.sin(st.time * 1.7) * .06; } }
+      for (const o of this.ents.values()) { this.put(o); if (o.e.k === 'gate') this.gateTick(o, dt); if (o.e.k === 'camp') this.vigilTick(o, dt); if (o.shard) { o.shard.y += Math.sin(st.time * 1.7) * .06; } }
       for (const a of st.actors) { const dx = a.x - st.cam.p[0], dz = a.z - st.cam.p[2], d = Math.hypot(dx, dz); a.hidden = d > 25 || dx * f[0] + dz * f[1] < -.6; if (a.deco || this.focused) { /* 太近的裝飾物淡出，避免擋住視線 */ const own = this.focused && this.focused.a.includes(a); a.alpha = own ? 1 : G.clamp((d - .9) / 1.1, 0, 1) * (this.focused && !a.deco ? 1 - .88 * (this.fk || 0) : 1); } else a.alpha = G.clamp((d - .55) / .6, 0, 1); }
       /* 有人上前時，附近的怪和雜物整個讓開 */ const own = this.focused, gk = this.gk = G.clamp((this.gk || 0) + (this.guests(own).length ? dt : -dt) * 4, 0, 1); if (gk && own) for (const a of st.actors) if (!own.a.includes(a)) a.alpha *= 1 - gk;
       this.marks(); const p = st.cam.p; st.fx.ambient(st, DUST[run.biome] || 'dust', [p[0] - 5, .1, p[2] - 5, p[0] + 5, 3.6, p[2] + 5], .5);
