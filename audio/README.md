@@ -47,13 +47,13 @@
 
 # 實錄音效
 
-打擊、受傷、叫聲、探索與環境聲的實錄，由 `tools/samples/foley.py` 從 [freesound.org](https://freesound.org) 的預覽檔做成：音效全部接在 `fx.mp3`，環境聲每個地點一個 `amb_<地點>.mp3`。每一個都在它的 freesound 頁面標示 CC0。介面、法術這類現實裡沒有的聲音，是幾段錄音疊起來的（`foley.py` 的 `MIX`），裡面的音符用上面的樂器錄音。介面、法術這類現實裡沒有的聲音，是幾段錄音疊起來的（`foley.py` 的 `MIX`），裡面的音符用上面的樂器錄音。
+打擊、受傷、叫聲、探索與環境聲的實錄，由 `tools/samples/foley.py` 從 [freesound.org](https://freesound.org) 的預覽檔做成：音效全部接在 `fx.mp3`，環境聲每個地點一個 `amb_<地點>.mp3`。每一個都在它的 freesound 頁面標示 CC0。介面、法術這類現實裡沒有的聲音，是幾段錄音疊起來的（`foley.py` 的 `MIX`），裡面的音符用上面的樂器錄音。介面、法術這類現實裡沒有的聲音，是幾段錄音疊起來的（`foley.py` 的 `MIX`），裡面的音符用上面的樂器錄音。介面、法術這類現實裡沒有的聲音，是幾段錄音疊起來的（`foley.py` 的 `MIX`），裡面的音符用上面的樂器錄音。
 
 | 來源 | 作者 | 原標題 | 用在 |
 |---|---|---|---|
 | <https://freesound.org/s/441666/> | ethanchase7744 | sword slash.wav | `fx_slash`、`slash`、`fx_whirl`、`fx_execute` |
 | <https://freesound.org/s/323526/> | Kreastricon62 | Bloody Blade 2.wav | `fx_slash`、`slash`、`stab`、`fx_sweep`、`fx_whirl`、`fx_lust`、`fx_axe`、`claw` |
-| <https://freesound.org/s/414296/> | ThefitzyG | goreSplat.wav | `fx_heavy`、`fx_execute`、`bite` |
+| <https://freesound.org/s/414296/> | ThefitzyG | goreSplat.wav | `fx_heavy`、`fx_execute`、`bite`、`fx_chop` |
 | <https://freesound.org/s/276600/> | insanity54 | body_hit.wav | `fx_heavy`、`heavy`、`blunt`、`fx_sweep`、`fx_impact`、`fx_dive` |
 | <https://freesound.org/s/733887/> | velcronator | Sword Impact | `fx_mace`、`heavy`、`crit` |
 | <https://freesound.org/s/321482/> | dslrguide | Metal Hit 2 | `fx_mace` |
@@ -92,13 +92,13 @@
 | <https://freesound.org/s/344404/> | jawbutch | Knife Stab Melon.wav | `fx_stab` |
 | <https://freesound.org/s/348112/> | LilMati | Crunch | `fx_bite` |
 | <https://freesound.org/s/392883/> | clif_creates | Hard Candy / Bone Crunch | `fx_bite` |
-| <https://freesound.org/s/332056/> | qubodup | Fast Collision | `fx_kick`、`heavy`、`blunt`、`fx_smash`、`song`、`turn_enemy` |
-| <https://freesound.org/s/348242/> | newagesoup | PUNCH-BOXING-03.wav | `fx_kick`、`punch`、`fx_palm`、`fx_flurry`、`bite` |
+| <https://freesound.org/s/332056/> | qubodup | Fast Collision | `fx_kick`、`heavy`、`blunt`、`fx_smash`、`song`、`turn_enemy`、`fx_chop` |
+| <https://freesound.org/s/348242/> | newagesoup | PUNCH-BOXING-03.wav | `fx_kick`、`punch`、`fx_palm`、`fx_flurry`、`bite`、`chop_leap` |
 | <https://freesound.org/s/270588/> | michorvath | Anvil Hit 2 | `fx_hammer`、`fx_wrath`、`fx_brand` |
 | <https://freesound.org/s/270589/> | michorvath | Anvil Hit 1 | `fx_hammer` |
 | <https://freesound.org/s/367182/> | GaussTheWizard | swing.mp3 | `sw_blade` |
 | <https://freesound.org/s/60024/> | qubodup | swosh swinging sword 37.flac | `sw_blade`、`slash` |
-| <https://freesound.org/s/475135/> | bolkmar | FX - Swoosh - Low Pitch | `sw_heavy`、`sweep`、`sw_wide`、`sw_swing`、`fx_sweep` |
+| <https://freesound.org/s/475135/> | bolkmar | FX - Swoosh - Low Pitch | `sw_heavy`、`sweep`、`sw_wide`、`sw_swing`、`fx_sweep`、`chop_raise`、`chop_swing` |
 | <https://freesound.org/s/485279/> | Joao_Janz | Wooden Stick Swing 1_4 | `sw_heavy` |
 | <https://freesound.org/s/536068/> | EminYILDIRIM | Bow Release Hit | `sw_bow`、`trap_arrow`、`arrow` |
 | <https://freesound.org/s/394179/> | saturdaysoundguy | Longbow Release 2.wav | `sw_bow` |
@@ -150,7 +150,7 @@
 | <https://freesound.org/s/104815/> | TheWah | clinking glass.aiff | `ui_open`、`guard` |
 | <https://freesound.org/s/426596/> | MootMcnoodles | clink.wav | `ui_close`、`ui_confirm`、`disarm`、`die_change` |
 | <https://freesound.org/s/218461/> | thomasjaunism | wood block | `ui_error`、`die_land`、`nat1`、`fx_axe`、`hand_grab` |
-| <https://freesound.org/s/320144/> | OwlStorm | Blanket Movement 6 | `turn` |
+| <https://freesound.org/s/320144/> | OwlStorm | Blanket Movement 6 | `turn`、`chop_leap` |
 | <https://freesound.org/s/334219/> | WasabiWielder | Clothes Rustling 1 | `turn`、`sw_fist`、`sw_leap` |
 | <https://freesound.org/s/457741/> | Osiruswaltz | Wall Bump 1.wav | `bump` |
 | <https://freesound.org/s/447922/> | Breviceps | Thud / Falling on wooden floor / Snapping, breaking neck | `bump`、`die_land`、`blunt`、`fx_stone` |
@@ -160,8 +160,8 @@
 | <https://freesound.org/s/242867/> | Reitanna | blowing out candle.wav | `light_low`、`soul_out` |
 | <https://freesound.org/s/878614/> | Qvantor | Gem Sparkle | `shard_get`、`nat20`、`arcane` |
 | <https://freesound.org/s/378799/> | kgeshev | BELL.wav | `seal_get`、`fx_wrath`、`bell`、`boss_die` |
-| <https://freesound.org/s/235960/> | mffm | Chains Rattling.wav | `gate_open` |
-| <https://freesound.org/s/512389/> | Kievinay | Bass Impact - Ki_01.mp3 | `gate_open`、`trap_rune`、`crit`、`fx_smash`、`fx_palm`、`fx_eldritch`、`fx_wave`、`fx_nova`、`boss_die` |
+| <https://freesound.org/s/235960/> | mffm | Chains Rattling.wav | `gate_open`、`chop_raise` |
+| <https://freesound.org/s/512389/> | Kievinay | Bass Impact - Ki_01.mp3 | `gate_open`、`trap_rune`、`crit`、`fx_smash`、`fx_palm`、`fx_eldritch`、`fx_wave`、`fx_nova`、`boss_die`、`fx_chop` |
 | <https://freesound.org/s/233065/> | LukeUPF | Stairs.wav | `stairs` |
 | <https://freesound.org/s/447931/> | Breviceps | Unfold a map | `map` |
 | <https://freesound.org/s/321087/> | BenjaminNelan | Door Locked | `chest_locked` |
@@ -170,13 +170,13 @@
 | <https://freesound.org/s/395422/> | jdagenet | Gong Drone.wav | `chest_curse`、`shadow`、`curse`、`boss_intro`、`dot_dark`、`dread` |
 | <https://freesound.org/s/438989/> | Magnesus | Demonic Whisper | `chest_curse`、`fx_whisper`、`curse`、`dot_dark` |
 | <https://freesound.org/s/60004/> | qubodup | Fast Sword Swing Sound | `trap_blade`、`whoosh`、`sw_fence`、`claw` |
-| <https://freesound.org/s/107589/> | Qat | unsheath_sword.wav | `trap_blade`、`fx_rapier` |
+| <https://freesound.org/s/107589/> | Qat | unsheath_sword.wav | `trap_blade`、`fx_rapier`、`chop_raise` |
 | <https://freesound.org/s/275159/> | Bird_man | Sword Clash.wav | `trap_blade` |
 | <https://freesound.org/s/442671/> | qubodup | Steam | `trap_gas` |
 | <https://freesound.org/s/136542/> | JoelAudio | ELECTRIC_ZAP_001.wav | `trap_rune`、`trap_glass`、`fx_eldritch`、`fx_beam`、`bolt` |
-| <https://freesound.org/s/567249/> | iwanPlays | Bricks/Stones/Rocks/Gravel Falling | `trap_pit`、`fx_smash`、`quake`、`hand_rise` |
-| <https://freesound.org/s/449996/> | DJT4NN3R | whoosh_short_mid.wav | `trap_pit`、`sweep`、`sw_smoke`、`sw_leap`、`fx_nova`、`buff` |
-| <https://freesound.org/s/504626/> | leonelmail | BODY FALL - V HVY - DIRT | `trap_pit`、`fx_trip`、`hero_down` |
+| <https://freesound.org/s/567249/> | iwanPlays | Bricks/Stones/Rocks/Gravel Falling | `trap_pit`、`fx_smash`、`quake`、`hand_rise`、`chop_ground` |
+| <https://freesound.org/s/449996/> | DJT4NN3R | whoosh_short_mid.wav | `trap_pit`、`sweep`、`sw_smoke`、`sw_leap`、`fx_nova`、`buff`、`chop_swing` |
+| <https://freesound.org/s/504626/> | leonelmail | BODY FALL - V HVY - DIRT | `trap_pit`、`fx_trip`、`hero_down`、`chop_ground` |
 | <https://freesound.org/s/842099/> | Benthran | Eating a Wet Food | `trap_web` |
 | <https://freesound.org/s/473583/> | Nox_Sound | Foley_Whoosh_Rope_Mono.wav | `trap_web`、`sw_whip` |
 | <https://freesound.org/s/536763/> | egomassive | Glass.ogg | `trap_glass`、`glass_shatter_big`、`boss_phase`、`boss_die` |
@@ -232,7 +232,7 @@
 | <https://freesound.org/s/422623/> | Aurelon | Crack and Crunch | `freeze` |
 | <https://freesound.org/s/18654/> | nkuitse | gong.aiff | `summon`、`turn_enemy` |
 | <https://freesound.org/s/169855/> | GnoteSoundz | Wind Chime (G-003) +.wav | `summon` |
-| <https://freesound.org/s/856174/> | brktkrgll | Subterranean Deep Sub-Bass Rumble Drop | `summon`、`glass_shatter_big`、`boss_intro`、`boss_roar`、`boss_phase`、`boss_die` |
+| <https://freesound.org/s/856174/> | brktkrgll | Subterranean Deep Sub-Bass Rumble Drop | `summon`、`glass_shatter_big`、`boss_intro`、`boss_roar`、`boss_phase`、`boss_die`、`chop_ground` |
 | <https://freesound.org/s/212698/> | dasebr | Breaking a glass bottle | `glass_crack` |
 | <https://freesound.org/s/336425/> | 221Beimesche | Glass Shattering and Falling | `glass_shatter_big`、`boss_die` |
 | <https://freesound.org/s/121800/> | BOSS%20MUSIC | gong.WAV | `boss_intro` |
@@ -247,3 +247,6 @@
 | <https://freesound.org/s/51097/> | RutgerMuller | Sounds For Earthquakes - Radiator Metal Rumbling.wav | `rise_all` |
 | <https://freesound.org/s/386385/> | ldezem | Torch - Ignite flame on soft | `soul_light` |
 | <https://freesound.org/s/826338/> | DeqstersLab | Candle flame flickers, blown out | `soul_burn`、`lamp_drain` |
+| <https://freesound.org/s/344004/> | Reitanna | heavy grunt.wav | `chop_leap` |
+| <https://freesound.org/s/452554/> | kyles | axe chop into wood little debris.wav | `fx_chop` |
+| <https://freesound.org/s/332058/> | qubodup | Collision | `chop_ground` |
