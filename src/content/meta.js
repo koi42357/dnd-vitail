@@ -25,10 +25,10 @@
   N('r2_reroll', 2, 10, 90, '再想一想', 'spiral', '#ffb0e0', '每趟可重抽 3 次升級或學習的選項。', { apply(run) { run.rerolls = (run.rerolls || 0) + 3; } });
   N('r2_key', 2, 11, 70, '守窗人的備鑰', 'key', '#f0c060', '出發時帶 1 把鑰匙；每層開始時標示營地。', { apply(run) { run.keys++; }, on: { floor(run) { G.Dungeon.reveal(run, ['camp']); } } });
   /* ---- 外環：十六片 ---- */
-  N('r3_relic', 3, 0, 180, '祖靈的餽贈', 'star', '#ffe08a', '出發時，聖物 3 選 1。', { apply(run, rng) { run.tasks.push({ t: 'relic', ids: R().pickRelics(run, rng, 3, {}), why: '祖靈的餽贈' }); } });
+  N('r3_relic', 3, 0, 180, '臨別的餽贈', 'star', '#ffe08a', '出發時，聖物 3 選 1。', { apply(run, rng) { run.tasks.push({ t: 'relic', ids: R().pickRelics(run, rng, 3, {}), why: '臨別的餽贈' }); } });
   N('r3_gold', 3, 1, 120, '金線鑲邊', 'coin', '#ffd040', '起始金幣 +35；放棄獎勵換得的金幣加倍。', { apply(run) { run.gold += 35; run.flags.skip2 = 1; } });
   N('r3_dice2', 3, 2, 150, '星落', 'dice', '#ff8ad0', '解鎖骰子包「星落」：6 種新骰子。', { pack: 'dice2' });
-  N('r3_hp', 3, 3, 150, '十二層釉', 'heart', '#ff4a5a', '全隊最大生命 +3。', { apply(run) { run.hpPlus = (run.hpPlus || 0) + 3; } });
+  N('r3_hp', 3, 3, 150, '厚厚的釉', 'heart', '#ff4a5a', '全隊最大生命 +3。', { apply(run) { run.hpPlus = (run.hpPlus || 0) + 3; } });
   N('r3_ev2', 3, 4, 150, '窗影軼聞', 'scroll', '#b46bff', '解鎖事件包「窗影軼聞」：6 個奇怪的新事件。', { pack: 'ev2' });
   N('r3_insp', 3, 5, 150, '不眠之眼', 'star', '#fff0a0', '靈感上限 +1，起始靈感 +1。', { apply(run) { run.inspMax++; run.insp++; } });
   N('r3_light', 3, 6, 130, '永晝', 'sun', '#ffd35a', '進入新樓層時，燈火 +20。', { on: { floor(run) { if (run.floor > 1) R().light(run, 20); } } });

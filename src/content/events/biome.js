@@ -52,10 +52,10 @@
     { t: '投入 35 金幣', d: '特殊骰 3 選 1', req: { gold: 35 }, use: { gold: 35 }, go: E => { E.dice(3, { luck: 2 }); return '金水凝固，變成二十個面。'; } },
     { t: '投入兩顆素骰', d: '兩顆素骰換一顆特殊骰', req: { test: r => r.dice.filter(d => d.type === 'plain').length >= 2 && r.dice.length > 5, text: '要有 6 顆以上骰子，含 2 顆素骰' }, go: E => { for (let i = 0; i < 2; i++) E.run.dice.splice(E.run.dice.findIndex(d => d.type === 'plain'), 1); E.out('dice', '兩顆素骰熔化了', true); E.dice(3, { luck: 2.5 }); return '兩顆骰子再也分不開。'; } },
     { t: '把手伸進去', d: '投入什麼，就成為什麼。那就投入自己試試。', check: { s: 'con', dc: 1, tag: 'endure' }, ok: E => { E.stat('con', 2); return `${E.name}面不改色。`; }, bad: E => { E.hurt(.25, E.hi); E.next1('n_might'); return '很燙，但你們氣勢洶洶。'; } }] });
-  V('glass_mold', { name: '空的模具', art: 'p_forge', biome: ['foundry'], text: '人形模具正好像你們其中一人。內側的筆跡很溫柔。', ops: [
+  V('glass_mold', { name: '空的模具', art: 'p_forge', biome: ['foundry'], text: '牆邊有一副做盔甲用的模具，大小剛好和你們其中一人一樣。', ops: [
     { t: '躺進去', d: '最大生命 +9，或主屬性 +2 但留下傷痕', who: 1, go: E => { if (E.rng.chance(.6)) { E.maxHp(9, E.hi); return `${E.name}身上多了一層薄光。`; } E.scar(1, E.hi); E.stat(G.get('class', E.h.cls).main, 2); return `${E.name}有些地方變硬了。`; } },
-    { t: '讀筆記', d: '把頭探進模具，讀完那些溫柔的小字。', check: { s: 'int', dc: 0, tag: 'smith' }, ok: E => { E.card('up'); return '「希望你們這次能走得比較遠。」'; }, bad: E => { E.xp(4); return '滿是被劃掉的小小名字。'; } },
-    { t: '砸了它', d: '舉起武器往中間砸。它長得真的很像你們。', check: { s: 'str', dc: 0, tag: 'force' }, ok: E => { E.gold(45); E.light(-5); return '掉出金線和一聲嘆息。'; }, bad: E => { E.hurt(.1, E.hi); return '它很結實，畢竟是照你們做的。'; } }] });
+    { t: '讀筆記', d: '把頭探進模具，讀完內側那些小小的字。', check: { s: 'int', dc: 0, tag: 'smith' }, ok: E => { E.card('up'); return '「希望穿上它的人，都能平安回家。」'; }, bad: E => { E.xp(4); return '上面全是改了又改的尺寸。'; } },
+    { t: '砸了它', d: '舉起武器往中間砸。做得這麼好，有點可惜。', check: { s: 'str', dc: 0, tag: 'force' }, ok: E => { E.gold(45); E.light(-5); return '掉出金線和一聲嘆息。'; }, bad: E => { E.hurt(.1, E.hi); return '它很結實，畢竟是用來做盔甲的。'; } }] });
   V('bellows', { name: '失控的風箱', art: 'p_forge', biome: ['foundry'], text: '風箱失控，熱風一陣陣掃過。再不停，玻璃都會熔掉。', ops: [
     { t: '抓準間隔衝', d: '數著熱風的空檔，喊一聲就一起衝。別停下來。', check: { s: 'dex', dc: 0 }, ok: E => { E.xp(5); return '空檔有三秒，你們只用了兩秒半。'; }, bad: E => { E.hurt(.12, 'all'); return '有人打滑，全隊燙到尾巴。'; } },
     { t: '修好它', d: '鑽到皮囊後面，找出卡住的零件。風還在噴。', check: { s: 'int', dc: 0, tag: 'smith' }, ok: E => { E.light(30); E.gold(25); return `${E.name}修好了，風箱吐出金幣。`; }, bad: E => { E.hurt(.1, E.hi); E.light(10); return '修好了，只是更大聲。'; } },
