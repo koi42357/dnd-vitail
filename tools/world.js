@@ -48,7 +48,7 @@ await (async () => {
   }
   const hn = id => id === '*' ? '' : G.has('class', id) ? get('class', id).hero : id;
   for (const b of G.BANTER) { const c = card('營火對話', b.id, b.who.length ? b.who.map(hn).join('、') : '營火', b.who.length ? b.who.map(w => 'f:' + w) : 'f:p_camp'); for (const [w, t] of b.lines) add(c, hn(w), t); }
-  { const c = card('人物', 'keeper', '守窗人', 'f:' + (G.art.figures.p_keeper ? 'p_keeper' : 'raven')); const WHEN = k => { const s = k.when.toString(), n = (s.match(/[>=]=+ ?(\d+)/) || [])[1]; return /ending/.test(s) ? '兩個結局都看過' : /letters/.test(s) ? `讀過 ${n} 張筆記` : /nodes/.test(s) ? `點亮 ${n} 片玻璃` : /asc/.test(s) ? `深淵刻度 ${n}` : /wins ===/.test(s) ? '第一次通關' : /runs === 0/.test(s) ? '第一次見面' : `出發過 ${n} 次`; };
+  { const c = card('人物', 'keeper', '守窗人', 'f:' + (G.art.figures.p_keeper ? 'p_keeper' : 'raven')); const WHEN = k => { const s = k.when.toString(), n = (s.match(/[>=]=+ ?(\d+)/) || [])[1]; return /ending/.test(s) ? '兩個結局都看過' : /letters/.test(s) ? `讀過 ${n} 張筆記` : /nodes/.test(s) ? `點亮 ${n} 片玻璃` : /asc/.test(s) ? `刻度 ${n}` : /wins ===/.test(s) ? '第一次通關' : /runs === 0/.test(s) ? '第一次見面' : `出發過 ${n} 次`; };
     for (const k of G.KEEPER) for (const t of k.t) add(c, WHEN(k), t); for (const f of G.KEEPER_IDLE) for (const [, t] of lits(f.toString())) add(c, '閒聊', t); }
   for (const m of all('monster')) { const c = card(m.boss ? '首領' : '怪物', m.id, m.name, 'f:' + (m.art || m.id)); for (const k in m) if (!SKIP.has(k) && k !== 'name' && k !== 'tags') walk(c, m[k], k); }
   for (const g of all('group')) { const c = card('遭遇', g.id, g.name, 'f:' + (get('monster', g.m[0]).art || g.m[0]), { biome: g.biome }); add(c, get('biome', g.biome).name, g.text); }

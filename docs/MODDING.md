@@ -150,7 +150,7 @@ monster('my_foe', { name, tier: 1, cr: 1, hp: 24, ac: 13, fort: 11, ref: 12, wil
                    tg: 'one',                                   // one two all weak(最虛弱) back(後排) self ally allies
                    on: (C, f, h) => C.stack(h, 'bleed', 2), text: '命中時流血' } } });
 ```
-- 數值一律以「第一層」為準，引擎會依樓層、燈火、深淵刻度自動放大。
+- 數值一律以「第一層」為準，引擎會依樓層、燈火、異界刻度自動放大。
 - `cr` 是「這隻有多難」，數字越大，同一場戰鬥分到的強度越低。發現某隻太強，先調高 `cr`。
 - `w` 是出招權重；`when: (C, f) => …` 是出招條件；`ai(C, f, rng)` 可以完全自己決定（回傳招式名稱）。至少要有一招沒有 `cd` 也沒有 `when`。
 - `use(C, f)` 寫非攻擊的招式；`kind` 可用 `curse` `guard` `summon` `buff` `heal` `charge`。
@@ -225,7 +225,7 @@ G.def('event', 'my_event', { name, art: 'p_altar', text: '場景描述', biome: 
 | 試改數值而不動檔案 | `python tools/balance.py --pre 試改.js` |
 | 讓機器人真的操作介面找錯誤 | `python tools/autoplay.py --mods my --opt "{god:1}"`（加上 `keys:.2` 會同時隨機亂按鍵盤，`hosted:1` 會用 claude.ai 檢視器的版面） |
 
-目標值（深淵刻度 0、沒有任何局外加成）：熟練玩家約八成通關、一般玩家約六成；各職業與平均相差不超過一成；一般戰鬥 2~4 回合、菁英 3~5 回合、首領 5~8 回合。
+目標值（異界刻度 0、沒有任何局外加成）：熟練玩家約八成通關、一般玩家約六成；各職業與平均相差不超過一成；一般戰鬥 2~4 回合、菁英 3~5 回合、首領 5~8 回合。
 整體難度旋鈕是 `src/rules/combat.js` 的 `G.BAL`。
 
 改完程式後執行 `python tests/run.py` 做一次回歸測試；只改介面或演出時，再用 `python tests/compare.py` 確認規則沒有被動到。所有測試的說明在專案根目錄的 [`HANDOFF.md`](../HANDOFF.md)。
