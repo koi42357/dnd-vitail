@@ -37,7 +37,7 @@
 
   boss('glasssmith', {
     name: '熔窯匠主', title: '最後的吹玻璃人', tier: 2, hp: 320, ac: 15, fort: 17, ref: 11, will: 14, atk: 8, weak: ['cold'], resist: ['fire', 'blunt'], immune: ['burn', 'fear', 'charm'], tags: ['construct'], voice: 'boss_smith',
-    desc: '聖窗是他吹的。它碎掉那天，他也跳進了爐子。', trait: ['澆鑄', '把你最高的骰子變成熔融：點數 +4，但會燙傷使用者。第二階段每回合灼傷全隊。'], tip: '多用寒冰；熔融骰交給生命多的人。', say: { phase: ['「溫度不夠。連我一起燒。」'], down: '「裂了就再熔一次。」', win: '「也不是這一片。」', death: '「啊……就是這個顏色。」' },
+    desc: '聖窗的玻璃都是他吹出來的。他似乎總覺得還差一片，最後連自己也走進了爐子。', trait: ['澆鑄', '把你最高的骰子變成熔融：點數 +4，但會燙傷使用者。第二階段每回合灼傷全隊。'], tip: '多用寒冰；熔融骰交給生命多的人。', say: { phase: ['「溫度不夠。連我一起燒。」'], down: '「裂了就再熔一次。」', win: '「也不是這一片。」', death: '「啊……就是這個顏色。」' },
     intro: '巨人把手伸進熔爐。「別動，只差最後一片。」',
     moves: {
       hammer: { name: '鍛鎚', w: 4, d: [2, 10, 3], type: 'blunt', anim: 'heavy', fx: 'smash', on: (C, f, h) => C.stack(h, 'burn', 3), text: '附加燃燒' },
@@ -86,8 +86,8 @@
   };
   boss('vitrail', {
     name: '碎光之龍', title: '維特拉爾', tier: 3, hp: 500, ac: 16, fort: 17, ref: 14, will: 17, atk: 11, weak: ['blunt'], resist: ['arcane'], immune: ['poison', 'bleed', 'charm', 'fear'], tags: ['dragon', 'construct'], voice: 'boss_dragon',
-    desc: '聖窗最憤怒的碎片，拼成了一條龍。牠只想知道自己原本是哪幅畫。', trait: ['色之律法', '每回合公布一條骰子律法，觸犯者受罰。整回合用掉 3 顆以上的骰子又沒觸犯，龍就露出破綻。生命低於三分之一後，每回合結束灼傷全隊。'], tip: '先看律法再分配骰子。', say: { phase: ['「紅的不是我，藍的也不是。我是誰？」', '「別再把我拼回去了！」'], down: '「你也碎了。明白了嗎？」', win: '「你們，也拼不起來。」', death: '「我想起來了。我是……清晨。」' },
-    marks: [.66, .33], intro: '碎光拼成翅膀與利爪，最後拼出一隻眼睛。',
+    desc: '彩窗的碎光聚在一起，變成了一條龍。牠似乎一直在找，自己原本是哪一幅畫。', trait: ['色之律法', '每回合公布一條骰子律法，觸犯者受罰。整回合用掉 3 顆以上的骰子又沒觸犯，龍就露出破綻。生命低於三分之一後，每回合結束灼傷全隊。'], tip: '先看律法再分配骰子。', say: { phase: ['「紅的不是我，藍的也不是。我是誰？」', '「別看！我還沒想起來！」'], down: '「你的光也暗了。明白了嗎？」', win: '「你們的顏色，也不是我的。」', death: '「我想起來了。我是……清晨。」' },
+    marks: [.66, .33], intro: '碎光聚成了翅膀與利爪，最後睜開一隻眼睛。',
     moves: {
       claw: { name: '稜角之爪', w: 4, d: [3, 7, 5], type: 'slash', anim: 'heavy', fx: 'claw' },
       breath: { name: '碎光吐息', big: 1, w: 3, cd: 2, tg: 'all', d: [3, 6, 3], vs: 'ref', half: 1, type: 'arcane', anim: 'cast', fx: 'prism' },

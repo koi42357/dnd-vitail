@@ -10,7 +10,7 @@
   });
   monster('ghoul', {
     name: '食屍鬼', tier: 1, cr: 1.1, hp: 28, ac: 12, fort: 12, ref: 12, will: 9, atk: 5, weak: ['fire', 'holy'], resist: ['shadow'], immune: ['poison'], tags: ['undead'], voice: 'foe_growl',
-    desc: '牠曾是尋寶的人。餓了三百年，只記得「吃」。', trait: ['嗜血', '對生命低於一半的英雄傷害 +40%。撕咬會麻痺，下回合少 1 個行動點。'], tip: '讓受傷的人隱匿，或讓虎、龍嘲諷牠。',
+    desc: '牠曾是尋寶的人。餓了太久，現在只記得「吃」。', trait: ['嗜血', '對生命低於一半的英雄傷害 +40%。撕咬會麻痺，下回合少 1 個行動點。'], tip: '讓受傷的人隱匿，或讓虎、龍嘲諷牠。',
     moves: { claw: { name: '利爪', w: 3, d: [1, 6, 1], hits: 1, type: 'slash', fx: 'claw' }, bite: { name: '麻痺撕咬', w: 2, cd: 2, d: [1, 8], type: 'pierce', vs: 'fort', fx: 'bite', on: (C, f, h) => C.stack(h, 'numb', 1), text: '命中時麻痺' }, frenzy: { name: '亂爪', w: 1, cd: 3, d: [1, 4, 1], hits: 2, type: 'slash', fx: 'claw' } },
     hooks: { dmg(C, e, o) { if (e.u === o && e.t.side === 'hero' && e.t.hp < e.t.max / 2 && !e.o.dot) e.mul *= 1.4; } }
   });
