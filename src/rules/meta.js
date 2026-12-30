@@ -39,7 +39,7 @@
       if (run.flags.letter) D.letters = Math.max(D.letters, run.story || 0); if (win) { inc('ending', run.biome); if (!run.daily && run.asc >= D.asc && D.asc < 10) { D.asc = Math.min(10, run.asc + 1); res.unlock.push(['異界刻度 ' + D.asc, G.ASC[D.asc]]); } } D.recent.unshift({ events: run.seen.events.slice(), groups: run.seen.groups.slice(), path: run.path.slice() }); D.recent.length = Math.min(3, D.recent.length);
       if (run.daily) { const v = res.total * 10 + (win ? 500 : 0); const o = D.daily[run.daily]; if (!o || o < v) D.daily[run.daily] = v; res.daily = v; }
       for (const f of G.all('feat')) if (!D.feats[f.id] && f.at !== 'live' && M.safe(() => f.test(run, win, D))) M.feat(f.id, res); for (const id of run.feats || []) { const f = G.get('feat', id); res.feats.push(f); res.total += 0; }
-      if (!res.whole) { D.shards += res.total; D.total += res.total; } D.last = { win, floor: run.floor, party: run.party.map(h => h.cls), path: run.path.slice(), by: run.killer || null }; run.settled = res; M.dropRun(); M.save(); return res;
+      if (!res.whole) { D.shards += res.total; D.total += res.total; } D.last = { win, floor: run.floor, party: run.party.map(h => h.cls), path: run.path.slice(), by: run.killer || null, dim: run.dim }; run.settled = res; M.dropRun(); M.save(); return res;
     },
     safe(f) { try { return f(); } catch (e) { return false; } },
     /* 達成誓言：立即獲得碎片 */

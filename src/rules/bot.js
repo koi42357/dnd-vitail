@@ -3,7 +3,7 @@
 (function (G) {
   'use strict';
   const FOE = { burn: n => n * .9, poison: n => Math.min(n * (n + 1) / 2, n * 3) * .55, bleed: n => n * .8, exposed: n => n * 1.5, weak: () => 1, stun: () => 3.5, fear: () => .6, chill: n => n * .7, charm: () => 7, silence: () => .5, hex: n => n * 2.2, marked: () => 3, sunder: n => n * 1.5, might: n => -n * 1.4, thorns: n => -n * .8, reflect: () => -2, evade: n => -n * 5, fortify: () => -4 };
-  const HERO = { regen: n => n * (n + 1) * .4, might: n => n * 2.6, haste: n => n * 5, hidden: () => 3, thorns: n => n * 1.1, evade: n => n * 4, riposte: () => 2.5, frenzy: n => n * 4.5, hymn: (n, h) => n * .55 * h.acts, spirits: (n, h, C) => n * 2.5 * C.live().length, bless: (n, h) => 1.2 * h.acts + (n - 1) * 3, ward: n => (n - 1) * 3, aura: n => (n - 1) * 2, taunt: () => .2, poison: n => -Math.min(n * (n + 1) / 2, n * 3), burn: n => -n * 1.7, bleed: n => -n * 1.3, numb: () => -6, silence: () => -4, stun: () => -12, jinx: n => -n * 2, engulf: () => -13, exposed: n => -n, weak: n => -n * 1.5, fear: n => -n * 2, chill: n => -n, marked: () => -3, doom: () => -6 };
+  const HERO = { regen: n => n * (n + 1) * .4, might: n => n * 2.6, haste: n => n * 5, hidden: () => 3, thorns: n => n * 1.1, evade: n => n * 4, riposte: () => 2.5, frenzy: n => n * 4.5, hymn: (n, h) => n * .55 * h.acts, spirits: (n, h, C) => n * 2.5 * C.live().length, bless: (n, h) => 1.2 * h.acts + (n - 1) * 3, ward: n => (n - 1) * 3, aura: n => (n - 1) * 2, taunt: () => .2, poison: n => -Math.min(n * (n + 1) / 2, n * 3), burn: n => -n * 1.7, soulfire: n => -n * (n + 1) / 2 * 1.4, bleed: n => -n * 1.3, numb: () => -6, silence: () => -4, stun: () => -12, jinx: n => -n * 2, engulf: () => -13, exposed: n => -n, weak: n => -n * 1.5, fear: n => -n * 2, chill: n => -n, marked: () => -3, doom: () => -6 };
   const B = G.Bot = {
     value(C) {
       if (C.phase === 'over') { let v = C.win ? 1000 : -1000; for (const h of C.heroes) v += h.down ? -45 : h.hp; return v; }
@@ -11,12 +11,12 @@
       for (const h of C.heroes) { if (h.down) { v -= 50; continue; } hp[h.uid] = h.hp; inc[h.uid] = 0; v += h.hp + h.res * .9 + Math.min(4, h.acts) * .15; for (const s in h.st) if (HERO[s]) v += HERO[s](h.st[s], h, C); }
       /* 打進下一階段是進展：沒有這一項，只看眼前盤面的試算會因為「怕觸發第二階段」而停手 */
       for (const f of C.foes) if (f.boss) v += (f.dead ? 3 : f.phase || 0) * 70;
-      for (const f of C.live()) {
+      for (const f of C.army()) {
         v -= f.hp * k + 5 + 3 * C.tier; for (const s in f.st) if (FOE[s]) v += FOE[s](f.st[s], f); v -= Math.min(f.block, 20) * .12; const I = C.intentInfo(f); if (!I || I.stunned) continue; if (f.st.charm) continue; const m = f.intent.m; if (m.d) for (const t of I.tg) { if (t.dmg) inc[t.id] = (inc[t.id] || 0) + t.dmg * t.hits; if (t.hit && (m.on || m.use)) v -= 2 + C.tier; } else if (m.vs) { for (const t of I.tg) if (t.hit) v -= 3 + C.tier; } else v -= 1.5;
       }
       for (const h of C.up()) { const d = Math.max(0, (inc[h.uid] || 0) - h.block); v -= Math.min(d, h.hp); if (d >= h.hp) v -= 42; else if (d > h.hp * .7) v -= 6; v += Math.min(h.block, 6) * .08; }
-      /* 被搶走的骰子還在別人手上：越大越想搶回來（打倒牠就會還） */
-      if (C.phase === 'player') for (const d of C.dice) if (d.stolenBy && !d.used) v -= 1.5 + d.face * .15;
+      /* 被搶走的骰子還在別人手上：越大越想搶回來（打倒牠就會還）。骨手一碰就碎，換回來的骰子還來得及用時更值得 */
+      if (C.phase === 'player') { const acts = C.up().reduce((n, h) => n + h.acts, 0), n = C.free().length; for (const d of C.dice) if (d.stolenBy && !d.used) v -= 1.5 + d.face * (acts > n && (C.get(d.stolenBy) || { def: {} }).def.prop ? .4 : .15); }
       v += (C.gold || 0) * .1; for (const d of C.dice) if (d.held) v += (d.face + d.plus - 10) * .5; for (const d of C.free()) if (d.temp) v += 1.5; v += C.run.insp * 2.2; return v;
     },
     /* 每個技能只試最低、中間、最高與剛好命中的骰子，避免組合爆炸 */
