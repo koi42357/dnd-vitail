@@ -60,7 +60,7 @@
   /* 純白的剪影（邊緣柔和），墊在黑影後面當輪廓光 */
   G.outline = T => { if (T.flat) return T.flat; const b = T.blur, c = document.createElement('canvas'); c.width = b.width; c.height = b.height; const y = c.getContext('2d'); for (let i = 0; i < 2; i++) y.drawImage(b, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#fff'; y.fillRect(0, 0, c.width, c.height); return T.flat = X.tex(c); };
   /* 換樓層時清掉用不到的角色。聖堂的擺設會一直留著，被清掉的（gone）等下次要畫時由 render 補回來 */
-  G.dropTex = function (keep) { for (const [k, t] of texCache) if (!keep.has(k.split(':').slice(0, -1).join(':'))) { X.gl.deleteTexture(t.c); X.gl.deleteTexture(t.d); X.gl.deleteTexture(t.shadow); if (t.flat) X.gl.deleteTexture(t.flat); t.gone = 1; texCache.delete(k); G.art.cache.delete('atlas:' + k); } };
+  G.dropTex = function (keep) { for (const [k, t] of texCache) if (!keep.has(k.split(':').slice(0, -1).join(':'))) { X.gl.deleteTexture(t.c); X.gl.deleteTexture(t.d); X.gl.deleteTexture(t.shadow); if (t.flat) X.gl.deleteTexture(t.flat); t.gone = 1; texCache.delete(k); G.art.cache.delete('atlas:' + k); } if (G.reelDrop) G.reelDrop(keep); };
 
   const mulA = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
   /* 繞 pv 旋轉 r 度、縮放、位移 */
@@ -70,7 +70,7 @@
     constructor(fig, o) { Object.assign(this, { fig, x: 0, y: 0, z: 0, scale: 1, flip: 1, alpha: 1, flash: 0, flashC: [1, 1, 1], crack: 0, boost: 0, dissolve: 0, tint: [1, 1, 1], t: Math.random() * 20, seed: Math.random() * 9, sweep: -2, pose: {}, root: [0, 0, 0, 1, 1], k: [0, 0, 0, 1, 1, 0] /* 演出用的額外變形：前後、高低（世界單位）、傾斜角、寬、高、支點高度（0 腳底～1 頭頂） */, ice: 0 /* 定格剩餘秒數 */, hidden: false, bill: false, lift: 0, back: 1, em: 1 /* 自己發光的部分多亮 */, mute: null /* 不畫的部件，例如熄掉的火 */ }, o); this.S = this.S || 1; this.T = G.atlasTex(fig, this.S); this.rig = G.art.figures[fig].rig || 'float'; this.anim = null; this.queue = null; }
     get width() { return this.T.a.fig.w * PX * this.scale * .82; }
     get height() { return (this.T.a.fig.gy - (this.T.a.fig.top || 60)) * PX * this.scale; }
-    update(dt) { this.t += dt; if (this.sweep > -2 && this.sweep < 3) this.sweep += dt * 1.8; this.flash = Math.max(0, this.flash - dt * 4.5); if (this.boostD) this.boost = Math.max(0, this.boost - dt * this.boostD); if (this.ice > 0) this.ice -= dt; else G.Anim.step(this, dt); }
+    update(dt) { this.t += dt; if (this.sweep > -2 && this.sweep < 3) this.sweep += dt * 1.8; this.flash = Math.max(0, this.flash - dt * 4.5); if (this.boostD) this.boost = Math.max(0, this.boost - dt * this.boostD); if (this.ice > 0) this.ice -= dt; else { G.Anim.step(this, dt); if (this.reel) this.reel.step(dt); } }
     /* 各部件目前的變形矩陣（插圖座標） */
     mats() {
       const a = this.T.a, F = a.fig, cx = F.w / 2, gy = F.gy || F.h, s = PX * this.scale, M = {}, [rx, ry, rr, rsx, rsy] = this.root, k = this.k; let R0 = xf([cx, gy], rr, rx, ry, rsx, rsy); if (k[0] || k[1] || k[2] || k[3] !== 1 || k[4] !== 1) R0 = mulA(xf([cx, gy - k[5] * (gy - (F.top || 60))], k[2], k[0] / s, -k[1] / s, k[3] || .001, k[4]), R0);
@@ -117,7 +117,7 @@
       /* 角色（由遠到近） */
       const ds = a => (a.x - this.eye[0]) * this.fwd[0] + (a.y - this.eye[1]) * this.fwd[1] + (a.z - this.eye[2]) * this.fwd[2]; const list = this.actors.filter(a => !a.hidden && a.alpha > .01).sort((a, b) => ds(a) - ds(b));
       u = P.glass.use(); gl.uniformMatrix4fv(u.vp, false, this.vp); gl.uniform1i(u.tc, 0); gl.uniform1i(u.td, 1); gl.uniform1i(u.tk, 2); X.bind(2, cracks()); gl.depthMask(true); gl.uniform3fv(u.eye, this.eye); gl.uniform3fv(u.fogC, th.fog.c); gl.uniform1f(u.fogD, th.fog.d); gl.uniform1f(u.time, this.time); this.lightU(u); this.glassU = u;
-      for (const a of list) { X.bind(0, a.T.c); X.bind(1, a.T.d); const bk = (th.back || [1, 1, 1]), ex = a.back * a.T.expo; gl.uniform3f(u.back, bk[0] * ex, bk[1] * ex, bk[2] * ex); gl.uniform1f(u.lit, a.T.expo); gl.uniform1f(u.em, a.em); gl.uniform3fv(u.flashC, a.flashC); gl.uniform1f(u.seed, a.seed); gl.uniform1f(u.sweep, a.sweep); a.emit(this.sb, a.bill ? this.right : [1, 0, 0], [0, 1, 0], a.bill ? this.fwd : [0, 0, 1]); this.sb.flush(); }
+      for (const a of list) { X.bind(0, a.T.c); X.bind(1, a.T.d); const bk = (th.back || [1, 1, 1]), ex = a.back * a.T.expo; gl.uniform3f(u.back, bk[0] * ex, bk[1] * ex, bk[2] * ex); gl.uniform1f(u.lit, a.T.expo); gl.uniform1f(u.em, a.em); gl.uniform3fv(u.flashC, a.flashC); gl.uniform1f(u.seed, a.seed); gl.uniform1f(u.sweep, a.sweep); if (!a.reel || !a.reel.solo) { a.emit(this.sb, a.bill ? this.right : [1, 0, 0], [0, 1, 0], a.bill ? this.fwd : [0, 0, 1]); this.sb.flush(); } if (a.reel) a.reel.draw(this); }
       if (this.fx) this.fx.drawShards(this, u); gl.depthMask(false); if (this.wards) this.wards.draw(this, P);
       /* 加色：火焰、光束、特效 */
       gl.blendFunc(gl.ONE, gl.ONE); if (this.flames.length) { u = P.fire.use(); gl.uniformMatrix4fv(u.vp, false, this.vp); gl.uniform1f(u.time, this.time); for (const f of this.flames) this.quadP(this.pb, f.p, this.right, [0, 1, 0], f.w, f.h, [0, 1, 1, 0], f.c, f.s || 0); this.pb.flush(); }
