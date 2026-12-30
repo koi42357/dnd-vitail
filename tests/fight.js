@@ -33,7 +33,11 @@
     const out = []; for (const B of G.all('biome')) {
       const S = await start({ biome: B.id, boss: 1 }), C = S.C, boss = C.foes.find(f => f.boss), bad = []; curse(S, boss, 5);
       if (C.flags.law) { while (C.dice.length < 9) C.addDie(); await S.flow(C.take()); for (const big of [1, 0]) { G.Meta.d.set.text = big ? 1.12 : 1; G.app.apply(); for (const id of Object.keys(G.LAWS)) { C.flags.law = id; await look(S, bad, G.LAWS[id].name + (big ? '（大字）' : ''), boss.uid); } } } else await look(S, bad, '開場', boss.uid);
-      if (C.flags.law) C.flags.law = 'azure'; /* 最長的那一條 */ await call(S, [0, 1].map(() => C.rng.pick(['skeleton', 'myconid', 'imp', 'mirror']))); await look(S, bad, '有小怪', boss.uid); await look(S, bad, '打小怪', C.live().find(f => !f.boss).uid); out.push(line(name, boss.name, bad));
+      if (C.flags.law) C.flags.law = 'azure'; /* 最長的那一條 */ await call(S, [0, 1].map(() => C.rng.pick(['skeleton', 'myconid', 'imp', 'mirror']))); await look(S, bad, '有小怪', boss.uid); await look(S, bad, '打小怪', C.live().find(f => !f.boss).uid);
+      /* 台詞：正在瞄準的時候開口，不能蓋到命中那一欄、骰子和血條。電腦上兩個在同一個位置，輪流出現 */
+      if (innerWidth > 760 && innerHeight > 560 && innerWidth / innerHeight > .95) { const say = boss.def.say, L = Object.values(say).flat().sort((a, b) => b.length - a.length), key = Object.keys(say).find(k => [].concat(say[k]).includes(L[0])), vis = e => e && e.offsetWidth && +getComputedStyle(e.closest('.hint') || e).opacity > .3, box = e => { const r = document.createRange(); r.selectNodeContents(e); return e.matches('.bsay p, .bsay b') ? r.getBoundingClientRect() : e.getBoundingClientRect(); };
+        S.ctl(); if (!document.querySelector('.hint .led')) bad.push('命中那一欄沒有出現，量不到'); G.say.boss(S, boss, key, 9); await T.wait(700); const Q = [...document.querySelectorAll('.bsay p, .bsay b')]; if (!Q.length) bad.push('沒有台詞'); if (vis(document.querySelector('.hint .led'))) bad.push('台詞和命中那一欄同時出現'); for (const e of document.querySelectorAll('.slot, .uplate .hp, .uplate .unm')) if (vis(e)) for (const q of Q) { const a = box(q), b = box(e), i = Math.min(a.right, b.right) - Math.max(a.left, b.left), j = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (i > 1 && j > 1) bad.push(`台詞和 ${e.className} 疊了 ${Math.round(i)}×${Math.round(j)}`); } document.querySelectorAll('.bsay').forEach(e => e.remove()); }
+      out.push(line(name, boss.name, bad));
     } return end(name, out);
   };
   /* 帳本的樣子見 rules/combat.js 的 C.led */

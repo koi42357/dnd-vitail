@@ -31,5 +31,5 @@
   /* 把擺設放上舞台。back 壓暗，才不會搶走角色的注意。
      直拿的手機上敵人站得很後面：擺設退到牆邊，包柱子的藤收起來，首領背後那件往左移才看得到。轉方向時會跟著換 */
   const upright = () => innerWidth / innerHeight < .95, step = G.Actor.prototype.update;
-  G.dressSets = (st, L) => { for (const e of L || []) { const a = new G.Actor(e.fig, { x: e.x, y: e.y, z: e.z, scale: e.scale, flip: e.flip, S: G.setS(), back: (e.boss ? e.dim || .62 : .5) * (st.theme.setK || 1), idleAmp: 1, noShadow: e.hang }); a.update = function (dt) { const p = upright(); this.x = p && e.px ? e.px : e.x; this.z = p && !e.boss ? Math.min(e.z, -1.2) : e.z; this.hidden = p && !!e.pier; step.call(this, dt); }; st.actors.push(a); } };
+  G.dressSets = (st, L) => { for (const e of L || []) { const a = new G.Actor(e.fig, { x: e.x, y: e.y, z: e.z, scale: e.scale, flip: e.flip, S: G.setS(), back: (e.boss ? e.dim || .62 : .5) * (st.theme.setK || 1), idleAmp: 1, noShadow: e.hang }); a.update = function (dt) { const p = upright(); this.x = p && e.px ? e.px : e.x; this.z = p && !e.boss ? Math.min(e.z, -1.2) : e.z; this.hidden = p && !!e.pier; const w = st.nightAt(this.x, this.y + 1, this.z); this.tint = [w, w, w]; /* 燈火快沒了，遠處的擺設只剩輪廓 */ step.call(this, dt); }; st.actors.push(a); } };
 })(globalThis.G);
