@@ -4,7 +4,7 @@
    panes 回傳這一刻有哪幾片：{tex, p 中心, w, h, yaw 轉向, rot 在盾面上轉, a 透明度} */
 (function (G) {
   'use strict';
-  const X = G.gfx, TAU = Math.PI * 2, clamp = G.clamp, rnd = (a, b) => a + Math.random() * (b - a), back = t => { const q = t - 1; return 1 + 2.6 * q * q * q + 1.6 * q * q; }, out = t => 1 - Math.pow(1 - t, 3);
+  const X = G.gfx, TAU = Math.PI * 2, clamp = G.clamp, rnd = (a, b) => a + Math.random() * (b - a), mix = (a, b, k) => a + (b - a) * k, back = t => { const q = t - 1; return 1 + 2.6 * q * q * q + 1.6 * q * q; }, out = t => 1 - Math.pow(1 - t, 3);
   /* ---------- 玻璃片 ---------- */
   const heater = (x, W, H, m) => { const l = m, r = W - m, t = H * .07 + m; x.beginPath(); x.moveTo(W / 2, t - H * .045); x.quadraticCurveTo(W * .72, t + H * .015, r, t); x.bezierCurveTo(r + 1, H * .5, W * .86, H * .76, W / 2, H - m * 1.5); x.bezierCurveTo(W * .14, H * .76, l - 1, H * .5, l, t); x.quadraticCurveTo(W * .28, t + H * .015, W / 2, t - H * .045); x.closePath(); };
   const lin = (x, a, b, L) => { const g = x.createLinearGradient(...a, ...b); L.forEach(([k, c]) => g.addColorStop(k, c)); return g; }, rad = (x, p, r0, r1, L) => { const g = x.createRadialGradient(...p, r0, ...p, r1); L.forEach(([k, c]) => g.addColorStop(k, c)); return g; };
@@ -73,9 +73,13 @@
   const dust = (B, w) => { const a = w.n.a; for (const s of [-1, 1]) for (let i = 0; i < 5; i++) B.fx.add({ t: 'smoke', p: [a.x + w.f * .7, .1, a.z + .4], v: [s * rnd(.8, 2.4), rnd(.1, .5), 0], c: '#9a8e7a', s: .3, s1: .95, life: rnd(.4, .8), a: .4, add: false, drag: 3, age: -.2 }); if (w.lead && !B.reduce) B.fx.after(.22, () => B.shake(.32)); };
   const motes = (t, cs) => (B, w) => { const a = w.n.a; for (let i = 0; i < (w.lead ? 14 : 6); i++) { const q = i / 14 * TAU; B.fx.add({ t, p: [a.x + Math.cos(q) * .8 * w.S, .1, a.z + .3 + Math.sin(q) * .2], v: [-Math.cos(q) * .3, rnd(1.6, 2.6), 0], c: cs[i % cs.length], s: .16, s1: .03, life: rnd(.5, .9), drag: .8 }); } };
   const mk = (p, y, x, open, panes, raise) => { const C = PAL[p]; return { c: C[2], chips: C.slice(0, 4), y, x, open, panes, raise: raise || motes('star', [C[2], C[3]]) }; };
+  /* 拿盾的人：護盾附在自己手上那面盾，撐著的時候一直舉著。part 是哪個部件，c 盾心、u 盾高的一半（插圖座標），pose 是舉盾的姿勢 */
+  const HOLD = { fighter: { part: 'armB', c: [496, 348], u: 126, pose: { armB: [-19, 14, -30, 1.1, 1.1], body: [-3], head: [3], cape: [5] } } };
+  /* 切面玻璃（形狀和彩光在 facets.js）：shape 是罩子或盾，line 稜線粗細，body 玻璃本身多濃，face 中間留多淡才不會蓋住臉 */
+  const cut = (p, shape, o) => Object.assign(mk(p, .5, .7, .55, () => []), { shape, rgb: G.art.color.hex2rgb(PAL[p][2]).map(v => v * v) }, o);
   const KIND = {
-    wall: { c: '#ffd98a', chips: ['#e8484a', '#ffe0a0', '#ffffff', '#a01c2c'], open: .42, y: .42, x: .7, panes: rows('heater:gold:1'), raise: dust },
-    arcane: mk('blue', .46, .6, .6, ball('star:blue:8', 'dome:blue', .32)), sun: mk('gold', .46, .6, .6, ball('star:gold:12', 'dome:gold', .2)), shade: mk('shade', .46, .6, .6, ball('star:shade:5', 'dome:shade', -.5), motes('smoke', ['#8a4ad0', '#5a2a98'])), mirror: mk('mirror', .46, .6, .5, ball('star:mirror:4', 'dome:mirror', .12)),
+    wall: cut('gold', 'guard', { y: .56, line: .012, body: .2, face: .85, pow: 1.5 }),
+    arcane: cut('blue', 'dome', { line: .014, body: .16, face: .22, pow: 1.1 }), sun: mk('gold', .46, .6, .6, ball('star:gold:12', 'dome:gold', .2)), shade: mk('shade', .46, .6, .6, ball('star:shade:5', 'dome:shade', -.5), motes('smoke', ['#8a4ad0', '#5a2a98'])), mirror: mk('mirror', .46, .6, .5, ball('star:mirror:4', 'dome:mirror', .12)),
     aegis: mk('gold', .5, .66, .5, arch('arch:gold')), hide: mk('bronze', .46, .6, .45, plates('plate:bronze'), dust), stone: mk('stone', .46, .6, .45, plates('plate:stone'), dust), forge: mk('forge', .46, .6, .5, plates('plate:forge'), motes('flame', ['#ff9838', '#ffd890'])),
     veil: mk('dusk', .46, .5, .5, orbit('leaf:dusk', 6), motes('smoke', ['#34466a', '#5a7a98'])), petal: mk('petal', .46, .5, .55, orbit('leaf:petal', 7)), wind: mk('jade', .46, .5, .5, hoops('hoop:jade')), song: mk('rose', .46, .5, .55, hoops('hoop:rose:6')), ice: mk('ice', .36, .66, .45, spikes('crystal:ice')), steel: mk('steel', .42, .7, .42, rows('heater:steel'), dust)
   };
@@ -86,18 +90,27 @@
 
   G.WARD_ITEM = ITEM; G.WARD_KINDS = Object.keys(KIND);
   G.Wards = class {
-    constructor(B) { this.B = B; this.m = new Map(); this.sh = []; this.t = 0; this.b = null; }
+    constructor(B) { this.B = B; this.m = new Map(); this.sh = []; this.gl = []; /* 切面的碎片 */ this.t = 0; this.b = null; }
     has(n) { const w = this.m.get(n.u.uid); return !!w && !w.end; }
     /* 得到護盾：場上已經有盾就原地再亮一次，除非這次的比較完整 */
     gain(n) { const [kind, lead] = pick(this.B, n), w = this.m.get(n.u.uid); if (w && !w.end && (w.kind === kind || !lead)) { w.max = Math.max(w.max, n.v.block); if (lead && !w.lead) { w.lead = lead; w.o = 0; } w.glow = 1; return; } const q = { n, kind, K: KIND[kind] || KIND.steel, lead, f: n.a.flip, h: clamp(n.a.height, 1.1, 2.6), S: clamp(n.w / 1.1, 1, 2), o: 0, glow: 1, hit: 0, max: n.v.block, end: 0, vis: 1 }; this.m.set(n.u.uid, q); q.K.raise(this.B, q); this.B.st.light([n.a.x + q.f * .7, 1.1, n.a.z + 1], G.art.color.hex2rgb(q.K.c).map(v => v * 1.4), 4.5, .5); }
     spot(w) { return [w.n.a.x + w.f * w.K.x * w.S, w.n.a.y + w.h * w.K.y, w.n.a.z + .7]; }
     /* 擋下來了：往後一震，從被打的地方濺出玻璃屑 */
-    hurt(n, k) { const w = this.m.get(n.u.uid), B = this.B; w.hit = 1; w.pow = clamp(.5 + k, .5, 1.3); w.glow = 1; const p = this.spot(w); B.fx.flash(p, w.K.c, .8 + k * .5, .16); B.fx.burst(p, w.K.chips, { t: 'shard', n: 7, sp: 3, s: .13, vr: 14, g: 9, dx: w.f * 2, up: 1.4, life: .7, add: false }); if (!B.reduce) B.shake(.16 + k * .2); }
+    /* 切面玻璃的點換成世界座標：盾跟著手走，罩子包住全身。沒拿盾的人拿到舉盾的護盾，就立在身前 */
+    at(w) {
+      const a = w.n.a, e = w.hit * w.hit * (w.pow || 0), j = this.B.reduce ? 0 : e * Math.sin(w.hit * 34), dx = -w.f * e * .1 + j * .03, h = HOLD[w.n.u.fig];
+      if (w.K.shape === 'dome') { const R = w.h * .64, rx = R * .84 * Math.max(1, w.S * .9); return p => [a.x + p.x * rx * w.f + dx, a.y + a.lift * .5 + w.h * .53 - p.y * R, a.z + .75 + (p.z || 0) * .3]; }
+      if (!h) { const u = w.h * .25; return p => [a.x + w.f * (.5 * w.S + p.x * u) + dx, a.y + a.lift * .5 + w.h * .5 - p.y * u, a.z + .5]; }
+      const F = a.T.a.fig, m = a.mats()(h.part), s = G.PX * a.scale, zi = a.T.a.parts.findIndex(p => p.id === h.part) * .003 + .0015; return p => { const x = h.c[0] + p.x * h.u, y = h.c[1] + p.y * h.u; return [a.x + (m[0] * x + m[2] * y + m[4] - F.w / 2) * s * a.flip, a.y + (F.gy - (m[1] * x + m[3] * y + m[5])) * s + a.lift, a.z + zi + (p.z || 0) * .2]; };
+    }
+    /* 這一刻的彩光：剩越少越淡，被打的地方往外盪一圈 */
+    look(w, al) { const K = w.K, left = clamp(w.n.v.block / (w.max || 1), 0, 1); return { t: this.t, c: K.rgb, o: w.o, glow: w.glow * .22, hit: w.hit, from: [.8, -.1], calm: this.B.reduce, pow: K.pow * (.72 + .28 * left) * al, body: K.body * al, line: K.line, dim: f => f.zone ? .8 : mix(K.face, 1, clamp((f.d - .3) / .5, 0, 1)) }; }
+    hurt(n, k) { const w = this.m.get(n.u.uid), B = this.B; w.hit = 1; w.pow = clamp(.5 + k, .5, 1.3); w.glow = 1; const p = this.spot(w); B.fx.flash(p, w.K.c, (.8 + k * .5) * (w.K.shape ? .5 : 1), .16); B.fx.burst(p, w.K.chips, { t: 'shard', n: 7, sp: 3, s: .13, vr: 14, g: 9, dx: w.f * 2, up: 1.4, life: .7, add: false }); if (!B.reduce) B.shake(.16 + k * .2); }
     /* 打破：照盾面切成一塊一塊飛出去 */
     smash(n) {
       const w = this.m.get(n.u.uid), B = this.B, p = this.spot(w), dir = -w.f; w.o = 1;
-      for (const q of w.K.panes(w, this.t)) this.cut(q, w, dir); this.m.delete(n.u.uid);
-      B.fx.flash(p, '#ffffff', 1.5, .16); B.fx.ring(p, w.K.c, { s: .5, s1: 3.2, life: .35 }); B.fx.burst(p, w.K.chips, { t: 'shard', n: 16, sp: 5, s: .16, vr: 14, g: 9, dx: dir * 2, up: 1.6, life: .9, add: false }); B.st.light([p[0], p[1], p[2] + .5], G.art.color.hex2rgb(w.K.c).map(v => v * 2), 6, .35); if (!B.reduce) { B.shake(.5); B.hitstop(.08, 70); }
+      if (w.K.shape) { w.hit = .5; this.gl.push(...G.Facets.shatter(w.K.shape, this.at(w), this.look(w, 1), dir)); } for (const q of w.K.panes(w, this.t)) this.cut(q, w, dir); this.m.delete(n.u.uid);
+      B.fx.flash(p, '#ffffff', w.K.shape ? .5 : 1.5, .16); /* 切面玻璃自己會裂開，白光太大反而看不到 */ if (!w.K.shape) B.fx.ring(p, w.K.c, { s: .5, s1: 3.2, life: .35 }); B.fx.burst(p, w.K.chips, { t: 'shard', n: 16, sp: 5, s: .16, vr: 14, g: 9, dx: dir * 2, up: 1.6, life: .9, add: false }); B.st.light([p[0], p[1], p[2] + .5], G.art.color.hex2rgb(w.K.c).map(v => v * 2), 6, .35); if (!B.reduce) { B.shake(.5); B.hitstop(.08, 70); }
     }
     cut(q, w, dir) {
       const N = 4, M = 5, P = [], C = this.corner(q, w), low = X.quality < .5; for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) P.push([(i + (i && i < N ? rnd(-.32, .32) : 0)) / N, (j + (j && j < M ? rnd(-.32, .32) : 0)) / M]);
@@ -107,17 +120,18 @@
     drop(n) { const w = this.m.get(n.u.uid); if (w) w.end = w.end || .001; }
     sync() { for (const w of this.m.values()) if (w.n.gone || !(w.n.v.block > 0)) this.drop(w.n); }
     update(dt) {
-      this.t += dt; for (const [id, w] of this.m) { w.o = Math.min(1, w.o + dt / w.K.open); w.glow = Math.max(0, w.glow - dt * 1.7); w.hit = Math.max(0, w.hit - dt * 2.4); if (w.end) w.end += dt * 3; if (w.end > 1 || w.n.gone && !w.end) { this.m.delete(id); continue; } const a = w.n.a, far = Math.abs(a.x - w.n.home[0]) + Math.abs(a.k[0]) + a.lift; w.vis += ((far > .7 ? .25 : 1) - w.vis) * Math.min(1, dt * 10); }
-      for (const s of this.sh) { s.t += dt; s.v[1] -= 9.5 * dt; for (let i = 0; i < 3; i++) s.p[i] += s.v[i] * dt; s.r += s.vr * dt; s.q += s.vq * dt; if (s.p[1] < .04) { s.p[1] = .04; s.v[1] *= -.3; s.v[0] *= .5; s.vr *= .4; s.vq *= .4; } } this.sh = this.sh.filter(s => s.t < s.life);
+      this.t += dt; for (const [id, w] of this.m) { w.o = Math.min(1, w.o + dt / w.K.open); w.glow = Math.max(0, w.glow - dt * 1.7); w.hit = Math.max(0, w.hit - dt * 2.4); if (w.end) w.end += dt * 3; if (w.end > 1 || w.n.gone && !w.end) { this.m.delete(id); continue; } if (w.K.shape && !this.B.reduce && w.vis > .8 && !w.end && Math.random() < dt * 2.6) { const p = G.Facets.spark(w.K.shape, this.at(w)); this.B.fx.add({ t: 'star', p: [p[0], p[1], p[2] + .02], c: ['#ffd0f0', '#c8f4ff', '#fff4c0', '#d8ffd8'][Math.floor(Math.random() * 4)], s: .34, s1: .08, life: .5, a: .9, vr: 1.2 }); } const a = w.n.a, far = Math.abs(a.x - w.n.home[0]) + Math.abs(a.k[0]) + a.lift; w.vis += ((far > .7 ? .25 : 1) - w.vis) * Math.min(1, dt * 10); }
+      for (const s of this.sh) { s.t += dt; s.v[1] -= 9.5 * dt; for (let i = 0; i < 3; i++) s.p[i] += s.v[i] * dt; s.r += s.vr * dt; s.q += s.vq * dt; if (s.p[1] < .04) { s.p[1] = .04; s.v[1] *= -.3; s.v[0] *= .5; s.vr *= .4; s.vq *= .4; } } this.sh = this.sh.filter(s => s.t < s.life); this.gl = G.Facets.step(this.gl, dt);
+      for (const n of this.B.units.values()) { const h = HOLD[n.u.fig]; if (!h) continue; const w = this.m.get(n.u.uid), on = w && !w.end && !n.gone && !(n.a.anim && n.a.anim.name === 'down'), H = n.a.hold || (n.a.hold = { k: 0, p: h.pose, part: h.part }); H.k += ((on ? 1 : 0) - H.k) * Math.min(1, dt * (on ? 11 : 6)); }
     }
     /* 盾面上 (u, v) 對應的世界座標 */
     corner(q, w) { const a = w.n.a, e = w.hit * w.hit * (w.pow || 0), j = this.B.reduce ? 0 : e * Math.sin(w.hit * 34), dx = -w.f * e * .16 + j * .05, yaw = (q.yaw || 0) + j * .12, cy = Math.cos(yaw), sy = Math.sin(yaw), c = Math.cos(q.rot || 0), s = Math.sin(q.rot || 0), o = [a.x + q.p[0] + dx, a.y + a.lift * .5 + q.p[1], a.z + q.p[2]]; return (u, v) => { const x = (u - .5) * q.w, y = (.5 - v) * q.h; let X0 = x * c - y * s, Y0 = x * s + y * c; if (q.sq) { /* 躺平的圓環 */ const m = Math.cos(q.tilt), k = Math.sin(q.tilt), Z = Y0 * q.sq; [X0, Y0] = [X0 * m - Z * k, X0 * k + Z * m]; } return [o[0] + X0 * cy, o[1] + Y0, o[2] + X0 * sy]; }; }
     draw(st, P) {
-      if (!this.m.size && !this.sh.length) return; const gl = X.gl, b = this.b || (this.b = X.batch([3, 2, 4], 1500)), u = P.pane.use(), by = {}; gl.uniformMatrix4fv(u.vp, false, st.vp); gl.uniform3fv(u.eye, st.eye); gl.uniform3fv(u.fogC, st.theme.fog.c); gl.uniform1f(u.fogD, st.theme.fog.d); gl.uniform1f(u.lod, 0); gl.uniform1i(u.tc, 0); gl.enable(gl.BLEND); gl.depthMask(false); gl.disable(gl.CULL_FACE);
+      if (!this.m.size && !this.sh.length && !this.gl.length) return; const gl = X.gl, b = this.b || (this.b = X.batch([3, 2, 4], 1500)), u = P.pane.use(), by = {}; gl.uniformMatrix4fv(u.vp, false, st.vp); gl.uniform3fv(u.eye, st.eye); gl.uniform3fv(u.fogC, st.theme.fog.c); gl.uniform1f(u.fogD, st.theme.fog.d); gl.uniform1f(u.lod, 0); gl.uniform1i(u.tc, 0); gl.enable(gl.BLEND); gl.depthMask(false); gl.disable(gl.CULL_FACE);
       const L = [...this.m.values()].sort((p, q) => p.n.a.z - q.n.a.z);
-      for (const w of L) { const left = clamp(w.n.v.block / (w.max || 1), 0, 1), rest = .5 + .16 * left + .03 * Math.sin(this.t * 2.2), al = (rest + (.92 - rest) * w.glow) * w.vis * (w.end ? Math.max(0, 1 - w.end) : 1); for (const q of w.K.panes(w, this.t)) { if (q.w < .02 || q.a < .01) continue; const C = this.corner(q, w), k = 1.12 + w.glow * .4 + w.hit * w.hit * .75; gl.uniform1f(u.add, 0); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); X.bind(0, tex(q.tex)); for (const [s, t] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) b.push(...C(s, t), s, t, k, k, k, q.a * al); b.flush(); } }
+      for (const w of L) { const left = clamp(w.n.v.block / (w.max || 1), 0, 1), rest = .5 + .16 * left + .03 * Math.sin(this.t * 2.2), al = (rest + (.92 - rest) * w.glow) * w.vis * (w.end ? Math.max(0, 1 - w.end) : 1); if (w.K.shape) { gl.uniform1f(u.add, 0); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); G.Facets.draw(w.K.shape, this.at(w), this.look(w, w.vis * (w.end ? Math.max(0, 1 - w.end) : 1))); } for (const q of w.K.panes(w, this.t)) { if (q.w < .02 || q.a < .01) continue; const C = this.corner(q, w), k = 1.12 + w.glow * .4 + w.hit * w.hit * .75; gl.uniform1f(u.add, 0); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); X.bind(0, tex(q.tex)); for (const [s, t] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) b.push(...C(s, t), s, t, k, k, k, q.a * al); b.flush(); } }
       gl.uniform1f(u.add, 0); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); for (const s of this.sh) (by[s.tex] = by[s.tex] || []).push(s);
-      for (const k in by) { X.bind(0, tex(k)); for (const s of by[k]) { const c = Math.cos(s.r), n = Math.sin(s.r), e = Math.cos(s.q), al = s.a * Math.min(1, (s.life - s.t) * 3), g = 1.3 + 1.6 * Math.max(0, 1 - s.t * 4), V = s.V.map(v => { const x = v[0] * e; return [s.p[0] + x * c - v[1] * n, s.p[1] + x * n + v[1] * c, s.p[2] + v[2], v[3], v[4]]; }); for (let i = 1; i < V.length - 1; i++) for (const v of [V[0], V[i], V[i + 1]]) b.push(...v, g, g, g, al); } b.flush(); }
+      G.Facets.bits(this.gl); for (const k in by) { X.bind(0, tex(k)); for (const s of by[k]) { const c = Math.cos(s.r), n = Math.sin(s.r), e = Math.cos(s.q), al = s.a * Math.min(1, (s.life - s.t) * 3), g = 1.3 + 1.6 * Math.max(0, 1 - s.t * 4), V = s.V.map(v => { const x = v[0] * e; return [s.p[0] + x * c - v[1] * n, s.p[1] + x * n + v[1] * c, s.p[2] + v[2], v[3], v[4]]; }); for (let i = 1; i < V.length - 1; i++) for (const v of [V[0], V[i], V[i + 1]]) b.push(...v, g, g, g, al); } b.flush(); }
     }
   };
 })(globalThis.G);

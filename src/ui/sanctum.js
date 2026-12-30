@@ -27,7 +27,7 @@
           else { const R = r === 2 ? 44 : 45; for (let j = 0; j < 8; j++) g.s(j % 2 ? hi : col, Art.petal(mx, my, am + j / 8 * TAU, 12, R + 2, 15), { cut: '0', lead: 2.6, glow: on ? .12 : 0, jit: .12 }); g.circle(hi, mx, my, 17, { n: 10, cut: '0', lead: 3, glow: on ? .6 : 0 }); }
         }
       }
-      /* 中央：第十三片。刮掉名字的那一族 */
+      /* 中央：黑色的那一片 */
       const L13 = core ? '#e8d8ff' : '#0d0b14'; g.circle('#0a0910', c, c, 64, { n: 24, cut: '0', lead: 6 }); for (let i = 0; i < 12; i++) g.s(core ? (i % 2 ? '#7a4ae0' : '#c8a0ff') : (i % 2 ? '#15121e' : '#1c1828'), Art.ringSeg(c, c, 30, 60, i / 12 * TAU, (i + 1) / 12 * TAU, 2), { cut: '0', lead: 2.6, glow: core ? .5 : 0 }); g.circle(L13, c, c, 28, { n: 12, cut: `r7@${c},${c}`, lead: 3, glow: core ? 1 : 0 });
     });
   };

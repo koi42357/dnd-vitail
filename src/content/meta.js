@@ -18,18 +18,18 @@
   N('r2_die', 2, 3, 95, '行前擲骰', 'dice', '#ffd35a', '出發時，特殊骰 3 選 1。', { apply(run, rng) { run.tasks.push({ t: 'dice', ids: R().pickDice(run, rng, 3), why: '行前擲骰' }); } });
   N('r2_ev1', 2, 4, 80, '迴廊傳聞', 'scroll', '#8fd8c8', '解鎖事件包「迴廊傳聞」：6 個新事件。', { pack: 'ev1' });
   N('r2_rest', 2, 5, 80, '更暖的火', 'flame', '#ff8a3a', '紮營恢復量 +5%。', { on: { rest(run, e) { e.v += .05; } } });
-  N('r2_relic1', 2, 6, 85, '盟約遺產', 'chalice', '#ffd35a', '解鎖聖物包「盟約遺產」：10 件新聖物。', { pack: 'relic1' });
+  N('r2_relic1', 2, 6, 85, '百獸遺產', 'chalice', '#ffd35a', '解鎖聖物包「百獸遺產」：10 件新聖物。', { pack: 'relic1' });
   N('r2_check', 2, 7, 90, '老鴉的教誨', 'eye', '#a0d8d0', '所有檢定 +1，更易發現陷阱與密牆。', { check: { all: 1 }, on: { sense(run, e) { e.v += 2; } } });
   N('r2_block', 2, 8, 95, '玻璃餘溫', 'shield', '#8fb8ff', '開戰時，全隊獲得 3 點護盾。', { hooks: { roundStart(C) { if (C.round === 1) for (const h of C.up()) C.block(h, 3); } } });
   N('r2_hp', 2, 9, 85, '厚一點的邊', 'heart', '#ff6a5a', '全隊最大生命 +2。', { apply(run) { run.hpPlus = (run.hpPlus || 0) + 2; } });
   N('r2_reroll', 2, 10, 90, '再想一想', 'spiral', '#ffb0e0', '每趟可重抽 3 次升級或學習的選項。', { apply(run) { run.rerolls = (run.rerolls || 0) + 3; } });
   N('r2_key', 2, 11, 70, '守窗人的備鑰', 'key', '#f0c060', '出發時帶 1 把鑰匙；每層開始時標示營地。', { apply(run) { run.keys++; }, on: { floor(run) { G.Dungeon.reveal(run, ['camp']); } } });
   /* ---- 外環：十六片 ---- */
-  N('r3_relic', 3, 0, 180, '祖靈的餽贈', 'star', '#ffe08a', '出發時，聖物 3 選 1。', { apply(run, rng) { run.tasks.push({ t: 'relic', ids: R().pickRelics(run, rng, 3, {}), why: '祖靈的餽贈' }); } });
+  N('r3_relic', 3, 0, 180, '臨別的餽贈', 'star', '#ffe08a', '出發時，聖物 3 選 1。', { apply(run, rng) { run.tasks.push({ t: 'relic', ids: R().pickRelics(run, rng, 3, {}), why: '臨別的餽贈' }); } });
   N('r3_gold', 3, 1, 120, '金線鑲邊', 'coin', '#ffd040', '起始金幣 +35；放棄獎勵換得的金幣加倍。', { apply(run) { run.gold += 35; run.flags.skip2 = 1; } });
   N('r3_dice2', 3, 2, 150, '星落', 'dice', '#ff8ad0', '解鎖骰子包「星落」：6 種新骰子。', { pack: 'dice2' });
-  N('r3_hp', 3, 3, 150, '十二層釉', 'heart', '#ff4a5a', '全隊最大生命 +3。', { apply(run) { run.hpPlus = (run.hpPlus || 0) + 3; } });
-  N('r3_ev2', 3, 4, 150, '第十三族', 'scroll', '#b46bff', '解鎖事件包「第十三族」：6 個無光者的事件。', { pack: 'ev2' });
+  N('r3_hp', 3, 3, 150, '厚厚的釉', 'heart', '#ff4a5a', '全隊最大生命 +3。', { apply(run) { run.hpPlus = (run.hpPlus || 0) + 3; } });
+  N('r3_ev2', 3, 4, 150, '窗影軼聞', 'scroll', '#b46bff', '解鎖事件包「窗影軼聞」：6 個奇怪的新事件。', { pack: 'ev2' });
   N('r3_insp', 3, 5, 150, '不眠之眼', 'star', '#fff0a0', '靈感上限 +1，起始靈感 +1。', { apply(run) { run.inspMax++; run.insp++; } });
   N('r3_light', 3, 6, 130, '永晝', 'sun', '#ffd35a', '進入新樓層時，燈火 +20。', { on: { floor(run) { if (run.floor > 1) R().light(run, 20); } } });
   N('r3_relic2', 3, 7, 160, '無光遺物', 'void', '#8a5ae0', '解鎖聖物包「無光遺物」：10 件危險的新聖物。', { pack: 'relic2' });
@@ -63,5 +63,5 @@
   F('win_v', 35, '拆下牠的翅膀', '擊敗維特拉爾，看見聖堂結局。', (r, w, d) => d.codex.ending.cathedral); F('win_r', 35, '花期已盡', '擊敗血薔薇女王，看見花園結局。', (r, w, d) => d.codex.ending.garden); F('six', 50, '六座王座', '擊敗過全部六位首領。', (r, w, d) => G.all('monster').filter(m => m.boss).every(m => (d.codex.monster[m.id] || {}).k));
   F('full', 20, '不留死角', '完全探索一層樓。', r => r.stats.full >= 1); F('full3', 50, '地圖繪製師', '一趟中完全探索三層樓。', r => r.stats.full >= 3); F('nat20', 25, '命運的寵兒', '一趟中擲出 40 次天然 20。', r => r.stats.nat20 >= 40); F('nofall', 50, '一片都沒少', '沒有英雄倒下過就通關。', (r, w) => w && !r.stats.falls); F('rich', 20, '收稅官的繼承人', '同時持有 450 枚金幣。', r => (r.stats.maxGold || 0) >= 450); F('bag12', 20, '骰子收藏家', '骰袋有 12 顆以上的骰子。', r => r.dice.length >= 12); F('thin', 25, '極簡主義', '帶 5 顆以下的骰子抵達第三層。', r => r.stats.dice3 <= 5);
   F('cursed', 30, '與影同行', '帶 3 個以上的詛咒擊敗首領。', null, { at: 'live' }); F('dark', 25, '摸黑前進', '燈火熄滅時擊敗菁英或首領。', null, { at: 'live' }); F('mimic', 15, '以牙還牙', '擊敗寶箱怪。', null, { at: 'live' }); F('oneturn', 20, '電光石火', '第一回合就結束戰鬥。', null, { at: 'live' }); F('flawless', 25, '完美的舞步', '首領戰中沒有英雄倒下。', null, { at: 'live' }); F('big', 25, '粉碎', '單次攻擊造成 110 點以上的傷害。', r => r.stats.best >= 110); F('relic10', 25, '移動的聖物庫', '一趟中持有 24 件以上的聖物與裝備。', r => r.relics.length + G.sum(r.party.map(h => h.items.length)) >= 24); F('secret', 20, '牆裡的光', '一趟中找到 2 間密室。', r => (r.stats.secrets || 0) >= 2); F('disarm', 20, '拆彈專家', '一趟中化解 8 個陷阱。', r => (r.stats.disarm || 0) >= 8);
-  F('letters', 40, '兄弟的筆跡', '讀完無光者的六封信。', (r, w, d) => d.letters >= 6); F('classes', 35, '眾獸集結', '用過全部九種職業。', (r, w, d) => G.all('class').every(c => d.classes[c.id])); F('classwin', 120, '十二分之九', '九種職業各通關一次。', (r, w, d) => G.all('class').every(c => (d.classes[c.id] || {}).wins)); F('zoo', 40, '深淵圖鑑', '遇見過所有怪物。', (r, w, d) => G.all('monster').every(m => d.codex.monster[m.id])); F('events', 35, '說書人', '經歷 40 種事件。', (r, w, d) => Object.keys(d.codex.event).length >= 40); F('asc3', 40, '三尺之下', '通關深淵刻度 3。', (r, w) => w && r.asc >= 3); F('asc6', 70, '六尋之深', '通關深淵刻度 6。', (r, w) => w && r.asc >= 6); F('asc10', 150, '無光之底', '通關深淵刻度 10。', (r, w) => w && r.asc >= 10); F('daily3', 30, '每日的禱告', '完成 3 天的每日試煉。', (r, w, d) => Object.keys(d.daily).length >= 3); F('window', 60, '玫瑰盛開', '點亮玫瑰花窗的每一片玻璃。', (r, w, d) => G.Meta.nodes().every(n => d.nodes.includes(n.id)));
+  F('letters', 40, '前人的腳步', '讀完前人留下的六張筆記。', (r, w, d) => d.letters >= 6); F('classes', 35, '眾獸集結', '用過全部九種職業。', (r, w, d) => G.all('class').every(c => d.classes[c.id])); F('classwin', 120, '九盞燈籠', '九種職業各通關一次。', (r, w, d) => G.all('class').every(c => (d.classes[c.id] || {}).wins)); F('zoo', 40, '深淵圖鑑', '遇見過所有怪物。', (r, w, d) => G.all('monster').every(m => d.codex.monster[m.id])); F('events', 35, '說書人', '經歷 40 種事件。', (r, w, d) => Object.keys(d.codex.event).length >= 40); F('asc3', 40, '三尺之下', '通關深淵刻度 3。', (r, w) => w && r.asc >= 3); F('asc6', 70, '六尋之深', '通關深淵刻度 6。', (r, w) => w && r.asc >= 6); F('asc10', 150, '無光之底', '通關深淵刻度 10。', (r, w) => w && r.asc >= 10); F('daily3', 30, '每日的禱告', '完成 3 天的每日試煉。', (r, w, d) => Object.keys(d.daily).length >= 3); F('window', 60, '玫瑰盛開', '點亮玫瑰花窗的每一片玻璃。', (r, w, d) => G.Meta.nodes().every(n => d.nodes.includes(n.id)));
 })(globalThis.G);
