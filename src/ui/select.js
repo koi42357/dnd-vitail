@@ -4,9 +4,9 @@
   const U = G.ui, h = U.h, A = G.app, M = G.Meta, Lit = G.lit, Art = G.art;
   const BASE = ['fighter', 'rogue', 'barbarian', 'wizard', 'cleric', 'bard', 'warlock', 'paladin', 'monk']; /* 顯示順序；擴充包新增的職業會自動排在後面 */
 
-  /* ---------- 聖像窗：背後是安靜的玻璃，整個人站在窗裡；指過去或選上了，就跨出窗框 ---------- */
+  /* ---------- 聖像窗：背後是安靜的玻璃，整個人站在窗裡；指過去或選上了，頭就探出窗頂。左右不出去，才不會蓋到隔壁 ---------- */
   /* 前後兩個形狀的點數相同，才能平順地變過去。QX、QY：窗框外左右和上面多留的空間 */
-  const W = 300, H = 560, QX = 84, QY = 70, CX = W / 2, form = [0, 1].map(o => Art.lancetPts(W, H, 15).map(([x, y]) => { const b = Math.min(y, H - 20), a = o && b < H - 60; return [(a ? CX + (x - CX) * 1.42 : x) + QX, (a ? b - QY : b) + QY]; })), step = form.map(L => Lit.clip(L, W + QX * 2, H + QY)), memo = {};
+  const W = 300, H = 560, QX = 84, QY = 70, CX = W / 2, form = [0, 1].map(o => Art.lancetPts(W, H, 15).map(([x, y]) => { const b = Math.min(y, H - 20), a = o && b < H - 60; return [(a ? CX + (x - CX) * 1.04 : x) + QX, (a ? b - QY : b) + QY]; })), step = form.map(L => Lit.clip(L, W + QX * 2, H + QY)), memo = {};
   const niche = cls => {
     const c = G.get('class', cls).color, mix = Lit.mix, q = ['#8d929e', '#a3a8b3', '#7d828f', '#b6bac3'].map(v => mix(v, c, .2)), k = [.62, .45, .4, .35].map(t => mix(c, '#14101e', t)), by = H - 62; return Lit.bake('niche' + cls, W, H, 1, g => {
       const clip = g.s('#14111c', Art.lancetPts(W, H, 15), { cut: '0', lead: 0 }); g.on(clip, g => {
