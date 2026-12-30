@@ -19,7 +19,7 @@
       this.ents = new Map(); this.tw = []; this.cam = { x: 0, z: 0, yaw: 0, back: BACK, y: EYE, pitch: -.035, sx: 0, sy: 0, zoom: 1 }; this.bob = 0; this.busy = false; this.focused = null; this.lampK = 1;
     }
     /* ---------- 建場景 ---------- */
-    figs(run) { const L = new Set(['p_chest_open', 'p_chest_empty', 'p_lamp', 'p_lamp_off', 'p_shard', 'p_gate', 'p_stairs', 'p_bones', 'p_barrels', 'p_merchant', 'p_camp', 'mimic']); for (const e of run.map.ents) for (const f of this.figOf(e)) L.add(f); return [...L].filter(f => G.art.figures[f]); }
+    figs(run) { const L = new Set(['p_chest_open', 'p_chest_empty', 'p_lamp', 'p_lamp_off', 'p_shard', 'p_gate', 'p_stairs', 'p_bones', 'p_barrels', 'p_merchant', 'p_camp', 'mimic']); for (const e of run.map.ents) for (const f of this.figOf(e)) L.add(f); const H = (G.HALLS || {})[run.biome]; if (H) for (const f of H.low.concat(H.tall)) L.add(f); return [...L].filter(f => G.art.figures[f]); }
     figOf(e) {
       const mem = g => G.get('group', g).m.slice(0, 3).map(id => G.get('monster', id).art || id);
       if (e.k === 'mob' || e.k === 'elite') return mem(e.g); if (e.k === 'seal') return e.guard === 'fight' ? mem(e.g) : [G.get('event', e.ev).art || 'p_altar'];
@@ -42,6 +42,7 @@
       /* 壁燈 */
       const sc = []; for (const w of R.shuffle(W)) { if (sc.length >= Math.round(cells.length / 4.5)) break; if (taken.has(key(w.x, w.y, w.d)) || sc.some(o => Math.abs(o.x - w.x) + Math.abs(o.y - w.y) < 2) || wins.some(o => o.x === w.x && o.y === w.y)) continue; sc.push(w); }
       const br = []; for (const w of sc) { const cx = w.x * S + DX[w.d] * 1.72, cz = w.y * S + DY[w.d] * 1.72; st.flames.push({ p: [cx, 1.72, cz], w: .36, h: .66, c: th.flame, s: R.next() }); lights.push({ p: [cx - DX[w.d] * .4, 2.0, cz - DY[w.d] * .4], c: th.flame.map(v => v * 1.9), r: 5.6 }); br.push([cx, cz, w.d]); }
+      this.halls = this.placeHalls(cells, taken, new Set(sc.map(w => key(w.x, w.y, w.d))), key, gate); for (const h of this.halls) if (h.c) lights.push({ p: [h.x - DX[h.d] * .45, h.tall ? 1.3 : .7, h.z - DY[h.d] * .45], c: h.c, r: 3.4 });
       const alt = new Set(); for (const q of cells) for (let d = 0; d < 4; d++) if (q.c.e[d] === 2 || R.chance(.07)) alt.add(key(q.x, q.y, d));
       const w = G.buildWorld({ w: m.w, h: m.h, has: (x, y) => this.has(x, y), open: (x, y, d) => this.open(x, y, d) }, { seed: 'w' + this.run.seed + this.run.floor, lights, rough: th.rough || 0, flatWall: (x, y, d) => taken.has(key(x, y, d)), wallAlt: (x, y, d) => alt.has(key(x, y, d)), floorAlt: (x, y) => { const c = D.at(m, x, y); return c.r > 0 ? 1 : 0; }, extra: b => { for (const [x, z, d] of br) { const a = DX[d], c = DY[d]; b.box(x - .13 + Math.min(0, a * .26), 1.52, z - .13 + Math.min(0, c * .26), x + .13 + Math.max(0, a * .26), 1.62, z + .13 + Math.max(0, c * .26), 3, .8); b.box(x - .07, 1.62, z - .07, x + .07, 1.76, z + .07, 3, .7); } } });
       st.setWorld(w); this.wins = wins; this.sconces = sc;
@@ -64,7 +65,19 @@
       const c = el ? [1.7, .5, .9] : e.done && !['candle', 'gate'].includes(e.k) ? null : LIGHT[F[0]]; if (c) { o.light = st.light([0, 1.3, 0], c, el ? 5 : e.k === 'gate' ? 6 : 4.6); } this.put(o);
     }
     put(o) { const e = o.e, x = (o.vx == null ? e.x : o.vx) * S + o.off[0], z = (o.vz == null ? e.y : o.vz) * S + o.off[1], r = this.st.right || [1, 0, 0], f = this.st.fwd || [0, 0, 1]; for (const a of o.a) { a.x = x + r[0] * (a.px || 0) + f[0] * (a.pz || 0); a.z = z + r[2] * (a.px || 0) + f[2] * (a.pz || 0); a.y = a.py || 0; } if (o.light) o.light.p = [x + f[0] * .7, o.e.k === 'camp' ? .7 : 1.4, z + f[2] * .7]; }
-    decor() { const R = new G.RNG('prop' + this.run.seed + this.run.floor), L = D.walk(this.m).filter(q => q.c.r !== 0 && q.c.r !== -2 && !this.m.ents.some(e => e.x === q.x && e.y === q.y) && !(this.m.start.x === q.x && this.m.start.y === q.y)); for (const q of R.sample(L, 5)) { const c = [0, 1, 2, 3].filter(d => !this.open(q.x, q.y, d)); if (!c.length) continue; const d = R.pick(c), s = R.range(-1, 1) * 1.05, a = new G.Actor(R.chance(.5) ? 'p_bones' : 'p_barrels', { bill: true, scale: .72, S: .6, x: q.x * S + DX[d] * 1.35 + DY[d] * s, z: q.y * S + DY[d] * 1.35 + DX[d] * s, flip: R.chance(.5) ? 1 : -1, back: .5, idleAmp: .1 }); a.deco = 1; this.st.actors.push(a); } }
+    /* 走廊的擺設放哪裡（圖和清單在 art/props/halls.js 的 G.HALLS）。tall 立在走道盡頭正對著你的牆前，low 放在兩側牆腳。
+       用自己的亂數，不影響地圖；同一層只決定一次，開了密室或打完回來都不會換位置。光直接算進牆面，不佔即時燈光。不放在密室的暗門前，免得擋住線索 */
+    placeHalls(cells, wins, fires, key, gate) {
+      const m = this.m; if (this.hallOf === m) return this.halls; this.hallOf = m; const R = new G.RNG('halls' + this.run.seed + this.run.floor), H = (G.HALLS || {})[this.run.biome] || { low: [], tall: [] }, lit = (G.HALLS || {}).light || {}, out = [], has = L => L.filter(f => G.art.figures[f]);
+      const busy = (x, y) => m.ents.some(e => e.k !== 'mob' && e.x === x && e.y === y), near = (x, y) => m.ents.some(e => e.k !== 'mob' && Math.abs(e.x - x) + Math.abs(e.y - y) < 2), far = (q, n) => out.every(o => Math.abs(o.cx - q.x) + Math.abs(o.cy - q.y) >= n);
+      const add = (f, q, d, off, s, tall) => out.push({ f, d, tall, cx: q.x, cy: q.y, x: q.x * S + DX[d] * off + DY[d] * s, z: q.y * S + DY[d] * off + DX[d] * s, flip: R.chance(.5) ? 1 : -1, c: lit[f] });
+      const free = cells.filter(q => q.c.r !== -2 && !busy(q.x, q.y) && !(m.start.x === q.x && m.start.y === q.y)), wall = (q, d) => !this.open(q.x, q.y, d) && q.c.e[d] !== 2 && !(gate && gate.x === q.x && gate.y === q.y && gate.dir === d);
+      const T = []; for (const q of free) for (let d = 0; d < 4; d++) { if (!wall(q, d) || wins.has(key(q.x, q.y, d)) || fires.has(key(q.x, q.y, d))) continue; let n = 0, x = q.x, y = q.y; while (n < 4 && this.open(x, y, opp(d))) { x -= DX[d]; y -= DY[d]; n++; } if (n && !busy(q.x - DX[d], q.y - DY[d])) T.push({ q, d, s: n + R.next() * 1.5 }); }
+      const tall = has(H.tall), low = R.shuffle(has(H.low)), junk = has(['p_bones', 'p_barrels']); let i = 0; if (tall.length) for (const t of T.sort((a, b) => b.s - a.s)) { if (i >= 3) break; if (!far(t.q, 5)) continue; add(tall[i++ % tall.length], t.q, t.d, 1.5, 0, 1); }
+      i = 0; let k = 0; const n = low.length ? 9 : 5; for (const q of R.shuffle(free)) { if (i >= n) break; const D4 = [0, 1, 2, 3].filter(d => wall(q, d)); if (!D4.length || !far(q, 2)) continue; let f = low.length && i % 4 !== 3 ? low[k % low.length] : R.pick(junk); const turn = f === low[k % low.length]; if (/prayers/.test(f) && near(q.x, q.y)) f = low.find(g => g !== f) || f; /* 有書，靠近能調查的東西會看錯，留到下一格再試 */ else if (turn) k++; add(f, q, R.pick(D4), 1.3, R.range(-.8, .8)); i++; }
+      return out;
+    }
+    decor() { for (const h of this.halls) { const own = h.f[0] === 'd', a = new G.Actor(h.f, { bill: true, scale: own ? 1 : .72, S: G.gfx.quality < .7 ? .6 : 1, x: h.x, z: h.z, flip: h.flip, back: h.tall ? .62 : .54, idleAmp: own ? 1 : .1 }); a.deco = 1; this.st.actors.push(a); } }
     refresh(e) { const o = this.ents.get(e.id); if (o) this.dress(o); else this.addEnt(e); }
     /* 讓立牌跟上規則層的位置與狀態 */
     sync(instant) {
