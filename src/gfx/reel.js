@@ -3,15 +3,16 @@
      fig 誰、skills 哪些招式用
      time [[秒, 影格]…] 時間表；draw 真的會畫出來的影格；hit 命中、ground 砸地、home 開始跳回原位（都是秒）
      hop [起, 落] 往前跳的那一段
+     quick 同一回合第二次起用的時間（time、hit、ground、home、hop 都換掉，圖是同一批）
      prep() 畫之前要先算好的東西；paint(x, 影格) 畫一張；box(影格) 這一張的範圍 [x0,y0,x1,y1]；原點在兩腳之間的地面
      blade(影格) 武器尖端和往柄方向的一點；tall 站直時頭頂的高度（插圖座標） })
    畫好的圖會留著，同一趟只畫一次；戰鬥開場時每一格畫面先畫一張，出招時就不用等。 */
 (function (G) {
   'use strict';
   const X = G.gfx, PX = G.PX, sm = G.smooth, R = {}, by = {}, IN = .05, OUT = .07;
-  G.reel = (id, d) => { d.id = id; R[id] = d; d.pics = new Map(); d.end = d.time[d.time.length - 1][0]; for (const s of d.skills) by[s] = d; };
+  G.reel = (id, d) => { d.id = id; R[id] = d; d.pics = new Map(); d.end = d.time[d.time.length - 1][0]; if (d.quick) { d.fast = Object.assign({}, d, d.quick); d.fast.end = d.fast.time[d.fast.time.length - 1][0]; } for (const s of d.skills) by[s] = d; };
   /* 這個人用這一招時有沒有整段重畫的動畫 */
-  G.reelOf = (a, skill) => { const d = by[skill]; return d && d.fig === a.fig ? d : null; };
+  G.reelOf = (a, skill, again) => { const d = by[skill]; return d && d.fig === a.fig ? again && d.fast || d : null; };
   const at = (d, t) => { const T = d.time; let i = 0; while (i < T.length - 2 && t >= T[i + 1][0]) i++; const [a, f] = T[i], [b, g] = T[i + 1]; return f + (g - f) * G.clamp((t - a) / (b - a), 0, 1); };
   const pick = (d, t) => { const f = at(d, t) + .001; let k = d.draw[0]; for (const v of d.draw) if (v <= f) k = v; return k; };
   let big = null, tiny = null;

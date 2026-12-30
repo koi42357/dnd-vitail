@@ -57,7 +57,7 @@
       const a = n.a, [hx, hz] = n.home, x0 = a.x, z0 = a.z, f = n.side === 'hero' ? 1 : -1, go = (t, h) => { a.x = lerp(x0, hx, t); a.z = lerp(z0, hz, t); a.lift = h; };
       if (how === 'smoke') { this.smoke(a); a.alpha = .02; a.flip = f; a.x = hx; a.z = hz; a.lift = 0; this.fx.after(.05, () => this.smoke(a, .7)); a.mv = (a.mv || 0) + 1; return; }
       a.flip = f; if (how === 'flip') { this.bend(a, .36, (t, k) => { k[2] = -360 * sm(t); k[5] = .48; k[4] = 1 - .1 * Math.sin(t * PI); }); return this.move(a, .36, t => go(sm(t), Math.sin(t * PI) * .95)); }
-      if (how === 'reel') { this.fx.after(.27, () => this.puff(hx, hz, 5)); return this.move(a, .27, t => go(sm(t), Math.sin(t * PI) * (this.reduce ? .06 : .26))); }
+      if (how === 'reel') { for (const q of n.yield || []) if (!q.gone) { const x = q.a.x, z = q.a.z; if (Math.abs(x - q.home[0]) > .02) this.move(q.a, .27, t => { q.a.x = lerp(x, q.home[0], sm(t)); q.a.z = lerp(z, q.home[1], t); q.a.lift = Math.sin(t * PI) * (this.reduce ? 0 : .07); }); } n.yield = null; this.fx.after(.27, () => this.puff(hx, hz, 5)); return this.move(a, .27, t => go(sm(t), Math.sin(t * PI) * (this.reduce ? .06 : .26))); }
       if (how === 'spin') return this.move(a, .26, t => go(out(t), 0));
       return this.move(a, .26, t => go(out(t), Math.sin(out(t) * PI) * .16));
     },
@@ -71,7 +71,11 @@
   const W = G.WAY = {
     /* 逐格動畫（reel.js）：先蹲、往前跳一步落地，剩下的重心都畫在每一張裡，不再另外壓扁或傾斜 */
     reel(B, c) {
-      const r = c.a.reel, [T0, T1] = r.d.hop, tx = c.T.a.x - c.d * (r.reach - .12 - (c.big && c.T.u.boss ? c.T.w * .2 : 0)), x1 = c.d > 0 ? Math.max(c.x0, tx) : Math.min(c.x0, tx), far = Math.min(1, Math.abs(x1 - c.x0) / 1.5), h = (B.reduce ? .1 : .5) * (.4 + .6 * far); /* 這段動作佔的地方很寬，旁邊有隊友時站到他們前面，才不會被擋住 */
+      const r = c.a.reel, [T0, T1] = r.d.hop, d = c.d, tx = c.T.a.x - d * (r.reach - .12 - (c.big && c.T.u.boss ? c.T.w * .2 : 0)); let x1 = d > 0 ? Math.max(c.x0, tx) : Math.min(c.x0, tx);
+      /* 前面有隊友：落在他們前方的空地上。先往目標多靠近一點，還不夠就請他們往他空出來的位子退，收招時再走回來 */
+      const pals = B.living(c.s.side).filter(n => n !== c.s && (n.home[0] - c.s.home[0]) * d > 0), lead = pals.length ? Math.max(...pals.map(n => n.home[0] * d)) * d : null;
+      if (lead != null) { const lack = () => 1.96 - (x1 - lead) * d; /* 斧頭往後舉要這麼寬才不會掃到臉 */ x1 += d * clamp(lack(), 0, .4); const back = clamp(lack(), 0, 1.5); c.s.yield = pals; for (const n of pals) { const x = n.a.x, to = n.home[0] - d * back, z = n.a.z; if (back > .05) B.move(n.a, Math.max(.22, T1), t => { n.a.x = lerp(x, to, sm(t)); n.a.z = lerp(z, n.home[1], t); n.a.lift = Math.sin(t * PI) * (B.reduce ? 0 : .07); }); } }
+      const far = Math.min(1, Math.abs(x1 - c.x0) / 1.5), h = (B.reduce ? .1 : .5) * (.4 + .6 * far);
       c.tz = Math.max(c.tz, ...B.living(c.s.side).filter(n => n !== c.s && Math.abs(n.home[0] - x1) < 2.2).map(n => n.home[1] + .32));
       B.move(c.a, T1, t => { const s = t * T1, u = clamp((s - T0) / (T1 - T0), 0, 1); at(c, u, x1); c.a.lift = h * Math.sin(u * PI); });
       B.fx.after(T0, () => B.puff(c.x0, c.z0, 5)); B.fx.after(T1, () => { B.puff(x1, c.tz, 8); B.shake(.16); }); c.on = [-.09, .22]; c.ret = 'reel';
