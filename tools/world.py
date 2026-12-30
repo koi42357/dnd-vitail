@@ -6,7 +6,7 @@
 產生 out/world/ 的 index.html、data.json、art.webp、icon.webp。瀏覽器不讓網頁直接讀旁邊的檔案，在自己電腦看要先執行
   python -m http.server -d out/world
 
-會另外列出：設定的字和 目前的底.md 對不上的、對照表裡已經找不到東西的（多半是遊戲改好了，可以拿掉）。"""
+會另外列出：遊戲裡已經完全沒有的設定（不放上頁面）、設定的字和 目前的底.md 對不上的、對照表裡已經找不到東西的（多半是遊戲改好了，可以拿掉）。"""
 import sys, re, json, base64, asyncio, pathlib
 import cdp
 
@@ -23,7 +23,7 @@ await (async () => {
 })()'''
 squash = lambda s: re.sub(r'[\s>]+', '', s)
 plain = lambda t: re.sub(r'\s*\n\s*', '\n', re.sub(r'<[^>]+>', ' ', t)).strip()
-warn = []
+warn, gone = [], []
 
 
 def cut(t, p):
@@ -58,10 +58,12 @@ class Rule:
 def build(raw, table, base):
     cards = raw['cards']; by = {}
     for c in cards:
-        by[c['uid']] = c; seen = set(); L = [dict(k='', t=c['name'], at='', head=1)]
+        by[c['uid']] = c; seen = {}; L = [dict(k='', t=c['name'], at='', head=1)]
         for l in c['lines']:
             t = plain(l['t'])
-            if (l['k'], t) not in seen and t != c['name']: seen.add((l['k'], t)); L.append(dict(k=l['k'], t=t, at=l['at']))
+            if t == c['name']: continue
+            if (l['k'], t) not in seen: seen[l['k'], t] = dict(k=l['k'], t=t, at=l['at']); L.append(seen[l['k'], t])
+            elif l['at'] and l['at'] not in seen[l['k'], t]['at']: seen[l['k'], t]['at'] += '、' + l['at'].split(':')[-1]  # 同一句出現在好幾行，行號都留著
         c['lines'] = L
     rows = [dict(r, m=[Rule(m) for m in r['m']]) for r in table['rows']]; old = {}
     for r in rows:
@@ -95,6 +97,7 @@ def build(raw, table, base):
         if w:
             ok = re.compile(w['ok']); wall = dict(tag=w['tag'], L=[[c['uid'], 1 if ok.search(c['name']) else 0] for c in cards if c['type'] == w['type'] and not c.get('slot')]); used |= {x[0] for x in wall['L']}
         lamp = r.get('lamp') and dict(tag=r['lamp'], L=[[c['uid'], c['lamp']] for c in cards if 'lamp' in c]); used |= {x[0] for x in (lamp or {}).get('L', [])}
+        if not (uses or bars or wall or lamp): gone.append(r['n']); continue
         for m in r['m']:
             if not m.hit: warn.append(f"找不到東西：{r['n']}　{json.dumps(m.d, ensure_ascii=False)}")
         out.append(dict(id=r['id'], g=r['g'], n=r['n'], t=r['t'], bars=sorted(bars, key=lambda b: -b['n']) if r.get('bars') == '+' else sorted(bars, key=lambda b: b['n']), uses=uses, wall=wall, lamp=lamp))
@@ -107,8 +110,10 @@ def main():
     d = pathlib.Path(sys.argv[1]); base = squash((d / '目前的底.md').read_text(encoding='utf-8')); table = json.loads((d / '設定對照.json').read_text(encoding='utf-8'))
     src = {p.relative_to(ROOT).as_posix(): p.read_text(encoding='utf-8') for k in ('content', 'ui', 'rules') for p in sorted((ROOT / 'src' / k).rglob('*.js'))}
 
+    intro = re.search(r'name="claude:search" content="([^"]*)', (ROOT / 'dev.html').read_text(encoding='utf-8')); intro = intro[1] if intro else ''
+
     async def go(p):
-        r = await p.js('const SRC=' + json.dumps(src, ensure_ascii=False) + ';\n' + (ROOT / 'tools/world.js').read_text(encoding='utf-8'))
+        r = await p.js(f'const SRC={json.dumps(src, ensure_ascii=False)},INTRO={json.dumps(intro, ensure_ascii=False)};\n' + (ROOT / 'tools/world.js').read_text(encoding='utf-8'))
         if r.startswith('JS ERROR'): sys.exit(r)
         data = build(json.loads(r), table, base); F = [f for c in data['cards'].values() for f in (c['f'] if isinstance(c['f'], list) else [c['f']]) if f]
         figs, icons = sorted({f for f in F if f[0] != 'i'}), sorted({f for f in F if f[0] == 'i'})
@@ -120,6 +125,7 @@ def main():
     (OUT / 'data.json').write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8'); (OUT / 'index.html').write_text((ROOT / 'tools/world.html').read_text(encoding='utf-8'), encoding='utf-8')
     for r in data['rows']:
         K = [l[4] for u in r['uses'] for l in u['L']] + [b['kind'] for b in r['bars']]; print(f"{r['n']}　{len(r['uses'])} 樣東西、{len(K)} 處　打架 {K.count('clash')}　舊故事 {K.count('old')}")
+    if gone: print('遊戲裡已經沒有：' + '、'.join(gone))
     for w in warn: print('注意', w)
 
 

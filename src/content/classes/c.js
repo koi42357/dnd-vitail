@@ -33,7 +33,7 @@
   G.def('class', 'paladin', {
     name: '聖騎士', beast: '蒼藍龍裔', hero: '瓦爾坦', main: 'str', role: '前排・守護隊友', ac: 18, saves: ['fort', 'will'], stats: { str: 17, dex: 9, con: 15, int: 10, wis: 12, cha: 16 }, hp: 43, hpLv: 4.1, color: '#4a86e0', locked: 1,
     res: { name: '誓言', max: 5, start: 1, icon: 'sun', c: '#ffd35a' }, likes: '15 點以上的高點', expert: ['holy', 'guard', 'force'],
-    blurb: '瓦爾坦立誓守護聖窗的那一天，聖窗就碎了。他花了三百年走進地底，為的是遲到地履行它。', passive: ['天罰', '以 15 點以上命中時，消耗 1 點誓言，多造成 2d6 點傷害，這一擊也化為神聖傷害（龍息除外）。隊友被敵人打傷時，獲得 1 點誓言。'], start: ['p_hammer', 'p_lay', 'p_aura', 'p_challenge'],
+    blurb: '瓦爾坦曾經答應守住一個地方，趕到的時候卻已經太晚了。從那天起，他答應過的事，每一件都會做到。', passive: ['天罰', '以 15 點以上命中時，消耗 1 點誓言，多造成 2d6 點傷害，這一擊也化為神聖傷害（龍息除外）。隊友被敵人打傷時，獲得 1 點誓言。'], start: ['p_hammer', 'p_lay', 'p_aura', 'p_challenge'],
     hooks: {
       hurt(C, e, o) { if (e.t !== o && e.t.side === 'hero' && e.u && e.u.side === 'foe') C.gain(o, 1); },
       strike: mine((C, e, o) => { const th = o.ref.talents.includes('tp_smite') ? 12 : 15; if (e.a.counter || !e.a.skill || e.a.skill.id === 'p_breath' || o.res < 1 || e.a.val < th || (e.pre ? e.r.hit === false : !e.r.hit)) return; e.base += C.rl(e, [2, 6]) + Math.floor(C.lvl / 4); e.type = 'holy'; if (!e.pre) { C.gain(o, -1); C.ev('smite', { tg: e.t.uid }); C.fire('smite', { u: o, t: e.t }); } })

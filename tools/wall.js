@@ -12,7 +12,7 @@ window.WALL = (() => {
   add('大廳', '玫瑰花窗', async () => { M().shards = 640; M().nodes = G.Meta.nodes().slice(0, 9).map(n => n.id); await go('rose'); await W(600); });
   const seen = () => { const C = M().codex, all = (k, L) => { for (const x of L) C[k][x.id] = k === 'monster' ? { n: 6, k: 4 } : 1; }; all('monster', G.all('monster')); all('relic', G.all('relic')); all('die', G.all('die')); all('event', G.all('event')); all('item', G.all('item')); M().letters = 9; M().runs = 24; M().wins = 6; };
   const book = async () => { if (A().name !== 'codex') { seen(); await go('codex'); } };
-  for (const [i, n] of ['怪物', '聖物', '骰子', '英雄', '誓言', '信件', '紀錄'].entries()) add('圖鑑與說明', '圖鑑・' + n, async () => { await book(); [...document.querySelectorAll('.ctabs button')].find(b => b.textContent.includes(n)).click(); await W(700); });
+  for (const [i, n] of ['怪物', '聖物', '骰子', '英雄', '誓言', '筆記', '紀錄'].entries()) add('圖鑑與說明', '圖鑑・' + n, async () => { await book(); [...document.querySelectorAll('.ctabs button')].find(b => b.textContent.includes(n)).click(); await W(700); });
   add('圖鑑與說明', '圖鑑・一隻怪物', async () => { await book(); $('.ctabs button').click(); await W(400); const b = [...document.querySelectorAll('.cbody button')].find(e => /凝膠方塊/.test(e.textContent)); if (!b) throw Error('找不到怪物的格子'); b.click(); await W(500); });
   for (const [k, n] of [['goal', '目標'], ['battle', '戰鬥'], ['dmg', '傷害'], ['delve', '探索'], ['check', '檢定'], ['grow', '成長'], ['st', '狀態'], ['key', '快捷鍵']]) add('圖鑑與說明', '說明・' + n, async () => { await shut(); if (A().name !== 'hub') await go('hub'); G.help(k); await W(600); });
   add('圖鑑與說明', '設定', async () => { await shut(); G.settings({}); await W(600); });

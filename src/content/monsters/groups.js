@@ -86,7 +86,7 @@
     ['處刑臺', 'raven medusa', '一個讓人站好，一個揮斧頭。'],
     ['春之祭', 'thorndancer thorndancer maneater', '花瓣像雪，全落在傷口上。']
   ]);
-  add('crypt', 1)([['墓室執事', 'skeleton skeleton', '牠的盔甲亮得照見你身後站起來的東西。'], ['肉宴之主', 'ghoul goblin', '牠坐在一堆皮靴上，替自己圍上餐巾。'], ['哀悼者', 'wraith skeleton', '她哭了三百年，走廊都蝕成她的形狀。'], ['巨型方塊', 'cube goblin', '裡頭漂著的騎士，對你眨了眨眼。'], ['飢餓雙子', 'ghoul ghoul', '牠們共用一個名字，也打算共用你。']]);
+  add('crypt', 1)([['墓室執事', 'skeleton skeleton', '牠的盔甲亮得照見你身後站起來的東西。'], ['肉宴之主', 'ghoul goblin', '牠坐在一堆皮靴上，替自己圍上餐巾。'], ['哀悼者', 'wraith skeleton', '她哭了好久好久，走廊都蝕成她的形狀。'], ['巨型方塊', 'cube goblin', '裡頭漂著的騎士，對你眨了眨眼。'], ['飢餓雙子', 'ghoul ghoul', '牠們共用一個名字，也打算共用你。']]);
   add('fungal', 1)([['織命者', 'spider goblin', '牠的網上掛滿骰子，每顆都是 1 點。'], ['百歲傘主', 'myconid myconid', '牠的傘蓋上有座迷你森林，還亮著燈。'], ['蝕月之蛾', 'moth moth', '牠一展翅，整個洞窟都忘了光。'], ['哥布林大老', 'goblin goblin goblin', '牠轉著四顆骰子，其中兩顆是你的。'], ['深淵凝塊', 'cube spider', '牠比走廊還寬，所以走廊正在變寬。']]);
   add('foundry', 1)([['典爐長', 'golem imp', '牠的胸口是爐門，正燒著教堂長椅。'], ['百戰甲冑', 'armor armor', '盔甲上的刀痕排列整齊，像獎章。'], ['灰燼之母', 'hound hound', '她不吠。她在聽你的心跳。'], ['掉包大師', 'imp imp mirror', '「哪顆是真的？」牠手裡全是你的骰子。'], ['煙囪之王', 'gargoyle imp', '牠蹲的地方，連火都燒得很小心。']]);
   add('frost', 1)([['副院長', 'frostmonk frostspirit', '他翻開名冊，在你們名字上打勾。'], ['千面鏡', 'mirror mirror', '每片裂痕裡都有一個你，正在吵架。'], ['冰簷守望者', 'gargoyle frostmonk', '牠收攏結冰的翅膀，響得像管風琴。'], ['永凍之息', 'frostspirit frostspirit', '你呼出的白霧飄向牠，再也沒回來。'], ['冰封騎士長', 'armor frostspirit', '它單膝跪著。一站起來，地板就裂了。']]);
