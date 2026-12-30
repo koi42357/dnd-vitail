@@ -208,6 +208,10 @@ SRC = {
     'candle': '826/826338_189858',
     'ignite': '386/386385_1655965',
     'rumble': '51/51097_179538',
+    'grunt': '344/344004_950925',
+    'slam': '504/504626_4437257',
+    'axechop': '452/452554_612689',
+    'crash': '332/332058_71257',
 }
 # 疊出來的音效：id → (原本合成音的音量 dB, [第一段, (第二段)])，每段是幾層聲音疊在一起
 MIX = {
@@ -341,7 +345,7 @@ MIX = {
     'freeze': (-16.63, [[L('freeze', 0.1, 1.6), L('icecrk2', 0.78, 1.14, at=0.3, db=-3)]]),
     'summon': (-17.48, [[L('gong2', 0, 1.2, db=-6, rate=-1), L('chimes2', 0, 0.8, at=0.7, db=-5), L('boom', 0, 1.4, at=1.05)]]),
     'glass_crack': (-18.34, [[L('gcrack', 0, 0.18)], [L('gcrack2', 0.5, 0.68)]]),
-    'glass_shatter_big': (-15.43, [[L('gbig', 0, 2.2), L('gfall', 0, 2, at=0.05, db=-3), L('boom', 0, 1.6, db=-6)]]),
+    'glass_shatter_big': (-15.43, [[L('gbig', 0, 2.2), L('gfall', 0, 2, at=0.05, db=-3), L('boom', 0.95, 2.15, db=-6)]]),
     'hero_down': (-16.75, [[L('bodyfall', 0.36, 1.25), L('gbreak', 0.32, 1.2, at=0.1, db=-5)]]),
     'revive': (-16.71, [[L('bowl2', 0, 1, db=-6, rate=-1), L('chimes', 0.08, 1.6, at=0.8, db=-8), N('xGls', 67, 0.7, -2, 1.6), N('xGls', 72, 0.84, -2, 1.6), N('xGls', 76, 0.98, -2, 1.6), N('xGls', 79, 1.12, -2, 1.6)]]),
     'turn_player': (-17.77, [[N('xGls', 79, 0, 0, 0.7), N('xGls', 86, 0.1, 0, 0.9)]]),
@@ -364,8 +368,8 @@ MIX = {
     'whip': (-16.05, [[L('whip', 0, 0.5)]]),
     'cast': (-19.17, [[L('wwhoosh2', 0.24, 0.8, rate=1.2), N('xGls', 74, 0.1, -4, 1), N('xGls', 81, 0.16, -4, 1), N('xGls', 86, 0.22, -4, 1), L('sparkle2', 0, 0.6, at=0.2, db=-8)]]),
     'boss_roar': (-17.53, [[L('lion2', 0.1, 1.45, rate=0.68), L('lion', 0, 1.08, at=0.12, db=-4, rate=0.8), L('boom', 0, 2, db=-7)]]),
-    'boss_phase': (-17.28, [[L('heart2', 0.2, 1), L('heart2', 0.2, 1, at=0.42), L('cym', 1.16, 2.28, db=-6, rate=-1), L('boom', 0, 1.8, at=0.84), L('gbig', 0, 1.6, at=0.84, db=-5), L('choir', 0.06, 1.8, at=0.84, db=-8, rate=0.8)]]),
-    'boss_die': (-16.58, [[L('gbig', 0, 2.6), L('gfall', 0, 2, at=0.15, db=-3), L('boom', 0, 2.9, db=-2), L('boom2', 0.04, 0.88, at=0.5, db=-5, rate=0.7), L('cbell', 0.12, 2.36, at=0.9, db=-10, rate=0.75), L('choir', 0.06, 4.2, at=1, db=-9)]]),
+    'boss_phase': (-17.28, [[L('heart2', 0.2, 1), L('heart2', 0.2, 1, at=0.42), L('cym', 1.16, 2.28, db=-6, rate=-1), L('boom', 0.95, 2.35, at=0.84), L('gbig', 0, 1.6, at=0.84, db=-5), L('choir', 0.06, 1.8, at=0.84, db=-8, rate=0.8)]]),
+    'boss_die': (-16.58, [[L('gbig', 0, 2.6), L('gfall', 0, 2, at=0.15, db=-3), L('boom', 0.95, 3.45, db=-2), L('boom2', 0.04, 0.88, at=0.5, db=-5, rate=0.7), L('cbell', 0.12, 2.36, at=0.9, db=-10, rate=0.75), L('choir', 0.06, 4.2, at=1, db=-9)]]),
     'hand_rise': (-17.19, [[L('rocks', 0, 0.8, db=-4), L('grind', 0.1, 0.6, db=-5, rate=0.8), L('crackb', 0.2, 0.52, at=0.05, db=-3), L('rattleb', 2.38, 2.98, at=0.18)]]),
     'hand_grab': (-16.45, [[L('rattleb', 0.88, 1.1, db=-3), L('wblock', 0, 0.12, at=0.07), L('crackb', 2.18, 2.3, at=0.09, db=-2)]]),
     'hand_break': (-17.01, [[L('crackb', 0.2, 0.52), L('fallb', 0.74, 1.6, at=0.03)], [L('crackb', 0.68, 0.86), L('fallb', 1.24, 2.22, at=0.02)]]),
@@ -376,6 +380,11 @@ MIX = {
     'soul_burn': (-22.21, [[L('candle', 0.36, 0.78, rate=1.25), L('chill', 0, 0.22, db=-7)]]),
     'soul_out': (-21.62, [[L('blow', 0.26, 0.42), L('sizzle', 0, 0.36, at=0.05, db=-6, rate=1.2), L('sparkle2', 0, 0.5, at=0.1, db=-13)]]),
     'lamp_drain': (-20.71, [[L('candle', 0.36, 1.1, rate=-1), L('gtap', 0, 0.16, at=0.55, db=-9, rate=0.6)]]),
+    'chop_leap': (-17.5, [[L('grunt', 0.04, 0.46, db=-2, rate=0.8), L('kick', 0, 0.2, db=-4, rate=0.8), L('cloth2', 0.12, 0.6, at=0.04, db=-5)]]),
+    'chop_raise': (-21, [[L('lowsw', 0.12, 0.5, rate=0.6), L('chain', 0.86, 1.4, db=-7, rate=0.8), L('unsheath', 0, 0.4, at=0.05, db=-10, rate=0.6)]]),
+    'chop_swing': (-15.5, [[L('lowsw', 0.12, 0.45, rate=0.85), L('wwhoosh', 0.08, 0.46, at=0.04, db=-4)]]),
+    'fx_chop': (-12.8, [[L('axechop', 0.04, 0.6, rate=0.82), L('collide', 0, 0.28, db=-2, rate=0.85), L('gore', 0, 0.4, at=0.01, db=-4), L('boom2', 0.04, 0.4, db=-3)]]),
+    'chop_ground': (-12.8, [[L('boom', 0.95, 2.15), L('slam', 0.36, 1.2, db=-1), L('rocks', 0, 1.1, at=0.03, db=-5), L('crash', 0.22, 0.9, db=-8, rate=0.8)]]),
 }
 
 # 環境聲（地點 → freesound 預覽檔）：取最平穩的一段做成循環

@@ -230,6 +230,7 @@
   const PITCH = { barbarian: .84, paladin: .9, fighter: .93, cleric: .99, warlock: 1, monk: 1.06, wizard: 1.09, bard: 1.14, rogue: 1.18 };   // 英雄受傷聲的音高
   const DOT = { fire: 'dot_fire', poison: 'dot_poison', slash: 'dot_bleed', cold: 'dot_cold' };
   G.ST_SOUND = { burn: 'dot_fire', poison: 'dot_poison', bleed: 'dot_bleed', chill: 'dot_cold', stun: 'stun', soulfire: 'soul_light' };
+  const CHOP_PEAK = .14;   // chop_swing 最響的地方在開頭後幾秒：提早這麼多播，風聲最大時剛好砍到
   /* 戰鬥事件本身就該有聲音的（骨手、起身、靈魂之火熄掉、燈火被扣）：事件 → [音效, 選項] */
   const EVENT = {
     summon: e => e.hand && ['hand_rise'], handRise: () => ['hand_grab'], handBreak: () => ['hand_break'], handOpen: () => ['hand_open'], handFall: () => ['hand_break', { rate: .82, vol: .7 }],
@@ -319,6 +320,8 @@
       if (e.dot) A.sfx(side === 'hero' && e.type === 'shadow' && !e.src ? 'soul_burn' : DOT[e.type] || 'dot_dark', { pan });   // 只有靈魂之火是沒有來源的暗影持續傷害
       else if (side === 'hero') A.sfx(e.crit || share > .28 ? 'hurt_big' : 'hurt', { pan, rate: PITCH[u.cls] || 1 });
     },
+    /* 逐格動畫（reel.js）的出招聲：cues＝[[出招後幾秒, 音效]]，跟著動畫自己的時間走；fx＝砍中那一下換成哪個 fx_。沒有排過的動畫回傳 null */
+    reel(d) { return d.id === 'chop' ? { fx: 'chop', cues: [[d.hop[0], 'chop_leap'], [d.hop[1] + .2, 'chop_raise'], [d.hit - CHOP_PEAK, 'chop_swing'], [d.ground, 'chop_ground']] } : null; },
     /* 戰場每演一個規則事件就呼叫一次 */
     event(e) { const f = EVENT[e.t], q = f && f(e); if (q) A.sfx(q[0], q[1]); },
     music(track, o = {}) {
