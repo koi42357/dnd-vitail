@@ -44,7 +44,7 @@
     intro: '傘蓋下睜開一雙溫柔得過分的眼睛。',
     moves: {
       root: { name: '巨根鞭笞', w: 4, d: [2, 7, 1], type: 'blunt', fx: 'whip' },
-      bloom: { name: '萬孢綻放', big: 1, w: 3, cd: 2, tg: 'all', d: [1, 5], vs: 'fort', half: 1, type: 'poison', anim: 'cast', fx: 'poison', on: (C, f, h) => C.stack(h, 'poison', 3), text: '附加中毒' },
+      bloom: { name: '萬孢綻放', big: 1, w: 3, cd: 2, tg: 'all', d: [1, 5], vs: 'fort', half: 1, type: 'poison', anim: 'cast', fx: 'poison', adds: { poison: 3 }, text: '附加中毒' },
       feast: { name: '共生', w: 3, cd: 3, tg: 'self', kind: 'heal', anim: 'cast', fx: 'heal', when: C => C.up().some(h => h.st.poison), use(C, f) { let n = 0; for (const h of C.up()) { n += h.st.poison || 0; C.clear(h, 'poison'); } C.heal(f, Math.min(28, n * 2), f); C.block(f, 6); }, text: '吸收全隊中毒，每層恢復 2 點生命（最多 28），並獲得護盾' },
       seed: { name: '播種', w: 4, cd: 5, tg: 'self', kind: 'summon', anim: 'cast', fx: 'summon', when: few(3), use(C, f) { called(f); C.summon(C.rng.pick(['myconid', 'moth']), { pow: .6 }); }, text: '召喚菌靈或食燈蛾' },
       crush: { name: '傘蓋壓頂', w: 2, cd: 3, d: [2, 8, 2], vs: 'ref', half: 1, type: 'blunt', anim: 'heavy', fx: 'quake', tg: 'two' }
@@ -57,10 +57,10 @@
     desc: '聖窗的玻璃都是他吹出來的。他似乎總覺得還差一片，最後連自己也走進了爐子。', trait: ['澆鑄', '把你最高的骰子變成熔融：點數 +4，但會燙傷使用者。第二階段每回合灼傷全隊。'], tip: '多用寒冰；熔融骰交給生命多的人。', say: { phase: ['「溫度不夠。連我一起燒。」'], down: '「裂了就再熔一次。」', win: '「也不是這一片。」', death: '「啊……就是這個顏色。」' },
     intro: '巨人把手伸進熔爐。「別動，只差最後一片。」',
     moves: {
-      hammer: { name: '鍛鎚', w: 4, d: [2, 10, 3], type: 'blunt', anim: 'heavy', fx: 'smash', on: (C, f, h) => C.stack(h, 'burn', 3), text: '附加燃燒' },
+      hammer: { name: '鍛鎚', w: 4, d: [2, 10, 3], type: 'blunt', anim: 'heavy', fx: 'smash', adds: { burn: 3 }, text: '附加燃燒' },
       pour: { name: '澆鑄', w: 3, cd: 3, tg: 'all', kind: 'curse', d: [1, 6, 2], vs: 'ref', half: 1, type: 'fire', anim: 'cast', fx: 'fire', use(C, f) { f.mem.pour = 2; }, text: '下回合你最高的 2 顆骰子變成熔融' },
       forge: { name: '鍛甲', w: 2, cd: 3, tg: 'self', kind: 'guard', anim: 'buff', fx: 'guard', use(C, f) { C.block(f, 24); C.stack(f, 'might', 2); }, text: '護盾與傷害提升' },
-      furnace: { name: '爐門大開', big: 1, w: 3, cd: 2, tg: 'all', d: [2, 6, 2], vs: 'ref', half: 1, type: 'fire', anim: 'cast', fx: 'breath', on: (C, f, h) => C.stack(h, 'burn', 3), text: '附加燃燒' },
+      furnace: { name: '爐門大開', big: 1, w: 3, cd: 2, tg: 'all', d: [2, 6, 2], vs: 'ref', half: 1, type: 'fire', anim: 'cast', fx: 'breath', adds: { burn: 3 }, text: '附加燃燒' },
       spark: { name: '飛濺', w: 3, cd: 5, tg: 'self', kind: 'summon', anim: 'cast', fx: 'summon', when: (C, f) => f.phase > 0 && few(2)(C, f), use(C, f) { called(f); C.summon('imp', { pow: .6 }); C.summon('imp', { pow: .6 }); }, text: '召喚爐火小鬼' }
     },
     hooks: { hurt: phase(.5, 1, (C, o) => { C.stack(o, 'might', 2); o.mem.heat = 1; }), roundStart(C, e, o) { if (o.mem.pour) { C.hexDice(o.mem.pour, 'molten', (a, b) => b.face - a.face); o.mem.pour = 0; } }, roundEnd(C, e, o) { if (o.mem.heat) for (const h of C.up()) C.damage(null, h, 3, 'fire', { dot: 1 }); } }
@@ -71,9 +71,9 @@
     desc: '他祈求一個沒有人死去的冬天，卻忘了說「活著」。', trait: ['凍結時刻', '凍住你全部的骰子，並讓下回合少一顆。生命低於一半時獲得護盾，並召來修士。'], tip: '多用火焰；凍結時照原點數分配。', say: { phase: ['「彌撒還沒結束，不可以離席。」'], down: '「安靜了。很好。」', win: '「願冬天與你們同在。」', death: '「春天來了嗎……好久。」' },
     intro: '老人合上經書，書頁碎成雪。「安靜。」',
     moves: {
-      verdict: { name: '寒冰審判', w: 4, d: [2, 10, 4], type: 'cold', vs: 'will', ranged: 1, anim: 'heavy', fx: 'frost', on: (C, f, h) => C.stack(h, 'chill', 2), text: '附加冰寒' },
-      blizzard: { name: '暴風雪', big: 1, w: 3, cd: 2, tg: 'all', d: [2, 6, 1], vs: 'fort', half: 1, type: 'cold', anim: 'cast', fx: 'nova', on: (C, f, h) => C.stack(h, 'chill', 1), text: '附加冰寒' },
-      vow: { name: '沉默之誓', w: 2.4, cd: 3, tg: 'two', ranged: 1, d: [1, 8, 2], vs: 'will', type: 'mind', anim: 'attack', fx: 'curse', on: (C, f, h) => C.stack(h, 'silence', 1), text: '命中時沉默' },
+      verdict: { name: '寒冰審判', w: 4, d: [2, 10, 4], type: 'cold', vs: 'will', ranged: 1, anim: 'heavy', fx: 'frost', adds: { chill: 2 }, text: '附加冰寒' },
+      blizzard: { name: '暴風雪', big: 1, w: 3, cd: 2, tg: 'all', d: [2, 6, 1], vs: 'fort', half: 1, type: 'cold', anim: 'cast', fx: 'nova', adds: { chill: 1 }, text: '附加冰寒' },
+      vow: { name: '沉默之誓', w: 2.4, cd: 3, tg: 'two', ranged: 1, d: [1, 8, 2], vs: 'will', type: 'mind', anim: 'attack', fx: 'curse', adds: { silence: 1 }, text: '命中時沉默' },
       hour: { name: '凍結時刻', w: 2.6, cd: 3, tg: 'self', kind: 'curse', anim: 'cast', fx: 'frost', use(C, f) { f.mem.hour = 1; C.block(f, 15); }, text: '獲得護盾；下回合少 1 顆骰子，且全部凍結' },
       choir: { name: '晚禱', w: 4, cd: 5, tg: 'self', kind: 'summon', anim: 'cast', fx: 'summon', when: (C, f) => few(3)(C, f) && (f.phase > 0 || C.round > 2), use(C, f) { called(f); C.summon(C.rng.pick(['frostspirit', 'frostmonk']), { pow: .6 }); }, text: '召喚霜靈或修士' }
     },
@@ -85,8 +85,8 @@
     desc: '她喝到的第一口雨是紅的，以為世界本來就這樣。', trait: ['血之花園', '吸收流血來治療自己。第二階段荊棘會纏住你的骰子。'], tip: '流血時少用骰子；多用火與冰。', say: { phase: ['「裙子髒了。那就再染紅一點。」'], down: '「別怕。你會開得很漂亮。」', win: '「今年的花，開得真好。」', death: '「原來白色……是這個樣子。」' },
     intro: '花園全都轉過頭。王座上的女人微笑著。',
     moves: {
-      lash: { name: '王鞭', w: 4, tg: 'two', d: [2, 7, 3], type: 'slash', anim: 'heavy', fx: 'whip', on: (C, f, h) => C.stack(h, 'bleed', 4), text: '附加流血' },
-      kiss: { name: '薔薇之吻', w: 3, cd: 2, d: [2, 10, 4], vs: 'will', ranged: 1, type: 'shadow', anim: 'cast', fx: 'drain', show: { fx: 'kiss' }, on(C, f, h, d) { C.heal(f, d, f); C.stack(h, 'jinx', 2); }, text: '恢復等量生命，附加反噬' },
+      lash: { name: '王鞭', w: 4, tg: 'two', d: [2, 7, 3], type: 'slash', anim: 'heavy', fx: 'whip', adds: { bleed: 4 }, text: '附加流血' },
+      kiss: { name: '薔薇之吻', w: 3, cd: 2, d: [2, 10, 4], vs: 'will', ranged: 1, type: 'shadow', anim: 'cast', fx: 'drain', show: { fx: 'kiss' }, adds: { jinx: 2 }, on(C, f, h, d) { C.heal(f, d, f); }, text: '恢復等量生命，附加反噬' },
       court: { name: '召見廷臣', w: 3.4, cd: 5, tg: 'self', kind: 'summon', anim: 'cast', fx: 'summon', when: few(3), use(C, f) { called(f); C.summon(C.rng.pick(['thorndancer', 'maneater']), { pow: .5 }); }, text: '召喚荊棘舞者或食人妖花' },
       garden: { name: '血薔薇盛開', big: 1, w: 3, cd: 3, tg: 'all', d: [2, 7, 2], vs: 'fort', half: 1, type: 'pierce', anim: 'cast', fx: 'petal', use(C, f) { let n = 0; for (const h of C.up()) n += h.st.bleed || 0; if (n) C.heal(f, n * 2, f); }, text: '並依全隊流血恢復生命' },
       bow: { name: '屈膝禮', w: 2, cd: 4, tg: 'self', kind: 'buff', anim: 'buff', fx: 'petal', use(C, f) { C.block(f, 26); C.stack(f, 'thorns', 4); }, text: '護盾與荊棘' }
@@ -108,7 +108,7 @@
     moves: {
       claw: { name: '稜角之爪', w: 4, d: [3, 7, 5], type: 'slash', anim: 'heavy', fx: 'claw' },
       breath: { name: '碎光吐息', big: 1, w: 3, cd: 2, tg: 'all', d: [3, 6, 3], vs: 'ref', half: 1, type: 'arcane', anim: 'cast', fx: 'prism' },
-      tail: { name: '玻璃尾刃', w: 3, cd: 1, tg: 'two', d: [2, 8, 4], type: 'pierce', fx: 'sweep', show: { fx: 'tail', anim: 'tail' }, on: (C, f, h) => C.stack(h, 'bleed', 3), text: '附加流血' },
+      tail: { name: '玻璃尾刃', w: 3, cd: 1, tg: 'two', d: [2, 8, 4], type: 'pierce', fx: 'sweep', show: { fx: 'tail', anim: 'tail' }, adds: { bleed: 3 }, text: '附加流血' },
       refract: { name: '折射', w: 2.4, cd: 4, tg: 'self', kind: 'guard', anim: 'buff', fx: 'mirror', use(C, f) { C.stack(f, 'reflect', 1); C.block(f, 28); f.mem.refract = 1; }, text: '獲得護盾並反彈一半法術傷害；下回合你的骰子全部翻面' },
       molt: { name: '剝落', w: 3, cd: 6, tg: 'self', kind: 'summon', anim: 'cast', fx: 'glass', when: (C, f) => f.phase > 0 && few(2)(C, f), use(C, f) { called(f); C.summon('mirror', { pow: .62 }); }, text: '剝落的鱗片化為鏡中客' }
     },
