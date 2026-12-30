@@ -79,7 +79,7 @@
         { id: 'dice', t: '打磨骰子', icon: 'dice', d: '把一顆素骰變成隨機特殊骰', req: { test: r => r.dice.some(d => d.type === 'plain'), text: '沒有素骰' }, go: E => { const i = run.dice.findIndex(d => d.type === 'plain'); run.dice.splice(i, 1); E.out('dice', '一顆素骰被重新打磨', true); E.dice(3, { luck: .5 }); return '渾濁的玻璃底下，藏著別的顏色。'; } },
         { id: 'talk', t: '徹夜長談', icon: 'star', d: '靈感 +3，燈火 +40' + (run.curses.length ? '，解除一個詛咒' : ''), go: E => { E.insp(3); E.light(40); if (run.curses.length) E.uncurse(); return '說了什麼誰也不記得，只記得大家都笑了。'; } }];
       /* 每個地方自己的選項。地窖：不睡、不回血，換這一層的骨兵躺好（墓王叫出來的也一樣） */
-      if (run.biome === 'crypt') L.push({ id: 'vigil', t: '替他們守夜', icon: 'vigil', d: '燈火 +30，這一層的骨兵倒下就不再站起來，天亮得到一件道具', go: E => { run.flags.vigil = run.floor; E.light(30); E.out('skull_sleep', '這一層的骨兵不再重組', true); E.item(R.pickItem(run, E.rng, 1)); return '「你們去睡，這班我們來。」骨兵互相看了看，一個接一個躺了下來。天亮時，火邊多了一樣東西。'; } });
+      if (run.biome === 'crypt') L.push({ id: 'vigil', t: '替他們守夜', icon: 'vigil', d: '不回血。燈火 +30，這層骨兵倒下不再站起來，得到道具', go: E => { run.flags.vigil = run.floor; E.light(30); E.out('skull_sleep', '這一層的骨兵不再重組', true); E.item(R.pickItem(run, E.rng, 1)); return '「你們去睡，這班我們來。」骨兵互相看了看，一個接一個躺了下來。天亮時，火邊擺著一樣東西，擦得很乾淨。'; } });
       return L;
     },
     extra: run => R.fire(run, 'campExtra', { v: 0 }).v
