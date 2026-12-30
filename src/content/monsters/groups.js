@@ -13,7 +13,7 @@
     ['哭牆', 'wraith skeleton', '牆上的名字一個個滲出水來。'],
     ['地下納骨堂', 'spider spider', '頭骨堆的眼窩同時亮了八次。'],
     ['方塊與寵物', 'cube goblin', '哥布林躲在凝膠後面，以為那是牠養的。'],
-    ['熄燈時分', 'moth skeleton skeleton', '翅膀拍過，火把矮了一截，盔甲聲靠近。'],
+    ['熄燈時分', 'moth skeleton skeleton', '翅膀拍過，燈籠暗了一截，盔甲聲靠近。'],
     ['無名者', 'wraith ghoul goblin', '「借我一個名字。」她說。']
   ]);
   add('fungal')([

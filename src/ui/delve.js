@@ -56,7 +56,7 @@
     async function reveal(q) { if (q.k === 'trap') { dg.addEnt(q.e); U.sfx('secret', { vol: .6 }); U.toast(G.get('trap', q.e.kind).name, { title: '前方有陷阱', icon: 'trap', c: '#ff9a6a', t: 2400 }); return; } run.stats.secrets = (run.stats.secrets || 0) + 1; U.sfx('secret'); dg.st.addShake(.18); dg.rebuild(); map.draw(); U.toast('牆縫裡有風。一塊石磚往後退開，露出一條窄道。', { title: '發現密室', icon: 'secret', c: '#d8a8ff', big: 1, t: 3200 }); await U.wait(350); }
     async function meet(e) {
       U.hideTip(); U.clear(pr); if (e.k === 'mob') { const b = X.mobBattle(run, e, 'player', rng); e.done = e.gone = 1; await fight(b, 1); return; }
-      if (e.k === 'candle') { const r = X.candle(run, e); A.save(run); U.sfx('candle_light'); dg.refresh(e); const q = dg.ents.get(e.id); if (q && q.a[0]) { const a = q.a[0]; dg.st.fx.ring([a.x, 1.3, a.z], '#ffd980', { s1: 5 }); dg.st.fx.burst([a.x, 1.5, a.z], ['#ffcc66', '#fff0c0'], { n: 26 }); } U.toast(`燈火 +${r.light}${r.heal ? `・全隊恢復 ${r.heal} 生命` : ''}`, { title: '聖燭重新亮起', icon: 'candle', c: '#ffe08a' }); V.hud(); map.draw(); await U.wait(260); return; }
+      if (e.k === 'candle') { const r = X.candle(run, e); A.save(run); U.sfx('candle_light'); dg.refresh(e); const q = dg.ents.get(e.id); if (q && q.a[0]) { const a = q.a[0]; dg.st.fx.ring([a.x, 1.3, a.z], '#ffd980', { s1: 5 }); dg.st.fx.burst([a.x, 1.5, a.z], ['#ffcc66', '#fff0c0'], { n: 26 }); } U.toast(`燈火 +${r.light}${r.heal ? `・全隊恢復 ${r.heal} 生命` : ''}`, { title: '聖燭亮了，燈籠也跟著亮起來', icon: 'candle', c: '#ffe08a' }); V.hud(); map.draw(); await U.wait(260); return; }
       if (e.k === 'camp') await P.camp(V, e); else if (e.k === 'shop') await P.shop(V, e); else await SC.open(V, e); if (!V.dead) { dg.sync(); map.draw(); }
     }
     /* 走一步。回傳空字串代表可以繼續走，否則是停下來的原因 */
