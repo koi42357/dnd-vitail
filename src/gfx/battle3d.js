@@ -104,7 +104,7 @@
 
     /* ---------- 播放事件 ---------- */
     async play(evs) { this._playing = (this._playing || 0) + 1; try { for (let i = 0; i < evs.length; i++) await this.step(evs[i], evs, i); await this.finish(); } finally { this._playing--; } }
-    async step(e, evs, i) { const f = this['e_' + e.t]; if (f) await f.call(this, e, evs, i); else { const r = this.on(e); if (r && r.then) await r; } }
+    async step(e, evs, i) { if (G.audio && G.audio.event) G.audio.event(e); const f = this['e_' + e.t]; if (f) await f.call(this, e, evs, i); else { const r = this.on(e); if (r && r.then) await r; } }
     n(uid) { return this.units.get(uid); }
     col(e, d) { const ty = e.type || (d && d.type); if (d && d.c) return d.c; if (ty && G.DTYPES[ty]) return G.DTYPES[ty][1]; const s = this.n(e.src); return (s && s.u.def && s.u.def.color) || '#ffe9c0'; }
     /* 出手：衝刺（近戰）→ 蓄力 → 命中瞬間交給後續的 atk／dmg 事件 */

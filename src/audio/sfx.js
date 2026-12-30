@@ -317,6 +317,18 @@
     amb('_leaf', 1.2, { w: .15 }, s => { s.noise({ d: 1, a: .7, f: [2800, 5200, 3400], q: .8, w: .6, env: (u, t) => Math.sin(Math.PI * u) * (.5 + .5 * Math.abs(Math.sin(t * 24) * Math.sin(t * 9))) }); s.grains({ d: .9, n: 16, lo: 2500, hi: 7000, a: .4, sk: 1 }); });
     amb('_insect', 1.4, { w: .15 }, s => { const f = s.u(3600, 5200); s.tone({ d: 1.2, a: .5, f, at: .15, cv: .8, env: (u, t) => Math.sin(Math.PI * u) * (Math.sin(t * 150) > 0 ? 1 : .15) * (Math.sin(t * 21) > -.3 ? 1 : 0) }); s.eq('lp', 7500); });
     amb('_heart', 1, { w: .3, g: -1 }, s => heart(s, 0, 1));
+    /* ---------- 不死族：骨手、起身、靈魂之火、燈火（這裡是沒載到實錄時的替身） ---------- */
+    const bones = (s, t, d, n, a) => { for (let i = 0; i < n; i++) { const q = t + s.u(0, d), p = s.u(-.5, .5); s.modes(q, s.u(700, 1500), [[1, .6, .03], [1.7, .4, .022], [2.9, .25, .015]], a * s.u(.5, 1), p, { jit: .05 }); s.click(q, a * s.u(.4, .9), s.u(1800, 3600), .006, p); } };
+    def('hand_rise', 1.1, { g: 0, w: .22, v: 2 }, s => { s.noise({ d: .55, a: .8, f: [120, 520], ty: 'lp', q: .9, env: u => Math.sin(Math.PI * u) }); crack(s, .03, .9); s.grains({ t: .05, d: .5, n: 34, lo: 500, hi: 3200, a: .6, gd: .008 }); bones(s, .2, .55, 9, .8); s.thump(.05, 120, 50, .2, .8); });
+    def('hand_grab', .5, { g: -.5, w: .16, v: 2 }, s => { bones(s, 0, .09, 6, 1); s.thump(.09, 170, 70, .12, 1); s.click(.09, .8, 1400, .012); s.creak({ t: .11, d: .22, a: .5, rate: [60, 130, 70], res: [600, 1300, 2400], q: 14 }); });
+    def('hand_break', .9, { g: .5, w: .2, v: 2 }, s => { crack(s, 0, 1.2); bones(s, .02, .5, 18, .9); s.thump(0, 150, 60, .14, .8); });
+    def('hand_open', 1.3, { g: -4, w: .28, v: 1 }, s => { bones(s, .02, .7, 8, .6); s.noise({ t: .3, d: .9, a: .5, f: [500, 160], ty: 'lp', q: .7, env: u => Math.sin(Math.PI * u) }); });
+    def('rise_all', 2.2, { g: 1.2, w: .36, v: 1 }, s => { s.noise({ d: 1.4, a: .7, f: [90, 340], ty: 'lp', q: .9, env: u => u * u * (u > .9 ? (1 - u) * 10 : 1) }); bones(s, .1, 1.2, 40, .8); crack(s, 1.3, 1); choir(s, 1.25, .8, [38, 44, 50], .45, OA, { rg: .3, at: .08 }); s.thump(1.3, 130, 45, .3, 1); });
+    def('rise_laid', 2.4, { g: -3, w: .36, v: 1 }, s => { bones(s, 0, .6, 12, .7); s.noise({ t: .8, d: .6, a: .45, f: [700, 320], q: 1.6, env: u => Math.sin(Math.PI * u) }); bones(s, 1.5, .6, 9, .55); s.thump(1.95, 110, 50, .2, .6); });
+    def('soul_light', 1.2, { g: -2, w: .34, v: 2 }, s => { s.noise({ d: .5, a: .6, f: [900, 4600], q: 1.2, env: u => Math.sin(Math.PI * Math.pow(u, .6)) }); s.glass(.05, 89, .5, 1.0, -.2); s.glass(.12, 96, .3, .9, .3); });
+    def('soul_burn', .6, { g: -5, w: .28, v: 3 }, s => { s.noise({ d: .34, a: .7, f: [3800, 5200], q: 1, env: u => Math.min(1, u * 8) * Math.pow(1 - u, 1.4) }); s.glass(.03, 94, .25, .4); });
+    def('soul_out', .8, { g: -4, w: .26, v: 2 }, s => { s.noise({ d: .28, a: .8, f: [2600, 500], q: .7, env: u => Math.pow(1 - u, 1.8) }); s.glass(.14, 84, .25, .6); });
+    def('lamp_drain', .9, { g: -4, w: .24, v: 2 }, s => { s.noise({ d: .5, a: .7, f: [2400, 380], q: 1.6, env: u => u * u * (u > .9 ? (1 - u) * 10 : 1) }); s.tone({ t: .06, d: .5, a: .4, f: [520, 190], wave: 'tri', cv: 1.6 }); });
     return X;
   };
 })(globalThis.G);
