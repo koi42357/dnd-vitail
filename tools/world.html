@@ -95,7 +95,7 @@ i.o{display:inline-block;width:1.5em;height:.72em;border-radius:3px;background:#
 <script>
 {
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const GROUP = { andy: '你說好的', try: '你提的，還在看效果', shown: '給你看過，還沒回', new: '你還沒看過', none: '你沒提過，遊戲裡一直在用', void: '你說不用了，遊戲裡還在' };
+const GROUP = { andy: '你說好的', try: '你說可以試試看，還在看效果', shown: '給你看過，還沒回', new: '你還沒看過', none: '你沒提過，遊戲裡一直在用', void: '你說不用了，遊戲裡還在' };
 const S = { q: '', kind: '', type: '', sort: '', tag: '', open: new Set() }; let D;
 const txt = (t, m) => { const f = s => esc(s).replace(/●/g, '<i class="o"></i>'); return m && m.length ? f(t.slice(0, m[0])) + '<mark>' + f(t.slice(m[0], m[1])) + '</mark>' + f(t.slice(m[1])) : f(t); };
 const pic = f => { if (Array.isArray(f)) return f.map(pic).join(''); if (!f) return ''; const i = f[0] === 'i', L = i ? D.icons : D.figs, N = i ? 16 : 12, n = L.indexOf(f), rows = Math.ceil(L.length / N); return `<span class="pic${i ? ' i' : ''}" style="background-position:${n % N / (N - 1) * 100}% ${rows > 1 ? Math.floor(n / N) / (rows - 1) * 100 : 0}%"></span>`; };
