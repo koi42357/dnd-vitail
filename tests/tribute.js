@@ -27,11 +27,13 @@ window.TRIBUTE = async (name, vigil) => {
   ck('意圖標出恐懼和靈魂之火', ad.length === 2 && ad[1].textContent === '2' && ad.every(e => e.offsetWidth && e.querySelector('svg')), ad.map(e => e.textContent)); /* 位置等下一格畫面才排 */ await T.wait(60); ck('意圖沒有超出畫面', inside(box(B.u.get(K.uid).top)), JSON.stringify(box(B.u.get(K.uid).top)));
   const lamp = document.querySelector('.blt'), num = () => +lamp.querySelector('.num').textContent, l0 = num(); ck('戰鬥中看得到燈火', l0 === B.run.light - (C.lightLoss || 0) && inside(box(lamp)), [l0, B.run.light]);
   await run(() => C.dim(4, C.heroes[0])); ck('燈火當場變少，寫出少了多少', num() === l0 - 4 && lamp.classList.contains('dim') && lamp.textContent.includes('-4'), lamp.textContent);
+  { const d = lamp.querySelector('.dln').getBoundingClientRect(), q = document.querySelector('.bn').getBoundingClientRect(); ck('少掉的數字沒有壓到首領名字', d.right <= q.left + 1, [d.right, q.left]); }
   for (const [n, e] of [['首領血條', document.querySelector('.bosshp')], ['首領名字', document.querySelector('.bn')], ['回合', B.eRound]]) { const a = box(lamp), b = box(e); ck('燈籠沒有壓到' + n, !(Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1)); }
 
   /* 靈魂之火：第一次著火說火是冰的，治療弄熄說暖起來了，各說一次；自己燒完不說 */
   const [h0, h1] = C.heroes, L0 = G.BARKS[h0.cls], fire = h => run(() => C.stack(h, 'soulfire', 3)), n = t => said.filter(s => s.includes(t)).length;
   await fire(h0); await run(() => C.stack(h0, 'soulfire', -9)); ck('著火的人說火是冰的，自己燒完不說暖', n(L0.cold[0]) === 1 && !n(L0.warm[0]), said); await fire(h0); await run(() => C.heal(h0, 5, h1)); ck('治療弄熄火，被治療的人說暖起來了', n(L0.warm[0]) === 1 && n(L0.cold[0]) === 1 && !h0.st.soulfire, said);
+  said.length = 0; C.heroes[0].hp = 50; await run(() => { C.stack(C.heroes[0], 'soulfire', 3); C.heal(C.heroes[0], 5, C.heroes[0]); }); ck('治療熄掉靈魂之火，寫出「火熄了」', has('火熄了') && !C.heroes[0].st.soulfire, said);
 
   /* 剩一半血：倒下的骨兵站起來；守過夜就不加入 */
   await run(() => { C.summon('skeleton'); C.summon('skeleton'); }); await run(() => { for (const f of C.live()) if (f !== K) { f.mem.re = 1; C.kill(f, C.heroes[0]); } });
