@@ -31,6 +31,18 @@
       const n = this.b.n(e.u), had = G.Dice.has(e.id) && G.Dice.get(e.id), from = had && [had.x, had.y, had.s]; if (!n || n.gone || !from) return; const D = had, h = { u: e.u, fly: 1 }; this.m.set(e.id, h); G.Anim.play(n.a, 'cast', { slow: .7 });
       const go = this.fly(D, from, () => this.seat(h) || from, .5, innerHeight * .1); if (!this.b.reduce) D.roll(D.face, { dur: .5, turns: 1.2, fx: 0, fy: 0 }); await go; h.fly = 0; D.glow = 1; this.b.fx.ring(h.p, GOLD, { s: .3, s1: 1.5, life: .35 }); this.b.fx.burst(h.p, [GOLD, '#fff3c0'], { n: 10, sp: 2.2, t: 'star', s: .16 }); await this.b.wait(.12);
     }
+    /* 躺哪裡：在敵人這一側挑腳邊最空的地方，離倒下的位置越近越好。
+       首領戰會一直有人補上來站他兩側，所以固定躺在首領腳前，頭朝外、腳交錯，和營火邊一樣。回傳 [位置, 頭朝哪邊] */
+    bed(x0, me) {
+      const F = this.b.living('foe').filter(n => !n.u.boss && n.home), tall = innerWidth / innerHeight < .95; if (!tall && this.b.living('foe').some(n => n.u.boss)) return [[3.55, 1], [2.8, -1]].map(q => [G.ARENA.OX + q[0], q[1]]).sort((p, q) => Math.abs(p[0] - x0) - Math.abs(q[0] - x0)).find(q => !this.rest.some(b => b !== me && Math.abs(b.bed - q[0]) < .5)) || [x0, 1];
+      const lo = G.ARENA.OX + (tall ? -1.2 : 0), hi = G.ARENA.OX + (tall ? 1.6 : this.b.limit() - .5); let best = [1e9, x0];
+      for (let x = lo; x <= hi + .01; x += .1) { let c = .1 * Math.abs(x - x0); for (const n of F) c += Math.max(0, 1.5 - Math.abs(x - n.home[0])) * 2; for (const b of this.rest) if (b !== me) c += Math.max(0, 1.5 - Math.abs(x - b.bed)); if (c < best[0]) best = [c, x]; }
+      return [best[1], me ? me.flip : 1];
+    }
+    /* 又有人站上來：被佔到的先淡掉，換到空的地方再出現 */
+    tidy() {
+      for (const b of this.rest) { const x = this.bed(b.bed, b)[0], d = x - b.bed; if (Math.abs(d) < .35) continue; b.bed = x; const y = b.x + d; this.b.tween(.22, k => { b.alpha = 1 - k; }).then(() => { b.x = y; return this.b.tween(.3, k => { b.alpha = k; }); }); }
+    }
     /* 骰子回到骰盤：介面放好新的一顆之後，讓它從原本的地方飛過去 */
     back(e, ui) {
       const h = this.m.get(e.id), D0 = h && G.Dice.has(e.id) && G.Dice.get(e.id); this.m.delete(e.id); const from = D0 && [D0.x, D0.y, D0.s]; const r = ui(); if (!from) return r; const D = G.Dice.get(e.id), home = D !== D0 || D.tx != null ? [D.x, D.y, D.s] : null;
@@ -64,14 +76,16 @@
     await this.wait(.3); a.hidden = false; a.crack = this.crackOf(t); a.dissolve = 1; a.flashC = [.35, 1, .55]; const r = this.on(e); this.fx.ring([a.x, .05, a.z], '#7dffa8', { flat: 1, s: .4, s1: 2.6, life: .5 }); SND('summon', { pan: this.pan(a), vol: .6 }); G.Anim.play(a, 'buff', { slow: .8 }); await this.tween(.4, k => { a.dissolve = 1 - k; }); if (r && r.then) await r;
   };
   /* 守過夜：不碎，放下武器慢慢躺平，蓋上披風睡著，留在地上不再起來 */
-  const BED = new Set(['glow', 'back', 'kit', 'stone', 'lamp', 'flame']);
+  const BED = new Set(['helm', 'glow', 'back', 'kit', 'stone', 'lamp', 'flame']);
   B.lay = async function (t, e) {
     const a = t.a; t.gone = 1; t.v.hp = 0; this.wards.drop(t); this.unmark(e.u); await this.finish(true); a.flash = .35; a.flashC = [1, .92, .7]; G.Anim.play(a, 'down', { hold: 1, slow: 1.35 }); SND('foe_bone', { vol: .3, rate: .8, pan: this.pan(a) }); const r = this.on(e);
-    const n = this.loot.rest.length, b = new G.Actor('p_vigil', { flip: -a.flip, scale: .72, dissolve: 1, flashC: [1, .85, .5] }); b.mute = BED; b.noShadow = false; const f = b.T.a.fig, off = (430 - f.w / 2) * G.PX * b.scale; await this.wait(.75);
-    b.x = a.x - b.flip * off ; b.z = OZ + 1.05 + n % 2 * .3; /* 躺在大家腳前，才不會被站著的擋住 */ b.back = .62; b.tint = [.86, .84, .8]; this.st.actors.push(b); this.loot.rest.push(b); if (n > 2) { const q = this.loot.rest.shift(); this.tween(.6, k => { q.alpha = 1 - k; }).then(() => this.st.remove(q)); }
+    const R = this.loot.rest; if (R.length > 1) { const q = R.shift(); this.tween(.6, k => { q.alpha = 1 - k; }).then(() => this.st.remove(q)); } /* 地上最多留兩個 */
+    const x0 = a.x, [x, face] = this.loot.bed(x0), n = R.some(q => q.z > OZ + .2) ? 0 : 1, b = new G.Actor('p_vigil', { flip: face, scale: .72, dissolve: 1, flashC: [1, .85, .5] }); b.mute = BED; b.noShadow = false; const f = b.T.a.fig, off = (430 - f.w / 2) * G.PX * b.scale, z = a.z + (innerWidth / innerHeight < .95 ? .25 : Math.min(0, OZ + .1 + n % 2 * .22 - a.z)); await this.tween(.75, k => { a.x = G.lerp(x0, x, sm(k)); });
+    b.bed = x; b.x = x - b.flip * off; b.z = z; b.back = .5; b.tint = [.66, .68, .68]; /* 比站著的暗，不搶眼 */ this.st.actors.push(b); this.loot.rest.push(b);
     for (let i = 0; i < 12; i++) this.fx.add({ t: 'glow', p: [a.x + rnd(-1, 1), rnd(.1, .5), a.z + .2], v: [0, rnd(.3, .7), 0], c: i % 2 ? '#ffd890' : '#bfffd0', s: .12, s1: .03, life: rnd(.9, 1.5), a: .8 }); this.st.light([a.x, .6, a.z + .9], [1.3, .95, .5], 3.4, 1.6);
     await this.tween(.45, k => { b.dissolve = 1 - k; a.alpha = 1 - k; }); this.st.remove(a); if (r && r.then) await r; await this.wait(.1);
   };
+  const layout = B.layout; B.layout = function (now) { const q = layout.call(this, now); if (this.loot) this.loot.tidy(); return q; };
   const die = B.e_die; B.e_die = function (e) { const t = this.n(e.u); return e.laid && t && !t.gone && !t.u.boss ? this.lay(t, e) : die.call(this, e); };
   const setup = B.setup; B.setup = function (...a) { this.loot = new Loot(this); return setup.apply(this, a); };
   const tick = B.tick; B.tick = function (dt) { tick.call(this, dt); if (this.loot) this.loot.update(dt); };
