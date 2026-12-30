@@ -1,5 +1,5 @@
 /* 被搶走的骰子和躺好的骨兵。
-   骰子：用骰盤上同一顆 G.Dice 骰子（點數和顏色都不變），從骰盤飛到搶的人手上，舉在頭上一整個回合；
+   骰子：用骰盤上同一顆 G.Dice 骰子（點數和顏色都不變），從骰盤飛到搶的人手上，舉在面前一整個回合；
    獻給首領時拉出一道光；打倒舉著的人，骰子飛回骰盤；整回合沒搶回來就碎掉。
    介面先處理完事件（骰盤少一格、多一格），這裡再接手那顆骰子的位置。 */
 (function (G) {
@@ -7,14 +7,14 @@
   const B = G.Battle3D.prototype, OZ = G.ARENA.OZ, sm = G.smooth, out = t => 1 - Math.pow(1 - t, 3), GOLD = '#ffd35a', rnd = (a, b) => a + Math.random() * (b - a);
   const SND = (n, o) => { if (G.ui && G.ui.sfx) G.ui.sfx(n, o); };
   /* 舉高的姿勢。at 是骰子停在哪裡：離中線多遠（往面向的那邊）、多高，都是身高的倍數 */
-  const GRAB = { skeleton: { p: { armB: [-46, 6, -52], body: [-6], head: [-10] }, at: [.5, .98] } }, BIPED = { p: { armF: [-46, 0, -12], armB: [-50, 0, -12], head: [-8] }, at: [.5, 1] }; /* 頭頂正上方是出招預告，所以舉在面前那一側 */
+  const GRAB = { skeleton: { p: { armB: [-46, 6, -52], body: [-6], head: [-10] }, at: [.5, .98] } }, BIPED = { p: { armF: [-46, 0, -12], armB: [-50, 0, -12], head: [-8] }, at: [.4, 1], r: .5 }; /* 頭頂正上方是出招預告，所以舉在面前那一側 */
   const pose = n => GRAB[n.u.fig] || BIPED;
 
   class Loot {
     constructor(b) { this.b = b; this.m = new Map(); this.rest = []; this.t = 0; }
     of(uid) { return [...this.m.entries()].find(([, h]) => h.u === uid); }
     /* 骰子該在的螢幕位置和大小 */
-    seat(h) { const n = this.b.n(h.u); if (!n) return h.last; const a = n.a, q = pose(n).at, H = a.height, p = [a.x + a.flip * (a.k[0] + H * q[0]), H * q[1] + a.lift + a.k[1] + Math.sin(this.t * 2.4) * .025, a.z + .3], s = this.b.st, c = s.project(p), d = s.project([p[0] + .62, p[1], p[2]]); h.p = p; return h.last = [c[0], c[1], Math.max(26, d[0] - c[0])]; }
+    seat(h) { const n = this.b.n(h.u); if (!n) return h.last; const a = n.a, q = pose(n).at, H = a.height, p = [a.x + a.flip * (a.k[0] + H * q[0]), H * q[1] + a.lift + a.k[1] + Math.sin(this.t * 2.4) * .025, a.z + .3], s = this.b.st, c = s.project(p), d = s.project([p[0] + (pose(n).r || .62), p[1], p[2]]); h.p = p; return h.last = [c[0], c[1], Math.max(26, d[0] - c[0])]; }
     /* 從現在的位置沿著弧線飛到 to()，最後停好 */
     fly(D, from, to, sec, up) { return this.b.tween(sec, t => { const q = to(), e = sm(t); D.tx = null; D.x = G.lerp(from[0], q[0], e); D.y = G.lerp(from[1], q[1], e) - Math.sin(t * Math.PI) * up; D.s = G.lerp(from[2], q[2], e); D.alpha = D.ta = 1; D.z = 6; G.Dice.touch(); }, t => t); }
     update(dt) {
@@ -26,9 +26,10 @@
         const k = h.to && this.b.n(h.to); if (k && !k.gone && !this.b.reduce && Math.random() < dt * 9) { const a = h.p, T = G.fxAt(k.a, .74), v = T.map((x, i) => (x - a[i]) / .9); st.fx.add({ t: 'glow', p: a.slice(), v: [v[0], v[1] + .5, v[2]], g: 1.1, c: GOLD, s: .13, s1: .05, life: .9, a: .9 }); }
       }
     }
-    async take(e, ui) {
-      const n = this.b.n(e.u), had = G.Dice.has(e.id) && G.Dice.get(e.id), from = had && [had.x, had.y, had.s]; const r = ui(); if (!n || n.gone || !from) return r; const D = G.Dice.get(e.id), h = { u: e.u, fly: 1 }; this.m.set(e.id, h); G.Anim.play(n.a, 'cast', { slow: .7 });
-      const go = this.fly(D, from, () => this.seat(h) || from, .5, innerHeight * .1); if (!this.b.reduce) D.roll(D.face, { dur: .5, turns: 1.2, fx: 0, fy: 0 }); await go; h.fly = 0; D.glow = 1; this.b.fx.ring(h.p, GOLD, { s: .3, s1: 1.5, life: .35 }); this.b.fx.burst(h.p, [GOLD, '#fff3c0'], { n: 10, sp: 2.2, t: 'star', s: .16 }); await this.b.wait(.12); if (r && r.then) await r;
+    /* 搶走：介面確定骰子已經在骰盤上了才叫這裡 */
+    async grab(e) {
+      const n = this.b.n(e.u), had = G.Dice.has(e.id) && G.Dice.get(e.id), from = had && [had.x, had.y, had.s]; if (!n || n.gone || !from) return; const D = had, h = { u: e.u, fly: 1 }; this.m.set(e.id, h); G.Anim.play(n.a, 'cast', { slow: .7 });
+      const go = this.fly(D, from, () => this.seat(h) || from, .5, innerHeight * .1); if (!this.b.reduce) D.roll(D.face, { dur: .5, turns: 1.2, fx: 0, fy: 0 }); await go; h.fly = 0; D.glow = 1; this.b.fx.ring(h.p, GOLD, { s: .3, s1: 1.5, life: .35 }); this.b.fx.burst(h.p, [GOLD, '#fff3c0'], { n: 10, sp: 2.2, t: 'star', s: .16 }); await this.b.wait(.12);
     }
     /* 骰子回到骰盤：介面放好新的一顆之後，讓它從原本的地方飛過去 */
     back(e, ui) {
@@ -44,7 +45,6 @@
   }
   G.Loot = Loot;
 
-  B.e_dieSteal = function (e) { return this.loot.take(e, () => this.on(e)); };
   B.e_dieBack = async function (e) { const r = this.loot.back(e, () => this.on(e)); if (r && r.then) await r; };
   /* 獻給首領：一道光從骰子連過去，他身上亮起來 */
   B.e_tribute = async function (e) {
