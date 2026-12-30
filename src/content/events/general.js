@@ -22,13 +22,13 @@
     { t: '盜賊：換掉骰子', d: '趁他低頭數錢，換成妳袖子裡那顆。他也是老手。', req: { cls: 'rogue' }, check: { s: 'dex', dc: 0, tag: 'stealth' }, ok: E => { E.gold(70); E.die('lucky'); return '「七十年了！終於有人贏了我！」'; }, bad: E => { E.hurt(.15, E.hi); E.gold(-20); return '「手法不錯。罰金二十。」'; } },
     bye('婉拒', '「下次吧。你們會回來的。」')] });
 
-  V('lost_soldier', { name: '迷途亡魂', art: 'p_ghost', text: '三百年前的士兵：「戰爭結束了嗎？沒有人來換班。」', ops: [
-    { t: '告訴他結束了', d: '坐到他身邊，把這三百年慢慢說完。他未必肯信。', check: { s: 'cha', dc: -1, tag: 'insight' }, ok: E => { E.reveal(['seal', 'chest', 'camp']); E.xp(6); return '「這樣啊。」他指了路，像晨霧般散去。'; }, bad: E => { E.light(-6); return '「你在騙我。」空氣冷了一點。'; } },
+  V('lost_soldier', { name: '迷途亡魂', art: 'p_ghost', text: '穿著舊盔甲的士兵還守在這裡：「戰爭結束了嗎？沒有人來換班。」', ops: [
+    { t: '告訴他結束了', d: '坐到他身邊，把後來的事慢慢說完。他未必肯信。', check: { s: 'cha', dc: -1, tag: 'insight' }, ok: E => { E.reveal(['seal', 'chest', 'camp']); E.xp(6); return '「這樣啊。」他指了路，像晨霧般散去。'; }, bad: E => { E.light(-6); return '「你在騙我。」空氣冷了一點。'; } },
     { t: '替他站一班崗', d: '恢復少許生命，燈火 -12', go: E => { E.light(-12); E.heal(.18); E.insp(1); return '他靠著牆，終於睡著了。'; } },
     { t: '牧師：引渡亡魂', d: '舉起角上的燈，陪他走最後一段路。', req: { cls: 'cleric' }, check: { s: 'wis', dc: -2, tag: 'holy' }, ok: E => { E.relic(2); E.insp(1); return '士兵敬禮，留下一件東西。'; }, bad: E => { E.insp(1); return '他還沒準備好，但記住了那盞燈。'; } },
     { t: '搜他的遺物', d: '得到金幣，但會打起來', go: E => { E.gold(35); E.fight({ gid: null, note: '亡魂的怒火' }); return '「小偷！」整條走廊的盔甲都動了。'; } }] });
 
-  V('silent_bell', { name: '沉默之鐘', art: 'p_bell', text: '沒有鐘舌的大鐘，刻著各族名字，最底下那行被刮掉了。', ops: [
+  V('silent_bell', { name: '沉默之鐘', art: 'p_bell', text: '沒有鐘舌的大鐘，上面刻滿了名字，最底下那行已經看不清楚了。', ops: [
     { t: '用力敲響', d: '掄起武器當鐘槌。照亮四周，但整層怪物會醒來', check: { s: 'str', dc: -1, tag: 'force' }, ok: E => { E.light(30); E.insp(2); for (const e of E.run.map ? E.run.map.ents : []) if (e.k === 'mob' && !e.done) { e.ai = 'hunt'; e.alert = 1; } E.out('horn', '怪物開始搜尋你們', false); return '噹──！光亮了，怪物也醒了。'; }, bad: E => { E.hurt(.12, E.hi); return '反震更大力。鐘依然沉默。'; } },
     { t: '貼上耳朵', d: '閉上眼，聽鐘裡還留著什麼。有些聲音不想被聽見。', check: { s: 'wis', dc: 0, tag: 'see' }, ok: E => { E.reveal(['mob', 'elite', 'trap']); E.xp(4); return `${E.name}聽見整層樓的呼吸。`; }, bad: E => { E.hurt(.08, E.hi); return '鐘裡傳來一聲尖叫。'; } },
     { t: '吟遊詩人：替它唱', d: '它少了一個音。獅子清了清喉嚨。', req: { cls: 'bard' }, check: { s: 'cha', dc: -1, tag: 'music' }, ok: E => { E.heal(.25); E.insp(2); return '獅子補上那個音，裂縫合攏了。'; }, bad: E => { E.insp(1); return '差半個音。鐘沒有評論。'; } },
@@ -48,8 +48,8 @@
 
   V('broken_hero', { name: '無頭英雄像', art: 'p_headless', text: '舉劍的石像沒有頭。臺座最後一行：「他回頭了。」', ops: [
     { t: '修好他的頭', d: '在碎石堆裡找出他的臉，一塊一塊拼回去。', check: { s: 'int', dc: 0, tag: 'smith' }, ok: E => { E.card('stat'); return `石像點了點劍，為${E.name}授勳。`; }, bad: E => { E.xp(4); return '裝成別座石像的頭了。他有點困惑。'; } },
-    { t: '學他的姿勢', d: '站到他旁邊，把武器舉到一樣高。小心閃到腰。', check: { s: 'str', dc: 0, tag: 'guard' }, ok: E => { E.next1('n_might'); E.xp(4); return `${E.name}學會了三百年前的架勢。`; }, bad: E => { E.hurt(.08, E.hi); return '抽筋了。英雄不好當。'; } },
-    { t: '拿走他的劍', d: '扳開石手指。他握了三百年，不會輕易放。', check: { s: 'str', dc: 2, tag: 'force' }, ok: E => { E.relic(2, { slot: 'hero' }); return '石手鬆開了。劍該給往前走的人。'; }, bad: E => { E.hurt(.15, E.hi); return '石像的手握得更緊了。'; } }] });
+    { t: '學他的姿勢', d: '站到他旁邊，把武器舉到一樣高。小心閃到腰。', check: { s: 'str', dc: 0, tag: 'guard' }, ok: E => { E.next1('n_might'); E.xp(4); return `${E.name}學會了石像的架勢。`; }, bad: E => { E.hurt(.08, E.hi); return '抽筋了。英雄不好當。'; } },
+    { t: '拿走他的劍', d: '扳開石手指。他握了這麼久，不會輕易放。', check: { s: 'str', dc: 2, tag: 'force' }, ok: E => { E.relic(2, { slot: 'hero' }); return '石手鬆開了。劍該給往前走的人。'; }, bad: E => { E.hurt(.15, E.hi); return '石像的手握得更緊了。'; } }] });
 
   V('caged_light', { name: '籠中之光', art: 'p_cage', text: '籠裡毛茸茸的光「啾」了一聲。鎖上寫著：危險。', ops: [
     { t: '打開籠子', d: '拿細針探進鎖孔。裡面的光也湊過來看。', check: { s: 'dex', dc: 0, tag: 'lock' }, ok: E => { E.relicId('firefly'); return '它飛了三圈，在提燈裡住下了。'; }, bad: E => { E.light(25); return '鎖斷了。它蹭蹭你的燈，飛走了。'; } },
@@ -66,7 +66,7 @@
   V('other_self', { name: '另一個你', art: 'p_mirror', text: '鏡裡的隊伍比較年輕，每個人都在笑。', ops: [
     { t: '和倒影交換', d: '一人主屬性 +3，體質 -2', who: 1, go: E => { const m = G.get('class', E.h.cls).main; E.stat(m, 3); E.stat('con', -2); return `沒人確定這是哪個${E.name}。`; } },
     { t: '問他們的後來', d: '把手貼上鏡面，問他們後來怎麼了。也許不該問。', check: { s: 'cha', dc: 0, tag: 'insight' }, ok: E => { E.insp(2); E.xp(5); return '「你們的路比較難，也比較好。」'; }, bad: E => { E.light(-10); return '他們的笑容慢慢停住。'; } },
-    { t: '打碎鏡子', d: '趁他們還在笑，用力敲下去。鏡子碎了可不認主人。', check: { s: 'str', dc: -1, tag: 'force' }, ok: E => { E.die('mirror'); return '有塊碎片正好二十個面。'; }, bad: E => { E.hurt(.12, E.hi); E.die('mirror'); return '鏡子碎了，你也碎了一點點。'; } },
+    { t: '打碎鏡子', d: '趁他們還在笑，用力敲下去。鏡子碎了可不認主人。', check: { s: 'str', dc: -1, tag: 'force' }, ok: E => { E.die('mirror'); return '有塊碎片正好二十個面。'; }, bad: E => { E.hurt(.12, E.hi); E.die('mirror'); return '鏡子碎了，碎片劃傷了你的手。'; } },
     bye('別開視線', '背後的腳步聲少了一組。')] });
 
   V('glass_tree', { name: '玻璃之樹', art: 'p_tree', text: '玻璃的樹上，結著發光的果實。', ops: [
@@ -102,8 +102,8 @@
     { t: '戰士：比試鍛打', d: '捲起袖子，站到鐵砧另一邊。他從不誇人。', req: { cls: 'fighter' }, check: { s: 'str', dc: -1, tag: 'smith' }, ok: E => { E.relic(2, { slot: 'hero', luck: 1 }); return '他把成品遞給老虎。'; }, bad: E => { E.xp(5); return '「力氣有，耐心沒有。」'; } },
     { t: '偷走鎚子', d: '等他背過身就下手。他的背後好像也長了眼睛。', check: { s: 'dex', dc: 2, tag: 'stealth' }, ok: E => { E.gold(60); return '鎚子歸你。他繼續敲著空氣。'; }, bad: E => { E.hurt(.2, E.hi); return '他一鎚敲在你的影子上。'; } }] });
 
-  V('window_vision', { name: '窗之殘片', art: 'p_shard', text: '聖窗碎片裡，各族手疊著手。然後，有人先抽回了手。', ops: [
-    { t: '看清楚是誰', d: '湊近玻璃，追著那隻抽回的手往上看。光很刺眼。', check: { s: 'wis', dc: 1, tag: 'see' }, ok: E => { E.shard(10); E.xp(6); return '他戴著和你們一樣的徽章。'; }, bad: E => { E.shard(5); return '光太強，你什麼也沒看清。'; } },
+  V('window_vision', { name: '窗之殘片', art: 'p_shard', text: '窗片裡映著好多雙手，全都疊在一起。後來，有人先把手抽了回去。', ops: [
+    { t: '看清楚是誰', d: '湊近玻璃，追著那隻抽回的手往上看。光很刺眼。', check: { s: 'wis', dc: 1, tag: 'see' }, ok: E => { E.shard(10); E.xp(6); return '抽手的人低著頭，看起來比誰都捨不得。'; }, bad: E => { E.shard(5); return '光太強，你什麼也沒看清。'; } },
     { t: '敲下一角', d: '大量聖窗碎片，但燈火變暗', check: { s: 'str', dc: 0 }, ok: E => { E.shard(14); E.light(-10); return '守窗人會知道怎麼用它。'; }, bad: E => { E.hurt(.1, 'all'); E.shard(6); return '它裂得比預期更熱烈。'; } },
     { t: '把手疊上去', d: '恢復少許生命，靈感 +1', go: E => { E.heal(.2); E.insp(1); return '好像有人握了握你的手。'; } }] });
 
@@ -128,17 +128,17 @@
     { t: '掩護黑王撤退', d: '舉盾擋在黑王前面。白騎士已經壓低了長槍。', check: { s: 'str', dc: 1, tag: 'guard' }, ok: E => { E.stat(G.get('class', E.h.cls).main, 1); E.insp(1); return '他變回一個很老的人：「謝謝。」'; }, bad: E => { E.hurt(.18, E.hi); return '白騎士比看起來重得多。'; } },
     { t: '站上空格', d: '可能得激昂，也可能白燒燈油', go: E => { if (E.rng.chance(.5)) { E.next1('n_might'); return '你忽然知道誰該讓開。'; } E.light(-15); return '回過神時，燈油少了一截。'; } }] });
 
-  /* ---- 連續劇情：無光者的信。每趟最多推進一封，寫進永久存檔 ---- */
+  /* ---- 連續劇情：以前走過迷宮的人留下的筆記。每趟最多推進一封，寫進永久存檔 ---- */
   const LET = [
-    ['第一封信', '「別急著討厭我。打破那扇窗的人是我，沒錯。但你們有沒有想過，窗的另一邊是什麼？」', '字是光寫成的。'],
-    ['第二封信', '「玫瑰花窗的十二片花瓣，代表十二個族。再數一次。第十三個釘孔，是做什麼用的？」', '你想起聖窗中央的空洞。'],
-    ['第三封信', '「你們每次碎掉，回來的都不完全是同一個。守窗人會說實話，他只是在等你們問。」', '信紙上有水滴的痕跡。'],
-    ['第四封信', '「維特拉爾不是怪物，牠是窗上那幅畫本來的樣子。你們收集碎片，其實是在拆牠的骨頭。」', '遠處傳來玻璃摩擦的低鳴。'],
-    ['第五封信', '「第十三族的名字被刮掉了。刮掉它的人就站在窗的最上面，戴著光環。去看看鐘上最底下那一行。」', '你記得那口鐘。'],
-    ['第六封信', '「我在第四層等。它還沒被挖出來，但你們每下來一次，它就近一點。帶很多燈來。──你們的兄弟，無光者。」', '背面的地圖，你認得前三層。']
+    ['第一張筆記', '「第一次進來的人記得先看燈籠，再看路。光夠的時候怎麼走都好，光不夠的時候，連自己的腳都會騙你。」', '字很醜，不過看得出來寫得很認真。'],
+    ['第二張筆記', '「我是來找錢的，同行的人有的來找美，有的來找力量。走到第二天，大家找的都是同一樣東西，就是營火。」', '紙上有一圈湯漬。'],
+    ['第三張筆記', '「今天遇到一隻假裝成箱子的怪物。以後看到箱子，我都會先跟它打招呼，有回話的就不要開。」', '旁邊畫了一個長牙齒的箱子。'],
+    ['第四張筆記', '「聽說最裡面的彩窗會照出自己的樣子。我有點不敢去看，可是又很想知道，所以今天還是多走了一段。」', '最後一個字寫得特別用力。'],
+    ['第五張筆記', '「夥伴問我為什麼一直寫筆記。我說，要是後面有人走到這裡，知道以前也有人來過，應該就不會那麼怕了。」', '走廊好像沒有剛才那麼冷了。'],
+    ['第六張筆記', '「我看到了。我沒辦法告訴你那是什麼樣子，因為你看到的一定跟我不一樣。快去吧，記得先吃飽。」', '背面還有一行小字：「謝謝你讀到這裡。」']
   ];
   G.LETTERS = LET;
-  V('letter', { name: '黑色的信', art: 'p_lectern', w: 1.6, again: 1, /* 每次的內容都不同，不受「最近遇過」限制 */ need: run => (run.story || 0) < LET.length, text: run => { const L = LET[Math.min(LET.length - 1, run.story || 0)]; return `石臺上有封黑色的信。\n${L[1]}`; }, ops: [
-    { t: '收好信', d: '聖窗碎片 +12，靈感 +1', go: E => { E.run.story = (E.run.story || 0) + 1; E.run.flags.letter = 1; E.shard(12); E.insp(1); return LET[E.run.story - 1][2] + '（收錄於圖鑑「信件」）'; } },
+  V('letter', { name: '前人的筆記', art: 'p_lectern', w: 1.6, again: 1, /* 每次的內容都不同，不受「最近遇過」限制 */ need: run => (run.story || 0) < LET.length, text: run => { const L = LET[Math.min(LET.length - 1, run.story || 0)]; return `石臺上壓著一張舊筆記。\n${L[1]}`; }, ops: [
+    { t: '收好筆記', icon: 'scroll', d: '聖窗碎片 +12，靈感 +1', go: E => { E.run.story = (E.run.story || 0) + 1; E.run.flags.letter = 1; E.shard(12); E.insp(1); return LET[E.run.story - 1][2] + '（收錄於圖鑑「筆記」）'; } },
     { t: '在燈上燒掉', d: '燈火 +30，但下次還會遇見它', go: E => { E.light(30); return '灰燼排成了一個笑臉。'; } }] });
 })(globalThis.G);
