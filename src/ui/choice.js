@@ -47,7 +47,7 @@
   /* 立繪放大到頭部剛好在拱窗中間 */
   const memo = {}, stand = cls => memo[cls] || (memo[cls] = (() => { const f = Art.figures[cls], c = f.crop || [f.w * .3, 0, f.w * .4, f.w * .4], k = 128 / c[2], [e, x] = Lit.blank(FW, FH); x.imageSmoothingQuality = 'high'; x.drawImage(Art.still(cls, { scale: k }), PX + CX - (c[0] + c[2] / 2) * k, PY + 150 - (c[1] + c[3] / 2) * k); return Lit.trim(e, x, shapes[1], PX + CX, PY + 150); })());
   const EV = ['#8a5a1c', '#1c6a5a', '#5a2c8c', '#8a2a40'], evWin = m => { const i = deed(m); return Lit.lancet(`ev${i[0]}${m.i % 4}`, { H, cy: 188, z: 3.5, band: BD, R: 104, icon: i[0], ic: i[1], c: EV[m.i % 4] }); };
-  const tone = p => p >= .7 ? 'hi' : p >= .45 ? 'mi' : 'lo', whose = m => m.hi != null ? m.hs[m.hi].cls : m.only || null, level = (e, p) => e.style.setProperty('--lv', p >= 1 ? 1.2 : p <= 0 ? -.2 : (BD + (H - BD) * (.02 + p * .9)) / H), icons = L => L.slice(0, 2).map(x => h('span.hn', U.icon(x.i, x.c || '#ffe6b0'), x.n ? h('i', x.n.replace('-', '–')) : null));
+  const tone = p => p >= .7 ? 'hi' : p >= .45 ? 'mi' : 'lo', whose = m => m.hi != null ? m.hs[m.hi].cls : m.only || null, level = (e, p) => e.style.setProperty('--lv', p >= 1 ? 1.2 : p <= 0 ? -.2 : (BD + (H - BD) * (.02 + p * .9)) / H), icons = (L, n) => L.slice(0, n || 2).map(x => h('span.hn', U.icon(x.i, x.c || '#ffe6b0'), x.n ? h('i', x.n.replace('-', '–')) : null));
   /* 換人就換窗裡的人，後面的光跟著改變高度 */
   const paint = m => {
     const g = m.gl, w = whose(m), x = m.c ? m.hs[m.hi] : null; g.querySelectorAll('canvas').forEach(c => c.remove()); g.classList.toggle('gw', !w); g.classList.toggle('who', !!w); if (w) { const [a, b] = Lit.pair(sill(w)), f = U.copy(stand(w)); a.className = 'ga'; b.className = 'gb'; f.className = 'hro'; f.style.setProperty('--c0', cuts[0]); f.style.setProperty('--c1', cuts[1]); g.prepend(a, b, f); } else g.prepend(...Lit.pair(evWin(m)));
@@ -68,7 +68,7 @@
     }
     /* 一扇窗：圖樣（或人）、好處與壞處、成功率、底下的人選 */
     pane(m) {
-      const Q = hints(m), off = m.why ? '.off' : ''; m.gl = h('div.gl', m.c ? h('span.stt', U.icon(m.si), m.stat) : null, h('div.bnd' + (m.c ? '' : '.fre'), h('span.ok', icons(Q.ok)), m.c ? m.pc = h('b.pc') : m.cost.length ? h('span.csts', m.cost.map(c => [U.icon(c.i, c.c || '#ffd35a'), typeof c.n === 'number' ? String(c.n) : null])) : null, h('span.no', icons(Q.bad))), m.why ? h('em', m.why) : null);
+      const Q = hints(m), off = m.why ? '.off' : ''; m.gl = h('div.gl', m.c ? h('span.stt', U.icon(m.si), m.stat) : null, h('div.bnd' + (m.c ? '' : '.fre'), h('span.ok', icons(Q.ok, m.c || m.cost.length || Q.bad.length ? 2 : 3 /* 只有好處的窗，放得下三個 */)), m.c ? m.pc = h('b.pc') : m.cost.length ? h('span.csts', m.cost.map(c => [U.icon(c.i, c.c || '#ffd35a'), typeof c.n === 'number' ? String(c.n) : null])) : null, h('span.no', icons(Q.bad))), m.why ? h('em', m.why) : null);
       m.el = h('button.op' + off + (m.who ? '.wh' : ''), { 'aria-label': m.t + (m.c ? `，${m.stat}檢定，成功率 ${Math.round(m.hs[m.hi].p * 100)}%` : '') + (m.why ? '，' + m.why : ''), onclick: () => this.tap(m), onpointerenter: e => e.pointerType === 'mouse' && this.focus(m) }, m.gl, h('b.t', this.o.solo ? null : h('kbd', String(m.i + 1)), h('span', m.t)));
       m.box = h('div.wn', m.el, m.hs.length ? m.hr = h('div.hs', h('kbd.kbd', 'Q'), m.fs = m.hs.map(x => h('button.hfc' + (x.off ? '.off' : off), { style: { '--hc': x.c }, 'aria-label': x.hr.name, onclick: () => this.pick(m, x.k) }, U.mini(x.cls), h('span', x.hr.name))), h('kbd.kbd', 'E')) : null); paint(m); return m.box;
     }
