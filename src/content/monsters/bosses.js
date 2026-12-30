@@ -12,8 +12,9 @@
   G.def('monster', 'bonehand', { name: '骨手', prop: 1, nospawn: 1, get art() { return G.art && G.art.has('bonehand') ? 'bonehand' : 'skeleton'; }, /* 圖畫好之前先借骨兵的 */ tier: 1, cr: 0, hp: 1, ac: 5, fort: 5, ref: 5, will: 5, atk: 0, row: 0, weak: [], resist: [], immune: [], tags: ['undead'], voice: 'foe_bone', desc: '從石板底下伸出來的手。紫袖子、鑲金的護腕，王座上那位也是這一身。', trait: ['抓住', '抓著你的一顆骰子不放。任何一下打中，它就會碎，骰子馬上回來。'], tip: '用點數低的骰子打它。', moves: {} });
 
   boss('tombking', {
+    court: [{ id: 'skeleton', pow: .55 }, { id: 'skeleton', pow: .55 }], /* 開場就站在首領身邊的隨從；直接在場上，不佔首領的出手 */
     name: '萬骨墓王', title: '奧斯維恩', tier: 1, hp: 320, ac: 15, fort: 15, ref: 11, will: 14, atk: 6, weak: ['holy', 'blunt'], resist: ['shadow', 'pierce'], immune: ['poison', 'bleed', 'fear', 'charm'], tags: ['undead'], voice: 'boss_bonelord',
-    desc: '他下令一整座城陪葬。如今他們都站起來了。', trait: ['不朽王權', '從第二回合開始，地上會伸出骨手，抓住你點數最高的骰子。打碎骨手，骰子就會回來。他的生命剩一半時，倒下的骨兵會全部站起來。之後只要還有骨兵，他受到的傷害就 -30%。'], tip: '骨手一碰就碎，用點數低的骰子去打它。', say: { phase: ['「起來。誰准你們躺下？」'], vigil: '「都給我起來。我還沒說可以睡！」', tax: '「最好的，都該獻給王。」', open: '「抓緊。誰准你放手的？」', down: '「又一位臣民。退下。」', win: '「退朝。」', death: '「……終於，准我退位了。」' },
+    desc: '他下令一整座城陪葬。如今他們都站起來了。', trait: ['不朽王權', '他身邊站著兩名鏽骨衛兵。從第二回合開始，地上會伸出骨手，抓住你點數最高的骰子。打碎骨手，骰子就會回來。他的生命剩一半時，倒下的骨兵會全部站起來。之後只要還有骨兵，他受到的傷害就 -30%。'], tip: '骨手一碰就碎，用點數低的骰子去打它。', say: { phase: ['「起來。誰准你們躺下？」'], vigil: '「都給我起來。我還沒說可以睡！」', tax: '「最好的，都該獻給王。」', open: '「抓緊。誰准你放手的？」', down: '「又一位臣民。退下。」', win: '「退朝。」', death: '「……終於，准我退位了。」' },
     intro: '王座上的骨頭坐直了。「終於有人來朝見了。」', introVigil: '王座上的骨頭坐直了。「站崗的人呢？是誰准他們睡的？」', /* 守過夜：進場換成 introVigil，第二階段台詞用 say.vigil */
     moves: {
       cleave: { name: '王者巨劍', w: 4, d: [2, 8, 3], type: 'slash', anim: 'heavy', fx: 'heavy', adds: { poison: 2 }, text: '命中時中毒 2 層' },
@@ -22,12 +23,14 @@
       legion: { name: '喚起亡者', w: 5, cd: 4, tg: 'self', kind: 'summon', anim: 'cast', fx: 'summon', when: few(3), use(C, f) { called(f); const n = f.phase ? 2 : 1; for (let i = 0; i < n; i++) if (C.army().length < 4) C.summon('skeleton', { pow: .55 }); }, text: '召喚骸骨僕從' }
     },
     hooks: {
-      /* 起來：這一戰倒下的骨兵以一半生命站起來，再倒就不會重組；不到兩名就從地下再叫。守過夜的話，坐起來又躺回去，一個都不加入 */
+      /* 起來：這一戰倒下的骨兵以一半生命站起來，再倒就不會重組；不到兩名就從地下再叫。守過夜的話，坐起來又躺回去，一個都不加入；還站著打瞌睡的（doze）看一眼，也跟著躺下 */
       hurt: phase(.5, 1, (C, o) => {
-        C.stack(o, 'shielded', 1); const D = C.foes.filter(f => f.dead && f.def.reform && !f.mem.up), laid = G.Run.vigil(C.run) ? 1 : 0, to = []; if (laid) { C.ev('riseAll', { u: o.uid, from: D.map(f => f.uid), to, laid }); return; }
+        C.stack(o, 'shielded', 1); const D = C.foes.filter(f => f.dead && f.def.reform && !f.mem.up), laid = G.Run.vigil(C.run) ? 1 : 0, to = []; if (laid) { const Z = C.army().filter(f => f.st.doze); C.ev('riseAll', { u: o.uid, from: D.map(f => f.uid), to, laid, doze: Z.map(f => f.uid) }); for (const f of Z) C.nap(f, o); return; }
         const from = []; for (const f of D) { if (C.army().length > 3) break; const x = C.summon('skeleton', { pow: .55, hp: .5 }); if (!x) break; f.mem.up = 1; x.mem.re = x.mem.up = 1; from.push(f.uid); to.push(x.uid); }
         C.ev('riseAll', { u: o.uid, from, to, laid }); while (C.army().length < 3) if (!C.summon('skeleton', { pow: .55 })) break;
       }),
+      /* 守過夜：開場的衛兵站著打瞌睡，不出手 */
+      battleStart(C) { if (G.Run.vigil(C.run)) for (const f of C.army()) if (f.def.reform) C.stack(f, 'doze', 1); },
       /* 骨手：從第二回合起，場上沒有手的時候，回合一開始就伸出一隻，抓住最高的骰子。能用的骰子不到三顆就不抓。
          守過夜：這一戰只伸一次，抓到就認出你們，自己鬆開（handOpen） */
       roundStart(C, e, o) {

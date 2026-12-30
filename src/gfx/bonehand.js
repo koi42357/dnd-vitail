@@ -118,7 +118,13 @@
     if (e.left != null) this.gloomW = gloom(e.left); if (e.dark != null) { const w = GLIM[e.dark] || 1; if (w < this.glimW) { /* 跨段：先整個暗掉再回到新的亮度 */ this.glimW = w * .45; this.fx.after(.45, () => { this.glimW = w; }); } } const r = this.on(e); if (r && r.then) await r; await this.wait(.08);
   };
   B.setup = function (C, run, o) { const r = setup.call(this, C, run, o); this.glim = this.glimW = GLIM[C.dark || 0] || 1; this.gloom = this.gloomW = gloom(run && run.light != null ? run.light - (C.lightLoss || 0) : 100); return r; };
-  B.tick = function (dt) { tick.call(this, dt); for (const n of this.units.values()) if (prop(n) && !n.a.dead) this.posed(n, dt); };
+  /* 打瞌睡：站著，刀垂在身後，頭一點一點往下掉，掉到底又抬起來睜一下眼；頭上的魂火變小 */
+  B.nod = function (n, dt) {
+    const a = n.a; if (!n.v.st.doze || a.dead) { if (n.nod != null) { n.nod = null; delete a.add; a.idleAmp = 1; } return; } if (n.nod == null) { n.nod = n.u.uid.length + n.u.slot * 1.7; a.idleAmp = .35; }
+    n.nod += dt; const T = 3.4, t = n.nod % T / T, k = t < .78 ? Math.pow(t / .78, 1.6) : 1 - back(Math.min(1, (t - .78) / .16)), w = Math.sin(n.nod * .9) * 2; const o = t > .8 && t < .97 ? .8 : .08; n.eye = G.lerp(n.eye == null ? o : n.eye, o, Math.min(1, dt * 12)); a.add = { head: [12 + 24 * k], body: [5 + 5 * k + w], armF: [-122 - 5 * k], armB: [10 + 5 * k], eyes: [0, 0, 0, 1, n.eye], hair: [0, 0, 0, .5, .42] };
+  };
+  G.AURA.doze = [1.3, (b, a) => b.fx.add({ t: 'glow', p: [a.x + rnd(-.1, .3), a.height * .92, a.z + .2], v: [.18, .5, 0], c: '#b9c6ff', s: .12, s1: .34, life: 1.7, a: .55 })];
+  B.tick = function (dt) { tick.call(this, dt); for (const n of this.units.values()) if (prop(n)) { if (!n.a.dead) this.posed(n, dt); } else if (n.u.def.reform) this.nod(n, dt); };
   /* 鏽劍砍中：掉鏽屑，帶一點毒的顏色 */
   B.e_dmg = function (e) { const c = this.cur, t = this.n(e.tg); if (c && c.foe && c.d && c.d.adds && c.d.adds.poison && t && e.n > 0 && !e.dot) this.fx.burst(G.fxAt(t.a, .52), ['#b8622a', '#7a4422', '#d08a3a', '#8fc24a'], { t: 'shard', n: 18, sp: 3.4, s: .13, vr: 14, g: 8, life: .8, add: false }); return dmg.call(this, e); };
 })(globalThis.G);

@@ -4,11 +4,16 @@ window.TRIBUTE = async (name, vigil) => {
   const $$ = s => [...document.querySelectorAll(s)].filter(e => e.offsetWidth), box = e => e.getBoundingClientRect(), out = [], said = [];
   const ck = (n, ok, d) => out.push(`${ok ? 'OK' : 'NG'} ${name} ${n}${ok || d == null ? '' : '：' + JSON.stringify(d)}`), has = t => said.some(s => s.includes(t));
   const eye = new MutationObserver(L => { for (const m of L) for (const n of m.addedNodes) if (n.classList && (n.classList.contains('bsay') || n.classList.contains('bark') || n.classList.contains('fl'))) said.push(n.textContent); }); eye.observe(document.body, { childList: true, subtree: true });
-  await T.battle({ party: 'fighter,rogue,wizard', seed: 's4', floor: 1, biome: 'crypt', lvl: 5, boss: 1 });
+  const go = G.Run.startBattle; G.Run.startBattle = function (r, b, o) { if (vigil) r.flags.vigil = r.floor; return go.call(this, r, b, o); }; await T.battle({ party: 'fighter,rogue,wizard', seed: 's4', floor: 1, biome: 'crypt', lvl: 5, boss: 1 }); G.Run.startBattle = go;
   const B = G.app.bt, C = B.C, K = C.foes.find(f => f.boss), run = async f => { f(); await B.flow(C.take()); };
-  if (vigil) B.run.flags.vigil = B.run.floor;
   for (const h of C.heroes) h.hp = h.max = 300;
   const inside = r => r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1, held = () => $$('.sts .held');
+
+  /* 開場就站著兩名衛兵；守過夜的站著打瞌睡，頭上沒有招式 */
+  const W = C.army().filter(f => f !== K), top = f => B.u.get(f.uid).top.textContent.trim(); await T.wait(200);
+  ck('開場兩名衛兵站在墓王左右', W.length === 2 && W.every(f => f.def.id === 'skeleton') && W.map(f => B.b3.units.get(f.uid).a.x - B.b3.units.get(K.uid).a.x).sort((a, b) => a - b).every((d, i) => innerWidth < innerHeight || (i ? d > 0 : d < 0)), W.map(f => f.name)); /* 直式畫面照原本的隊形 */
+  ck('墓王第一回合照樣出手', !!K.intent && K.intent.id !== 'legion', K.intent);
+  ck(vigil ? '守過夜的衛兵打瞌睡，沒有招式' : '沒守夜的衛兵醒著，看得到招式', W.every(f => vigil ? f.st.doze && !f.intent && !top(f) && B.b3.units.get(f.uid).nod != null : !f.st.doze && f.intent && top(f)), W.map(f => [f.st, top(f)]));
 
   /* 第二回合：地上伸出骨手 */
   let rolled = 0; const roll = B.rollIn; B.rollIn = function () { const p = roll.call(this); rolled = Math.max(rolled, this.tray.length); return p; };
@@ -36,7 +41,7 @@ window.TRIBUTE = async (name, vigil) => {
   said.length = 0; C.heroes[0].hp = 50; await run(() => { C.stack(C.heroes[0], 'soulfire', 3); C.heal(C.heroes[0], 5, C.heroes[0]); }); ck('治療熄掉靈魂之火，寫出「火熄了」', has('火熄了') && !C.heroes[0].st.soulfire, said);
 
   /* 剩一半血：倒下的骨兵站起來；守過夜就不加入 */
-  await run(() => { C.summon('skeleton'); C.summon('skeleton'); }); await run(() => { for (const f of C.live()) if (f !== K) { f.mem.re = 1; C.kill(f, C.heroes[0]); } });
+  if (vigil) { /* 一名打倒，一名留著打瞌睡 */ await run(() => C.kill(W[0], C.heroes[0])); } else await run(() => { for (const f of C.live()) if (f !== K) { f.mem.re = 1; C.kill(f, C.heroes[0]); } });
   ck(vigil ? '守過夜的骨兵寫「躺好了」' : '沒守夜不會寫「躺好了」', has('躺好了') === !!vigil, said);
   await run(() => C.damage(C.heroes[0], K, K.hp - K.max * .5 + 3, 'slash', {}));
   ck(vigil ? '守過夜，墓王會說另一句' : '沒守夜，墓王說原本那句', has(vigil ? '我還沒說可以睡' : '誰准你們躺下'), said);

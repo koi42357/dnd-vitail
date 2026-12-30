@@ -22,6 +22,7 @@
   S('numb', { name: '麻痺', icon: 'spiral', c: '#c8c060', bad: 1, dur: 1, ai: 6, text: () => '下回合少 1 個行動點。', hooks: { q_acts(C, e, u) { if (e.u === u) e.v = Math.max(0, e.v - 1); } } });
   /* 靈魂之火：燒的是人，也是燈。治療那個人，火就熄了（滿血時治療也算） */
   S('soulfire', { name: '靈魂之火', icon: 'soulfire', c: '#7ff0d0', bad: 1, max: 5, decay: .01, ai: 1, text: n => `回合結束時受到 ${n} 點暗影傷害，燈火也減少 ${n}，之後減 1 層。只要受到治療，火就會熄滅。`, on(C, u, v, n) { C.dim(n, u); }, tick(C, u, n) { C.damage(null, u, n, 'shadow', { dot: 1 }); C.dim(n, u); }, hooks: { healed(C, e, u) { if (e.t === u) C.clear(u, 'soulfire'); } } });
+  S('doze', { name: '打瞌睡', icon: 'moon', c: '#b8ccff', text: () => '有人替他站崗，所以站著睡著了。不會出手，打倒他就會安心躺下。' });
   S('charge', { name: '蓄力', icon: 'flame', c: '#ff7a2a', text: () => '下一擊傷害大增。寒冰傷害（護盾擋下也算）或暈眩會打斷。', hooks: { damaged(C, e, u) { if (e.t === u && e.type === 'cold' && e.n > 0) { C.clear(u, 'charge'); C.ev('text', { u: u.uid, s: '冷卻！', c: '#8fd8ff' }); C.ev('intents', {}); } }, applyStatus(C, e, u) { if (e.t === u && e.id === 'stun') { C.clear(u, 'charge'); C.ev('intents', {}); } } } });
   S('reflect', { name: '鏡面', icon: 'mirror', c: '#c8d8f0', dur: 1, text: () => '法術造成的生命損失，一半反彈給施法者。', hooks: { hurt(C, e, u) { if (e.t === u && e.u && e.u.side === 'hero' && e.o.a && e.o.a.skill && e.o.a.skill.kind === 'spell') C.damage(u, e.u, e.n * .5, e.type, { dot: 1 }); } } });
   S('doom', { name: '處刑點名', icon: 'axe', c: '#ff3a5a', bad: 1, text: () => '渡鴉的下一斧會落在這裡。嘲諷或隱匿可避開。' });

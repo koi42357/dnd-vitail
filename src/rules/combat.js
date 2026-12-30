@@ -100,7 +100,7 @@
       this.drawDice(); for (const f of this.live()) this.plan(f); this.fire('roundStart', {}); for (const h of this.heroes) if (h.st.stun && !h.down) { h.acts = 0; } this.ev('dice', {}); this.ev('intents', {}); this.checkEnd();
     }
     plan(f) {
-      const d = f.def; if (d.prop) { f.intent = null; return; } for (const k in f.cds) if (f.cds[k] > 0) f.cds[k]--; let id = d.ai ? d.ai.call(d, this, f, this.rng) : null; if (!id) { const ks = Object.keys(d.moves).filter(k => !(f.cds[k] > 0) && (!d.moves[k].when || d.moves[k].when(this, f))); id = this.rng.weighted(ks.map(k => ({ k, w: (d.moves[k].w == null ? 3 : d.moves[k].w) * (f.last === k ? .35 : 1) }))).k; }
+      const d = f.def; if (d.prop || f.st.doze) { f.intent = null; return; } for (const k in f.cds) if (f.cds[k] > 0) f.cds[k]--; let id = d.ai ? d.ai.call(d, this, f, this.rng) : null; if (!id) { const ks = Object.keys(d.moves).filter(k => !(f.cds[k] > 0) && (!d.moves[k].when || d.moves[k].when(this, f))); id = this.rng.weighted(ks.map(k => ({ k, w: (d.moves[k].w == null ? 3 : d.moves[k].w) * (f.last === k ? .35 : 1) }))).k; }
       const m = d.moves[id]; f.last = id; if (m.cd) f.cds[id] = m.cd + 1; let face = this.rng.die(20); f.intent = { id, m, face, plus: this.round === 1 ? (this.o.ambush === 'hero' ? -4 : this.o.ambush === 'foe' ? 2 : 0) : 0, tg: [] }; this.aim(f); this.fire('foePlan', { u: f, it: f.intent });
     }
     /* 決定意圖目標 */
@@ -215,6 +215,8 @@
     }
     /* 手沒了：不算擊殺，不觸發倒下的效果 */
     drop(f, why, by) { f.dead = true; f.hp = 0; const d = this.dice.find(x => x.stolenBy === f.uid); this.ev(why, { u: f.uid, id: d && d.id, next: this.late ? 1 : 0, by: by && by.uid }); this.unhand(f); this.ev('die', { u: f.uid, hand: 1 }); this.src = this.src.filter(s => s.owner !== f); this.idx = null; }
+    /* 守過夜：打瞌睡的衛兵自己躺下去睡，不算擊殺 */
+    nap(f, by) { f.dead = true; f.hp = 0; f.st = {}; this.src = this.src.filter(s => s.owner !== f); this.idx = null; this.ev('die', { u: f.uid, by: by.uid, laid: 1 }); }
     sweep(by) { for (const f of this.live()) if (f.def.prop) this.drop(f, 'handFall', by); }
     cleanup() { if (this.live().some(f => f.intent && f.intent.tg.some(id => { const h = this.get(id); return !h || h.down; }))) this.retarget(); }
     heal(t, n, u) { if (!t || t.down) return 0; const e = this.fire('heal', { t, u, n }); n = Math.round(e.n); const o = t.hp; t.hp = Math.min(t.max, t.hp + n); const r = t.hp - o; if (t.side === 'hero') this.stats.healed += r; this.ev('heal', { tg: t.uid, n: r, hp: t.hp, src: u && u.uid }); this.fire('healed', { t, u, n: r, over: n - r }); return r; }
