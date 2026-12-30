@@ -83,7 +83,7 @@
     /* ---------- 回合流程 ---------- */
     start() { this.nextRound(); return this; }
     drawDice() {
-      const n = this.q(null, 'draw', Math.max(3, 2 + this.up().length)) + (this.round === 1 ? (this.o.ambush === 'hero' ? 1 : this.o.ambush === 'foe' ? -1 : 0) : 0); const kept = this.dice.filter(d => (d.held && !d.used) || (d.stolenBy && this.live().some(f => f.uid === d.stolenBy))); for (const d of this.dice) if (!d.held && !d.temp && !d.stolenBy) this.disc.push({ type: d.type, idx: d.idx }); this.dice = []; kept.forEach(d => { if (d.held) { d.held = false; d.wasHeld = true; } this.dice.push(d); });
+      const n = this.q(null, 'draw', Math.max(3, 2 + this.up().length)) + (this.round === 1 ? (this.o.ambush === 'hero' ? 1 : this.o.ambush === 'foe' ? -1 : 0) : 0); const kept = this.dice.filter(d => (d.held && !d.used) || this.fresh(d) || (d.stolenBy && this.live().some(f => f.uid === d.stolenBy))); for (const d of this.dice) if (!d.held && !d.temp && !d.stolenBy) this.disc.push({ type: d.type, idx: d.idx }); this.dice = []; kept.forEach(d => { if (!d.held && this.fresh(d)) { /* 原本那顆已經回袋裡，手上這顆是多出來的，所以換一個編號：dieKeep { id 新編號, from 原本編號, face } */ const from = d.id; d = Object.assign({}, d, { id: 'd' + (UID++), temp: true, idx: undefined }); this.ev('dieKeep', { id: d.id, from, face: d.face }); } if (d.held) { d.held = false; d.wasHeld = true; } this.dice.push(d); });
       /* 整袋都抽完了還不夠，就用臨時素骰補足，這樣「多一顆骰子」對小骰袋也有效 */
       for (let k = n; k > 0; k--) { if (!this.bag.length && this.disc.length) { this.bag = this.rng.shuffle(this.disc); this.disc = []; } const b = this.bag.pop(); this.dice.push(b ? this.mkDie(b.type, { idx: b.idx }) : this.mkDie('plain', { temp: true })); }
       const ex = this.flags.nextDice || []; this.flags.nextDice = []; for (const e of ex) this.addDie(e);
@@ -93,7 +93,7 @@
     tumble(d) { const T = G.get('die', d.type); d.face = T.roll ? T.roll(this, this.rng) : this.rng.die(20); if (d.face === 20) this.stats.nat20++; return d.face; }
     addDie(o) { const d = this.mkDie((o && o.type) || 'plain', Object.assign({ temp: true }, o || {})); this.dice.push(d); this.ev('addDie', { id: d.id }); return d; }
     nextRound() {
-      this.round++; this.phase = 'player'; this.acted = 0; this.flags.used = 0; this.flags.items = 0; this.flags.hitBy = {}; this.ev('round', { n: this.round });
+      this.round++; this.phase = 'player'; this.late = 0; this.acted = 0; this.flags.used = 0; this.flags.items = 0; this.flags.hitBy = {}; this.ev('round', { n: this.round });
       for (const h of this.up()) { h.block = this.q(h, 'keepBlock', 0) ? Math.floor(h.block * this.q(h, 'keepBlock', 0)) : 0; h.acts = this.q(h, 'acts', h.def.acts || 2); h.mem.turn = {}; h.usedTurn = 0; for (const s of h.skills) if (s.cd > 0) s.cd--; for (const s of h.skills) s.turn = 0; }
       this.drawDice(); for (const f of this.live()) this.plan(f); this.fire('roundStart', {}); for (const h of this.heroes) if (h.st.stun && !h.down) { h.acts = 0; } this.ev('dice', {}); this.ev('intents', {}); this.checkEnd();
     }
@@ -131,9 +131,11 @@
     reroll(d, free) { if (!d || !this.usable(d) || d.st.frozen) return false; if (!free) { if (this.run.insp < this.rerollCost(d, true)) return false; this.run.insp -= this.rerollCost(d); } const o = d.face; this.tumble(d); this.fire('dieRoll', { die: d, re: true }); this.fire('reroll', { die: d, from: o }); this.ev('reroll', { id: d.id, face: d.face }); return true; }
     /* 敵人對我方骰子的干擾：web 沾黏、stone 石化、frozen 凍結（定石骰免疫） */
     dieSt(d, id, v) { if (!d || d.used || G.get('die', d.type).solid) return false; const e = this.fire('dieHex', { die: d, id, v: v == null ? 1 : v, stop: false }); if (e.stop) return false; d.st[id] = e.v; this.ev('dieSt', { id: d.id, st: id }); return true; }
-    steal(f, d) { if (!d || d.used || d.stolenBy || G.get('die', d.type).solid) return false; d.stolenBy = f.uid; this.ev('dieSteal', { id: d.id, u: f.uid }); return true; }
-    /* 手一鬆，搶走的骰子全部還回來：倒下時，還有骨兵被打散、重組之前 */
-    unhand(f) { for (const d of this.dice) if (d.stolenBy === f.uid) { d.stolenBy = null; this.ev('dieBack', { id: d.id, u: f.uid }); this.fire('dieBack', { die: d, u: f }); } }
+    fresh(d) { return !!d.back && d.back === this.round && !d.used && !d.stolenBy; }
+    steal(f, d) { if (!d || d.used || d.stolenBy || this.fresh(d) || G.get('die', d.type).solid) return false; d.stolenBy = f.uid; this.ev('dieSteal', { id: d.id, u: f.uid }); return true; }
+    /* 手一鬆，搶走的骰子全部還回來：倒下時，還有骨兵被打散、重組之前。
+       玩家已經結束回合才還回來的（dieBack 帶 next:1），帶著原本的點數留到下一回合，算多出來的一顆臨時骰，那一回合也不會再被搶 */
+    unhand(f) { for (const d of this.dice) if (d.stolenBy === f.uid) { d.stolenBy = null; if (this.late) d.back = this.round + 1; this.ev('dieBack', { id: d.id, u: f.uid, next: this.late ? 1 : 0 }); this.fire('dieBack', { die: d, u: f }); } }
     /* 守過夜的這一層，骨兵倒下就安靜躺好（die 事件會帶 laid:1） */
     laid(f) { return f.def.reform && G.Run.vigil(this.run) ? 1 : 0; }
     foeDie(f, n) { if (!f || !f.intent || f.dead) return; if (f.boss && n < 0) n = Math.ceil(n * .7); f.intent.plus += n; this.ev('foeDie', { u: f.uid, n }); this.ev('intents', {}); }
@@ -214,7 +216,7 @@
 
     /* ---------- 敵方回合 ---------- */
     endTurn() {
-      if (this.phase !== 'player') return; this.fire('turnEnd', {}); this.checkEnd(); if (this.phase === 'over') return; this.phase = 'enemy'; this.ev('enemyTurn', {}); for (const f of this.live()) f.block = f.st.fortify ? f.block : 0;
+      if (this.phase !== 'player') return; this.late = 1; this.fire('turnEnd', {}); this.checkEnd(); if (this.phase === 'over') return; this.phase = 'enemy'; this.ev('enemyTurn', {}); for (const f of this.live()) f.block = f.st.fortify ? f.block : 0;
       for (const f of this.live()) { if (f.dead || this.phase === 'over') continue; this.foeAct(f); this.cleanup(); this.checkEnd(); if (this.phase === 'over') return; }
       this.endRound();
     }
