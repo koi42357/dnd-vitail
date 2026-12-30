@@ -278,6 +278,7 @@
         case 'dieSt': this.slots(); { const S = G.DIE_ST[e.st]; if (S) this.dfl(e.id, S[0], S[1]); } U.sfx({ frozen: 'freeze', stone: 'stun', web: 'debuff', veil: 'curse', molten: 'fire' }[e.st] || 'debuff', { vol: .6 }); await this.w(140); return;
         case 'dieSteal': { if (!G.Dice.has(e.id)) { await this.rollIn(); this.intents(1); await this.w(350); } /* 回合一開始就搶：先擲給玩家看，再搶走 */ const go = b3.loot.grab(e); /* 骰子飛到搶的人手上 */ this.sto.add(e.id); this.tray = this.tray.filter(i => i !== e.id); this.slots(); this.stat(e.u); this.fl(e.u, '偷走一顆骰子', 'st', '#ffd35a'); U.sfx('die_swap'); await this.w(260); await go; return; }
         case 'handRise': if (e.first) G.say.boss(this, C.get(e.by), 'tax'); return;
+        case 'handOpen': await this.w(700); G.say.boss(this, C.get(e.by), 'open'); return;
         case 'tribute': { const K = C.get(e.to); if (e.first) G.say.boss(this, K, 'tax'); this.intents(1); if (e.set > e.from) this.fl(e.to, `${e.from} → ${e.set}`, 'st', '#ffd35a'); this.line(`${this.nm(e.u)} 把你的骰子獻給 ${this.nm(e.to)}`); await this.w(e.first ? 900 : 300); return; }
         case 'tributeEnd': { this.sto.delete(e.id); this.stat(e.u); if (e.back && !this.foeTurn) { this.intents(1); this.fl(e.to, '變回 ' + e.set, 'st', '#8ff0a0'); } return; }
         case 'dieBack': this.sto.delete(e.id); this.stat(e.u); if (this.foeTurn) { this.fl(e.u, '奪回！', 'tx', '#8ff0a0'); return; } if (!this.tray.includes(e.id)) { this.tray.push(e.id); G.Dice.drop(e.id); this.slots(); this.dfl(e.id, '奪回！', '#8ff0a0'); } return;
