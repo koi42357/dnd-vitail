@@ -355,6 +355,8 @@ function drawBear(s){const free=s.free>.3,L=()=>free?drawFree(s):drawFist(s,s.ha
 let S=null;
 G.reel('chop',{fig:'barbarian',skills:['b_smash'],hit:1.08,ground:1.3,home:1.55,hop:[.14,.37],
   time:[[0,1],[.04,1],[.13,9],[.14,9],[.37,13],[.52,17],[.84,35],[.98,40],[1.08,44],[1.23,54],[1.30,59],[1.52,74],[1.84,92]],
+  /* 同一回合再砍一次：扛斧和跳步很快帶過，蹲、舉過頭、砍穿照樣給足 */
+  quick:{hit:.62,ground:.84,home:1.02,hop:[.04,.19],time:[[0,1],[.05,9],[.06,9],[.19,13],[.27,17],[.43,35],[.53,40],[.62,44],[.77,54],[.84,59],[1.0,74],[1.3,92]]},
   draw:[1,3,5,7,9,10,11,12,13,15,17,19,26,28,30,32,35,37,39,40,41,42,43,44,46,51,55,57,58,59,61,64,69,74,77,80,82,84,86,89,91,92],
   tall:492,prep(){S=S||simulate(poseAt)},paint(x,f){X=x;drawBear(S[f])},
   box(f){const s=S[f],q=[s.tip,s.pom,s.guard,s.hand,s.handL,s.head,s.pel,s.chest,s.aR.b,s.aL.b,s.SR,s.SL,s.lA.b,s.lB.b,s.lA.ball,s.lB.ball,...s.cape].map(P),x=q.map(p=>p[0]),y=q.map(p=>p[1]),m=36*K*SS;return[Math.min(...x)-m,Math.min(...y)-m,Math.max(...x)+m,Math.min(Math.max(...y)+m,14*K*SS)].map(Math.round)},
