@@ -132,6 +132,10 @@
     /* 敵人對我方骰子的干擾：web 沾黏、stone 石化、frozen 凍結（定石骰免疫） */
     dieSt(d, id, v) { if (!d || d.used || G.get('die', d.type).solid) return false; const e = this.fire('dieHex', { die: d, id, v: v == null ? 1 : v, stop: false }); if (e.stop) return false; d.st[id] = e.v; this.ev('dieSt', { id: d.id, st: id }); return true; }
     steal(f, d) { if (!d || d.used || d.stolenBy || G.get('die', d.type).solid) return false; d.stolenBy = f.uid; this.ev('dieSteal', { id: d.id, u: f.uid }); return true; }
+    /* 手一鬆，搶走的骰子全部還回來：倒下時，還有骨兵被打散、重組之前 */
+    unhand(f) { for (const d of this.dice) if (d.stolenBy === f.uid) { d.stolenBy = null; this.ev('dieBack', { id: d.id, u: f.uid }); this.fire('dieBack', { die: d, u: f }); } }
+    /* 守過夜的這一層，骨兵倒下就安靜躺好（die 事件會帶 laid:1） */
+    laid(f) { return f.def.reform && G.Run.vigil(this.run) ? 1 : 0; }
     foeDie(f, n) { if (!f || !f.intent || f.dead) return; if (f.boss && n < 0) n = Math.ceil(n * .7); f.intent.plus += n; this.ev('foeDie', { u: f.uid, n }); this.ev('intents', {}); }
     setFoeDie(f, face) { if (!f || !f.intent || f.dead) return; if (f.boss && face < f.intent.face) face = Math.round((face + f.intent.face) / 2); f.intent.face = G.clamp(face, 1, 20); this.ev('foeDie', { u: f.uid, set: face }); this.ev('intents', {}); }
 
@@ -191,10 +195,10 @@
     lose(t, n, why) { n = Math.round(n); t.hp = Math.max(1, t.hp - n); this.ev('dmg', { tg: t.uid, n, bl: 0, type: 'shadow', hp: t.hp, block: t.block, cost: true }); this.fire('hurt', { u: null, t, n, type: 'cost', o: { cost: true } }); }
     kill(t, u) {
       if (t.dead || t.down) return; const e = this.fire('lethal', { t, u, save: false }); if (e.save) return; t.hp = 0;
-      if (t.side === 'foe') { t.dead = true; this.kills++; for (const d of this.dice) if (d.stolenBy === t.uid) { d.stolenBy = null; this.ev('dieBack', { id: d.id }); } this.ev('die', { u: t.uid }); this.fire('death', { t, u }); this.src = this.src.filter(s => s.owner !== t); this.idx = null; if (t.boss) this.fall(t); } else { t.down = true; t.st = {}; t.block = 0; t.acts = 0; this.stats.falls++; this.ev('down', { u: t.uid }); this.fire('heroDown', { t, u }); }
+      if (t.side === 'foe') { t.dead = true; this.kills++; this.unhand(t); this.ev('die', { u: t.uid, laid: this.laid(t) }); this.fire('death', { t, u }); this.src = this.src.filter(s => s.owner !== t); this.idx = null; if (t.boss) this.fall(t); } else { t.down = true; t.st = {}; t.block = 0; t.acts = 0; this.stats.falls++; this.ev('down', { u: t.uid }); this.fire('heroDown', { t, u }); }
     }
     /* 首領倒下時，在場的僕從一起碎裂：決戰就結束在最後一擊，不必再花一回合收拾 */
-    fall(t) { for (const f of this.live()) if (!f.boss) { f.hp = 0; f.dead = true; this.src = this.src.filter(s => s.owner !== f); this.ev('die', { u: f.uid, by: t.uid }); } this.idx = null; }
+    fall(t) { for (const f of this.live()) if (!f.boss) { f.hp = 0; f.dead = true; this.src = this.src.filter(s => s.owner !== f); this.ev('die', { u: f.uid, by: t.uid, laid: this.laid(f) }); } this.idx = null; }
     cleanup() { if (this.live().some(f => f.intent && f.intent.tg.some(id => { const h = this.get(id); return !h || h.down; }))) this.retarget(); }
     heal(t, n, u) { if (!t || t.down) return 0; const e = this.fire('heal', { t, u, n }); n = Math.round(e.n); const o = t.hp; t.hp = Math.min(t.max, t.hp + n); const r = t.hp - o; if (t.side === 'hero') this.stats.healed += r; this.ev('heal', { tg: t.uid, n: r, hp: t.hp, src: u && u.uid }); this.fire('healed', { t, u, n: r, over: n - r }); return r; }
     revive(t, n) { if (!t.down) return; t.down = false; t.hp = Math.max(1, Math.round(n)); t.st = {}; t.acts = 0; t.mem.turn = {}; for (const s of t.skills) s.turn = 0; this.ev('revive', { u: t.uid, hp: t.hp }); }
