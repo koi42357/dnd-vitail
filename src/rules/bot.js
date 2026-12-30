@@ -15,6 +15,8 @@
         v -= f.hp * k + 5 + 3 * C.tier; for (const s in f.st) if (FOE[s]) v += FOE[s](f.st[s], f); v -= Math.min(f.block, 20) * .12; const I = C.intentInfo(f); if (!I || I.stunned) continue; if (f.st.charm) continue; const m = f.intent.m; if (m.d) for (const t of I.tg) { if (t.dmg) inc[t.id] = (inc[t.id] || 0) + t.dmg * t.hits; if (t.hit && (m.on || m.use)) v -= 2 + C.tier; } else if (m.vs) { for (const t of I.tg) if (t.hit) v -= 3 + C.tier; } else v -= 1.5;
       }
       for (const h of C.up()) { const d = Math.max(0, (inc[h.uid] || 0) - h.block); v -= Math.min(d, h.hp); if (d >= h.hp) v -= 42; else if (d > h.hp * .7) v -= 6; v += Math.min(h.block, 6) * .08; }
+      /* 被搶走的骰子還在別人手上：越大越想搶回來（打倒牠就會還） */
+      if (C.phase === 'player') for (const d of C.dice) if (d.stolenBy && !d.used) v -= 1.5 + d.face * .15;
       v += (C.gold || 0) * .1; for (const d of C.dice) if (d.held) v += (d.face + d.plus - 10) * .5; for (const d of C.free()) if (d.temp) v += 1.5; v += C.run.insp * 2.2; return v;
     },
     /* 每個技能只試最低、中間、最高與剛好命中的骰子，避免組合爆炸 */
