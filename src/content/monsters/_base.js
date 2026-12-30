@@ -5,7 +5,7 @@
   /* 讓 n 顆骰子陷入異常；一定會留下至少兩顆能用的骰子，不會把玩家鎖死 */
   P.hexDice = function (n, id, sort) { let L = this.dice.filter(d => this.usable(d) && !d.st[id] && !G.get('die', d.type).solid); if (id === 'web' || id === 'stone') n = Math.min(n, this.dice.filter(d => this.usable(d)).length - 2); L = sort ? L.slice().sort(sort) : this.rng.shuffle(L); let k = 0; for (const d of L) { if (k >= n) break; if (this.dieSt(d, id)) k++; } return k; };
   /* grab：要拿來偷的，剛搶回來的那顆不算 */
-  P.top = function (grab) { return this.dice.filter(d => this.usable(d) && !(grab && this.fresh(d))).sort((a, b) => b.face - a.face)[0]; };
+  P.top = function (grab, ok) { return this.dice.filter(d => this.usable(d) && !(grab && this.fresh(d)) && (!ok || ok(d))).sort((a, b) => b.face - a.face)[0]; };
   /* 扯開蛛網／敲碎石殼：花 1 個行動點。uid 指定由誰支付；沒指定就由剩餘行動點最多的英雄支付 */
   P.locked = d => !!d && !d.used && !d.stolenBy && !!(d.st.web || d.st.stone);
   P.freeDie = function (id, uid) { const d = this.dice.find(x => x.id === id); if (this.phase !== 'player' || !this.locked(d)) return false; const L = this.up().filter(x => x.acts > 0), h = uid ? L.find(x => x.uid === uid) : L.sort((a, b) => b.acts - a.acts)[0]; if (!h) return false; h.acts--; const st = d.st.stone ? 'stone' : 'web'; delete d.st.web; delete d.st.stone; this.ev('dieFree', { id, u: h.uid, st, acts: h.acts }); return true; };
@@ -20,10 +20,12 @@
   } };
   const S = (id, d) => G.def('status', id, d);
   S('numb', { name: '麻痺', icon: 'spiral', c: '#c8c060', bad: 1, dur: 1, ai: 6, text: () => '下回合少 1 個行動點。', hooks: { q_acts(C, e, u) { if (e.u === u) e.v = Math.max(0, e.v - 1); } } });
+  /* 靈魂之火：燒的是人，也是燈。治療那個人，火就熄了（滿血時治療也算） */
+  S('soulfire', { name: '靈魂之火', icon: 'soulfire', c: '#7ff0d0', bad: 1, max: 5, decay: .01, ai: 1, text: n => `回合結束時受到 ${n} 點暗影傷害，燈火也減少 ${n}，之後減 1 層。只要受到治療，火就會熄滅。`, on(C, u, v, n) { C.dim(n, u); }, tick(C, u, n) { C.damage(null, u, n, 'shadow', { dot: 1 }); C.dim(n, u); }, hooks: { healed(C, e, u) { if (e.t === u) C.clear(u, 'soulfire'); } } });
   S('charge', { name: '蓄力', icon: 'flame', c: '#ff7a2a', text: () => '下一擊傷害大增。寒冰傷害（護盾擋下也算）或暈眩會打斷。', hooks: { damaged(C, e, u) { if (e.t === u && e.type === 'cold' && e.n > 0) { C.clear(u, 'charge'); C.ev('text', { u: u.uid, s: '冷卻！', c: '#8fd8ff' }); C.ev('intents', {}); } }, applyStatus(C, e, u) { if (e.t === u && e.id === 'stun') { C.clear(u, 'charge'); C.ev('intents', {}); } } } });
   S('reflect', { name: '鏡面', icon: 'mirror', c: '#c8d8f0', dur: 1, text: () => '法術造成的生命損失，一半反彈給施法者。', hooks: { hurt(C, e, u) { if (e.t === u && e.u && e.u.side === 'hero' && e.o.a && e.o.a.skill && e.o.a.skill.kind === 'spell') C.damage(u, e.u, e.n * .5, e.type, { dot: 1 }); } } });
   S('doom', { name: '處刑點名', icon: 'axe', c: '#ff3a5a', bad: 1, text: () => '渡鴉的下一斧會落在這裡。嘲諷或隱匿可避開。' });
-  S('shielded', { name: '王權', icon: 'crown', c: '#ffd35a', text: () => '有僕從存活時，受到的傷害 -30%。', hooks: { dmg(C, e, u) { if (e.t === u && C.live().length > 1 && !e.o.dot) e.mul *= .7; } } });
+  S('shielded', { name: '王權', icon: 'crown', c: '#ffd35a', text: () => '有僕從存活時，受到的傷害 -30%。', hooks: { dmg(C, e, u) { if (e.t === u && C.army().length > 1 && !e.o.dot) e.mul *= .7; } } });
   S('shard', { name: '碎光', icon: 'gem', c: '#ffe08a', text: () => '生命低於一半時迸發：甩開所有負面狀態、獲得激昂，用過的招式立刻能再用。' });
   /* 菁英共通：胸口的聖印在生命過半時迸發，一場一次 */
   G.eliteRules = { name: '碎光', icon: 'gem', c: '#ffe08a', hooks: { hurt(C, e, o) { if (e.t !== o || !o.st.shard || o.hp <= 0 || o.hp >= o.max / 2) return; C.clear(o, 'shard'); C.cleanse(o); o.cds = {}; C.stack(o, 'might', G.bal('burst', C.tier)); C.ev('fx', { u: o.uid, fx: 'revive' }); C.ev('text', { u: o.uid, s: '碎光迸發！', c: '#ffe08a' }); C.ev('intents', {}); } } };
