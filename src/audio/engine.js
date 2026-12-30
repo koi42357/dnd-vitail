@@ -44,8 +44,8 @@
         try {
           const L = Object.entries(this.T.sfx); if (!L.length) return; const B = await this.grab('fx.mp3');
           await Promise.all(L.map(async ([k, seg]) => { this.F[k] = await Promise.all(seg.map(async ([at, len]) => {
-            const m = this.cut(await decode(B.slice(at, at + len)), { g: 1 }, {}), ab = new AudioBuffer({ numberOfChannels: 2, length: m.length, sampleRate: m.sampleRate });
-            for (let c = 0; c < 2; c++) ab.copyToChannel(m.getChannelData(0), c); this.bytes += m.length * 8; return { ab, d: ab.duration }; })); }));   // 複製成雙聲道：單聲道經過左右定位會小 3 dB
+            const ab = this.cut(await decode(B.slice(at, at + len)), { g: Math.SQRT2 }, {});   // 單聲道經過左右定位會小 3 dB，先補回來
+            this.bytes += ab.length * 4; return { ab, d: ab.duration }; })); }));
         } catch (e) { /* 用合成音 */ }
       })());
     }
