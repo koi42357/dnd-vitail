@@ -29,7 +29,7 @@
           { t: '尋找破綻', d: '成功：先手突襲。失敗：遭到伏擊', check: { s: 'wis', dc: 1, tag: 'see' }, ok: E => { E.fight({ gid: e.g, elite: el, then: 'seal', ambush: 'hero' }); return `${E.name}抬起手。三、二、一。`; }, bad: E => { E.fight({ gid: e.g, elite: el, then: 'seal', ambush: 'foe' }); return '牠早就聞到你們了。'; } },
           { t: '設下陷阱引誘', d: '成功：敵人以 85% 生命開戰', check: { s: 'dex', dc: 2, tag: 'trap' }, ok: E => { E.next1('n_weakfoe'); E.fight({ gid: e.g, elite: el, then: 'seal' }); return '轟！天花板砸在牠們頭上。'; }, bad: E => { E.fight({ gid: e.g, elite: el, then: 'seal' }); return '陷阱「喀」一聲……沒了。'; } }] };
       }
-      if (e.k === 'gate') { const id = X.BOSS[run.biome], b = G.get('monster', id), ok = run.seals >= 3; return { kind: 'gate', name: ok ? b.name : '首領之門', sub: ok ? b.title : '', art: ok ? (b.art || id) : 'p_gate', text: ok ? b.intro : `門上有三個凹槽，亮了 ${run.seals} 個。\n菁英、機關與守衛各有一塊碎光聖印。`, ops: ok ? [{ t: '推開大門', d: '與本層首領決戰', go: E => { E.fight({ boss: id }); return '門後的光，比黑暗還冷。'; } }] : [] }; }
+      if (e.k === 'gate') { const id = X.BOSS[run.biome], b = G.get('monster', id), ok = run.seals >= 3; return { kind: 'gate', name: ok ? b.name : '首領之門', sub: ok ? b.title : '', art: ok ? (b.art || id) : 'p_gate', text: ok ? R.intro(run, b) : `門上有三個凹槽，亮了 ${run.seals} 個。\n菁英、機關與守衛各有一塊碎光聖印。`, ops: ok ? [{ t: '推開大門', d: '與本層首領決戰', go: E => { E.fight({ boss: id }); return '門後的光，比黑暗還冷。'; } }] : [] }; }
       return { kind: e.k, name: '', art: null, text: '', ops: [] };
     },
     /* 由生態域資料推導：各層有哪些生態域、各自的首領 */
@@ -73,11 +73,14 @@
   /* ---------- 營地：每處營火可以做一件事 ---------- */
   G.Camp = {
     ops(run) {
-      const k = Math.max(0, R.fire(run, 'rest', { v: .35 * (run.asc >= 10 ? .75 : 1) }).v); return [
+      const k = Math.max(0, R.fire(run, 'rest', { v: .35 * (run.asc >= 10 ? .75 : 1) }).v), L = [
         { id: 'rest', t: '圍火休息', icon: 'heart', d: `全隊恢復 ${Math.round(k * 100)}% 生命，燈火 +30，每人癒合一道傷痕`, go: E => { E.heal(Math.min(1, k)); E.light(30); run.party.forEach((h, i) => { if (h.scars) E.scar(-1, i); }); return '難得地，沒有人作惡夢。'; } },
         { id: 'train', t: '磨練技藝', icon: 'anvil', d: '技能 3 選 1 強化', go: E => { E.card('up'); return '一遍又一遍，直到不需要思考。'; } },
         { id: 'dice', t: '打磨骰子', icon: 'dice', d: '把一顆素骰變成隨機特殊骰', req: { test: r => r.dice.some(d => d.type === 'plain'), text: '沒有素骰' }, go: E => { const i = run.dice.findIndex(d => d.type === 'plain'); run.dice.splice(i, 1); E.out('dice', '一顆素骰被重新打磨', true); E.dice(3, { luck: .5 }); return '渾濁的玻璃底下，藏著別的顏色。'; } },
         { id: 'talk', t: '徹夜長談', icon: 'star', d: '靈感 +3，燈火 +40' + (run.curses.length ? '，解除一個詛咒' : ''), go: E => { E.insp(3); E.light(40); if (run.curses.length) E.uncurse(); return '說了什麼誰也不記得，只記得大家都笑了。'; } }];
+      /* 每個地方自己的選項。地窖：不睡、不回血，換這一層的骨兵躺好（墓王叫出來的也一樣） */
+      if (run.biome === 'crypt') L.push({ id: 'vigil', t: '替他們守夜', icon: 'moon', d: '燈火 +30，這一層的骨兵倒下就不再站起來，但你們整晚沒睡', go: E => { run.flags.vigil = run.floor; E.light(30); E.out('moon', '這一層的骨兵不再重組', true); return '「你們去睡，這班我們來。」骨兵互相看了看，一個接一個躺了下來。'; } });
+      return L;
     },
     extra: run => R.fire(run, 'campExtra', { v: 0 }).v
   };

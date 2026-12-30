@@ -1,7 +1,7 @@
 /* 編隊：同一組怪物、不同組合帶來不同的戰術問題。text 是遭遇時的一句話。elite:1 為菁英編隊（首位帶詞綴） */
 (function (G) {
   'use strict';
-  let n = 0; const add = (biome, elite) => L => L.forEach(([name, m, text]) => G.def('group', biome + '_' + (elite ? 'e' : 'g') + (++n), { biome, name, m: m.split(' '), text, elite }));
+  let n = 0; const add = (biome, elite) => L => L.forEach(([name, m, text, w]) => G.def('group', biome + '_' + (elite ? 'e' : 'g') + (++n), { biome, name, m: m.split(' '), text, elite, w }));
   add('crypt')([
     ['守夜的骨兵', 'skeleton skeleton', '兩具骸骨在換班，其中一具嫌對方遲到。'],
     ['空墓的主人', 'ghoul skeleton', '有東西蹲在石棺邊，啃自己的墓誌銘。'],
@@ -92,4 +92,6 @@
   add('frost', 1)([['副院長', 'frostmonk frostspirit', '他翻開名冊，在你們名字上打勾。'], ['千面鏡', 'mirror mirror', '每片裂痕裡都有一個你，正在吵架。'], ['冰簷守望者', 'gargoyle frostmonk', '牠收攏結冰的翅膀，響得像管風琴。'], ['永凍之息', 'frostspirit frostspirit', '你呼出的白霧飄向牠，再也沒回來。'], ['冰封騎士長', 'armor frostspirit', '它單膝跪著。一站起來，地板就裂了。']]);
   add('cathedral', 1)([['大審判長', 'seraph chorister', '牠的光環缺一角，審判總是不太公平。'], ['領唱者', 'chorister chorister', '指揮棒落下，整座聖堂倒吸一口氣。'], ['萬華之眼', 'roseeye chorister', '牠的瞳孔裡，有你的七種死法。'], ['黃金行刑官', 'goldknight raven', '牠向你鞠躬，然後舉起斧頭。'], ['破曉之翼', 'seraph seraph', '兩道影子在你頭頂交疊成十字。']]);
   add('garden', 1)([['首席舞伶', 'thorndancer thorndancer', '她的裙擺掃過，連石頭都在流血。'], ['蛇后', 'medusa thorndancer', '每一條蛇都戴著小小的皇冠。'], ['百年巨口', 'maneater thorndancer', '它的花瓣印滿手印，由內往外。'], ['大典刑官', 'raven raven', '他的名單很長，今天輪到你們。'], ['凝視之庭', 'roseeye medusa', '花窗與女妖互瞪，你夾在中間。']]);
+  /* 後來補的編隊一律接在最後面：編號是照順序給的，插在中間會讓舊存檔的編隊全部錯位。w 是出現的權重（沒寫就是 1）；這一組教的兩招墓王都會考，所以比較常見 */
+  add('crypt')([['站崗與扒手', 'skeleton goblin', '骨兵在站崗，哥布林在打量你的骰袋。兩邊都不打算放你過去。', 6]]);
 })(globalThis.G);

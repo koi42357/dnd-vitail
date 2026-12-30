@@ -32,6 +32,9 @@
     num(run, name, v) { return R.fire(run, name, { v }).v; },
     alive: run => run.party.filter(h => h.hp > 0), max: G.heroMaxHp,
     heal(run, h, n) { if (h.hp <= 0) return 0; n = Math.round(R.fire(run, 'fieldHeal', { h, n }).n); const m = G.heroMaxHp(run, h), o = h.hp; h.hp = Math.min(m, h.hp + n); return h.hp - o; },
+    /* 替他們守夜：只管這一層 */
+    vigil: run => !!(run.flags && run.flags.vigil && run.flags.vigil === run.floor),
+    intro: (run, m) => m.introVigil && R.vigil(run) ? m.introVigil : m.intro,
     healAll(run, k) { let n = 0; for (const h of run.party) n += R.heal(run, h, G.heroMaxHp(run, h) * k); return n; },
     /* 探索中受傷不會致死，最低剩 1（真正的死亡只發生在戰鬥中），但會累積「傷痕」 */
     hurt(run, h, n, why) { n = Math.max(0, Math.round(R.fire(run, 'fieldHurt', { h, n, why }).n)); if (h.hp <= 0) return 0; const o = h.hp; h.hp = Math.max(1, h.hp - n); if (n >= o) { h.scars = Math.min(4, h.scars + 1); h.hp = Math.min(h.hp, G.heroMaxHp(run, h)); } return o - h.hp; },
@@ -79,9 +82,9 @@
     /* 走進新格子消耗的燈火 */
     STEP: 2,
     budget(run, o) { const f = run.floor || 1, k = run.floorFights || 0; return (o && o.boss ? 1 : G.bal('budget', f) * (1 + Math.min(G.BAL.rampMax, k) * G.BAL.ramp)) * (run.flags.easy ? .85 : 1); },
-    pickGroup(run, rng, o) { o = o || {}; const L = G.all('group').filter(g => g.biome === (o.biome || run.biome) && !!g.elite === !!o.elite); const rec = run.recent && run.recent.groups || {}, old = [1, 1e-4, 1e-3, .5]; return rng.weighted(L, g => (run.seen.groups.includes(g.id) ? 1e-6 : 1) * (old[rec[g.id] || 0] || 1) * ((run.floorFights || 0) < 2 && g.m.length > 2 ? .5 : 1)); },
+    pickGroup(run, rng, o) { o = o || {}; const L = G.all('group').filter(g => g.biome === (o.biome || run.biome) && !!g.elite === !!o.elite); const rec = run.recent && run.recent.groups || {}, old = [1, 1e-4, 1e-3, .5]; return rng.weighted(L, g => (g.w || 1) * (run.seen.groups.includes(g.id) ? 1e-6 : 1) * (old[rec[g.id] || 0] || 1) * ((run.floorFights || 0) < 2 && g.m.length > 2 ? .5 : 1)); },
     makeBattle(run, rng, o) {
-      o = o || {}; const t = run.floor || 1; if (o.boss) return { group: [{ id: o.boss }], tier: t, pow: 1, name: G.get('monster', o.boss).name, text: G.get('monster', o.boss).intro, boss: 1 }; const g = o.g || R.pickGroup(run, rng, o); run.seen.groups.push(g.id); const cr = G.sum(g.m.map((id, i) => G.get('monster', id).cr * (g.elite && i === 0 ? 1.7 : 1))); const pow = G.clamp(R.budget(run) * (g.elite ? G.bal('elite', t) : 1) / cr, .7, 2.4); const grp = g.m.map(id => ({ id }));
+      o = o || {}; const t = run.floor || 1; if (o.boss) return { group: [{ id: o.boss }], tier: t, pow: 1, name: G.get('monster', o.boss).name, text: R.intro(run, G.get('monster', o.boss)), boss: 1 }; const g = o.g || R.pickGroup(run, rng, o); run.seen.groups.push(g.id); const cr = G.sum(g.m.map((id, i) => G.get('monster', id).cr * (g.elite && i === 0 ? 1.7 : 1))); const pow = G.clamp(R.budget(run) * (g.elite ? G.bal('elite', t) : 1) / cr, .7, 2.4); const grp = g.m.map(id => ({ id }));
       if (g.elite) { grp[0].elite = 1; const af = G.all('affix').filter(a => a.id !== 'commander' || g.m.length > 1); grp[0].affix = rng.pick(af).id; } else if (run.floor >= 2 && rng.chance(.12 + .1 * Math.max(0, R.dark(run) - 1) + (run.asc >= 5 ? .1 : 0))) grp[rng.int(0, grp.length - 1)].affix = rng.pick(G.all('affix').filter(a => a.id !== 'commander')).id; return { group: grp, tier: t, pow, name: g.name, text: g.text, gid: g.id, elite: g.elite ? 1 : 0 };
     },
     startBattle(run, b, o) { run.fights++; const F = run.flags, extra = F.next || []; F.next = []; if (F.nextAmbush && b.ambush !== 'hero') b.ambush = 'foe'; F.nextAmbush = 0; if (b.ambush === 'foe' && R.num(run, 'ambush', 1) <= 0) b.ambush = null; const C = new G.Combat(run, b.group, Object.assign({ rng: new G.RNG(run.seed + ':b' + run.fights), tier: b.tier, pow: b.pow, dark: R.dark(run), ambush: b.ambush, extra, silent: o && o.silent })); C.bt = b; return C.start(); },
