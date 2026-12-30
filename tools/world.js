@@ -1,5 +1,5 @@
 /* 給 world.py 用：把遊戲裡玩家看得到的字，照「出現在誰身上」整理成一張張卡片，再抓出每一處會讓燈火變多變少的地方。
-   SRC 是 world.py 讀好的原始碼 {檔案: 內容}。回傳 {cards, light, figs}，只整理，不判斷。 */
+   SRC 是 world.py 讀好的原始碼 {檔案: 內容}，INTRO 是 dev.html 裡的網頁簡介。回傳 {cards, light, figs}，只整理，不判斷。 */
 const HAN = /[㐀-鿿]/;
 /* 取出程式裡所有含中文的字串，附行號；註解不算，樣板字串裡的 ${…} 換成 ● */
 function lits(s) {
@@ -67,6 +67,7 @@ await (async () => {
   /* 畫面上的字：直接讀原始碼 */
   const UI = { title: '標題', sanctum: '聖堂', hall: '聖堂', rose: '玫瑰花窗', select: '選角', codex: '圖鑑', cloud: '雲端存檔', settings: '設定', help: '說明與教學', tasks: '獎勵', choice: '選項', scene: '場景', places: '商店、營火、首領門', battle: '戰鬥', delve: '探索', end: '結算', app: '讀取', parts: '共用', core: '共用', ledger: '總帳', lit: '詞條', battlekeys: '戰鬥', acting: '戰鬥', say: '說話' };
   for (const f in SRC) { const m = f.match(/^src\/(ui|rules)\/(\w+)\.js$/); if (!m || m[2] === 'icons' || m[2] === 'skin' || m[2] === 'news') continue; const name = m[1] === 'ui' ? UI[m[2]] || m[2] : { run: '燈火與旅程', explore: '探索規則', events: '事件規則', meta: '玫瑰花窗的規則', combat: '戰鬥規則', dungeon: '地圖規則', advice: '戰鬥建議' }[m[2]] || m[2]; const c = card(m[1] === 'ui' ? '畫面' : '規則', m[2], name, ic({ title: 'star', sanctum: 'candle', rose: 'sun', select: 'cards', codex: 'book', settings: 'gear', help: 'question', tasks: 'chalice', places: 'campfire', battle: 'battle', delve: 'map', end: 'skull', explore: 'map', meta: 'sun', run: 'lantern' }[m[2]] || 'scroll', '#b9a6e8')); for (const [n, t] of lits(SRC[f])) c.lines.push({ k: '', t, at: f + ':' + n }); }
+  { const c = card('畫面', 'news', '更新日誌', ic('scroll', '#b9a6e8')); for (const [n, t] of lits(SRC['src/content/news.js'])) c.lines.push({ k: '', t, at: 'src/content/news.js:' + n }); add(cards.find(c => c.uid === '畫面:title'), '網頁簡介', INTRO); }
   /* 會讓燈火變多變少的地方。n 是點數；一個選項沒有動到燈火、但寫著休息或祈禱，也列出來（n＝0） */
   const light = [], NUM = /(?:E|R\(\)|F\(\)|G\.Run)\.light\((?:run, ?)?(-?\d+)/g, rests = /休息|祈禱|禱告|禱文|睡/;
   const fx = (card, name, k, f, o) => { const s = f && f.toString() || '', L = [...s.matchAll(NUM)].map(m => +m[1]); if (!L.length && !(rests.test(name) && k !== '失敗' && k !== '大失敗')) return; light.push(Object.assign({ card, name, k, n: L[0] || 0, t: (lits(s).pop() || [0, ''])[1], d: '' }, o)); };
