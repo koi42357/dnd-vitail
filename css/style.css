@@ -36,7 +36,7 @@ kbd{font:700 .68rem var(--num);background:#0008;border:1px solid #fff3;border-ra
 /* 命中會附加的狀態：跟在意圖後面 */
 .ad{display:inline-flex;align-items:center;font:900 .86rem/1 var(--num);color:var(--c)}.ad .ic{width:1.3rem;height:1.3rem}.ad.a0{margin-left:.1rem;padding-left:.25rem;border-left:1px solid #a0503c88}.ad.no{opacity:.4}
 /* 骨手只抓著骰子，沒有血條 */
-.uplate.prop .hp{display:none}.uplate.prop .held .d20{width:2.7rem;height:2.7rem}
+.uplate.prop .hp{display:none}@media (min-width:761px) and (min-aspect-ratio:95/100){.uplate.prop{padding-bottom:1.13rem}}
 /* 道具說明：圖示和名稱最大，再來是效果（每種用法一行），最下面一句味道用灰字 */
 .itt h4{font-size:1.4rem;line-height:1.2;gap:.55rem;margin-bottom:.4rem}.itt h4 .ic{font-size:2.3rem;flex:none}.itm1 .mh h2{font-size:1.75rem}.itm1 .mh .ic{font-size:2.5rem}.itm1 .mp{margin-top:0}.itm1 .dim{margin:.3em 0;color:#ff9a80}@media (min-height:500px){:is(.iline,.loot):has(.lore) b{font-size:1.2rem}:is(.iline,.loot):has(.lore)>.ic{font-size:2.3rem}}
 .lore{display:block;font:700 1em/1.6 var(--serif);color:#a9a6af}.use{display:flex;gap:.6em;align-items:baseline;margin-top:.3em;color:var(--tx)}*+.lore{margin-top:.55em}.lore{text-wrap:pretty}:is(.iline:hover,.loot.nw) .lore{color:#d4d1da}.use>i{flex:none;font:900 .92em/1.3 var(--sans);color:#ffcf7a}.use>.u2{color:#ff9d88}.use>.u0{color:#9fe0b0}.shop .good small:has(.use){display:block}.good .use{margin-top:.1em}

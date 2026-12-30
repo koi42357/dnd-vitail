@@ -18,7 +18,7 @@ window.TRIBUTE = async (name, vigil) => {
   if (vigil) { ck('守過夜：骨手自己鬆開，骰子都在骰盤上', !C.live().some(f => f.def.prop) && !d && B.tray.length === C.dice.length && !held().length, B.tray.length); ck('墓王罵自己的手', has('誰准你放手的'), said); ck('鬆手還回來的寫「還你了」', has('還你了') && !has('奪回！'), said); }
   else {
     ck('有一顆骰子被骨手抓住', !!H && !H.dead && !!d); if (!d) { eye.disconnect(); return out.join('\n'); }
-    const chip = held(); ck('骰盤上少了那一顆', !B.tray.includes(d.id)); ck('看得到骨手抓著幾點', chip.length === 1 && B.u.get(H.uid).plate.contains(chip[0]) && chip[0].textContent === String(d.face) && inside(box(chip[0])), chip.map(e => e.textContent)); ck('骨手沒有血條', !B.u.get(H.uid).hp.offsetWidth);
+    ck('骰盤上少了那一顆', !B.tray.includes(d.id)); { const D = G.Dice.has(d.id) && G.Dice.get(d.id), tp = B.unitTip(H.uid); ck('骰子握在骨手掌心，腳邊沒有第二顆', !!D && !held().length, held().length); ck('指著骨手，說得出抓著幾點、怎麼拿回來', tp.includes(`<b>${d.face}</b> 點`) && tp.includes('骰子馬上回來'), tp); } ck('骨手沒有血條', !B.u.get(H.uid).hp.offsetWidth);
     await run(() => C.damage(C.heroes[0], H, 1, 'slash', {})); ck('打碎骨手，骰子回到骰盤', B.tray.includes(d.id) && !held().length && H.dead);
   }
 
