@@ -74,7 +74,8 @@
     pickRelics(run, rng, n, o) { const L = [], keep = run.seen.relics.slice(); for (let i = 0; i < n; i++) { const r = R.pickRelic(run, rng, o); if (!r) break; L.push(r); run.seen.relics.push(r); } run.seen.relics = keep; return L; },
     pickDie(run, rng, o) { o = o || {}; const L = G.all('die').filter(d => d.rar > 0 && (!o.not || !o.not.includes(d.id)) && (!d.lock || (run.packs || []).includes(d.lock))); return rng.weighted(L, d => [0, 5, 2.6, .9][d.rar] * (o.luck ? 1 + d.rar * o.luck : 1)).id; },
     pickDice(run, rng, n, o) { const L = []; for (let i = 0; i < n; i++) L.push(R.pickDie(run, rng, Object.assign({}, o, { not: L }))); return L; },
-    pickItem(run, rng) { return rng.weighted(G.all('item').filter(d => d.rar > 0 && !d.nodrop), d => [0, 5, 2.2, .8][d.rar]).id; },
+    /* max：最高到哪個稀有度，1 就是只要常見的 */
+    pickItem(run, rng, max) { return rng.weighted(G.all('item').filter(d => d.rar > 0 && d.rar <= (max || 9) && !d.nodrop), d => [0, 5, 2.2, .8][d.rar]).id; },
     /* 戰鬥戰利品 */
     loot(run, rng, o) { const k = R.lootMul(run), t = Math.min(3, run.floor || 1), L = { gold: 0, xp: 0, items: [], dice: null, relics: null }; L.gold = Math.round((o.boss ? 45 : o.elite ? 42 : 16) * (1 + .3 * (t - 1)) * k * rng.range(.85, 1.2)); L.xp = Math.round((o.boss ? 26 : o.elite ? 28 : 12.5) * (1 + .22 * (t - 1))); if (o.boss) { L.relics = R.pickRelics(run, rng, 3, { boss: 1 }); if (L.relics.length < 3) L.relics = L.relics.concat(R.pickRelics(run, rng, 3 - L.relics.length, { min: 3 })); } else if (o.elite) { L.relics = R.pickRelics(run, rng, run.flags.elite3 ? 3 : 2, { luck: k - .75 }); L.dice = R.pickDice(run, rng, 3, { luck: k - .75 }); } else { if (rng.chance(.6 * k)) L.dice = R.pickDice(run, rng, 3, { luck: k - 1 }); if (rng.chance(.4 * k)) L.items.push(R.pickItem(run, rng)); } return L; },
     /* ---------- 戰鬥前後 ---------- */

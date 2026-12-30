@@ -22,10 +22,10 @@
       hurt: phase(.5, 1, (C, o) => { C.stack(o, 'shielded', 1); while (C.live().length < 3) if (!C.summon('skeleton', { pow: .55 })) break; }),
       /* 納貢。o.mem.tax：拿著骰子的骨兵；o.mem.own：他自己原本的骰面。事件：
          dieSteal { id 骰子, u 骨兵 } → tribute { u 骨兵, to 墓王, id 骰子, from 原本骰面, set 新骰面, first 這場第一次（配台詞 say.tax） }（原本就比較高時 set 等於 from）
-         打倒骨兵：dieBack { id, u } → tributeEnd { u, to, id, back:1, set 恢復後的骰面 }；整回合沒搶回來：tributeEnd { back:0 }，骰子算用掉
+         打倒骨兵：dieBack { id, u } → tributeEnd { u, to, id, back:1, set 恢復後的骰面 }；玩家結束回合後才打倒，dieBack 會帶 next:1，骰子留到下一回合；整回合沒搶回來：tributeEnd { back:0 }，骰子算用掉
          骰子不夠三顆時不搶，至少留兩顆給玩家 */
       roundStart(C, e, o) {
-        const it = o.intent, L = C.dice.filter(d => C.usable(d)), d = L.filter(x => !G.get('die', x.type).solid).sort((a, b) => b.face - a.face)[0], M = C.live().filter(f => f.def.reform), by = M.find(f => !f.st.stun) || M[0];
+        const it = o.intent, L = C.dice.filter(d => C.usable(d)), d = L.filter(x => !G.get('die', x.type).solid && !C.fresh(x)).sort((a, b) => b.face - a.face)[0], M = C.live().filter(f => f.def.reform), by = M.find(f => !f.st.stun) || M[0];
         o.mem.tax = null; if (!o.phase || !it || !by || !d || L.length < 3 || !C.steal(by, d)) return;
         o.mem.tax = by.uid; o.mem.own = it.face; it.face = Math.max(it.face, d.face); C.ev('tribute', { u: by.uid, to: o.uid, id: d.id, from: o.mem.own, set: it.face, first: o.mem.taxed ? 0 : 1 }); o.mem.taxed = 1;
       },
