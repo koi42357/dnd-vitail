@@ -44,7 +44,7 @@
     /* 移動時每隔一段距離留一個殘影 */
     echo(a, o) { const e = a.eco; if (e && this.t - e[2] < .4 && Math.hypot(a.x - e[0], a.lift - e[1]) < (o.gap || 1)) return; a.eco = [a.x, a.lift, this.t]; this.ghost(a, o); },
     /* 武器殘光：從現在起 delay 秒後開始，持續 on 秒 */
-    arc(a, o) { if (G.gfx.quality < .35) return null; return this.fx.trail(blade(a, o.limb, o.k), { age: -(o.delay || 0), on: o.on || .16, life: o.life || .2, c: o.c || '#dff0ff', c2: o.c2 || '#ffffff', a: o.a || .8 }); },
+    arc(a, o) { if (G.gfx.quality < .35) return null; return this.fx.trail(o.reel ? () => a.reel === o.reel ? o.reel.blade(o.reel.t) : null : blade(a, o.limb, o.k), { age: -(o.delay || 0), on: o.on || .16, life: o.life || .2, c: o.c || '#dff0ff', c2: o.c2 || '#ffffff', a: o.a || .8 }); },
     /* 腳下揚塵 */
     puff(x, z, n, d) { for (let i = 0; i < (n || 5); i++) this.fx.add({ t: 'smoke', p: [x + rnd(-.25, .25), .1, z + rnd(0, .3)], v: [rnd(-1, 1) + (d || 0), rnd(.15, .6), 0], c: '#8a8070', s: .25, s1: .85, life: rnd(.35, .7), a: .34, add: false, drag: 2 }); },
     /* 受擊反應 */
@@ -57,6 +57,7 @@
       const a = n.a, [hx, hz] = n.home, x0 = a.x, z0 = a.z, f = n.side === 'hero' ? 1 : -1, go = (t, h) => { a.x = lerp(x0, hx, t); a.z = lerp(z0, hz, t); a.lift = h; };
       if (how === 'smoke') { this.smoke(a); a.alpha = .02; a.flip = f; a.x = hx; a.z = hz; a.lift = 0; this.fx.after(.05, () => this.smoke(a, .7)); a.mv = (a.mv || 0) + 1; return; }
       a.flip = f; if (how === 'flip') { this.bend(a, .36, (t, k) => { k[2] = -360 * sm(t); k[5] = .48; k[4] = 1 - .1 * Math.sin(t * PI); }); return this.move(a, .36, t => go(sm(t), Math.sin(t * PI) * .95)); }
+      if (how === 'reel') { this.fx.after(.27, () => this.puff(hx, hz, 5)); return this.move(a, .27, t => go(sm(t), Math.sin(t * PI) * (this.reduce ? .06 : .26))); }
       if (how === 'spin') return this.move(a, .26, t => go(out(t), 0));
       return this.move(a, .26, t => go(out(t), Math.sin(out(t) * PI) * .16));
     },
@@ -68,6 +69,15 @@
      負責在 hit 秒的時候把人帶到 tx；可以設定 c.ret（怎麼回來）、c.on（光帶何時開始，相對命中） */
   const at = (c, u, x) => { c.a.x = lerp(c.x0, x == null ? c.tx : x, u); c.a.z = lerp(c.z0, c.tz, u); };
   const W = G.WAY = {
+    /* 逐格動畫（reel.js）：先蹲、往前跳一步落地，剩下的重心都畫在每一張裡，不再另外壓扁或傾斜 */
+    reel(B, c) {
+      const r = c.a.reel, [T0, T1] = r.d.hop, tx = c.T.a.x - c.d * (r.reach - .12 - (c.big && c.T.u.boss ? c.T.w * .2 : 0)), x1 = c.d > 0 ? Math.max(c.x0, tx) : Math.min(c.x0, tx), far = Math.min(1, Math.abs(x1 - c.x0) / 1.5), h = (B.reduce ? .1 : .5) * (.4 + .6 * far); /* 這段動作佔的地方很寬，旁邊有隊友時站到他們前面，才不會被擋住 */
+      c.tz = Math.max(c.tz, ...B.living(c.s.side).filter(n => n !== c.s && Math.abs(n.home[0] - x1) < 2.2).map(n => n.home[1] + .32));
+      B.move(c.a, T1, t => { const s = t * T1, u = clamp((s - T0) / (T1 - T0), 0, 1); at(c, u, x1); c.a.lift = h * Math.sin(u * PI); });
+      B.fx.after(T0, () => B.puff(c.x0, c.z0, 5)); B.fx.after(T1, () => { B.puff(x1, c.tz, 8); B.shake(.16); }); c.on = [-.09, .22]; c.ret = 'reel';
+      /* 砍穿之後斧頭砸到地上，比命中輕一點 */
+      B.fx.after(r.d.ground, () => { if (c.a.reel !== r) return; const p = r.blade(r.t)[0]; B.puff(p[0], c.tz, 9, c.d * .6); B.shake(.3); });
+    },
     /* 小跑上前（預設） */
     step: (B, c) => B.move(c.a, Math.max(.12, c.hit * .82), t => { at(c, inn(t)); c.a.lift = Math.sin(t * PI) * .12; }),
     /* 居合：拉開架勢 → 一步掠過，人停在對手背後 */

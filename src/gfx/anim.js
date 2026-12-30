@@ -47,7 +47,7 @@
   const DEF = { root: [0, 0, 0, 1, 1], part: [0, 0, 0, 1, 1] };
   A.clip = function (a, name) { const f = a.T.a.fig, own = f.acts && f.acts[name], set = A.sets[a.rig] || A.sets.float; if (own) return own; if (name === 'down') return set.down || A.sets.biped.down; if (['hurt', 'cast', 'buff', 'block', 'win'].includes(name) && set[name]) return set[name]; if (name === 'win' || name === 'block') return (f.acts && f.acts.buff) || set.buff; return (a.rig === 'biped' && set[name]) || (f.acts && f.acts.attack) || set.attack; };
   /* 播放動作；回傳 {hit, dur} 秒數 */
-  A.play = function (a, name, o) { o = o || {}; const c = A.clip(a, name), dur = c.dur * (o.slow || 1); a.anim = { c, name, t: 0, dur, hold: o.hold || name === 'down' }; return { hit: c.hit * dur, dur }; };
+  A.play = function (a, name, o) { o = o || {}; if (a.reel && name !== 'hurt' && a.reel.t < a.reel.d.end) a.reel.stop(); const c = A.clip(a, name), dur = c.dur * (o.slow || 1); a.anim = { c, name, t: 0, dur, hold: o.hold || name === 'down' }; return { hit: c.hit * dur, dur }; };
   A.step = function (a, dt) {
     const f = a.T.a.fig, idle = Object.assign({}, IDLE[a.rig] || IDLE.float, f.idle || {}), pose = a.pose, amp = a.still ? 0 : a.idleAmp == null ? 1 : a.idleAmp; const root = [0, 0, 0, 1, 1];
     for (const p of a.T.a.parts) { const s = idle[p.id]; let q = pose[p.id] || (pose[p.id] = [0, 0, 0, 1, 1]); if (s) { const w = Math.sin(a.t * (s.sp || 1.5) + (s.ph || 0)) * amp; q[0] = (s.r || 0) * w; q[1] = (s.dx || 0) * w; q[2] = (s.dy || 0) * w; q[3] = 1 + (s.sx || 0) * w; q[4] = 1 + (s.sy || 0) * w; } else { q[0] = q[1] = q[2] = 0; q[3] = q[4] = 1; } }
