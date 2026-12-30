@@ -9,16 +9,16 @@
   const called = f => { f.mem.sum = (f.mem.sum || 0) + 1; };
 
   /* 骨手：墓王伸出來抓骰子的手。點得到、一碰就碎，不出手，也不算一名敵人（規則在 combat.js 的 grab、drop） */
-  G.def('monster', 'bonehand', { name: '骨手', prop: 1, nospawn: 1, get art() { return G.art && G.art.has('bonehand') ? 'bonehand' : 'skeleton'; }, /* 圖畫好之前先借骨兵的 */ tier: 1, cr: 0, hp: 1, ac: 5, fort: 5, ref: 5, will: 5, atk: 0, row: 0, weak: [], resist: [], immune: [], tags: ['undead'], voice: 'foe_bone', desc: '從石板底下伸出來的手。', trait: ['抓住', '抓著你的一顆骰子不放。任何一下打中，它就會碎，骰子馬上回來。'], tip: '用點數低的骰子打它。', moves: {} });
+  G.def('monster', 'bonehand', { name: '骨手', prop: 1, nospawn: 1, get art() { return G.art && G.art.has('bonehand') ? 'bonehand' : 'skeleton'; }, /* 圖畫好之前先借骨兵的 */ tier: 1, cr: 0, hp: 1, ac: 5, fort: 5, ref: 5, will: 5, atk: 0, row: 0, weak: [], resist: [], immune: [], tags: ['undead'], voice: 'foe_bone', desc: '從石板底下伸出來的手。紫袖子、鑲金的護腕，王座上那位也是這一身。', trait: ['抓住', '抓著你的一顆骰子不放。任何一下打中，它就會碎，骰子馬上回來。'], tip: '用點數低的骰子打它。', moves: {} });
 
   boss('tombking', {
     name: '萬骨墓王', title: '奧斯維恩', tier: 1, hp: 240, ac: 15, fort: 15, ref: 11, will: 14, atk: 6, weak: ['holy', 'blunt'], resist: ['shadow', 'pierce'], immune: ['poison', 'bleed', 'fear', 'charm'], tags: ['undead'], voice: 'boss_bonelord',
-    desc: '他下令一整座城陪葬。如今他們都站起來了。', trait: ['不朽王權', '從第二回合開始，地上會伸出骨手，抓住你點數最高的骰子。打碎骨手，骰子就會回來。他的生命剩一半時，倒下的骨兵會全部站起來。之後只要還有骨兵，他受到的傷害就 -30%。'], tip: '骨手一碰就碎，用點數低的骰子去打它。', say: { phase: ['「起來。誰准你們躺下？」'], vigil: '「都給我起來。我還沒說可以睡！」', tax: '「最好的，都該獻給王。」', down: '「又一位臣民。退下。」', win: '「退朝。」', death: '「……終於，准我退位了。」' },
+    desc: '他下令一整座城陪葬。如今他們都站起來了。', trait: ['不朽王權', '從第二回合開始，地上會伸出骨手，抓住你點數最高的骰子。打碎骨手，骰子就會回來。他的生命剩一半時，倒下的骨兵會全部站起來。之後只要還有骨兵，他受到的傷害就 -30%。'], tip: '骨手一碰就碎，用點數低的骰子去打它。', say: { phase: ['「起來。誰准你們躺下？」'], vigil: '「都給我起來。我還沒說可以睡！」', tax: '「最好的，都該獻給王。」', open: '「抓緊。誰准你放手的？」', down: '「又一位臣民。退下。」', win: '「退朝。」', death: '「……終於，准我退位了。」' },
     intro: '王座上的骨頭坐直了。「終於有人來朝見了。」', introVigil: '王座上的骨頭坐直了。「站崗的人呢？是誰准他們睡的？」', /* 守過夜：進場換成 introVigil，第二階段台詞用 say.vigil */
     moves: {
       cleave: { name: '王者巨劍', w: 4, d: [2, 8, 3], type: 'slash', anim: 'heavy', fx: 'heavy', adds: { poison: 2 }, text: '命中時中毒 2 層' },
       harvest: { name: '收割', w: 2, cd: 2, tg: 'weak', d: [2, 7, 1], type: 'shadow', vs: 'fort', anim: 'stab', fx: 'drain', on: (C, f, h, d) => C.heal(f, d, f), text: '恢復等量生命' },
-      decree: { name: '死者敕令', big: 1, w: 2.5, cd: 3, tg: 'all', d: [1, 8], vs: 'will', half: 1, type: 'shadow', anim: 'cast', fx: 'dark', adds: { fear: 1, soulfire: 2 }, text: '命中時恐懼，並點燃靈魂之火 2 層' },
+      decree: { name: '死者敕令', big: 1, w: 2.5, cd: 3, tg: 'all', d: [1, 8], vs: 'will', half: 1, type: 'shadow', anim: 'cast', fx: 'dark', adds: { fear: 1, soulfire: 2 }, text: '命中時附加恐懼，並點燃靈魂之火 2 層' },
       legion: { name: '喚起亡者', w: 5, cd: 4, tg: 'self', kind: 'summon', anim: 'cast', fx: 'summon', when: few(3), use(C, f) { called(f); const n = f.phase ? 2 : 1; for (let i = 0; i < n; i++) if (C.army().length < 4) C.summon('skeleton', { pow: .55 }); }, text: '召喚骸骨僕從' }
     },
     hooks: {

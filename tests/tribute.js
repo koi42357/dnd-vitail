@@ -3,7 +3,7 @@
 window.TRIBUTE = async (name, vigil) => {
   const $$ = s => [...document.querySelectorAll(s)].filter(e => e.offsetWidth), box = e => e.getBoundingClientRect(), out = [], said = [];
   const ck = (n, ok, d) => out.push(`${ok ? 'OK' : 'NG'} ${name} ${n}${ok || d == null ? '' : '：' + JSON.stringify(d)}`), has = t => said.some(s => s.includes(t));
-  const eye = new MutationObserver(L => { for (const m of L) for (const n of m.addedNodes) if (n.classList && (n.classList.contains('bsay') || n.classList.contains('fl'))) said.push(n.textContent); }); eye.observe(document.body, { childList: true, subtree: true });
+  const eye = new MutationObserver(L => { for (const m of L) for (const n of m.addedNodes) if (n.classList && (n.classList.contains('bsay') || n.classList.contains('bark') || n.classList.contains('fl'))) said.push(n.textContent); }); eye.observe(document.body, { childList: true, subtree: true });
   await T.battle({ party: 'fighter,rogue,wizard', seed: 's4', floor: 1, biome: 'crypt', lvl: 5, boss: 1 });
   const B = G.app.bt, C = B.C, K = C.foes.find(f => f.boss), run = async f => { f(); await B.flow(C.take()); };
   if (vigil) B.run.flags.vigil = B.run.floor;
@@ -15,12 +15,16 @@ window.TRIBUTE = async (name, vigil) => {
   for (const d of C.dice) d.used = true; await run(() => { C.nextRound(); }); B.rollIn = roll;
   const H = C.foes.find(f => f.def.prop), d = C.dice.find(q => H && q.stolenBy === H.uid);
   ck('被抓的骰子先擲給玩家看', rolled === C.dice.length, [rolled, C.dice.length]);
-  if (vigil) { ck('守過夜：骨手自己鬆開，骰子都在骰盤上', !C.live().some(f => f.def.prop) && !d && B.tray.length === C.dice.length && !held().length, B.tray.length); }
+  if (vigil) { ck('守過夜：骨手自己鬆開，骰子都在骰盤上', !C.live().some(f => f.def.prop) && !d && B.tray.length === C.dice.length && !held().length, B.tray.length); ck('墓王罵自己的手', has('誰准你放手的'), said); }
   else {
     ck('有一顆骰子被骨手抓住', !!H && !H.dead && !!d); if (!d) { eye.disconnect(); return out.join('\n'); }
     const chip = held(); ck('骰盤上少了那一顆', !B.tray.includes(d.id)); ck('看得到骨手抓著幾點', chip.length === 1 && B.u.get(H.uid).plate.contains(chip[0]) && chip[0].textContent === String(d.face) && inside(box(chip[0])), chip.map(e => e.textContent));
     await run(() => C.damage(C.heroes[0], H, 1, 'slash', {})); ck('打碎骨手，骰子回到骰盤', B.tray.includes(d.id) && !held().length && H.dead);
   }
+
+  /* 靈魂之火：第一次著火說火是冰的，治療弄熄說暖起來了，各說一次；自己燒完不說 */
+  const [h0, h1] = C.heroes, L0 = G.BARKS[h0.cls], fire = h => run(() => C.stack(h, 'soulfire', 3)), n = t => said.filter(s => s.includes(t)).length;
+  await fire(h0); await run(() => C.stack(h0, 'soulfire', -9)); ck('著火的人說火是冰的，自己燒完不說暖', n(L0.cold[0]) === 1 && !n(L0.warm[0]), said); await fire(h0); await run(() => C.heal(h0, 5, h1)); ck('治療弄熄火，被治療的人說暖起來了', n(L0.warm[0]) === 1 && n(L0.cold[0]) === 1 && !h0.st.soulfire, said);
 
   /* 剩一半血：倒下的骨兵站起來；守過夜就不加入 */
   await run(() => { C.summon('skeleton'); C.summon('skeleton'); }); await run(() => { for (const f of C.live()) if (f !== K) { f.mem.re = 1; C.kill(f, C.heroes[0]); } });
