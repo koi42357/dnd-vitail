@@ -19,7 +19,7 @@
     line: '孢子是光，光是夢，夢會長出牙齒。',
     hint: '會發光的菇林。小心中毒，多用火焰。',
     desc: '巨菇吐著螢光，哥布林把它們當路燈。', rough: .34,
-    fog: { c: [.034, .015, .026], d: .06 }, pane: .7, cast: 1.35, prop: 1.2, amb: { u: [.125, .070, .078], d: [.170, .092, .050] }, lamp: [2.4, 1.7, 1.1], back: [1.08, 1.06, 1.14], wet: 1.3, tintS: [1.06, .94, 1.04], tintH: [1.0, 1.0, 1.0],
+    fog: { c: [.034, .015, .026], d: .06 }, pane: .4, cast: 1.35, prop: 1.2, amb: { u: [.125, .070, .078], d: [.170, .092, .050] }, lamp: [2.4, 1.7, 1.1], back: [1.08, 1.06, 1.14], wet: 1.3, tintS: [1.06, .94, 1.04], tintH: [1.0, 1.0, 1.0],
     glass: ['#b84a86', '#f09a48', '#ffd07a', '#fff0cc', '#5a2a78'], win: 'spore', flame: [1.0, .66, .38], accent: '#59d8d8', light: [1.5, .8, .62],
     layers: L({ pat: 'rough', a: '#5a5f7a', b: '#7a7391', joint: '#141226', grime: '#1f5a5c', gr: .8, bev: .07, warp: .16, seed: 13, bump: 1.4 }, { pat: 'rubble', a: '#4e5168', b: '#6a647c', joint: '#0f0e1c', grime: '#1d5a58', gr: .9, bev: .05, rough: .3, warp: .1, seed: 15 }, { pat: 'rough', a: '#474a63', b: '#5f5975', joint: '#100f1e', grime: '#3a2a66', gr: .6, bev: .08, warp: .2, seed: 17, bump: 1.4 }, { pat: 'rough', a: '#787a98', b: '#8f86a8', grime: '#27706c', gr: .7, bev: .09, warp: .2, seed: 19 }, { pat: 'rough', a: '#50617c', b: '#6f7f96', grime: '#2b8a80', gr: 1, bev: .07, warp: .16, seed: 14, bump: 1.4 }, { pat: 'rubble', a: '#42536a', b: '#5d6f80', grime: '#23807a', gr: 1, bev: .05, rough: .2, warp: .1, seed: 16 })
   });
