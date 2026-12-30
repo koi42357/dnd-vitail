@@ -60,6 +60,7 @@
       /* 血條的寬度；召喚出一群小怪時跟著縮短，才不會疊在一起 */ const fit = (full, w, n) => Math.min(full, (w - 4) / Math.max(1, n) - 4), PW = nar ? [n0, n1].map(n => fit(Math.min(6.4 * em, W * .22), W, n)) : [fit(8.4 * em, mid, n0), fit(8.4 * em, W - mid, n1)];
       /* 直拿時雙方靠得很近：血條的分界在兩邊最靠近的兩個人中間，再看各有幾個人要放 */ const need = n0 * (PW[0] + 4) + 4, cut = !nar ? mid : !n1 ? W * .52 : G.clamp((side[0][n0 - 1].px + foe[0].px) / 2, need, Math.max(need, W - n1 * (PW[1] + 4) - 4));
       /* 先放好雙方的血條，再放頭上的數字：直拿時敵人的血條就在英雄頭上，數字要讓開它 */
+      /* 兩個人站得近，血條就跟著窄一點，才能對準自己的腳 */ if (!nar) side.forEach((L, k) => { const M = L.filter(x => !x.n.u.boss); let g = 1e9; for (let i = 1; i < M.length; i++) g = Math.min(g, M[i].px - M[i - 1].px); PW[k] = Math.min(PW[k], Math.max(g - 6, 5.6 * em)); });
       const rows = side.map((L, k) => {
         const lo = k && !nar ? cut : 4, hi = k || nar ? W - 4 : cut, M = k ? foe : L, pw = PW[k];
         const push = (key, wd, lo) => { const gap = i => (wd(M[i]) + wd(M[i - 1])) / 2 + 4; for (const x of M) x[key] = key === 'tx' && k && nar ? x.lx : x.px; for (let t = 0; t < 14; t++) { for (let i = 1; i < M.length; i++) { const d = gap(i) - M[i][key] + M[i - 1][key]; if (d > 0) { M[i][key] += d / 2; M[i - 1][key] -= d / 2; } } for (const x of M) x[key] = G.clamp(x[key], lo + wd(x) / 2, hi - wd(x) / 2); }
