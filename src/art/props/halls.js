@@ -3,14 +3,9 @@
    只是佈景：不能調查，所以不畫得像寶箱、陷阱或人 */
 (function (G) {
   'use strict';
-  const { rect, trap, arc, petal, wash, halo, tube, rose } = G.art.kit, P = Math.PI;
+  const { rect, trap, arc, petal, wash, halo, tube, rose, lit } = G.art.kit, P = Math.PI;
   const H = G.HALLS = { light: {} };
   const put = (place, kind, id, w, h, o) => { const n = 'd_' + place + '_' + id, L = H[place] = H[place] || { low: [], tall: [] }; L[kind].push(n); if (o.light) H.light[n] = o.light; G.figure(n, Object.assign({ w, h, gy: h - 12, top: 14, rig: 'static', crop: [w / 2 - 130, h / 2 - 130, 260, 260], idle: {} }, o)); };
-  /* 立體感：左上受光、右下進影子。b＝[左, 上, 右, 下] */
-  const lit = (g, s, b, o) => { o = o || {}; const [x0, y0, x1, y1] = b, w = x1 - x0, h = y1 - y0; g.on(s, g => {
-    wash(g, [[x0 + w * .62, y0 - 9, 0], [x1 + 9, y0 - 9, 0], [x1 + 9, y1 + 9, 0], [x0 + w * .3, y1 + 9, 0], [x0 + w * .66, y0 + h * .66, 0]], o.dk || '#0a0c18', o.d == null ? .36 : o.d, 0);
-    wash(g, [[x0 + w * .84, y0 - 9, 0], [x1 + 9, y0 - 9, 0], [x1 + 9, y1 + 9, 0], [x0 + w * .6, y1 + 9, 0], [x0 + w * .86, y0 + h * .6, 0]], o.dk || '#0a0c18', o.d == null ? .3 : o.d * .8, 0);
-    wash(g, [[x0 + w * .1, y0 + h * .12, 0], [x0 + w * .32, y0 + h * .05, 0], [x0 + w * .24, y0 + h * .42, 0], [x0 + w * .13, y0 + h * .72, 0]], o.lt || '#f0ead0', o.l == null ? .26 : o.l, 0); if (o.fn) o.fn(g); }); return s; };
   /* 地上的影子與一點碎石 */
   const ground = (g, x, y, r, c) => wash(g, arc(x, y, r, 9, 0, 340, 17), c || '#04060a', .5, 0);
   /* 罐子：p＝[[高度比例, 半寬], …]，由上到下 */

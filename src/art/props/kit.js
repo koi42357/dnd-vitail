@@ -16,4 +16,9 @@
   K.tube = (g, c, path, w0, w1, o) => { const q = G.art.geo.flatten(path, false, 9), n = q.length, L = [], R = []; for (let i = 0; i < n; i++) { const a = q[Math.max(0, i - 1)], b = q[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, w = G.lerp(w0, w1, i / (n - 1)) / 2; L.push([q[i][0] - dy / l * w, q[i][1] + dx / l * w, 1]); R.push([q[i][0] + dy / l * w, q[i][1] - dx / l * w, 1]); } return g.s(c, L.concat(R.reverse()), o); };
   /* 正面的玫瑰：外圈、內圈、花心三層 */
   K.rose = (g, x, y, r, c, o) => { o = o || {}; const [d, m, l] = c, a0 = o.r || 0, L = o.lead || Math.max(2, r * .05); for (let i = 0; i < 5; i++) g.s(i % 2 ? d : m, K.petal(x, y, a0 + i * 72 - 90, 0, r, r * .56), { lead: L, vol: .5, t: .46 }); for (let i = 0; i < 4; i++) g.s(i % 2 ? m : l, K.petal(x, y, a0 + i * 90 - 40, 0, r * .62, r * .36), { lead: L * .8, vol: .5, t: .52 }); g.circle(o.core || l, x, y, r * .24, { n: 7, lead: L * .8, glow: o.glow || 0, t: .6 }); };
+  /* 立體感：左上受光、右下進影子。b＝[左, 上, 右, 下] */
+  K.lit = (g, s, b, o) => { o = o || {}; const [x0, y0, x1, y1] = b, w = x1 - x0, h = y1 - y0; g.on(s, g => {
+    K.wash(g, [[x0 + w * .62, y0 - 9, 0], [x1 + 9, y0 - 9, 0], [x1 + 9, y1 + 9, 0], [x0 + w * .3, y1 + 9, 0], [x0 + w * .66, y0 + h * .66, 0]], o.dk || '#0a0c18', o.d == null ? .36 : o.d, 0);
+    K.wash(g, [[x0 + w * .84, y0 - 9, 0], [x1 + 9, y0 - 9, 0], [x1 + 9, y1 + 9, 0], [x0 + w * .6, y1 + 9, 0], [x0 + w * .86, y0 + h * .6, 0]], o.dk || '#0a0c18', o.d == null ? .3 : o.d * .8, 0);
+    K.wash(g, [[x0 + w * .1, y0 + h * .12, 0], [x0 + w * .32, y0 + h * .05, 0], [x0 + w * .24, y0 + h * .42, 0], [x0 + w * .13, y0 + h * .72, 0]], o.lt || '#f0ead0', o.l == null ? .26 : o.l, 0); if (o.fn) o.fn(g); }); return s; };
 })(globalThis.G);
