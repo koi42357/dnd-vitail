@@ -88,9 +88,16 @@
       }
     }
     /* 替他們守夜：營火旁邊躺下兩個骨兵，中間那盞燈最後亮起來。o.vig 是演到哪裡（秒）；守完之後再回來看，他們還睡在那裡 */
-    vigil(o, t) { if (o.vig == null) o.vig = t; const a = new G.Actor('p_vigil', { bill: true, scale: .72, S: G.gfx.quality < .7 ? .6 : 1, back: .85 }); a.px = 1.95; a.pz = .3; a.vig = 1; o.a.push(a); this.st.actors.push(a); this.put(o); return a; }
+    vigil(o, t) { if (o.vig == null) o.vig = t; const a = new G.Actor('p_vigil', { bill: true, scale: .66, S: G.gfx.quality < .7 ? .6 : 1, back: .85 }); a.pz = .3; a.vig = 1; a.em = .12; o.a.push(a); this.st.actors.push(a); return a; }
+    /* 火和兩個骨兵並排。旁邊是牆就整組往另一邊挪，兩邊都是牆就靠緊一點，誰都不會插進牆裡。從另一頭走來左右會對調，所以轉向後重算 */
+    bunk(o, a, now) {
+      const r = this.st.right || [1, 0, 0], d = [0, 1, 2, 3].reduce((m, k) => DX[k] * r[0] + DY[k] * r[2] > DX[m] * r[0] + DY[m] * r[2] ? k : m, 0), c = o.a[0]; if (a.dir !== d) { a.dir = d; const f = o.off[0] * r[0] + o.off[1] * r[2], lim = k => this.open(o.e.x, o.e.y, k) ? 3.6 : 1.72, hi = lim(d) - f, lo = -lim(opp(d)) - f, L = c.width * .47; a.scale = .66; const v = a.width, x = 1.76, over = Math.max(0, x + v / 2 - hi), go = Math.min(over, Math.max(0, -L - lo)), k = G.clamp(1 - (over - go) * .5 / v, .74, 1); a.scale *= k; c.bx = -go; a.bx = over > go ? hi - v * k / 2 : x - go; a.px = a.bx; if (now) c.px = c.bx; a.from = c.px || 0; }
+      if (c.px !== c.bx) { c.px = G.lerp(a.from, c.bx, G.clamp(o.vig / .6, 0, 1)); } this.put(o);
+    }
+    /* 這個結果由場景自己演，不用派人上前：先把要入鏡的東西放好，取景才會算進去 */
+    acts(o) { if (o.e.k !== 'camp' || !G.Run.vigil(this.run)) return false; this.vigilTick(o, 0); return o.a.some(a => a.vig); }
     vigilTick(o, dt) {
-      if (!G.Run.vigil(this.run) || !G.art.figures.p_vigil) return; let a = o.a.find(x => x.vig); if (!a) { if (!o.a.length) return; a = this.vigil(o, this.focused === o ? 0 : 9); } o.vig += dt * (calm() ? 4 : 1); const t = o.vig, on = (s, d) => out3(G.clamp((t - s) / d, 0, 1)), set = (id, x, y) => { const q = a.pose[id]; if (q) { q[3] *= Math.max(.001, x); q[4] *= Math.max(.001, y); } };
+      if (!G.Run.vigil(this.run) || !G.art.figures.p_vigil) return; let a = o.a.find(x => x.vig); if (!a) { if (!o.a.length) return; a = this.vigil(o, this.focused === o ? 0 : 9); } this.bunk(o, a, o.vig > 2); o.vig += dt * (calm() ? 4 : 1); const t = o.vig, on = (s, d) => out3(G.clamp((t - s) / d, 0, 1)), set = (id, x, y) => { const q = a.pose[id]; if (q) { q[3] *= Math.max(.001, x); q[4] *= Math.max(.001, y); } };
       const k1 = on(.1, .7), k2 = on(.55, .7), lamp = on(1.25, .35), fire = on(1.6, .45); set('back', k1 && 1, k1); set('front', k2 && 1, k2); set('kit', k1, k1); set('helm', k2, k2); set('stone', lamp, lamp); set('lamp', lamp, lamp); set('flame', fire, fire); set('glow', fire, fire);
       if (t >= 1.6 && !a.lit) { a.lit = 1; if (t < 2.4) { const p = this.spot(a, 'flame'); this.st.fx.flash(p, '#ffd890', .9, .3); this.st.fx.ring(p, '#ffe0a0', { s: .2, s1: 1.8, life: .6 }); snd('candle_light'); } }
     }
