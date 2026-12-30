@@ -10,7 +10,7 @@
     line: '很多人睡在這裡，睡得並不安穩。',
     hint: '骸骨與幽魂。護甲厚，但怕鈍擊與聖光。',
     desc: '聖窗正下方的古墓。骨骸在綠光中低語。',
-    fog: { c: [.010, .017, .015], d: .085 }, pane: .22, cast: .3, prop: .55, setK: .75, amb: { u: [.022, .034, .032], d: [.014, .020, .018] }, lamp: [2.3, 1.45, .75], back: [1.12, 1.1, 1.02], wet: .9, tintS: [.9, 1.0, 1.02], tintH: [1.03, 1.0, .93],
+    fog: { c: [.010, .017, .015], d: .085 }, pane: .55, cast: .5, prop: .55, setK: .75, amb: { u: [.022, .034, .032], d: [.014, .020, .018] }, lamp: [2.3, 1.45, .75], back: [1.12, 1.1, 1.02], wet: .9, tintS: [.9, 1.0, 1.02], tintH: [1.03, 1.0, .93],
     glass: ['#1f7a5a', '#4fb06a', '#c9a83a', '#f2e29a', '#17465a'], win: 'diaper', flame: [1.0, .62, .22], accent: '#6fd08a', light: [.55, 1.15, .62],
     layers: L({ pat: 'ashlar', a: '#6c7468', b: '#8a8d7c', joint: '#12150f', grime: '#2f4a24', gr: .75, bev: .03, crack: .6, seed: 3 }, { pat: 'flag', a: '#5f665e', b: '#7c7d70', joint: '#0e110c', grime: '#2b4a26', gr: .8, bev: .03, rough: .5, seed: 5 }, { pat: 'brick', a: '#5a6058', b: '#6f7266', grime: '#26381f', gr: .7, bev: .02, seed: 7 }, { pat: 'trim', a: '#8d9184', b: '#a3a493', grime: '#3a5230', gr: .5, bev: .02, seed: 9 }, { pat: 'panel', a: '#747b6e', b: '#8f907f', grime: '#2f4a24', gr: .7, bev: .03, seed: 4 }, { pat: 'tile', a: '#4e5a50', b: '#8a8b78', grime: '#2b4a26', gr: .6, rough: .4, bev: .015, seed: 6 })
   });

@@ -15,6 +15,9 @@
   const GATE = 1.3, SEALS = ['#ff4f68', '#ffcf4a', '#4ab4ff'], snd = (n, o) => { if (G.ui && G.ui.sfx) G.ui.sfx(n, o); }, calm = () => !!(G.app && G.app.quiet && G.app.quiet());
   const DUST = { crypt: 'dust', fungal: 'spore', foundry: 'ember', frost: 'snow', cathedral: 'gold', garden: 'petal' };
 
+  /* 一眼分得出來的地方：有事的東西靠牆，頭上有一道光；擺設熄了燈貼著牆，退成背景；只有怪物站在路中間，背後透光、眼睛發亮 */
+  const PLAIN = new Set(['crypt']), OUT = new Set(['fl', 'soul']), SITE = [1.5, 1.2, .7], MIST = [.62, .2, .24], site = e => e.k === 'event' || (e.k === 'seal' && e.guard !== 'fight');
+
   class Dungeon3D {
     constructor() {
       const st = this.st = new G.Stage(); st.fx = new G.FX(); st.post = { bloom: .6, vig: .72, expo: 1.08, desat: 0, fade: 0 }; st.onUpdate = dt => this.tick(dt);
@@ -29,7 +32,7 @@
       if (e.k === 'camp') return ['p_camp']; if (e.k === 'shop') return ['p_merchant']; if (e.k === 'candle') return ['p_lamp_off']; if (e.k === 'gate') return ['p_gate_' + (run || this.run).biome]; if (e.k === 'secret') return [G.SECRET[e.kind].art]; return [];
     }
     load(run) {
-      const m = this.m = run.map, st = this.st, th = G.get('biome', run.biome); this.run = run; this.th = th; this.tw = []; this.focused = null; this.busy = false;
+      const m = this.m = run.map, st = this.st, th = G.get('biome', run.biome); this.run = run; this.th = th; this.plain = PLAIN.has(run.biome); this.tw = []; this.focused = null; this.busy = false;
       const sb = this.theme = Object.assign({}, th, { fog: { c: th.fog.c, d: th.fog.d } }); st.setTheme(sb); this.build(); st.actors = []; st.lights = []; this.ents.clear(); st.fx = new G.FX();
       for (const e of m.ents) this.addEnt(e); this.decor(); this.place(); this.sync();
     }
@@ -44,7 +47,7 @@
       /* 壁燈 */
       const sc = []; for (const w of R.shuffle(W)) { if (sc.length >= Math.round(cells.length / 4.5)) break; if (taken.has(key(w.x, w.y, w.d)) || sc.some(o => Math.abs(o.x - w.x) + Math.abs(o.y - w.y) < 2) || wins.some(o => o.x === w.x && o.y === w.y)) continue; sc.push(w); }
       const br = []; for (const w of sc) { const cx = w.x * S + DX[w.d] * 1.72, cz = w.y * S + DY[w.d] * 1.72; st.flames.push({ p: [cx, 1.72, cz], w: .36, h: .66, c: th.flame, s: R.next() }); lights.push({ p: [cx - DX[w.d] * .4, 2.0, cz - DY[w.d] * .4], c: th.flame.map(v => v * 1.9), r: 5.6 }); br.push([cx, cz, w.d]); }
-      this.halls = this.placeHalls(cells, taken, new Set(sc.map(w => key(w.x, w.y, w.d))), key, gate); for (const h of this.halls) if (h.c) lights.push({ p: [h.x - DX[h.d] * .45, h.tall ? 1.3 : .7, h.z - DY[h.d] * .45], c: h.c, r: 3.4 });
+      this.halls = this.placeHalls(cells, taken, new Set(sc.map(w => key(w.x, w.y, w.d))), key, gate); for (const h of this.halls) if (h.c && !this.plain) lights.push({ p: [h.x - DX[h.d] * .45, h.tall ? 1.3 : .7, h.z - DY[h.d] * .45], c: h.c, r: 3.4 });
       const alt = new Set(); for (const q of cells) for (let d = 0; d < 4; d++) if (q.c.e[d] === 2 || R.chance(.07)) alt.add(key(q.x, q.y, d));
       const w = G.buildWorld({ w: m.w, h: m.h, has: (x, y) => this.has(x, y), open: (x, y, d) => this.open(x, y, d) }, { seed: 'w' + this.run.seed + this.run.floor, lights, rough: th.rough || 0, flatWall: (x, y, d) => taken.has(key(x, y, d)), wallAlt: (x, y, d) => alt.has(key(x, y, d)), floorAlt: (x, y) => { const c = D.at(m, x, y); return c.r > 0 ? 1 : 0; }, extra: b => { for (const [x, z, d] of br) { const a = DX[d], c = DY[d]; b.box(x - .13 + Math.min(0, a * .26), 1.52, z - .13 + Math.min(0, c * .26), x + .13 + Math.max(0, a * .26), 1.62, z + .13 + Math.max(0, c * .26), 3, .8); b.box(x - .07, 1.62, z - .07, x + .07, 1.76, z + .07, 3, .7); } } });
       st.setWorld(w); this.wins = wins; this.sconces = sc;
@@ -55,18 +58,33 @@
       if (this.ents.has(e.id) || (e.k === 'secret' && !this.m.secret.found) || (e.k === 'trap' && (!e.seen || e.done))) return; const o = { e, a: [], off: [0, 0], light: null }; this.ents.set(e.id, o); this.dress(o); return o;
     }
     /* 依實體目前狀態決定外觀。旁邊有上前的英雄時人不動，換了樣子的東西也要讓在同一個位置 */
-    dress(o) { const g = this.guests(o); o.a = o.a.filter(a => !a.guest); this.clothe(o); if (!g.length) return; for (const x of o.a) { x.bx = x.px || 0; x.px = x.bx + (o.dx || 0); if (TALK.has(x.fig)) x.flip = -1; } o.a.push(...g); this.put(o); }
+    dress(o) { const g = this.guests(o); const nr = o.near; o.a = o.a.filter(a => !a.guest); this.clothe(o); if (!g.length) return; o.near = o.lean ? nr : 0; for (const x of o.a) { x.bx = x.px || 0; x.px = x.bx + (o.dx || 0); if (TALK.has(x.fig)) x.flip = -1; } o.a.push(...g); this.put(o); }
     clothe(o) {
       const st = this.st, e = o.e; o.a.forEach(a => st.remove(a)); o.a = []; if (o.light) { st.lights = st.lights.filter(l => l !== o.light); o.light = o.gc = null; } o.shard = null;
       const foe = e.k === 'mob' || e.k === 'elite' || (e.k === 'seal' && e.guard === 'fight'); if (e.gone || (e.done && foe)) return; let F = this.figOf(e); if (!F.length) return;
       if (e.done) { if (e.k === 'chest' && !e.left) F = [this.focused === o ? 'p_chest_open' : 'p_chest_empty']; /* 正在開的箱子金光滿溢，離開後就是空箱 */ if (e.k === 'candle') F = ['p_lamp']; if (e.k === 'gate') F = ['p_stairs']; if ((e.k === 'event' || e.k === 'seal') && LEAVE.has(F[0])) return; if (e.k === 'trap') return; }
-      const side = ['chest', 'candle', 'camp', 'shop', 'secret'].includes(e.k) || (e.done && e.k !== 'gate') ? this.wallSide(e) : null; o.off = side ? side.map(v => v * 1.05) : e.done && e.k !== 'gate' ? [1.3, 1.3] : [0, 0];
+      const side = ['chest', 'candle', 'camp', 'shop', 'secret'].includes(e.k) || (e.done && e.k !== 'gate') ? this.wallSide(e) : null; o.off = side ? side.map(v => v * 1.05) : e.done && e.k !== 'gate' ? [1.3, 1.3] : [0, 0]; o.wall = null; o.near = o.lean = 0;
       const el = e.k === 'elite'; const pos = foe ? [[0, 0], [-1.05, -.55], [1.05, -.6]] : [[0, 0]];
       F.forEach((f, i) => { if (!G.art.figures[f]) return; const a = new G.Actor(f, { bill: true, x: 0, z: 0, scale: (e.k === 'gate' && !e.done ? GATE : SCALE[f] || 1) * (el && i === 0 ? 1.18 : foe ? .95 : e.k === 'trap' ? 1.15 : 1), S: G.gfx.quality < .7 ? .6 : 1, flip: foe && i === 1 ? 1 : foe ? -1 : 1 }); a.px = pos[i][0] * (F.length === 2 ? .75 : 1); a.pz = pos[i][1]; if (e.ai === 'sleep' && e.k === 'mob') { a.idleAmp = .25; a.back = .55; } if (e.done && e.k !== 'gate' && e.k !== 'candle') { a.back = .42; a.idleAmp = .15; } o.a.push(a); st.actors.push(a); });
       if (el || (e.k === 'seal' && !e.done && F[0] !== 'p_shard')) { const h = Math.max(...o.a.map(a => a.height)); const s = new G.Actor('p_shard', { bill: true, scale: .34, S: .6 }); s.px = 0; s.pz = .1; s.py = Math.min(3.1, h + .18); s.noShadow = true; o.shard = s; o.a.push(s); st.actors.push(s); }
-      const c = el ? [1.7, .5, .9] : e.done && !['candle', 'gate'].includes(e.k) ? null : LIGHT[F[0]] || (e.k === 'gate' && G.HALLS.light[F[0]]); if (c) { o.light = st.light([0, 1.3, 0], c, el ? 5 : e.k === 'gate' ? 6 : 4.6); } this.put(o);
+      if (this.plain && site(e)) this.lean(o);
+      const c = el ? [1.7, .5, .9] : e.done && !['candle', 'gate'].includes(e.k) ? null : LIGHT[F[0]] || (e.k === 'gate' && G.HALLS.light[F[0]]) || (this.plain && site(e) && SITE); if (c) { o.light = st.light([0, 1.3, 0], c, el ? 5 : e.k === 'gate' ? 6 : 4.6); } this.put(o);
     }
-    put(o) { const e = o.e, x = (o.vx == null ? e.x : o.vx) * S + o.off[0], z = (o.vz == null ? e.y : o.vz) * S + o.off[1], r = this.st.right || [1, 0, 0], f = this.st.fwd || [0, 0, 1]; for (const a of o.a) { a.x = x + r[0] * (a.px || 0) + f[0] * (a.pz || 0); a.z = z + r[2] * (a.px || 0) + f[2] * (a.pz || 0); a.y = a.py || 0; } if (o.light) o.light.p = [x + f[0] * .7, o.e.k === 'camp' ? .7 : 1.4, z + f[2] * .7]; }
+    /* 事件靠牆：正對通道的牆貼得最近；側牆依寬度留一點，邊邊才不會插進牆裡。四面都通的地方靠角落的柱子 */
+    lean(o) { const w = this.wallSide(o.e), h = Math.max(.6, ...o.a.filter(a => a.fig !== 'p_shard').map(a => a.width / 2)); if (!w) { o.lean = 1; o.off = [1.15, 1.15]; return; } const d = [0, 1, 2, 3].find(k => DX[k] === w[0] && DY[k] === w[1]), end = this.open(o.e.x, o.e.y, opp(d)), n = end ? 1.4 : G.clamp(1.95 - h, .55, 1.3); o.wall = w; o.lean = 1; o.off = [w[0] * n, w[1] * n]; }
+    /* 每一格畫面重算：有事的東西頭上那道光、牆上和地上的光，怪物背後的薄霧。遠一點反而更清楚，才看得到前面有什麼 */
+    marks() {
+      const st = this.st, M = st.marks = []; if (!this.plain) return; const E = st.cam.p, r = st.right || [1, 0, 0], own = this.focused, t = st.time, fd = this.th.fog.d, add = (tex, q, c, a) => M.push({ tex: G.soft(tex), q, c, a });
+      const card = (tex, x, y, z, w, h, c, a) => add(tex, [[x - r[0] * w, y + h, z - r[2] * w], [x + r[0] * w, y + h, z + r[2] * w], [x + r[0] * w, y, z + r[2] * w], [x - r[0] * w, y, z - r[2] * w]], c, a), pool = (x, z, w, c, a) => add('pool', [[x - w, .025, z - w], [x + w, .025, z - w], [x + w, .025, z + w], [x - w, .025, z + w]], c, a);
+      for (const o of this.ents.values()) {
+        const e = o.e, a = o.a[0]; if (!a || e.done || e.gone || (own && own !== o)) continue; const D = Math.hypot(a.x - E[0], a.z - E[2]); if (D > 24) continue; const far = G.clamp((D - 3) / 7, 0, 1), up = Math.exp(D * fd * .6), b = this.st.fwd || [0, 0, 1], bx = a.x - b[0] * .3, bz = a.z - b[2] * .3;
+        if (e.k === 'mob' || e.k === 'elite' || (e.k === 'seal' && e.guard === 'fight')) { const z = e.ai === 'sleep' ? .5 : 1; for (const m of o.a) if (m.fig !== 'p_shard') { m.tint = [1, 1, 1].map(v => v * (1 - .35 * far)); m.em = z * (1 + 2.6 * far); } const W = Math.max(...o.a.map(m => m.width)); card('pool', bx, -.35, bz, W * .5 + 1.1, a.height + 1.3, MIST, z * (.28 + .72 * far) * up * (own ? .5 : 1)); continue; }
+        /* 能調查的都有光：事件和聖印最亮，寶箱、商人、聖燭、營火小一點。擺設一律沒有 */ const big = site(e), sm1 = big ? 1 : .6; if (!big && !['chest', 'shop', 'candle', 'camp', 'secret'].includes(e.k)) continue; const c = (o.light && o.light.c) || SITE, m = Math.max(...c), k = c.map(v => .25 + v / m * .75), g = (.92 + .08 * Math.sin(t * 1.3 + a.seed)) * up, w = o.wall;
+        pool(a.x, a.z, big ? 1.75 : 1.4, k, .5 * sm1 * g); card('beam', bx, 0, bz, big ? 1.15 : .85, 3.9, k, (.22 + .34 * far) * sm1 * g);
+        if (w && !o.near) { const x = (e.x * S) + w[0] * 1.96, z = (e.y * S) + w[1] * 1.96, u = [w[1] * 1.9, w[0] * 1.9]; add('pool', [[x - u[0], 3.5, z - u[1]], [x + u[0], 3.5, z + u[1]], [x + u[0], -.3, z + u[1]], [x - u[0], -.3, z - u[1]]], k, .42 * g); }
+      }
+    }
+    put(o) { const e = o.e, nr = 1 - (o.near || 0), x = (o.vx == null ? e.x : o.vx) * S + o.off[0] * nr, z = (o.vz == null ? e.y : o.vz) * S + o.off[1] * nr, r = this.st.right || [1, 0, 0], f = this.st.fwd || [0, 0, 1]; for (const a of o.a) { a.x = x + r[0] * (a.px || 0) + f[0] * (a.pz || 0); a.z = z + r[2] * (a.px || 0) + f[2] * (a.pz || 0); a.y = a.py || 0; } if (o.light) o.light.p = [x + f[0] * .7, o.e.k === 'camp' ? .7 : 1.4, z + f[2] * .7]; }
     /* 走廊的擺設放哪裡（圖和清單在 art/props/halls.js 的 G.HALLS）。tall 立在走道盡頭正對著你的牆前，low 放在兩側牆腳。
        用自己的亂數，不影響地圖；同一層只決定一次，開了密室或打完回來都不會換位置。光直接算進牆面，不佔即時燈光。不放在密室的暗門前，免得擋住線索 */
     placeHalls(cells, wins, fires, key, gate) {
@@ -79,7 +97,7 @@
       i = 0; let k = 0; const n = low.length ? 9 : 5; for (const q of R.shuffle(free)) { if (i >= n) break; const D4 = [0, 1, 2, 3].filter(d => wall(q, d)); if (!D4.length || !far(q, 2)) continue; let f = low.length && i % 4 !== 3 ? low[k % low.length] : R.pick(junk); const turn = f === low[k % low.length]; if (/prayers/.test(f) && near(q.x, q.y)) f = low.find(g => g !== f) || f; /* 有書，靠近能調查的東西會看錯，留到下一格再試 */ else if (turn) k++; add(f, q, R.pick(D4), 1.3, R.range(-.8, .8)); i++; }
       return out;
     }
-    decor() { for (const h of this.halls) { const own = h.f[0] === 'd', a = new G.Actor(h.f, { bill: true, scale: own ? 1 : .72, S: G.gfx.quality < .7 ? .6 : 1, x: h.x, z: h.z, flip: h.flip, back: h.tall ? .62 : .54, idleAmp: own ? 1 : .1 }); a.deco = 1; this.st.actors.push(a); } }
+    decor() { for (const h of this.halls) { const own = h.f[0] === 'd', a = new G.Actor(h.f, { bill: true, scale: own ? 1 : .72, S: G.gfx.quality < .7 ? .6 : 1, x: h.x, z: h.z, flip: h.flip, back: h.tall ? .62 : .54, idleAmp: own ? 1 : .1 }); a.deco = 1; if (this.plain) { a.x += DX[h.d] * .2; a.z += DY[h.d] * .2; a.em = 0; a.mute = OUT; a.back = .3; a.noShadow = true; a.tint = [.62, .66, .62]; a.idleAmp = 0; } this.st.actors.push(a); } }
     refresh(e) { const o = this.ents.get(e.id); if (o) this.dress(o); else this.addEnt(e); }
     /* 讓立牌跟上規則層的位置與狀態 */
     sync(instant) {
@@ -129,7 +147,7 @@
     /* ---------- 上前的英雄：事件裡走到東西旁邊的那一位。a.guest：1 在場、2 正在離開 ---------- */
     guests(o) { return o ? o.a.filter(a => a.guest) : []; }
     /* 事件的東西讓到右邊，騰出人站的位置；兩個人一起置中在走道裡，才不會插進牆。x.bx 是它原本的位置，o.dx 是讓開多少 */
-    slide(o, dx, sec) { const L = o.a.filter(x => !x.guest).map(x => [x, x.bx == null ? x.bx = x.px || 0 : x.bx, x.px || 0]); o.dx = dx; return this.tween(sec, t => { for (const [x, b, s] of L) x.px = G.lerp(s, b + dx, t); }, sm); }
+    slide(o, dx, sec) { const L = o.a.filter(x => !x.guest).map(x => [x, x.bx == null ? x.bx = x.px || 0 : x.bx, x.px || 0]); o.dx = dx; /* 靠著側牆的先回到走道中間，旁邊才站得下人；鏡頭跟著平移，構圖不變 */ const c = this.cam, n1 = dx && o.lean ? 1 : 0, n0 = o.near || 0; let was = n0; return this.tween(sec, t => { const n = o.near = G.lerp(n0, n1, t); if (dx) { c.x -= o.off[0] * (n - was); c.z -= o.off[1] * (n - was); } was = n; for (const [x, b, s] of L) x.px = G.lerp(s, b + dx, t); }, sm); }
     face(p, f) { if (!TALK.has(p.fig) || p.flip === f) return; this.tween(.26, t => { if (t > .5) p.flip = f; p.k[3] = Math.max(.08, Math.abs(1 - 2 * t)); }).then(() => { p.flip = f; p.k[3] = 1; }); }
     drop(o, a) { a.guest = 0; o.a = o.a.filter(x => x !== a); this.st.remove(a); }
     leave(o, a) { const x = a.px; a.guest = 2; return this.tween(.32, t => { a.px = x - 1.1 * t; a.dissolve = t; }, t => t * t).then(() => this.drop(o, a)); }
@@ -152,7 +170,7 @@
       for (const o of this.ents.values()) { this.put(o); if (o.e.k === 'gate') this.gateTick(o, dt); if (o.shard) { o.shard.y += Math.sin(st.time * 1.7) * .06; } }
       for (const a of st.actors) { const dx = a.x - st.cam.p[0], dz = a.z - st.cam.p[2], d = Math.hypot(dx, dz); a.hidden = d > 25 || dx * f[0] + dz * f[1] < -.6; if (a.deco || this.focused) { /* 太近的裝飾物淡出，避免擋住視線 */ const own = this.focused && this.focused.a.includes(a); a.alpha = own ? 1 : G.clamp((d - .9) / 1.1, 0, 1) * (this.focused && !a.deco ? 1 - .88 * (this.fk || 0) : 1); } else a.alpha = G.clamp((d - .55) / .6, 0, 1); }
       /* 有人上前時，附近的怪和雜物整個讓開 */ const own = this.focused, gk = this.gk = G.clamp((this.gk || 0) + (this.guests(own).length ? dt : -dt) * 4, 0, 1); if (gk && own) for (const a of st.actors) if (!own.a.includes(a)) a.alpha *= 1 - gk;
-      const p = st.cam.p; st.fx.ambient(st, DUST[run.biome] || 'dust', [p[0] - 5, .1, p[2] - 5, p[0] + 5, 3.6, p[2] + 5], .5);
+      this.marks(); const p = st.cam.p; st.fx.ambient(st, DUST[run.biome] || 'dust', [p[0] - 5, .1, p[2] - 5, p[0] + 5, 3.6, p[2] + 5], .5);
       for (const o of this.ents.values()) if (o.e.ai === 'sleep' && o.e.k === 'mob' && o.a.length && !o.e.done && Math.random() < dt * 1.1) st.fx.add({ t: 'glow', p: [o.a[0].x, o.a[0].height * .9, o.a[0].z], v: [.12, .32, 0], c: [.5, .6, 1], s: .1, s1: .22, life: 1.8, a: .6 });
       for (const o of this.ents.values()) if (o.e.k === 'camp' && !o.e.done && Math.random() < dt * 14) st.fx.add({ t: 'glow', p: [o.a[0].x + (Math.random() - .5) * .4, .5, o.a[0].z], v: [(Math.random() - .5) * .3, .9 + Math.random(), 0], c: [1, .45, .12], s: .05, s1: .01, life: 1.2, a: 1.2 });
     }

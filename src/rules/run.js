@@ -37,9 +37,10 @@
     hurt(run, h, n, why) { n = Math.max(0, Math.round(R.fire(run, 'fieldHurt', { h, n, why }).n)); if (h.hp <= 0) return 0; const o = h.hp; h.hp = Math.max(1, h.hp - n); if (n >= o) { h.scars = Math.min(4, h.scars + 1); h.hp = Math.min(h.hp, G.heroMaxHp(run, h)); } return o - h.hp; },
     gold(run, n) { if (n > 0) n = Math.round(R.num(run, 'goldGain', n)); n = Math.max(-run.gold, Math.round(n)); run.gold += n; if (n > 0) run.stats.gold += n; run.stats.maxGold = Math.max(run.stats.maxGold || 0, run.gold); return n; },
     light(run, n, step) { const o = run.light; if (n < 0) n = R.fire(run, 'lightLoss', { v: n, step: step ? 1 : 0 }).v; run.light = G.clamp(run.light + n, 0, run.lightMax || 100); return run.light - o; },
-    dark: run => run.light > 60 ? 0 : run.light >= 30 ? 1 : run.light > 0 ? 2 : 3,
-    DARK: [{ name: '明亮', desc: '敵人沒有額外加成。' }, { name: '昏黃', desc: '敵人骰值 +1、傷害 +6%；獎勵 +10%。' }, { name: '幽暗', desc: '敵人骰值 +2、傷害 +12%；獎勵 +25%。' }, { name: '熄滅', desc: '敵人骰值 +3、傷害 +18%，容易遭到伏擊；獎勵 +45%。' }],
-    lootMul: run => R.num(run, 'loot', [1, 1.1, 1.25, 1.45][R.dark(run)]),
+    /* 燈火四段：85 以上英雄變強，60 以下變弱，10 以下更弱而且怪物變強。各段多少在 G.BAL.lamp */
+    dark: run => run.light >= 85 ? 0 : run.light > 60 ? 1 : run.light > 10 ? 2 : 3,
+    DARK: [['旺盛', 0], ['明亮', 1], ['昏黃', 2], ['將熄', 3]].map(([name, i]) => ({ name, get desc() { const L = G.BAL.lamp, p = v => (v > 1 ? '+' : '-') + Math.round(Math.abs(v - 1) * 100) + '%', o = [L.hero[i] !== 1 && '英雄傷害 ' + p(L.hero[i]), L.die[i] && '敵人骰值 +' + L.die[i], L.foe[i] !== 1 && '敵人傷害 ' + p(L.foe[i]), L.ambush[i] > .2 && '容易遭到伏擊', L.loot[i] !== 1 && '獎勵 ' + p(L.loot[i])].filter(Boolean); return o.length ? o.join('，') + '。' : '傷害沒有增減。'; } })),
+    lootMul: run => R.num(run, 'loot', G.BAL.lamp.loot[R.dark(run)]),
     insp(run, n) { const o = run.insp; run.insp = G.clamp(run.insp + n, 0, run.inspMax); return run.insp - o; },
     addItem(run, id) { if (run.items.length >= run.itemMax) return false; run.items.push(id); return true; },
     addDie(run, type) { run.dice.push({ type }); }, dropDie(run, i) { return run.dice.splice(i, 1)[0]; },
@@ -81,7 +82,7 @@
     pickGroup(run, rng, o) { o = o || {}; const L = G.all('group').filter(g => g.biome === (o.biome || run.biome) && !!g.elite === !!o.elite); const rec = run.recent && run.recent.groups || {}, old = [1, 1e-4, 1e-3, .5]; return rng.weighted(L, g => (run.seen.groups.includes(g.id) ? 1e-6 : 1) * (old[rec[g.id] || 0] || 1) * ((run.floorFights || 0) < 2 && g.m.length > 2 ? .5 : 1)); },
     makeBattle(run, rng, o) {
       o = o || {}; const t = run.floor || 1; if (o.boss) return { group: [{ id: o.boss }], tier: t, pow: 1, name: G.get('monster', o.boss).name, text: G.get('monster', o.boss).intro, boss: 1 }; const g = o.g || R.pickGroup(run, rng, o); run.seen.groups.push(g.id); const cr = G.sum(g.m.map((id, i) => G.get('monster', id).cr * (g.elite && i === 0 ? 1.7 : 1))); const pow = G.clamp(R.budget(run) * (g.elite ? G.bal('elite', t) : 1) / cr, .7, 2.4); const grp = g.m.map(id => ({ id }));
-      if (g.elite) { grp[0].elite = 1; const af = G.all('affix').filter(a => a.id !== 'commander' || g.m.length > 1); grp[0].affix = rng.pick(af).id; } else if (run.floor >= 2 && rng.chance(.12 + .1 * R.dark(run) + (run.asc >= 5 ? .1 : 0))) grp[rng.int(0, grp.length - 1)].affix = rng.pick(G.all('affix').filter(a => a.id !== 'commander')).id; return { group: grp, tier: t, pow, name: g.name, text: g.text, gid: g.id, elite: g.elite ? 1 : 0 };
+      if (g.elite) { grp[0].elite = 1; const af = G.all('affix').filter(a => a.id !== 'commander' || g.m.length > 1); grp[0].affix = rng.pick(af).id; } else if (run.floor >= 2 && rng.chance(.12 + .1 * Math.max(0, R.dark(run) - 1) + (run.asc >= 5 ? .1 : 0))) grp[rng.int(0, grp.length - 1)].affix = rng.pick(G.all('affix').filter(a => a.id !== 'commander')).id; return { group: grp, tier: t, pow, name: g.name, text: g.text, gid: g.id, elite: g.elite ? 1 : 0 };
     },
     startBattle(run, b, o) { run.fights++; const F = run.flags, extra = F.next || []; F.next = []; if (F.nextAmbush && b.ambush !== 'hero') b.ambush = 'foe'; F.nextAmbush = 0; if (b.ambush === 'foe' && R.num(run, 'ambush', 1) <= 0) b.ambush = null; const C = new G.Combat(run, b.group, Object.assign({ rng: new G.RNG(run.seed + ':b' + run.fights), tier: b.tier, pow: b.pow, dark: R.dark(run), ambush: b.ambush, extra, silent: o && o.silent })); C.bt = b; return C.start(); },
     /* 結算：倒下的英雄以 25% 生命歸隊並留下傷痕 */
