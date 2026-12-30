@@ -1,49 +1,56 @@
-/* 墓王納貢：骰子先擲出來再被搶走，看得出在哪個骨兵手上、墓王的點數是搶來的，打倒骨兵就都還原；守夜的卡片和台詞。
+/* 墓王的骨手：骰子先擲出來再被抓住，看得出抓著幾點，打碎就拿回來；倒下的骨兵站起來；守過夜就鬆手、躺好；守夜的卡片和台詞。
    由 tests/run.py 的 tribute 項目呼叫，每換一個螢幕大小呼叫一次 TRIBUTE(名稱, 有沒有守過夜)。 */
 window.TRIBUTE = async (name, vigil) => {
   const $$ = s => [...document.querySelectorAll(s)].filter(e => e.offsetWidth), box = e => e.getBoundingClientRect(), out = [], said = [];
   const ck = (n, ok, d) => out.push(`${ok ? 'OK' : 'NG'} ${name} ${n}${ok || d == null ? '' : '：' + JSON.stringify(d)}`), has = t => said.some(s => s.includes(t));
-  const eye = new MutationObserver(L => { for (const m of L) for (const n of m.addedNodes) if (n.classList && (n.classList.contains('bsay') || n.classList.contains('fl'))) said.push(n.textContent); }); eye.observe(document.body, { childList: true, subtree: true });
+  const eye = new MutationObserver(L => { for (const m of L) for (const n of m.addedNodes) if (n.classList && (n.classList.contains('bsay') || n.classList.contains('bark') || n.classList.contains('fl'))) said.push(n.textContent); }); eye.observe(document.body, { childList: true, subtree: true });
   await T.battle({ party: 'fighter,rogue,wizard', seed: 's4', floor: 1, biome: 'crypt', lvl: 5, boss: 1 });
   const B = G.app.bt, C = B.C, K = C.foes.find(f => f.boss), run = async f => { f(); await B.flow(C.take()); };
   if (vigil) B.run.flags.vigil = B.run.floor;
   for (const h of C.heroes) h.hp = h.max = 300;
+  const inside = r => r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1, held = () => $$('.sts .held');
+
+  /* 第二回合：地上伸出骨手 */
+  let rolled = 0; const roll = B.rollIn; B.rollIn = function () { const p = roll.call(this); rolled = Math.max(rolled, this.tray.length); return p; };
+  for (const d of C.dice) d.used = true; await run(() => { C.nextRound(); }); B.rollIn = roll;
+  const H = C.foes.find(f => f.def.prop), d = C.dice.find(q => H && q.stolenBy === H.uid);
+  ck('被抓的骰子先擲給玩家看', rolled === C.dice.length, [rolled, C.dice.length]);
+  if (vigil) { ck('守過夜：骨手自己鬆開，骰子都在骰盤上', !C.live().some(f => f.def.prop) && !d && B.tray.length === C.dice.length && !held().length, B.tray.length); ck('墓王罵自己的手', has('誰准你放手的'), said); ck('鬆手還回來的寫「還你了」', has('還你了') && !has('奪回！'), said); }
+  else {
+    ck('有一顆骰子被骨手抓住', !!H && !H.dead && !!d); if (!d) { eye.disconnect(); return out.join('\n'); }
+    const chip = held(); ck('骰盤上少了那一顆', !B.tray.includes(d.id)); ck('看得到骨手抓著幾點', chip.length === 1 && B.u.get(H.uid).plate.contains(chip[0]) && chip[0].textContent === String(d.face) && inside(box(chip[0])), chip.map(e => e.textContent)); ck('骨手沒有血條', !B.u.get(H.uid).hp.offsetWidth);
+    await run(() => C.damage(C.heroes[0], H, 1, 'slash', {})); ck('打碎骨手，骰子回到骰盤', B.tray.includes(d.id) && !held().length && H.dead);
+  }
+
+  /* 意圖後面標出命中會附加的狀態；燈籠跟著當場變暗，寫出少了多少 */
+  const P = C.plan; C.plan = function (f) { P.call(this, f); if (f === K) f.intent = { id: 'decree', m: K.def.moves.decree, face: 15, plus: 0, tg: C.heroes.map(q => q.uid) }; }; C.plan(K); B.intents(); C.plan = P; const ad = [...B.u.get(K.uid).top.querySelectorAll('.ad')];
+  ck('意圖標出恐懼和靈魂之火', ad.length === 2 && ad[1].textContent === '2' && ad.every(e => e.offsetWidth && e.querySelector('svg')), ad.map(e => e.textContent)); ck('意圖沒有超出畫面', inside(box(B.u.get(K.uid).top)));
+  const lamp = document.querySelector('.blt'), num = () => +lamp.querySelector('.num').textContent, l0 = num(); ck('戰鬥中看得到燈火', l0 === B.run.light - (C.lightLoss || 0) && inside(box(lamp)), [l0, B.run.light]);
+  await run(() => C.dim(4, C.heroes[0])); ck('燈火當場變少，寫出少了多少', num() === l0 - 4 && lamp.classList.contains('dim') && lamp.textContent.includes('-4'), lamp.textContent);
+  for (const [n, e] of [['首領血條', document.querySelector('.bosshp')], ['首領名字', document.querySelector('.bn')], ['回合', B.eRound]]) { const a = box(lamp), b = box(e); ck('燈籠沒有壓到' + n, !(Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1)); }
+
+  /* 靈魂之火：第一次著火說火是冰的，治療弄熄說暖起來了，各說一次；自己燒完不說 */
+  const [h0, h1] = C.heroes, L0 = G.BARKS[h0.cls], fire = h => run(() => C.stack(h, 'soulfire', 3)), n = t => said.filter(s => s.includes(t)).length;
+  await fire(h0); await run(() => C.stack(h0, 'soulfire', -9)); ck('著火的人說火是冰的，自己燒完不說暖', n(L0.cold[0]) === 1 && !n(L0.warm[0]), said); await fire(h0); await run(() => C.heal(h0, 5, h1)); ck('治療弄熄火，被治療的人說暖起來了', n(L0.warm[0]) === 1 && n(L0.cold[0]) === 1 && !h0.st.soulfire, said);
+
+  /* 剩一半血：倒下的骨兵站起來；守過夜就不加入 */
+  await run(() => { C.summon('skeleton'); C.summon('skeleton'); }); await run(() => { for (const f of C.live()) if (f !== K) { f.mem.re = 1; C.kill(f, C.heroes[0]); } });
+  ck(vigil ? '守過夜的骨兵寫「躺好了」' : '沒守夜不會寫「躺好了」', has('躺好了') === !!vigil, said);
   await run(() => C.damage(C.heroes[0], K, K.hp - K.max * .5 + 3, 'slash', {}));
   ck(vigil ? '守過夜，墓王會說另一句' : '沒守夜，墓王說原本那句', has(vigil ? '我還沒說可以睡' : '誰准你們躺下'), said);
+  ck(vigil ? '守過夜，沒有骨兵加入' : '倒下的兩名骨兵站起來', C.army().length === (vigil ? 1 : 3), C.army().length);
 
-  /* 新回合：墓王自己只有 5 點，一定會用搶來的 */
-  let rolled = 0; const roll = B.rollIn, plan = C.plan;
-  B.rollIn = function () { const p = roll.call(this); rolled = Math.max(rolled, this.tray.length); return p; };
-  C.plan = function (f) { plan.call(this, f); if (f === K) f.intent = { id: 'cleave', m: K.def.moves.cleave, face: 5, plus: 0, tg: [C.heroes[0].uid] }; };
-  for (const d of C.dice) d.used = true;
-  await run(() => { C.nextRound(); }); C.plan = plan; B.rollIn = roll;
-  const by = C.get(K.mem.tax), d = C.dice.find(q => q.stolenBy === K.mem.tax), chip = $$('.sts .held'), top = B.u.get(K.uid).top;
-  ck('有一顆骰子被搶走', !!by && !!d); if (!by || !d) { eye.disconnect(); return out.join('\n'); }
-  ck('被搶的骰子先擲給玩家看', rolled === C.dice.length, [rolled, C.dice.length]);
-  ck('骰盤上少了那一顆', !B.tray.includes(d.id));
-  ck('骰子掛在搶的那個骨兵身上', chip.length === 1 && B.u.get(by.uid).plate.contains(chip[0]) && chip[0].textContent === String(d.face), chip.map(e => e.textContent));
-  const own = top.querySelector('.own'), got = top.querySelector('.txd .held');
-  ck('墓王頭上劃掉自己的點數、換成搶來的', own && got && own.textContent === '5' && got.textContent === String(C.foeRoll(K)), top.textContent);
-  ck('第一次搶會說話', has('都該獻給王'), said);
-  const inside = r => r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1;
-  ck('骰子和墓王的預告都在畫面裡', chip[0] && inside(box(chip[0])) && inside(box(top)));
-  ck('說明寫了打倒誰會變回幾點', /變回 5/.test(B.intentTip(K.uid)));
-
-  await run(() => C.damage(C.heroes[0], by, 9999, vigil ? 'slash' : 'blunt', {}));
-  ck('打倒骨兵，骰子回到骰盤', B.tray.includes(d.id) && !$$('.sts .held').length);
-  ck('墓王變回自己的點數', !top.querySelector('.own') && top.querySelector('.d20') && top.querySelector('.d20').textContent === '5', top.textContent);
-  ck(vigil ? '守過夜的骨兵寫「躺好了」' : '沒守夜不會寫「躺好了」', has('躺好了') === !!vigil, said);
-
-  /* 結束回合以後才搶回來：留到下一回合，點數不變、不重擲，下面寫「奪回」 */
-  const thief = C.live().find(f => f !== K) || C.summon('skeleton'); for (const q of C.dice) q.used = true; C.plan = function (f) { plan.call(this, f); if (f === K) f.intent = { id: 'cleave', m: K.def.moves.cleave, face: 5, plus: 0, tg: [C.heroes[0].uid] }; };
-  await run(() => { C.nextRound(); }); const t2 = C.get(K.mem.tax), d2 = C.dice.find(q => q.stolenBy === K.mem.tax); said.length = 0;
-  if (thief && t2 && d2) {
-    const spun = []; await run(() => { C.late = 1; C.ev('enemyTurn', {}); C.damage(C.heroes[0], t2, 9999, 'blunt', {}); }); ck('敵人回合裡搶回來也會寫「奪回！」', has('奪回！'), said);
-    for (const h of C.heroes) h.hp = h.max; const D = G.Dice.get; B.rollIn = async function () { const r0 = Object.getPrototypeOf(D('zz')).roll; Object.getPrototypeOf(D('zz')).roll = function (f, o) { spun.push(this.id); return r0.call(this, f, o); }; try { return await roll.call(this); } finally { Object.getPrototypeOf(D('zz')).roll = r0; G.Dice.drop('zz'); } };
-    await run(() => { C.nextRound(); }); B.rollIn = roll; const k = C.dice.find(q => C.fresh(q)), s = k && document.querySelector(`.slot[data-id="${k.id}"]`);
-    ck('留到下一回合，點數一樣', k && k.face === d2.face, [k && k.face, d2.face]); ck('那顆不重擲，其他的照擲', k && !spun.includes(k.id) && spun.length >= 3, spun.length); ck('骰子下面寫「奪回」', s && s.textContent.includes('奪回'), s && s.textContent); ck('說明寫了不會再被搶', k && /不會再被搶/.test(B.dieTip(k.id)));
-  } else ck('第二次也有骰子被搶', false);
-  C.plan = plan; eye.disconnect(); return out.concat(G.app.errs.splice(0).map(e => 'NG ' + e)).join('\n');
+  /* 結束回合以後才打碎：留到下一回合，點數不變、不重擲，下面寫「奪回」 */
+  if (!vigil) {
+    for (const q of C.dice) q.used = true; await run(() => { C.nextRound(); }); const t2 = C.live().find(f => f.def.prop), d2 = t2 && C.dice.find(q => q.stolenBy === t2.uid); said.length = 0;
+    if (d2) {
+      const spun = []; await run(() => { C.late = 1; C.ev('enemyTurn', {}); C.damage(C.heroes[0], t2, 1, 'blunt', {}); }); ck('敵人回合裡拿回來也會寫「奪回！」', has('奪回！'), said);
+      for (const h of C.heroes) h.hp = h.max; const D = G.Dice.get; B.rollIn = async function () { const r0 = Object.getPrototypeOf(D('zz')).roll; Object.getPrototypeOf(D('zz')).roll = function (f, o) { spun.push(this.id); return r0.call(this, f, o); }; try { return await roll.call(this); } finally { Object.getPrototypeOf(D('zz')).roll = r0; G.Dice.drop('zz'); } };
+      await run(() => { C.nextRound(); }); B.rollIn = roll; const k = C.dice.find(q => C.fresh(q)), s = k && document.querySelector(`.slot[data-id="${k.id}"]`);
+      ck('留到下一回合，點數一樣', k && k.face === d2.face, [k && k.face, d2.face]); ck('那顆不重擲，其他的照擲', k && !spun.includes(k.id) && spun.length >= 3, spun.length); ck('骰子下面寫「奪回」', s && s.textContent.includes('奪回'), s && s.textContent); ck('說明寫了不會再被搶', k && /不會再被搶/.test(B.dieTip(k.id)));
+    } else ck('第二隻手也抓到骰子', false);
+  }
+  eye.disconnect(); return out.concat(G.app.errs.splice(0).map(e => 'NG ' + e)).join('\n');
 };
 /* 守夜的卡片：一眼看得出骨兵會躺好 */
 window.VIGIL = async () => {
