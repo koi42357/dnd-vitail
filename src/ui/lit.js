@@ -109,6 +109,21 @@
     const W = e.width, H = e.height, n = 4, w = Math.floor(W / n), hh = Math.floor(H / n), [, y] = blank(w, hh, 1); y.beginPath(); L.forEach((p, i) => y[i ? 'lineTo' : 'moveTo'](p[0] / n, p[1] / n)); y.clip(); y.drawImage(e, 0, 0, w, hh); const d = y.getImageData(0, 0, w, hh), on = new Uint8Array(w * hh), S = [Math.round(sy / n) * w + Math.round(sx / n)]; while (S.length) { const i = S.pop(), a = i % w; if (i < 0 || i >= on.length || on[i] || d.data[i * 4 + 3] < 60) continue; on[i] = 1; if (a) S.push(i - 1); if (a < w - 1) S.push(i + 1); S.push(i - w, i + w); }
     const [m, z] = blank(w, hh, 1), v = z.createImageData(w, hh); for (let i = 0; i < on.length; i++) { const a = i % w; if (on[i] || (a && on[i - 1]) || (a < w - 1 && on[i + 1]) || on[i - w] || on[i + w]) v.data[i * 4 + 3] = 255; } z.putImageData(v, 0, 0); x.globalCompositeOperation = 'destination-in'; x.drawImage(m, 0, 0, w * n, hh * n); return e;
   };
+  /* 站在窗裡的人：身體收在窗框後面（邊上有窗框落下的陰影）。伸到外面的部位一塊一塊判斷：整塊都在 far 以內就完整地蓋在框上，
+     太長的整塊收回框後，不會停在半路留下一條直線。e：畫布；L：窗框內緣（像素）；far：外面那一塊最遠可以到的 [左, 右]；
+     cut：[x, y]，左下這一區另外算一塊（連在一起、但一個該跨出來一個不該的時候） */
+  Lit.stand = (e, L, far, cut) => {
+    const W = e.width, H = e.height, n = 3, w = Math.ceil(W / n), hh = Math.ceil(H / n), path = (x, k) => { x.beginPath(); L.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](p[0] / k, p[1] / k)); x.closePath(); };
+    const [, y] = blank(w, hh, 1); y.drawImage(e, 0, 0, W / n, H / n); const all = y.getImageData(0, 0, w, hh).data; y.globalCompositeOperation = 'destination-out'; path(y, n); y.fill(); const d = y.getImageData(0, 0, w, hh).data, id = new Uint8Array(w * hh), [m, z] = blank(w, hh, 1), v = z.createImageData(w, hh), low = i => cut && i % w * n < cut[0] && Math.floor(i / w) * n > cut[1];
+    for (let s = 0; s < id.length; s++) { if (id[s] || d[s * 4 + 3] < 40) continue; const Q = [s]; id[s] = 1; let a = w, b = 0, tie = 0; const lo = low(s); for (let q = 0; q < Q.length; q++) { const i = Q[q], c = i % w; a = Math.min(a, c); b = Math.max(b, c); for (const j of [c ? i - 1 : -1, c < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < id.length) { if (d[j * 4 + 3] < 40) tie |= all[j * 4 + 3] >= 40; else if (!id[j] && low(j) === lo) { id[j] = 1; Q.push(j); } } } if (tie /* 飄在外面、和身體沒連著的不算 */ && Q.length > 12 && a * n >= far[0] && (b + 1) * n <= far[1]) for (const i of Q) v.data[i * 4 + 3] = 255; }
+    z.putImageData(v, 0, 0);
+    /* 一塊遮罩往外長 r 像素，邊緣是硬的 */
+    const fat = r => { const [c, x] = blank(W, H); for (let i = 0; i < 16; i++) x.drawImage(m, Math.cos(i * Math.PI / 8) * r, Math.sin(i * Math.PI / 8) * r, w * n, hh * n); return c; };
+    const [o, x] = blank(W, H), [f, u] = blank(W, H), [s, t] = blank(W, H), S = 5; /* 跨出來的部分：連著深色外影一起留 */ u.shadowColor = '#0b0910'; u.shadowBlur = S * 2; u.drawImage(e, 0, 0); u.drawImage(e, 0, 0); u.globalCompositeOperation = 'destination-in'; u.shadowColor = '#0000'; u.drawImage(fat(S), 0, 0);
+    x.save(); path(x, 1); x.clip(); x.shadowColor = '#0b0910'; x.shadowBlur = S * 2; x.drawImage(e, 0, 0); x.drawImage(e, 0, 0); x.restore();
+    /* 窗框的陰影：沿著內緣，往裡面淡掉；跨出來的地方沒有 */ t.save(); path(t, 1); t.clip(); t.translate(-2 * W, 0); t.shadowOffsetX = 2 * W; t.shadowColor = t.strokeStyle = '#0a0710'; for (const [lw, r] of [[14, 22], [7, 5]]) { t.lineWidth = lw; t.shadowBlur = r; path(t, 1); t.stroke(); } t.restore(); t.globalCompositeOperation = 'destination-out'; t.drawImage(fat(16), 0, 0);
+    x.globalCompositeOperation = 'source-atop'; x.drawImage(s, 0, 0); x.globalCompositeOperation = 'destination-over'; x.drawImage(f, 0, 0); x.globalCompositeOperation = 'source-over'; return o;
+  };
   /* 拱形的剪裁路徑：點 → polygon(…%) */
   Lit.clip = (L, w, h) => 'polygon(' + L.map(([x, y]) => `${x / w * 100}% ${y / h * 100}%`).join() + ')';
 })(globalThis.G);
