@@ -1,7 +1,7 @@
 """平衡報告：用多個分頁平行跑幾百趟完整冒險，列出職業、子職業、首領與每一組編隊的強弱。
 用法（在 vitrail 目錄）：
   python tools/balance.py                     刻度 0：高手與一般玩家（約 50 秒）
-  python tools/balance.py --curve             深淵刻度 0／5／10 的難度曲線（含局外成長）
+  python tools/balance.py --curve             異界刻度 0／5／10 的難度曲線（含局外成長）
   python tools/balance.py --asc 6 --meta all  指定刻度與局外成長（none／half／all）
   其他：--seed 種子　--sec 每份跑幾秒（預設 46）　--n 份數（預設 7，請勿超過處理器核心數減一）
         --pre 檔案.js　模擬前先執行的程式，用來試改數值，例如 G.BAL.dmg[3] = 3.2

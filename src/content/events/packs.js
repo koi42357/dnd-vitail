@@ -3,7 +3,7 @@
   'use strict';
   const V = (id, lock, d) => G.def('event', id, Object.assign({ lock, w: 1.3 }, d));
   /* ---- 迴廊傳聞 ---- */
-  V('pet_shop', 'ev1', { name: '深淵寵物店', art: 'p_cage', text: '籠裡有打嗝的火焰、三腳的影子和生氣的眼球。店員是一件圍裙。', ops: [
+  V('pet_shop', 'ev1', { name: '異界寵物店', art: 'p_cage', text: '籠裡有打嗝的火焰、三腳的影子和生氣的眼球。店員是一件圍裙。', ops: [
     { t: '領養火焰', d: '30 金幣：燈火 +60，得到餘燼骰', req: { gold: 30 }, use: { gold: 30 }, go: E => { E.light(60); E.die('ember'); return '它每打一次嗝，走廊就亮一下。'; } },
     { t: '跟眼球互瞪', d: '湊到籠子前，比誰先眨眼。失敗：反噬進下一戰', check: { s: 'cha', dc: 1, tag: 'charm' }, ok: E => { E.relic(2, { min: 2 }); return '它先眨了。圍裙拿出獎品。'; }, bad: E => { E.next1('n_hex'); return '它贏了，而且會記得你。'; } },
     { t: '打開所有籠子', d: '牠們可能報答你，也可能很餓', go: E => { if (E.rng.chance(.5)) { E.insp(2); E.reveal(['chest', 'seal', 'secret']); return '影子回來，畫了張地圖給你。'; } E.fight({ note: '重獲自由的寵物' }); return '自由讓牠們很餓。'; } }] });
