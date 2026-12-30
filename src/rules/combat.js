@@ -115,7 +115,7 @@
     /* 攤開的敵方攻擊結果 */
     foeRoll(f) { const it = f.intent; return G.clamp(it.face + it.plus + this.q(f, 'die', 0), 1, 40); }
     intentInfo(f) {
-      const it = f.intent; if (!it) return null; const m = it.m, r = { name: m.name, kind: m.kind || (m.d ? 'attack' : 'buff'), face: it.face, roll: this.foeRoll(f), atk: this.atkBonus(f), vs: m.vs || (m.d ? 'ac' : null), stunned: !!f.st.stun, adds: this.addsOf(m), tg: [] };
+      const it = f.intent; if (!it) return null; const m = it.m, r = { name: m.name, kind: m.kind || (m.d ? 'attack' : 'buff'), face: it.face, roll: this.foeRoll(f), atk: this.atkBonus(f), vs: m.vs || (m.d ? 'ac' : null), stunned: !!f.st.stun, adds: this.addsOf(m, f), tg: [] };
       if (m.d) for (const id of it.tg) { const h0 = this.get(id); if (!h0 || h0.down) continue; const h = this.fire('foeTarget', { u: f, t: h0, m }).t, o = this.outcome(f, h, m, r.roll, it.face); const base = this.avg(m.d) * f.dk, N = m.hits || 1, est = n => Math.round([...Array(N).keys()].reduce((s, i) => s + this.dmgCalc(f, h, n, m.type, { move: m, again: i > 0 }), 0) / N); r.tg.push({ id: h.uid, def: o.def, hit: o.hit, crit: o.crit, dmg: o.hit ? est(base * (o.crit ? 1.5 : 1)) : m.half && !h.st.evade ? est(base * .5) : 0, hits: N }); } else for (const id of it.tg) { const h = this.get(id); if (!h || h.down) continue; const o = this.outcome(f, h, m, r.roll, it.face); r.tg.push({ id, def: o.def, hit: m.vs ? o.hit : true, dmg: 0 }); }
       return r;
     }
@@ -243,7 +243,7 @@
     }
     /* 招式附加在英雄身上的狀態一律寫在 adds，由這裡套用，意圖上的圖示也讀同一份，所以不會標錯。值可以是數字，或依樓層算的 t => 1 + t；addIf(C, h) 回傳 false 就不附加。
        有傷害的招式命中時附加；沒有傷害的，有寫 vs 就要過得了防禦，沒寫就一定中。不要在 on、use 裡另外對英雄 C.stack（rules3 會檢查） */
-    addsOf(m) { const r = {}; for (const k in m.adds) { const v = m.adds[k]; r[k] = typeof v === 'function' ? v(this.tier) : v; } return r; }
+    addsOf(m, f) { const r = {}; for (const k in m.adds) { const v = m.adds[k]; r[k] = typeof v === 'function' ? v(this.tier) : v; } /* 傳入 f 就連詞綴每一下附加的一起算 */ const x = f && m.d && f.affix && G.get('affix', f.affix); if (x && x.adds) { const a = x.adds(this, f); for (const k in a) r[k] = (r[k] || 0) + a[k]; } return r; }
     afflict(f, h, m) { if (!m.adds || (m.addIf && !m.addIf(this, h))) return; const A = this.addsOf(m); for (const k in A) this.stack(h, k, A[k], f); }
     foeHit(a, h, m) {
       const f = a.src, h1 = this.fire('foeTarget', { u: f, t: h, m }).t; if (h1 !== h) { this.ev('text', { u: h1.uid, s: '代受！', c: '#ffd35a' }); h = h1; } const o = this.outcome(f, h, m, a.val, a.face), pre = this.fire('foeStrike', { u: f, t: h, a, m, hit: o.hit, crit: o.crit }), ev = h.st.evade; let hit = pre.hit, crit = pre.crit && hit; if (ev) { this.stack(h, 'evade', -1); hit = crit = false; } const half = m.half && !ev; const K = this.silent ? null : this.led(f, h, m.vs || 'ac'), bon = this.atkBonus(f), res = crit ? 'crit' : hit ? 'hit' : half ? 'half' : 'miss'; if (K) { K.foe = 1; if (crit) K.mul.push({ n: '重擊', i: 'star', c: '#ffd35a', v: 1.5 }); if (!hit && half) K.mul.push({ n: '半傷', c: '#b8b0a8', v: .5 }); Object.assign(K, { D: m.d, type: m.type || 'blunt', face: a.face, val: a.val, bon, total: a.val + bon, def: o.def, res, dodge: !!ev, half, crit: 20 }); } this.ev('atk', { src: f.uid, tg: h.uid, res, dodge: !!ev, total: a.val + bon, def: o.def, vs: m.vs || 'ac', foe: true, K });
