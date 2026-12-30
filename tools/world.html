@@ -110,7 +110,7 @@ function glass() {
   const pane = (r, i) => { const H = 60 + Math.round(170 * Math.sqrt(r.c.all) / top), a = r.c.clash / r.c.all, b = r.c.old / r.c.all, soft = ['new', 'shown', 'try'].includes(r.g), arch = `M2 ${H - 2}V24C2 13 10 6 20 2C30 6 38 13 38 24V${H - 2}Z`, y = 4, h = H - 6; let lead = '';
     for (let k = -4; k * 14 < H; k++) lead += `M0 ${k * 14 + 28}L40 ${k * 14}M0 ${k * 14}L40 ${k * 14 + 28}`;
     return `<a class="${r.g}" href="#r-${r.id}" title="${r.c.all}"><svg viewBox="0 0 40 ${H}"><defs><clipPath id="g${i}"><path d="${arch}"/></clipPath></defs><g clip-path="url(#g${i})"><rect width="40" height="${H}" fill="${C[r.g]}" opacity="${soft ? .32 : 1}"/><rect y="${H - 2 - h * (a + (r.g === 'void' ? 0 : b))}" width="40" height="${h * (r.g === 'void' ? 0 : b)}" fill="#a596f0"/><rect y="${H - 2 - h * a}" width="40" height="${h * a}" fill="#ff5a3c"/><path d="${lead}" stroke="#1b1226" stroke-width="1.6" opacity=".75"/><path d="M0 0H20V${H}H0Z" fill="#fff" opacity=".1"/></g><path d="${arch}" fill="none" stroke="${soft ? '#eebb52' : '#0f0918'}" stroke-width="3"${soft ? ' stroke-dasharray="6 5"' : ''}/></svg><b>${esc(r.n)}</b></a>`; };
-  let i = 0; $('#glass').innerHTML = ['andy', 'new', 'none', 'void'].map(g => { const L = D.rows.filter(r => r.g === g || g === 'new' && (r.g === 'shown' || r.g === 'try')); return `<div style="--n:${L.length}">${L.map(r => pane(r, i++)).join('')}</div>`; }).join('');
+  let i = 0; $('#glass').innerHTML = ['andy', 'new', 'none', 'void'].filter(g => D.rows.some(r => r.g === g)).map(g => { const L = D.rows.filter(r => r.g === g || g === 'new' && (r.g === 'shown' || r.g === 'try')); return `<div style="--n:${L.length}">${L.map(r => pane(r, i++)).join('')}</div>`; }).join('');
 }
 
 /* 篩選：留下符合的句子，一句都不剩的卡片和設定就收起來 */
@@ -138,7 +138,7 @@ function rowOf(r, v) {
   return `<section id="r-${r.id}" class="${r.g}"><div class="say"><h3>${esc(r.t)}</h3>${chips.length ? `<div class="chips">${chips.map(([t, o]) => `<button class="${o.k}" data-tag="${esc(r.id + '|' + t)}" aria-pressed="${S.tag === r.id + '|' + t}">${esc(t)}<u>${o.n}</u></button>`).join('')}</div>` : ''}</div><div>${v.lamp ? wallOf(v.lamp, 1) : ''}${v.bars.length ? `<div class="bars">${v.bars.map(b => barOf(b, max)).join('')}</div>` : ''}<div class="cards">${v.uses.slice().sort((a, b) => rank(a) - rank(b)).map(u => cardOf(r, u)).join('')}</div>${v.wall ? wallOf(v.wall) : ''}</div></section>`;
 }
 function draw() {
-  const seg = (id, key, L) => { $(id).innerHTML = L.map(([v, t, n]) => `<button data-k="${key}" data-v="${v}" aria-pressed="${S[key] === v}">${t}${n ? `<u>${n}</u>` : ''}</button>`).join(''); }, sum = k => D.rows.reduce((a, r) => a + r.c[k], 0);
+  const seg = (id, key, L) => { $(id).innerHTML = L.filter(x => x[2] !== 0).map(([v, t, n]) => `<button data-k="${key}" data-v="${v}" aria-pressed="${S[key] === v}">${t}${n ? `<u>${n}</u>` : ''}</button>`).join(''); }, sum = k => D.rows.reduce((a, r) => a + r.c[k], 0);
   seg('#kind', 'kind', [['', '全部'], ['clash', '打架', sum('clash')], ['old', '舊故事', D.old], ['new', '還沒看過', D.rows.filter(r => r.g === 'new' || r.g === 'shown').length]]);
   seg('#type', 'type', [['', '全部'], ['文字', '文字'], ['機制', '機制'], ['角色', '角色']]);
   let L = D.rows.map(r => [r, pick(r)]).filter(x => x[1]), g = ''; if (S.sort) L.sort((a, b) => b[0].c[S.sort] - a[0].c[S.sort]);
