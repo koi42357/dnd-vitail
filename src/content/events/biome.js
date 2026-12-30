@@ -83,7 +83,7 @@
     { t: '怎麼變強？', d: '幾項成長中選 1 項', go: E => { E.card('level'); return '只有一個動作，但你們懂了。'; } },
     { t: '你快樂嗎？', d: '這麼久以來，大概沒有人問過他這個。', check: { s: 'wis', dc: 0, tag: 'insight' }, ok: E => { E.relic(3); E.insp(1); return '他聲音沙啞：「……謝謝你問。」'; }, bad: E => { E.insp(2); return '他沒有答案，只給你一個擁抱。'; } }] });
   V('warm_room', { name: '唯一溫暖的房間', art: 'p_camp', biome: ['frost'], text: '門裡是春天。卡片寫著：「請自便。但離開時，請把冬天帶走。」', ops: [
-    { t: '好好休息', d: '全隊恢復 45% 生命、燈火 +20，但下一戰遭伏擊', go: E => { E.heal(.45); E.light(20); E.run.flags.nextAmbush = 1; E.out('exclaim', '下一場戰鬥會遭到伏擊', false); return '睡得太熟，腳步還軟綿綿的。'; } },
+    { t: '好好休息', d: '全隊恢復 45% 生命，燈火 +20，但下一戰遭伏擊', go: E => { E.heal(.45); E.light(20); E.run.flags.nextAmbush = 1; E.out('exclaim', '下一場戰鬥會遭到伏擊', false); return '睡得太熟，腳步還軟綿綿的。'; } },
     { t: '拿麵包就走', d: '旅人乾糧與治療藥水', go: E => { E.item('ration'); E.item('potion'); E.heal(.08); return '門後傳來一聲滿意的「嗯」。'; } },
     { t: '調查房間', d: '掀開地毯，找找春天是從哪裡來的。', check: { s: 'int', dc: 1, tag: 'arcane' }, ok: E => { E.relic(2, { min: 2 }); return '你拿走寶石，春天也停了。'; }, bad: E => { E.hurt(.12, 'all'); return '冬天從地毯下撲了出來。'; } }] });
   V('snow_statues', { name: '雪人合唱團', art: 'p_snowmen', biome: ['frost'], text: '五個戴頭盔的雪人。最右邊那個，眼睛是濕的。', ops: [

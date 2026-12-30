@@ -44,7 +44,7 @@
   V('thirteenth_pew', 'ev2', { name: '角落的長椅', art: 'p_altar', text: '每張長椅都磨得發亮，只有角落那張還像新的，坐墊卻有個凹痕。', ops: [
     { t: '坐上去', d: '可能獲得成長，或受到詛咒', go: E => { const r = E.rng.next(); if (r < .6) { E.card('level'); E.shard(6); return '「好久沒有人坐我旁邊了。」'; } E.curse(); E.shard(12); return '有人已經坐在那裡了。'; } },
     { t: '檢查椅子底下', d: '趴到地上，摸摸看椅子底下藏了什麼。', check: { s: 'wis', dc: 0, tag: 'see' }, ok: E => { E.key(1); E.relic(2); return '底下黏著一把鑰匙，旁邊還有一包忘了帶走的東西。'; }, bad: E => { E.xp(5); return '只有一塊不知道黏了多久的口香糖。'; } },
-    { t: '替那個人禱告', d: '不知道他的名字，就說一聲「願你平安」。', check: { s: 'wis', dc: 1, tag: 'holy' }, ok: E => { E.heal(.3); E.light(20); while (E.uncurse()); return '好像有人在很遠的地方，輕輕說了聲謝謝。'; }, bad: E => { E.insp(1); return '所有長椅同時嘎吱作響。'; } }] });
+    { t: '替那個人禱告', d: '不知道他的名字，就說一聲「願你平安」。', check: { s: 'wis', dc: 1, tag: 'holy' }, ok: E => { E.heal(.3); E.light(20); while (E.uncurse()); return '好像有人在很遠的地方輕輕說了聲謝謝，心裡踏實多了。'; }, bad: E => { E.insp(1); return '所有長椅同時嘎吱作響。'; } }] });
   V('lightless_smith', 'ev2', { name: '黑玻璃工匠', art: 'p_smith', text: '他把黑玻璃玫瑰一朵朵敲碎。「那個顏色，我怎麼樣都想不起來。」', ops: [
     { t: '描述那個顏色', d: '閉上眼想一想，再把那個顏色說給他聽。', check: { s: 'cha', dc: 0, tag: 'insight' }, ok: E => { E.relic(3, { min: 2 }); return '「啊，原來是體溫的顏色。」'; }, bad: E => { E.insp(1); return '你們同意：語言真不夠用。'; } },
     { t: '請他做黑玻璃骰', d: '得到虛空骰，燈火 -20', go: E => { E.die('void'); E.light(-20); return '燈光包進黑玻璃，握著很燙。'; } },
