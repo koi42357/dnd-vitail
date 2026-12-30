@@ -33,7 +33,7 @@
       roundStart(C, e, o) {
         if (C.round < 2 || C.live().some(f => f.def.prop) || (o.mem.hands && G.Run.vigil(C.run))) return;
         const d = C.top(1, x => !G.get('die', x.type).solid); if (!d || C.dice.filter(x => C.usable(x)).length < 3) return;
-        const f = C.grab(o, d); if (G.Run.vigil(C.run)) C.drop(f, 'handOpen');
+        const f = C.grab(o, d); if (G.Run.vigil(C.run)) C.drop(f, 'handOpen', o); /* 台詞用 say.open，文本寫好填進去就會說 */
       }
     }
   });
