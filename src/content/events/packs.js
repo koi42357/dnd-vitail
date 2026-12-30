@@ -12,7 +12,7 @@
     { t: '打開最貴的', d: '挑鑲金的那只撬開。有錢人通常都很小心。', check: { s: 'dex', dc: 1, tag: 'lock' }, ok: E => { E.gold(65); return '裡面全是假髮和真金幣。'; }, bad: E => { E.hurt(.14, E.hi, 'trap'); return '裡面還有貴族的捕獸夾。'; } },
     { t: '寄放東西', d: '一顆骰子換三件道具', req: { test: r => r.dice.length > 4, text: '骰子太少' }, go: E => { E.cut(); E.item(); E.item(); E.item(); return '一隻手伸出來蓋章，推來補給包。'; } }] });
   V('puppet_show', 'ev1', { name: '沒有觀眾的木偶戲', art: 'p_puppets', text: '三個木偶在演一場冒險。越看越不對勁：那就是你們。', ops: [
-    { t: '看到最後', d: '找個位子坐好，看看你們的結局。燈會一直燒著。', check: { s: 'wis', dc: 0, tag: 'insight' }, ok: E => { E.reveal(['trap', 'elite', 'mob']); E.next1('n_dice'); return '木偶用嘴型說：「往左閃。」'; }, bad: E => { E.light(-14); return '中場休息時，燈油少了一大截。'; } },
+    { t: '看到最後', d: '找個位子坐好，看看你們的結局。燈會一直燒著。', check: { s: 'wis', dc: 0, tag: 'insight' }, ok: E => { E.reveal(['trap', 'elite', 'mob']); E.next1('n_dice'); return '木偶用嘴型說：「往左閃。」'; }, bad: E => { E.light(-14); return '中場休息時才發現，燈籠暗了一大截。'; } },
     { t: '剪斷操線', d: '順著木偶的手往上摸，剪斷線。另一頭不知道連著誰。', check: { s: 'dex', dc: 0, tag: 'trap' }, ok: E => { E.card('talent'); return '線一斷，你們都覺得輕了一點。'; }, bad: E => { E.hurt(.12, 'all'); return '線斷了，跌倒的是你們。'; } },
     { t: '上臺即興', d: '跳上舞臺，把這段改成你們想要的樣子。', check: { s: 'cha', dc: 1, tag: 'music' }, ok: E => { E.insp(3); E.gold(35); return '空蕩蕩的觀眾席掌聲如雷。'; }, bad: E => { E.insp(1); return '你忘詞了。木偶不耐煩地提詞。'; } }] });
   V('honest_box', 'ev1', { name: '誠實商店', art: 'p_barrels', text: '無人的攤子，只有道具、錢箱和告示：「自助。我相信你。」', ops: [

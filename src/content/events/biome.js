@@ -29,7 +29,7 @@
   V('silk_cocoon', { name: '懸絲之繭', art: 'p_cocoon', biome: ['fungal'], text: '人形的繭說：「拜託，我的鼻子好癢。」', ops: [
     { t: '割開繭', d: '一刀劃開，小心別割到鼻子。裡面的不一定是人', check: { s: 'dex', dc: 0 }, ok: E => { if (E.rng.chance(.7)) { E.relic(2); return '是兔子商人。他報答完就跑了。'; } E.fight({ biome: 'fungal', ambush: 'foe', note: '繭中的誘餌' }); return '是蜘蛛。牠的鼻子確實很癢。'; }, bad: E => { E.next1('n_web'); return '絲線黏了你們一身。「啊，抱歉。」'; } },
     { t: '搔搔它的鼻子', d: '伸出一根手指，找找鼻子在哪。希望那是鼻子。', check: { s: 'wis', dc: 0, tag: 'insight' }, ok: E => { E.insp(1); E.gold(40); return '「哈啾！」噴出一串戰利品。'; }, bad: E => { E.hurt(.1, E.hi); return '那不是鼻子。'; } },
-    { t: '點火', d: '淋上油，退後三步。但願裡面沒有人。', req: { item: 'oil', soft: 1 }, use: { item: 'oil' }, go: E => { E.gold(30); E.dice(3); return '掉下好幾位前輩的遺物。'; } }] });
+    { t: '點火', d: '淋上暖身酒，退後三步。但願裡面沒有人。', req: { item: 'oil', soft: 1 }, use: { item: 'oil' }, go: E => { E.gold(30); E.dice(3); return '掉下好幾位前輩的遺物。'; } }] });
   V('spore_feast', { name: '菌靈的宴席', art: 'p_feast', biome: ['fungal'], text: '菌靈圍著可疑的菜，替你們空出三張椅子。', ops: [
     { t: '入座', d: '挑張椅子坐下，吃了恢復生命。失敗：中毒進下一戰', check: { s: 'con', dc: 0, tag: 'endure' }, ok: E => { E.heal(.35); E.maxHp(3); return '意外地好吃。菌靈噴孢子鼓掌。'; }, bad: E => { E.heal(.2); E.next1('n_poison'); return '第三道菜開始跟你說話。'; } },
     { t: '帶菜來分享', d: '把你們的口糧也擺上桌。禮貌走到哪都通用。', req: { item: 'ration', soft: 1 }, use: { item: 'ration' }, go: E => { E.heal(.3); E.relic(2); return '你們成了榮譽菌絲。'; } },
