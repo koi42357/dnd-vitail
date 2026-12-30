@@ -4,8 +4,8 @@
   const { monster, hurtAlly } = G.M;
   monster('skeleton', {
     name: '鏽骨衛兵', reform: 1, tier: 1, cr: 1, hp: 24, ac: 14, fort: 11, ref: 11, will: 10, atk: 4, weak: ['blunt', 'holy'], resist: ['pierce', 'shadow'], immune: ['bleed', 'poison', 'fear'], tags: ['undead'], voice: 'foe_bone',
-    desc: '守墓的骨骸，連「死」這件事都忘了。', trait: ['重組', '第一次被擊倒時以 40% 生命站起。用鈍擊或神聖傷害擊殺可阻止，替他們守過夜也不會再站起來。'], tip: '最後一擊用鎚子或聖光。',
-    moves: { slash: { name: '鏽劍斬', w: 4, d: [1, 8, 1], type: 'slash', fx: 'slash' }, bash: { name: '盾擊', w: 1.5, cd: 2, d: [1, 6], type: 'blunt', vs: 'fort', fx: 'impact', on: (C, f, h) => C.stack(h, 'weak', 1), text: '命中時附加虛弱' }, guard: { name: '舉盾', w: 1.2, cd: 2, tg: 'allies', kind: 'guard', anim: 'buff', fx: 'guard', use(C, f) { for (const x of C.live()) C.block(x, 5 + 2 * C.tier); }, text: '全體獲得護盾' } },
+    desc: '守墓的骨骸，連「死」這件事都忘了。', trait: ['重組', '第一次被擊倒時以 40% 生命站起。用鈍擊或神聖傷害擊殺可阻止，替他們守過夜也不會再站起來。劍上的鏽會讓人中毒。'], tip: '最後一擊用鎚子或聖光。',
+    moves: { slash: { name: '鏽劍斬', w: 4, d: [1, 6, 1], type: 'slash', fx: 'slash', adds: { poison: 2 }, text: '命中時中毒 2 層' }, bash: { name: '盾擊', w: 1.5, cd: 2, d: [1, 6], type: 'blunt', vs: 'fort', fx: 'impact', on: (C, f, h) => C.stack(h, 'weak', 1), text: '命中時附加虛弱' }, guard: { name: '舉盾', w: 1.2, cd: 2, tg: 'allies', kind: 'guard', anim: 'buff', fx: 'guard', use(C, f) { for (const x of C.live()) C.block(x, 5 + 2 * C.tier); }, text: '全體獲得護盾' } },
     hooks: { lethal(C, e, o) { if (e.t !== o || o.mem.re || ['blunt', 'holy'].includes(C.lastType) || C.laid(o)) return; o.mem.re = 1; o.hp = Math.round(o.max * .4); o.st = {}; e.save = true; C.ev('reform', { u: o.uid, hp: o.hp }); C.ev('text', { u: o.uid, s: '重組！', c: '#7ad0ff' }); } }
   });
   monster('ghoul', {
@@ -27,8 +27,8 @@
   });
   monster('wraith', {
     name: '泣聲怨靈', tier: 1, cr: 1.05, hp: 22, ac: 13, fort: 10, ref: 14, will: 12, atk: 5, row: 1, weak: ['holy'], resist: ['blunt', 'slash', 'pierce'], immune: ['bleed', 'poison', 'fear'], tags: ['undead', 'spirit'], voice: ['foe_shriek', .8],
-    desc: '她在找一個名字，也會帶走你的。', trait: ['無形', '物理傷害減半，虛化時更難傷害。攻擊會吸取生命。'], tip: '多用法術與神聖攻擊；她的哀號對抗意志。',
-    moves: { drain: { name: '汲魂之觸', w: 3, d: [1, 8], type: 'shadow', vs: 'will', ranged: 1, anim: 'cast', fx: 'drain', on: (C, f, h, d) => C.heal(f, d * .6, f), text: '恢復傷害的六成' }, wail: { name: '哀號', w: 2, cd: 3, tg: 'all', kind: 'curse', vs: 'will', anim: 'cast', fx: 'sound', use(C, f, a, m) { for (const h of a.tg) if (C.outcome(f, h, m, a.val, a.face).hit) C.stack(h, 'fear', 1, f); }, text: '意志不足者恐懼（骰值 -4）' }, phase: { name: '虛化', w: 1.2, cd: 3, tg: 'self', kind: 'buff', anim: 'buff', fx: 'dark', use(C, f) { C.stack(f, 'phased', 1); C.block(f, 4 + C.tier * 2); }, text: '獲得護盾，受到的傷害大減' } }
+    desc: '她在找一個名字，也會帶走你的。', trait: ['靈魂之火', '她點的火燒生命，也燒燈火。治療身上著火的人，火就會熄滅。物理傷害對她減半。'], tip: '多用法術與神聖攻擊；她的哀號對抗意志。',
+    moves: { drain: { name: '靈魂之火', w: 3, d: [1, 6], type: 'shadow', vs: 'will', ranged: 1, anim: 'cast', fx: 'souls', adds: { soulfire: 3 }, text: '命中時點燃靈魂之火 3 層：燒生命，也燒燈火' }, wail: { name: '哀號', w: 2, cd: 3, tg: 'all', kind: 'curse', vs: 'will', anim: 'cast', fx: 'sound', use(C, f, a, m) { for (const h of a.tg) if (C.outcome(f, h, m, a.val, a.face).hit) C.stack(h, 'fear', 1, f); }, text: '意志不足者恐懼（骰值 -4）' }, phase: { name: '虛化', w: 1.2, cd: 3, tg: 'self', kind: 'buff', anim: 'buff', fx: 'dark', use(C, f) { C.stack(f, 'phased', 1); C.block(f, 4 + C.tier * 2); }, text: '獲得護盾，受到的傷害大減' } }
   });
   monster('goblin', {
     name: '哥布林扒手', tier: 1, cr: .8, hp: 18, ac: 13, fort: 9, ref: 14, will: 9, atk: 5, tags: ['humanoid'], voice: ['foe_cackle', 1.1],

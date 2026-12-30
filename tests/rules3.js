@@ -66,4 +66,13 @@ const mk=(party,foes,o)=>{ const run=T.run(Object.assign({party,seed:'t3',floor:
     ok('回合結束後才打碎：骰子留到下一回合',b&&b.next===1&&k&&k.from===d.id&&x.face===20,[b,k]); ok('剛拿回來的那顆不會馬上又被抓',!!x&&!x.stolenBy&&C.usable(x)&&C.dice.some(q=>q.stolenBy&&q!==x)); }
   { const R=T.run({party:'fighter,rogue,wizard',seed:'gift',floor:1,biome:'crypt',lvl:3}), go=(s,full)=>{ const r=JSON.parse(JSON.stringify(R)); r.items=full?Array(r.itemMax).fill('herb'):[]; const E=new G.Ev(r,new G.RNG(s),{}); G.Camp.ops(r).find(o=>o.id==='vigil').go(E); return {r,E}; }; const L=[...Array(60)].map((_,i)=>go('g'+i).r.items); ok('守夜到天亮多一件常見道具',L.every(x=>x.length===1&&G.get('item',x[0]).rar===1)&&new Set(L.flat()).size>3,[...new Set(L.flat())]); const f=go('f',1); ok('行囊滿了照平常撿道具的流程',f.r.items.length===f.r.itemMax&&f.E.after.some(a=>a.t==='item'&&G.has('item',a.id)),f.E.after); }
 }
+/* 不死族的特色：鏽蝕、靈魂之火、戰鬥中變暗 */
+{ const go=(light,foes)=>{ const C=mk('fighter,rogue,wizard',foes||['wraith'],{s:'sf'}); C.run.light=light; C.dark=G.Run.dark(C.run); for(const h of C.heroes){ h.hp=h.max=200; h.block=0; } C.take(); return C; };
+  const hit=(C,f,id,h)=>{ const m=f.def.moves[id]; C.foeHit({src:f,u:f,skill:m,p:m,face:19,val:39,foe:true,move:id},h,m); };
+  { const C=go(90), h=C.heroes[0], f=C.live()[0]; hit(C,f,'drain',h); ok('怨靈的靈魂之火命中會點著 3 層，當場先少 3 點燈火',h.st.soulfire===3&&C.lightLoss===3,h.st); C.lightLoss=C.dimmed=0; const hp=h.hp; C.take(); h.st={soulfire:3}; C.live()[0].intent=null; C.endRound(); const e=C.take().find(x=>x.t==='light'); ok('回合結束：每層燒 1 點生命和 1 點燈火，再減一層',hp-h.hp===3&&C.lightLoss===3&&h.st.soulfire===2,[hp-h.hp,C.lightLoss,h.st.soulfire]); ok('light 事件寫明剩多少、第幾段、誰身上燒的',e&&e.n===-3&&e.left===87&&e.dark===0&&e.was===0&&e.u===h.uid,e); C.heal(h,5,h); ok('受到治療就熄滅',!h.st.soulfire); h.hp=h.max; C.stack(h,'soulfire',2); C.heal(h,5,h); ok('滿血時治療也會熄滅',!h.st.soulfire); }
+  { const C=go(86), k=()=>C.dmgCalc(C.heroes[0],C.live()[0],100,'holy',{}), a=k(); C.dim(3); ok('跨過 85：傷害加成當場改變',C.dark===1&&k()<a,[C.dark,a,k()]); const e=C.take().find(x=>x.t==='light'); ok('跨段時 was 和 dark 不同',e.was===0&&e.dark===1); }
+  { const C=go(100); let s=0; for(let i=0;i<30;i++) s+=C.dim(3); ok('一場最多扣 20',s===20&&C.lightLoss===20,s); }
+  { const C=go(18); let s=0; for(let i=0;i<30;i++) s+=C.dim(3); ok('不會讓燈火低於 11，不會一場就熄',s===7&&C.dark<3,[s,C.dark]); const D=go(5); ok('燈火本來就快熄了就不再扣',D.dim(3)===0&&!D.lightLoss); }
+  { const C=go(90,['skeleton']), h=C.heroes[0]; hit(C,C.live()[0],'slash',h); ok('鏽劍命中會中毒',h.st.poison===2,h.st); const K=go(90,['tombking']), a=K.heroes; hit(K,K.live()[0],'cleave',a[0]); hit(K,K.live()[0],'decree',a[1]); ok('墓王集大成：巨劍中毒，敕令恐懼又點火',a[0].st.poison===2&&a[1].st.fear&&a[1].st.soulfire===2,[a[0].st,a[1].st]); }
+}
 out.join('\n')+'\nerrs '+JSON.stringify(errs)
