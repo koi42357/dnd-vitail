@@ -44,7 +44,7 @@
   });
   monster('moth', {
     name: '食燈蛾', tier: 1, cr: .8, hp: 20, ac: 14, fort: 9, ref: 15, will: 10, atk: 5, weak: ['fire'], tags: ['beast'], voice: ['foe_skitter', 1.3],
-    desc: '牠們看著你的燈，像看著一盤菜。', trait: ['噬光', '吃掉燈火並恢復生命；鱗粉會遮住骰子的點數。'], tip: '多帶燈油；用火焰燒牠。',
+    desc: '牠們看著你的燈，像看著一盤菜。', trait: ['噬光', '吃掉燈火並恢復生命；鱗粉會遮住骰子的點數。'], tip: '多帶暖身酒；用火焰燒牠。',
     moves: { swoop: { name: '撲擊', w: 3, d: [1, 6, 1], type: 'pierce', fx: 'claw' }, dust: { name: '迷眼鱗粉', w: 2.5, cd: 2, tg: 'all', kind: 'curse', anim: 'cast', fx: 'dust', use(C, f) { f.mem.dust = 2; }, text: '下回合遮住 2 顆骰子的點數' }, eat: { name: '吞食燈火', w: 1.6, cd: 2, tg: 'self', kind: 'heal', anim: 'cast', fx: 'dark', use(C, f) { C.lightLoss = (C.lightLoss || 0) + 5; C.ev('light', { n: -5 }); C.heal(f, f.max * .35, f); }, text: '燈火 -5 並恢復生命' } },
     hooks: { roundStart(C, e, o) { if (o.mem.dust) { C.hexDice(o.mem.dust, 'veil'); o.mem.dust = 0; } } }
   });
