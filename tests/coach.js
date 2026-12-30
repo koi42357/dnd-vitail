@@ -11,7 +11,7 @@ const s1 = run.steps, p1 = JSON.stringify(run.pos); for (const k of ['w', 'a', '
 await G.app.go('hub', {}, { cut: 1 }); await T.wait(200); say('換場景就收掉', !document.querySelector('.coach')); say('記住學到一半', G.Meta.d.tips.delve === .5);
 await T.delve({ party: 'fighter,rogue,wizard', seed: 'co1', floor: 1, biome: 'crypt' }); await T.until(() => box()); say('下次從第二步開始', /2／3/.test(box())); key('Enter'); await T.wait(100); say('Enter 下一步', /3／3/.test(box())); key('Escape'); await T.wait(100); say('Esc 略過', !document.querySelector('.coach') && G.Meta.d.tips.delve === 1 && !G.ui.modals.length);
 /* 戰鬥 */
-const bt = () => G.app.bt, tips = () => G.Meta.d.tips, acts = () => bt().C.round + ':' + bt().C.heroes.map(h => h.acts).join(), calm = () => T.until(() => !bt().busy, 60000), fight = seed => T.battle({ party: 'fighter,rogue,wizard', seed, floor: 1, biome: 'crypt' });
+const bt = () => G.app.bt, tips = () => G.Meta.d.tips, acts = () => bt().C.round + ':' + bt().C.heroes.map(h => h.acts).join(), calm = () => T.until(() => !bt().busy, 60000), fight = seed => T.battle({ party: 'fighter,rogue,wizard', seed, floor: 1, biome: 'crypt', g: 'crypt_g2' }); /* 指定編隊，以後加新編隊才不會換成別的對手 */
 /* 說明框蓋住骰子的面積（百分比） */
 const over = () => { const c = document.querySelector('.cbox'), s = document.querySelector('.slots'); if (!box()) return -1; if (!s || !s.children.length) return 0; const a = c.getBoundingClientRect(), q = s.getBoundingClientRect(); return Math.round(100 * Math.max(0, Math.min(a.right, q.right) - Math.max(a.left, q.left)) * Math.max(0, Math.min(a.bottom, q.bottom) - Math.max(a.top, q.top)) / (q.width * q.height)); };
 /* 每個人都用第一招，把這一回合打完，跳出說明就先停；再換敵人動 */
