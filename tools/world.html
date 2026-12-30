@@ -75,7 +75,7 @@ i.o{display:inline-block;width:1.5em;height:.72em;border-radius:3px;background:#
 .bar em{font:900 24px/1 var(--serif);font-style:normal;color:var(--ok)}.bar.clash em{color:var(--clash)}.bar.old em{color:var(--old)}
 .neg em{color:var(--dim)}
 
-.wall{margin-bottom:22px}.wall>.tag{margin:0 0 10px;font-size:16px}
+.wall{margin-bottom:22px}.cards+.wall{margin-top:28px}.wall>.tag{margin:0 0 10px;font-size:16px}
 .wall ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px 6px}
 .wall li{text-align:center;font-size:13px;line-height:1.35;color:var(--clash)}.wall li.y{color:var(--ok)}
 .wall li .pic{margin:0 auto 3px}.wall.lamp ul{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}.wall.lamp .pic{width:92px}
@@ -102,7 +102,7 @@ const pic = f => { if (Array.isArray(f)) return f.map(pic).join(''); if (!f) ret
 const LAMP = y => `<svg viewBox="0 0 22 30" fill="none" stroke="${y ? '#eebb52' : '#ff6a4d'}" stroke-width="1.8"${y ? '' : ' stroke-dasharray="3 2.4"'}><path d="M11 1v4M6 8l5-3 5 3M5 9h12l-2 15H7zM6 27h10"${y ? ' fill="#eebb52"' : ''}/></svg>`;
 
 /* 一條設定有幾處 */
-const count = r => { const K = r.uses.flatMap(u => u.L.map(l => l[4])).concat(r.bars.map(b => b.kind), r.wall ? 'clash' : [], r.lamp ? 'clash' : []); return { clash: K.filter(k => k === 'clash').length, old: K.filter(k => k === 'old').length, all: K.length }; };
+const count = r => { const K = r.uses.flatMap(u => u.L.map(l => l[4])).concat(r.bars.map(b => b.kind), r.wall?.tag ? 'clash' : [], r.lamp ? 'clash' : []); return { clash: K.filter(k => k === 'clash').length, old: K.filter(k => k === 'old').length, all: K.length }; };
 
 /* 最上面那排窗：高度是遊戲裡用到幾處，紅色是打架，紫色是舊故事 */
 function glass() {
@@ -120,7 +120,7 @@ function pick(r) {
   const kind = (k, t) => (S.kind === 'clash' || S.kind === 'old' ? k === S.kind : true) && (!tag || t === tag), type = c => !S.type || D.cards[c].g === S.type;
   const uses = r.uses.filter(u => type(u.c)).map(u => { const c = D.cards[u.c]; return { c: u.c, L: u.L.filter(l => kind(l[4], l[3]) && (title || has(c.n, c.s, c.y, l[1], l[3], l[0]))) }; }).filter(u => u.L.length);
   const bars = r.bars.filter(b => type(b.c) && kind(b.kind, b.tag) && (title || has(D.cards[b.c].n, b.op, b.t, b.tag)));
-  const wall = w => w && kind('clash', w.tag) && (!S.type || S.type === D.cards[w.L[0][0]].g) && (title || has(w.tag, ...w.L.map(x => D.cards[x[0]].n))) ? w : null;
+  const wall = w => w && kind(w.tag ? 'clash' : '', w.tag) && (!S.type || S.type === D.cards[w.L[0][0]].g) && (title || has(w.tag, ...w.L.map(x => D.cards[x[0]].n))) ? w : null;
   const o = { uses, bars, wall: wall(r.wall), lamp: wall(r.lamp) }; return uses.length || bars.length || o.wall || o.lamp ? o : null;
 }
 const line = (l, k) => `<p class="${l[4]}${l[2].length ? '' : ' w'}" title="${esc(l[5])}">${l[0] ? `<b>${esc(l[0])}</b>` : ''}${txt(l[1], l[2])}</p>`;
@@ -130,10 +130,10 @@ function cardOf(r, u) {
   return `<article class="${bad ? 'has-clash' : r.g !== 'void' && u.L.every(l => l[4] === 'old') ? 'all-old' : ''}"><div class="pics">${pic(c.f)}</div><div><h4>${name}<small>${esc(c.s || c.y)}</small></h4>${tags.map(([t, k]) => `<span class="tag ${k}">${esc(t)}</span>`).join('')}${show.map(line).join('')}${open ? '' : `<button class="more" data-open="${esc(key)}">還有 ${L.length - show.length} 句</button>`}</div></article>`;
 }
 const barOf = (b, max) => { const c = D.cards[b.c]; return `<div class="bar ${b.kind}${b.n ? '' : ' zero'}${b.n < 0 ? ' neg' : ''}" style="--w:${Math.abs(b.n) / max * 100}%">${pic(c.f)}<div><strong>${esc(b.op || c.n)}${b.op ? `<small>${esc(c.n)}</small>` : ''}</strong>${b.t ? `<p>${txt(b.t)}</p>` : ''}${b.tag ? `<span class="tag ${b.kind}">${esc(b.tag)}</span>` : ''}</div><em>${b.n > 0 ? '+' : ''}${String(b.n).replace('-', '−')}</em></div>`; };
-const wallOf = (w, lamp) => { const n = w.L.filter(x => !x[1]).length; return `<div class="wall${lamp ? ' lamp' : ''}"><span class="tag clash">${esc(w.tag)}</span><ul>${w.L.slice().sort((a, b) => b[1] - a[1]).map(([c, y]) => `<li class="${y ? 'y' : ''}">${pic(D.cards[c].f)}${esc(D.cards[c].n)}${lamp ? LAMP(y) : ''}</li>`).join('')}</ul></div>`; };
+const wallOf = (w, lamp) => { const n = w.L.filter(x => !x[1]).length; return `<div class="wall${lamp ? ' lamp' : ''}">${w.tag ? `<span class="tag clash">${esc(w.tag)}</span>` : ''}<ul>${w.L.slice().sort((a, b) => b[1] - a[1]).map(([c, y]) => `<li class="${y ? 'y' : ''}">${pic(D.cards[c].f)}${esc(D.cards[c].n)}${lamp ? LAMP(y) : ''}</li>`).join('')}</ul></div>`; };
 function rowOf(r, v) {
   const T = new Map(); const hit = (t, k, n) => { if (t && k) { const o = T.get(t) || { k, n: 0 }; o.n += n; T.set(t, o); } };
-  r.bars.forEach(b => hit(b.tag, b.kind, 1)); r.uses.forEach(u => u.L.forEach(l => hit(l[3], l[4], 1))); if (r.wall) hit(r.wall.tag, 'clash', r.wall.L.filter(x => !x[1]).length); if (r.lamp) hit(r.lamp.tag, 'clash', r.lamp.L.filter(x => !x[1]).length);
+  r.bars.forEach(b => hit(b.tag, b.kind, 1)); r.uses.forEach(u => u.L.forEach(l => hit(l[3], l[4], 1))); if (r.wall?.tag) hit(r.wall.tag, 'clash', r.wall.L.filter(x => !x[1]).length); if (r.lamp) hit(r.lamp.tag, 'clash', r.lamp.L.filter(x => !x[1]).length);
   const chips = [...T].filter(x => S.kind === 'clash' || S.kind === 'old' ? x[1].k === S.kind : 1).sort((a, b) => (a[1].k === 'old') - (b[1].k === 'old') || b[1].n - a[1].n), max = Math.max(1, ...r.bars.map(b => Math.abs(b.n))), rank = u => u.L.some(l => l[4] === 'clash') ? 0 : u.L.every(l => l[4] === 'old') ? 2 : 1;
   return `<section id="r-${r.id}" class="${r.g}"><div class="say"><h3>${esc(r.t)}</h3>${chips.length ? `<div class="chips">${chips.map(([t, o]) => `<button class="${o.k}" data-tag="${esc(r.id + '|' + t)}" aria-pressed="${S.tag === r.id + '|' + t}">${esc(t)}<u>${o.n}</u></button>`).join('')}</div>` : ''}</div><div>${v.lamp ? wallOf(v.lamp, 1) : ''}${v.bars.length ? `<div class="bars">${v.bars.map(b => barOf(b, max)).join('')}</div>` : ''}<div class="cards">${v.uses.slice().sort((a, b) => rank(a) - rank(b)).map(u => cardOf(r, u)).join('')}</div>${v.wall ? wallOf(v.wall) : ''}</div></section>`;
 }
