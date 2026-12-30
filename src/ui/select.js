@@ -4,9 +4,9 @@
   const U = G.ui, h = U.h, A = G.app, M = G.Meta, Lit = G.lit, Art = G.art;
   const BASE = ['fighter', 'rogue', 'barbarian', 'wizard', 'cleric', 'bard', 'warlock', 'paladin', 'monk']; /* 顯示順序；擴充包新增的職業會自動排在後面 */
 
-  /* ---------- 聖像窗：背後是安靜的玻璃，整個人站在窗裡；指過去或選上了，頭就探出窗頂。左右不出去，才不會蓋到隔壁 ---------- */
+  /* ---------- 聖像窗：背後是安靜的玻璃，整個人站在窗裡；指過去或選上了，頭、角、武器就跨到窗框外面。會碰到隔壁的部位收在窗框後面 ---------- */
   /* 前後兩個形狀的點數相同，才能平順地變過去。QX、QY：窗框外左右和上面多留的空間 */
-  const W = 300, H = 560, QX = 84, QY = 70, CX = W / 2, form = [0, 1].map(o => Art.lancetPts(W, H, 15).map(([x, y]) => { const b = Math.min(y, H - 20), a = o && b < H - 60; return [(a ? CX + (x - CX) * 1.04 : x) + QX, (a ? b - QY : b) + QY]; })), step = form.map(L => Lit.clip(L, W + QX * 2, H + QY)), memo = {};
+  const W = 300, H = 560, QX = 84, QY = 70, CX = W / 2, form = [0, 1].map(o => Art.lancetPts(W, H, 15).map(([x, y]) => [(o ? CX + (x - CX) * 1.5 : x) + QX, o && y < H - 60 ? y : y + QY])), step = form.map(L => Lit.clip(L, W + QX * 2, H + QY)), memo = {};
   const niche = cls => {
     const c = G.get('class', cls).color, mix = Lit.mix, q = ['#8d929e', '#a3a8b3', '#7d828f', '#b6bac3'].map(v => mix(v, c, .2)), k = [.62, .45, .4, .35].map(t => mix(c, '#14101e', t)), by = H - 62; return Lit.bake('niche' + cls, W, H, 1, g => {
       const clip = g.s('#14111c', Art.lancetPts(W, H, 15), { cut: '0', lead: 0 }); g.on(clip, g => {
@@ -16,7 +16,8 @@
       const n = g.ops.length; Art.border(g, W, H, 2, 13, ['#c9973f', k[0], k[2], k[0]]); for (const e of g.ops.slice(n)) e.m = 5;
     }, (e, m) => { if (m.m === 2) e.hex = Lit.dull(e.hex, .8, .42); }, (e, m) => { if (m.m === 2) { e.hex = mix(e.hex, c, .3); e.t = Math.min(.95, e.t + .2); } }, { edge: Art.lancetPts(W, H, 1), glow: 0 });
   };
-  const body = cls => memo[cls] || (memo[cls] = (() => { const f = Art.figures[cls], r = f.crop, k = Math.min(1.02, (H - 70) / (f.gy - (f.top || 60)) * .93), X = QX + CX - (r[0] + r[2] / 2) * k * .55 - f.w / 2 * k * .45, Y = QY + H - 34 - f.gy * k, [e, x] = Lit.blank(W + QX * 2, H + QY); x.imageSmoothingQuality = 'high'; x.drawImage(Art.still(cls, { scale: k }), X, Y); return Lit.trim(e, x, form[1], X + (r[0] + r[2] / 2) * k, Y + (r[1] + r[3] * .55) * k); })());
+  const SPLIT = { wizard: [QX + 118, QY + 43] }; /* 月環跨出來，連著的長髮留在窗框後面 */
+  const body = cls => memo[cls] || (memo[cls] = (() => { const f = Art.figures[cls], r = f.crop, k = Math.min(1.02, (H - 70) / (f.gy - (f.top || 60)) * .93), X = QX + CX - (r[0] + r[2] / 2) * k * .55 - f.w / 2 * k * .45, Y = QY + H - 34 - f.gy * k, [e, x] = Lit.blank(W + QX * 2, H + QY); x.imageSmoothingQuality = 'high'; x.drawImage(Art.still(cls, { scale: k }), X, Y); return Lit.stand(e, form[0], [QX - 20, QX + W + 20], SPLIT[cls]); })());
   const saint = cls => { const put = (c, n) => { const e = U.copy(c); e.className = n; return e; }, [a, b] = niche(cls); return h('div.nch', { 'aria-hidden': 'true' }, put(a, 'na'), put(b, 'nb'), put(body(cls), 'hro')); };
 
   A.scr.select = function (o) {
