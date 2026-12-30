@@ -36,7 +36,7 @@ def jobs():
     more = SCREENS + [(740, 320, 1), (568, 320, 1), (768, 1024, 1), (800, 900, 0), (1920, 1080, 0)]; warp = "await T.rdy;WARP.play();G.Meta.d.tips={battle:1,delve:1};'OK 準備好了'"
     for i, call in enumerate(("EVENT('%s', 'wizard,bard,cleric', 1)", "EVENT('%s', 'barbarian,warlock,paladin', 0)", "RESULT('%s', 'fighter,rogue,monk')")):        # 事件、寶箱、陷阱、菁英：東西帶滿時的選項、身無分文時上鎖的選項、每個選項成功與失敗的結果
         for k in range(n := (2, 2, 4)[i]): J[f'event{i * 2 + k + 1}'] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('event.js') + warp, w=844, h=390, touch=True)] + [dict(js='await ' + call % f'{w}x{h}', w=w, h=h, touch=t) for w, h, t in more[k::n]]
-    J['tribute'] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('tribute.js') + warp), dict(js='await VIGIL()')] + [dict(js=f"await TRIBUTE('{w}x{h}', {i % 2})", w=w, h=h, touch=t) for i, (w, h, t) in enumerate([(1280, 720, 0), (1280, 720, 0), (1920, 1080, 0), (844, 390, 1), (390, 844, 1)])]   # 墓王搶骰子、替骨兵守夜
+    J['tribute'] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('tribute.js') + warp), dict(js='await VIGIL()')] + [dict(js=f"await TRIBUTE('{w}x{h}', {i % 2})", w=w, h=h, touch=t) for i, (w, h, t) in enumerate([(1280, 720, 0), (1280, 720, 0), (1920, 1080, 0), (844, 390, 1), (390, 844, 1)])]   # 墓王的骨手、替骨兵守夜
     go = "await T.rdy;G.Meta.d.tips={battle:1};await T.battle({party:'fighter,wizard,cleric',seed:'s3',lvl:3});await CALM(%d)"  # 系統開了「減少動態」時，數字與橫幅照樣看得到
     J['calm'] = [dict(page='tools/ui.html', js=rd('calm.js') + go % c, w=844, h=390, touch=True, calm=bool(c)) for c in (1, 0)]
     J['held'] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('held.js'))]   # 擲骰、抽卡後重新整理，不能免費再來一次
