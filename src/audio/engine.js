@@ -321,7 +321,7 @@
       else if (side === 'hero') A.sfx(e.crit || share > .28 ? 'hurt_big' : 'hurt', { pan, rate: PITCH[u.cls] || 1 });
     },
     /* 逐格動畫（reel.js）的出招聲：cues＝[[出招後幾秒, 音效]]，跟著動畫自己的時間走；fx＝砍中那一下換成哪個 fx_。沒有排過的動畫回傳 null */
-    reel(d) { return d.id === 'chop' ? { fx: 'chop', cues: [[d.hop[0], 'chop_leap'], [d.hop[1] + .2, 'chop_raise'], [d.hit - CHOP_PEAK, 'chop_swing'], [d.ground, 'chop_ground']] } : null; },
+    reel(d) { return d.id === 'chop' ? { fx: 'chop', cues: [[d.hop[0], 'chop_leap'], d.hit - d.hop[1] > .55 && [d.hop[1] + .2, 'chop_raise'], [d.hit - CHOP_PEAK, 'chop_swing'], [d.ground, 'chop_ground']].filter(Boolean) } : null; },   // 短版（同一回合再砍）落地到砍中太近，舉起來那一聲會和揮下去糊在一起，拿掉
     /* 戰場每演一個規則事件就呼叫一次 */
     event(e) { const f = EVENT[e.t], q = f && f(e); if (q) A.sfx(q[0], q[1]); },
     music(track, o = {}) {
