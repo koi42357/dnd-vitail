@@ -11,14 +11,14 @@
   /* ---------- 骨手 ---------- */
   const H = n => n.hand || (n.hand = { u: 0, f: [1, 1, 1, 1, 1], hole: 1, dip: 0, roll: 0, sq: 0, t: 0, held: 0 });
   B.posed = function (n, dt) {
-    const h = H(n), Q = G.BONEHAND, A = n.a.add || (n.a.add = {}); h.t += dt;
+    const h = H(n), Q = G.BONEHAND, A = n.a.add || (n.a.add = {}); h.t += dt; if (h.broken) h.broken += dt;
     /* 握著的時候，每隔兩秒多用力捏一下 */ const p = h.held ? (h.t % 2.3) / .5 : 9, sq = p < 1 ? Math.sin(Math.min(1, p * 2.2) * Math.PI / 2) * (p > .45 ? 1 - (p - .45) / .55 : 1) : 0;
     A.sleeve = [h.roll, 0, Q.under * h.u + h.dip + sq * 5]; A.palm = [h.roll * .6 - sq * 2.2];
     FING.forEach((id, i) => { const g = Q.grip[id], k = h.f[i] + sq * .13; A[id] = [g[0] * k]; A[id + '2'] = [g[1] * k]; });
     const s = Math.max(.001, h.hole); A.hole = [0, 0, 0, s, s]; A.rim = [0, 0, (1 - Math.min(1, s)) * 16, s, Math.min(1, s)]; n.a.cast = h.hole * (1 - h.u);
   };
   /* 掌心在螢幕上的位置，和骰子該有的大小（投影半徑的兩倍） */
-  B.palm = function (n, h) { const [x, y, r] = G.BONEHAND.die, a = n.a, p = a.at('palm', x, y), s = this.st, c = s.project(p), d = s.project([p[0] + r * G.PX * a.scale, p[1], p[2]]); if (h) h.p = p; return [c[0], c[1], (d[0] - c[0]) * 2]; };
+  B.palm = function (n, h) { const [x, y, r] = G.BONEHAND.die, a = n.a, p = a.at('palm', x, y), s = this.st, q = n.hand && n.hand.broken; if (q) p[1] = Math.max(.24, p[1] - 5 * q * q); /* 手垮了，骰子掉到地上 */ const c = s.project(p), d = s.project([p[0] + r * G.PX * a.scale, p[1], p[2]]); if (h) h.p = p; return [c[0], c[1], (d[0] - c[0]) * 2]; };
   const pt = (n, x, y) => n.a.at('palm', x, y);
   B.grit = function (n, k) {
     const a = n.a; for (let i = 0; i < 16 * k; i++) this.fx.add({ t: 'shard', p: [a.x + rnd(-.5, .5), .06, a.z + rnd(0, .3)], v: [rnd(-2.2, 2.2), rnd(1.6, 4.4) * (.6 + k * .4), rnd(0, 1)], c: STONE[i % 3], s: rnd(.08, .2), s1: .06, life: rnd(.5, .9), g: 11, vr: rnd(-12, 12), add: false, floor: 1 });
@@ -44,13 +44,16 @@
   B.seal = function (n) { const h = H(n), s = h.hole; return this.tween(.45, t => { h.hole = s * (1 - t); }).then(() => this.st.remove(n.a)); };
   /* 打碎：骨頭四散，掌心的火噴出來再熄掉；裂縫還留著 */
   B.crumble = function (n, limp) {
-    const h = H(n); if (h.broken) return; h.broken = 1; h.held = 0; const a = n.a, p = pt(n, 314, 260), by = n.hitBy || {}; this.fx.shatter(a, { skip: new Set(['hole', 'rim', 'glow']), mode: limp ? 'crush' : null, dir: by.dir || 1, power: limp ? 1 : .8, c: [.6, 1, .8] }); a.mute = HAND;
+    const h = H(n); if (h.broken) return; h.broken = .001; h.held = 0; const a = n.a, p = pt(n, 314, 260), by = n.hitBy || {}; this.fx.shatter(a, { skip: new Set(['hole', 'rim', 'glow']), mode: limp ? 'crush' : null, dir: by.dir || 1, power: limp ? 1 : .8, c: [.6, 1, .8] }); a.mute = HAND;
     this.fx.flash(p, COLD, .9, .16); this.st.light([p[0], p[1], p[2] + .8], [.5, 2, 1.1], 4.5, .5); for (let i = 0; i < 9; i++) this.fx.add({ t: 'flame', p: [p[0] + rnd(-.3, .3), p[1] + rnd(-.4, .3), p[2]], v: [rnd(-.8, .8), rnd(1, 2.4), 0], c: i % 2 ? COLD : PALE, s: rnd(.25, .5), s1: .04, life: rnd(.35, .6) });
     if (!limp) { this.shake(.45); this.hitstop(.06, 110); }
   };
   B.e_handRise = async function (e) { const r = this.on(e); if (r && r.then) await r; await this.wait(.12); };
   B.e_handBreak = async function (e) { const n = this.n(e.u); if (prop(n) && !n.gone) { this.crumble(n); const r = this.on(e); if (r && r.then) await r; await this.wait(.1); } else await this.on(e); };
-  B.e_handFall = async function (e) { const n = this.n(e.u); if (prop(n) && !n.gone) { const h = H(n), f = h.f.slice(); h.held = 0; await this.tween(.16, t => { h.f = f.map(v => G.lerp(v, 1.3, t)); }); await this.tween(.2, t => { h.f = h.f.map(() => G.lerp(1.3, .1, t)); h.roll = 10 * t; }); this.crumble(n, 1); } const r = this.on(e); if (r && r.then) await r; };
+  B.wilt = async function (n) { const h = H(n), f = h.f.slice(); h.held = 0; await this.tween(.16, t => { h.f = f.map(v => G.lerp(v, 1.3, t)); }); await this.tween(.2, t => { h.f = h.f.map(() => G.lerp(1.3, .1, t)); h.roll = 10 * t; }); this.crumble(n, 1); };
+  B.e_handFall = async function (e) { const n = this.n(e.u); if (prop(n) && !n.gone && !H(n).broken) await this.wilt(n); const r = this.on(e); if (r && r.then) await r; };
+  /* 墓王倒下：鏡頭先看手垮掉，再輪到他 */
+  B.handsFirst = async function () { const L = this.living('foe').filter(n => prop(n) && !H(n).broken && this.C.get(n.u.uid).dead); if (!L.length) return; this.want.x = (L[0].a.x - this.base.x) * .5; this.want.zoom = .86; await this.wait(.12); await Promise.all(L.map(n => this.wilt(n))); await this.wait(.42); };
   /* 認出你們了：手指從小指開始，一根一根張開，把骰子托出來 */
   B.e_handOpen = async function (e) {
     const n = this.n(e.u); if (prop(n) && !n.gone) { const h = H(n); await this.finish(); h.held = 0; const go = this.on(e); await this.wait(.7); [4, 3, 2, 1, 0].forEach((i, j) => this.fx.after(j * .14, () => { const v = h.f[i]; this.tween(.34, t => { h.f[i] = G.lerp(v, -.3, t); }); })); this.tween(1.1, t => { h.dip = -26 * t; h.roll = -4 * t; }); const p = pt(n, 314, 214); this.st.light([p[0], p[1], p[2] + 1], [1.4, 1.05, .5], 4, 2); if (go && go.then) await go; } else await this.on(e);
@@ -107,13 +110,14 @@
   };
 
   /* ---------- 燈火 ---------- */
+  /* 60 以上不變黑，60 到 10 一點一點加深 */ const gloom = v => G.clamp((60 - v) / 50, 0, 1);
   const GLIM = [1, .9, .74, .58];
   B.e_light = async function (e) {
     const t = this.n(e.u), box = document.querySelector('.blt'), L = t && !t.gone && e.n < 0 && box && box.getBoundingClientRect();
     if (L && L.width) { /* 從畫面角落的燈籠抽走幾縷光，飛到燒著的人身上 */ const a = t.a, z = a.z + .4, o = this.st.project([a.x, 1, z]), x = this.st.project([a.x + 1, 1, z]), y = this.st.project([a.x, 2, z]), from = [a.x + (L.left + L.height / 2 - o[0]) / (x[0] - o[0]), 1 + (L.top + L.height / 2 - o[1]) / (y[1] - o[1]), z]; for (let i = 0; i < Math.min(5, 1 - e.n); i++) this.fx.after(i * .07, () => this.fx.shoot(from, G.fxAt(a, .35), { t: 'glow', s: .3, dur: .42, arc: -.5 + i * .3, c: i % 2 ? '#ffd890' : '#ffc46a', tc: i % 2 ? '#ffd890' : COLD, trail: 1 })); }
-    if (e.dark != null) { const w = GLIM[e.dark] || 1; if (w < this.glimW) { /* 跨段：先整個暗掉再回到新的亮度 */ this.glimW = w * .45; this.fx.after(.45, () => { this.glimW = w; }); } } const r = this.on(e); if (r && r.then) await r; await this.wait(.08);
+    if (e.left != null) this.gloomW = gloom(e.left); if (e.dark != null) { const w = GLIM[e.dark] || 1; if (w < this.glimW) { /* 跨段：先整個暗掉再回到新的亮度 */ this.glimW = w * .45; this.fx.after(.45, () => { this.glimW = w; }); } } const r = this.on(e); if (r && r.then) await r; await this.wait(.08);
   };
-  B.setup = function (C, run, o) { const r = setup.call(this, C, run, o); this.glim = this.glimW = GLIM[C.dark || 0] || 1; return r; };
+  B.setup = function (C, run, o) { const r = setup.call(this, C, run, o); this.glim = this.glimW = GLIM[C.dark || 0] || 1; this.gloom = this.gloomW = gloom(run && run.light != null ? run.light - (C.lightLoss || 0) : 100); return r; };
   B.tick = function (dt) { tick.call(this, dt); for (const n of this.units.values()) if (prop(n) && !n.a.dead) this.posed(n, dt); };
   /* 鏽劍砍中：掉鏽屑，帶一點毒的顏色 */
   B.e_dmg = function (e) { const c = this.cur, t = this.n(e.tg); if (c && c.foe && c.d && c.d.adds && c.d.adds.poison && t && e.n > 0 && !e.dot) this.fx.burst(G.fxAt(t.a, .52), ['#b8622a', '#7a4422', '#d08a3a', '#8fc24a'], { t: 'shard', n: 18, sp: 3.4, s: .13, vr: 14, g: 8, life: .8, add: false }); return dmg.call(this, e); };
