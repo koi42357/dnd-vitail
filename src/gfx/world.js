@@ -43,7 +43,7 @@
         /* 牆拱 / 橫拱 */
         if (!o.noRibs && (!op || d === 1 || d === 2 || !map.has(x + nx, y + nz))) { const pts = []; for (let i = 0; i <= 14; i++) { const t = i / 14 * 2 - 1; pts.push([ex + tx * t * HS, SPR + arch(t) - .01, ez + tz * t * HS]); } b.sweep(pts, [nx, 0, nz], op ? .2 : .14, op ? .24 : .18, 3); }
         if (!op) {
-          const L = o.wallAlt && o.wallAlt(x, y, d) ? 4 : 0, top = SPR + arch(0) + .05; const ox = ex - tx * HS, oz = ez - tz * HS;
+          const L = o.wallAlt && o.wallAlt(x, y, d) ? 4 : 0, top = SPR + arch(0) + .05; /* 牆後還是走道時，兩邊的牆會疊在同一個面上搶著顯示，各往自己這側縮一點 */ const gap = map.has(x + nx, y + nz) ? .02 : 0, ox = ex - tx * HS - nx * gap, oz = ez - tz * HS - nz * gap;
           b.grid([ox, 0, oz], [tx * S, 0, tz * S], [0, top, 0], [-nx, 0, -nz], 8, 8, L, (u, v) => [u * S / 2 + (x + y) * .5, -v * top / 2], (u, v) => (.5 + .5 * Math.min(1, v * 6)) * (.6 + .4 * Math.min(1, Math.min(u, 1 - u) * 6)), o.flatWall && o.flatWall(x, y, d) ? null : jig);
           /* 牆腳線 */ if (!rough) { const w = .1, h = .34, p = [ex - nx * w, 0, ez - nz * w]; b.grid([p[0] - tx * HS, 0, p[2] - tz * HS], [tx * S, 0, tz * S], [0, h, 0], [-nx, 0, -nz], 4, 1, 3, (u, v) => [u * 2, v * .17], () => .7); b.grid([p[0] - tx * HS, h, p[2] - tz * HS], [tx * S, 0, tz * S], [nx * w, 0, nz * w], [0, 1, 0], 4, 1, 3, (u, v) => [u * 2, v * .05], () => .8); }
         }
