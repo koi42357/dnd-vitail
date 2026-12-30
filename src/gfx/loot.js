@@ -14,12 +14,12 @@
     constructor(b) { this.b = b; this.m = new Map(); this.rest = []; this.t = 0; }
     of(uid) { return [...this.m.entries()].find(([, h]) => h.u === uid); }
     /* 骰子該在的螢幕位置和大小 */
-    seat(h) { const n = this.b.n(h.u); if (!n) return h.last; const a = n.a, q = pose(n).at, H = a.height, p = [a.x + a.flip * (a.k[0] + H * q[0]), H * q[1] + a.lift + a.k[1] + Math.sin(this.t * 2.4) * .025, a.z + .3], s = this.b.st, c = s.project(p), d = s.project([p[0] + (pose(n).r || .62), p[1], p[2]]); h.p = p; return h.last = [c[0], c[1], Math.max(26, d[0] - c[0])]; }
+    seat(h) { const n = this.b.n(h.u); if (!n) return h.last; if (n.u.def.prop) return h.last = this.b.palm(n, h); /* 骨手：握在掌心 */ const a = n.a, q = pose(n).at, H = a.height, p = [a.x + a.flip * (a.k[0] + H * q[0]), H * q[1] + a.lift + a.k[1] + Math.sin(this.t * 2.4) * .025, a.z + .3], s = this.b.st, c = s.project(p), d = s.project([p[0] + (pose(n).r || .62), p[1], p[2]]); h.p = p; return h.last = [c[0], c[1], Math.max(26, d[0] - c[0])]; }
     /* 從現在的位置沿著弧線飛到 to()，最後停好 */
     fly(D, from, to, sec, up) { return this.b.tween(sec, t => { const q = to(), e = sm(t); D.tx = null; D.x = G.lerp(from[0], q[0], e); D.y = G.lerp(from[1], q[1], e) - Math.sin(t * Math.PI) * up; D.s = G.lerp(from[2], q[2], e); D.alpha = D.ta = 1; D.z = 6; G.Dice.touch(); }, t => t); }
     update(dt) {
       this.t += dt; const st = this.b.st;
-      for (const n of this.b.units.values()) { const on = !n.gone && this.of(n.u.uid), g = n.a.grab; if (!on && !g) continue; const H = g || (n.a.grab = { k: 0, p: pose(n).p, part: 'armF' }); H.k += ((on ? 1 : 0) - H.k) * Math.min(1, dt * 9); if (!on && H.k < .01) n.a.grab = null; }
+      for (const n of this.b.units.values()) { if (n.u.def.prop) continue; const on = !n.gone && this.of(n.u.uid), g = n.a.grab; if (!on && !g) continue; const H = g || (n.a.grab = { k: 0, p: pose(n).p, part: 'armF' }); H.k += ((on ? 1 : 0) - H.k) * Math.min(1, dt * 9); if (!on && H.k < .01) n.a.grab = null; }
       for (const [id, h] of this.m) {
         if (!G.Dice.has(id)) { this.m.delete(id); continue; } if (h.fly) continue; const D = G.Dice.get(id), q = this.seat(h); if (!q) continue; D.tx = null; [D.x, D.y, D.s] = q; D.ta = 1; D.glow = .3; D.dim = 0; D.z = 6; G.Dice.touch();
         /* 獻給誰，就一直有光點往他那邊飄 */
@@ -28,8 +28,8 @@
     }
     /* 搶走：介面確定骰子已經在骰盤上了才叫這裡 */
     async grab(e) {
-      const n = this.b.n(e.u), had = G.Dice.has(e.id) && G.Dice.get(e.id), from = had && [had.x, had.y, had.s]; if (!n || n.gone || !from) return; const D = had, h = { u: e.u, fly: 1 }; this.m.set(e.id, h); G.Anim.play(n.a, 'cast', { slow: .7 });
-      const go = this.fly(D, from, () => this.seat(h) || from, .5, innerHeight * .1); if (!this.b.reduce) D.roll(D.face, { dur: .5, turns: 1.2, fx: 0, fy: 0 }); await go; h.fly = 0; D.glow = 1; this.b.fx.ring(h.p, GOLD, { s: .3, s1: 1.5, life: .35 }); this.b.fx.burst(h.p, [GOLD, '#fff3c0'], { n: 10, sp: 2.2, t: 'star', s: .16 }); await this.b.wait(.12);
+      const n = this.b.n(e.u), had = G.Dice.has(e.id) && G.Dice.get(e.id), from = had && [had.x, had.y, had.s]; if (!n || n.gone || !from) return; const D = had, h = { u: e.u, fly: 1 }; this.m.set(e.id, h); const hand = n.u.def.prop; if (hand) this.b.reach(n); else G.Anim.play(n.a, 'cast', { slow: .7 });
+      const go = this.fly(D, from, () => this.seat(h) || from, .5, innerHeight * .1); if (!this.b.reduce) D.roll(D.face, { dur: .5, turns: 1.2, fx: 0, fy: 0 }); await go; h.fly = 0; if (hand) { D.glow = 0; await this.b.clutch(n); return; } D.glow = 1; this.b.fx.ring(h.p, GOLD, { s: .3, s1: 1.5, life: .35 }); this.b.fx.burst(h.p, [GOLD, '#fff3c0'], { n: 10, sp: 2.2, t: 'star', s: .16 }); await this.b.wait(.12);
     }
     /* 躺哪裡：在敵人這一側挑腳邊最空的地方，離倒下的位置越近越好。
        首領戰會一直有人補上來站他兩側，所以固定躺在首領腳前，頭朝外、腳交錯，和營火邊一樣。回傳 [位置, 頭朝哪邊] */
@@ -53,7 +53,7 @@
     }
     /* 沒搶回來：在舉著的人手上碎掉 */
     spend(id) { const h = this.m.get(id); if (!h) return; this.m.delete(id); if (h.p) { this.b.fx.burst(h.p, [GOLD, '#ffffff', '#c8a040'], { t: 'shard', n: 16, sp: 3, s: .14, vr: 12, g: 8 }); SND('glass_crack', { vol: .5 }); } if (G.Dice.has(id)) { const D = G.Dice.get(id); D.ta = 0; D.glow = 0; this.b.fx.after(.35, () => { if (!this.m.has(id)) G.Dice.drop(id); }); } }
-    clear() { for (const id of [...this.m.keys()]) this.spend(id); }
+    clear(all) { for (const [id, h] of [...this.m]) { const n = this.b.n(h.u); if (!all && n && !n.gone && n.u.def.prop) continue; /* 骨手沒打碎就一直抓著 */ this.spend(id); } }
   }
   G.Loot = Loot;
 
@@ -90,5 +90,5 @@
   const setup = B.setup; B.setup = function (...a) { this.loot = new Loot(this); return setup.apply(this, a); };
   const tick = B.tick; B.tick = function (dt) { tick.call(this, dt); if (this.loot) this.loot.update(dt); };
   const round = B.e_round; B.e_round = function (e) { this.loot.clear(); return round.call(this, e); };
-  const end = B.e_end; B.e_end = function (e) { this.loot.clear(); return end.call(this, e); };
+  const end = B.e_end; B.e_end = function (e) { this.loot.clear(1); return end.call(this, e); };
 })(globalThis.G);
