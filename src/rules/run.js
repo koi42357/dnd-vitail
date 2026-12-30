@@ -39,7 +39,7 @@
     /* 探索中受傷不會致死，最低剩 1（真正的死亡只發生在戰鬥中），但會累積「傷痕」 */
     hurt(run, h, n, why) { n = Math.max(0, Math.round(R.fire(run, 'fieldHurt', { h, n, why }).n)); if (h.hp <= 0) return 0; const o = h.hp; h.hp = Math.max(1, h.hp - n); if (n >= o) { h.scars = Math.min(4, h.scars + 1); h.hp = Math.min(h.hp, G.heroMaxHp(run, h)); } return o - h.hp; },
     gold(run, n) { if (n > 0) n = Math.round(R.num(run, 'goldGain', n)); n = Math.max(-run.gold, Math.round(n)); run.gold += n; if (n > 0) run.stats.gold += n; run.stats.maxGold = Math.max(run.stats.maxGold || 0, run.gold); return n; },
-    light(run, n, step) { const o = run.light; if (n < 0) n = R.fire(run, 'lightLoss', { v: n, step: step ? 1 : 0 }).v; run.light = G.clamp(run.light + n, 0, run.lightMax || 100); return run.light - o; },
+    light(run, n, step) { const o = run.light; if (n < 0) n = R.fire(run, 'lightLoss', { v: n, step: step ? 1 : 0 }).v; run.light = G.clamp(run.light + n, 0, run.lightMax || 100); /* 這一趟最暗的時候，守窗人會問起 */ if (!(run.dim <= run.light)) run.dim = run.light; return run.light - o; },
     /* 燈火四段：85 以上英雄變強，60 以下變弱，10 以下更弱而且怪物變強。各段多少在 G.BAL.lamp */
     dark: run => run.light >= 85 ? 0 : run.light > 60 ? 1 : run.light > 10 ? 2 : 3,
     DARK: [['旺盛', 0], ['明亮', 1], ['昏黃', 2], ['將熄', 3]].map(([name, i]) => ({ name, get desc() { const L = G.BAL.lamp, p = v => (v > 1 ? '+' : '-') + Math.round(Math.abs(v - 1) * 100) + '%', o = [L.hero[i] !== 1 && '英雄傷害 ' + p(L.hero[i]), L.die[i] && '敵人骰值 +' + L.die[i], L.foe[i] !== 1 && '敵人傷害 ' + p(L.foe[i]), L.ambush[i] > .2 && '容易遭到伏擊', L.loot[i] !== 1 && '獎勵 ' + p(L.loot[i])].filter(Boolean); return o.length ? o.join('，') + '。' : '傷害沒有增減。'; } })),
