@@ -24,7 +24,7 @@ window.TRIBUTE = async (name, vigil) => {
 
   /* 意圖後面標出命中會附加的狀態；燈籠跟著當場變暗，寫出少了多少 */
   const P = C.plan; C.plan = function (f) { P.call(this, f); if (f === K) f.intent = { id: 'decree', m: K.def.moves.decree, face: 15, plus: 0, tg: C.heroes.map(q => q.uid) }; }; C.plan(K); B.intents(); C.plan = P; const ad = [...B.u.get(K.uid).top.querySelectorAll('.ad')];
-  ck('意圖標出恐懼和靈魂之火', ad.length === 2 && ad[1].textContent === '2' && ad.every(e => e.offsetWidth && e.querySelector('svg')), ad.map(e => e.textContent)); ck('意圖沒有超出畫面', inside(box(B.u.get(K.uid).top)));
+  ck('意圖標出恐懼和靈魂之火', ad.length === 2 && ad[1].textContent === '2' && ad.every(e => e.offsetWidth && e.querySelector('svg')), ad.map(e => e.textContent)); /* 位置等下一格畫面才排 */ await T.wait(60); ck('意圖沒有超出畫面', inside(box(B.u.get(K.uid).top)), JSON.stringify(box(B.u.get(K.uid).top)));
   const lamp = document.querySelector('.blt'), num = () => +lamp.querySelector('.num').textContent, l0 = num(); ck('戰鬥中看得到燈火', l0 === B.run.light - (C.lightLoss || 0) && inside(box(lamp)), [l0, B.run.light]);
   await run(() => C.dim(4, C.heroes[0])); ck('燈火當場變少，寫出少了多少', num() === l0 - 4 && lamp.classList.contains('dim') && lamp.textContent.includes('-4'), lamp.textContent);
   for (const [n, e] of [['首領血條', document.querySelector('.bosshp')], ['首領名字', document.querySelector('.bn')], ['回合', B.eRound]]) { const a = box(lamp), b = box(e); ck('燈籠沒有壓到' + n, !(Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1)); }

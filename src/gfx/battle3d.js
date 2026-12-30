@@ -75,7 +75,7 @@
       const M = row.map((n, i) => { const lo = -S / 2 + n.L * .8, hi = S / 2 - n.R * .9, mid = N < 2 ? hi : G.lerp(lo, hi, B ? i / N : (i + 1) / (N + .001)); return Object.assign(set(n, G.clamp(mid, lo, hi), Z[n.u.row ? 1 : i % 2 && N > 3 ? 1 : 0]), { lo, hi, mid }); });
       const cost = m => { let c = .12 * Math.abs(m.x - m.mid); for (const o of on) if (o !== m) { const h = hide(m, o); c += h * h * 4 + h * .5; } return c; };
       for (let t = 0; t < 3; t++) { let moved = 0; for (const m of M) { let best = [cost(m) - .01, m.x, m.z]; for (const z of Z) { if (m.n.u.row && z === Z[0]) continue; for (let x = m.lo; x <= m.hi + .001; x += (m.hi - m.lo) / 14 || 9) { m.x = x; m.z = z; const c = cost(m); if (c < best[0]) { best = [c, x, z]; moved = 1; } } } m.x = best[1]; m.z = best[2]; } if (!moved) break; }
-      for (const n of all) if (n.u.def.prop) put(n, S / 2 - .8, 2.15 + (mob ? .8 : 0)); /* 骨手：英雄右邊的空位，站在盾牌前面 */
+      for (const n of all) if (n.u.def.prop) put(n, S / 2 - n.R - .1, 2.15 + (mob ? .8 : 0)); /* 骨手：英雄右邊的空位，站在盾牌前面 */
       /* 同一排的錯開一點點，前後才分明 */ on.forEach((o, i) => put(o.n, o.x, o.z - i * .01));
     }
     /* 敵方最右邊可以站到哪裡：以「不必把鏡頭拉遠」為準 */
