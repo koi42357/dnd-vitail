@@ -87,7 +87,7 @@
         case 'q': case 'e': { const v = l === 'q' ? -1 : 1; this.ul ? this.payStep(v) : this.goHero(v); return true; }
         case 'a': this.stepDie(-1); return true; case 'd': this.stepDie(1); return true;
         case 'f': if (e.repeat) return true; if (this.ul) { if (now() - this.ul.t > 170) this.pay(this.ul.uid); } else { const L = this.tray.filter(i => this.C.locked(this.die(i))); if (L.length) this.unlock(L[0]); else this.no('沒有被困住的骰子'); } return true;
-        case 'r': if (!e.repeat) this.reMode(); return true; case 'h': if (!e.repeat) this.hint(); return true;
+        case 'r': if (!e.repeat) this.reMode(); return true;
         case 'tab': this.ul ? this.payStep(e.shiftKey ? -1 : 1) : this.goHero(e.shiftKey ? -1 : 1); return true; case ' ': if (!e.repeat) this.askEnd(); return true; case 'enter': if (!e.repeat) this.fire(); return true;
         case 'escape': if (!this.cancel()) G.settings({ run: this.run }); return true; case 'arrowleft': return this.step(-1) || undefined; case 'arrowright': return this.step(1) || undefined;
       }

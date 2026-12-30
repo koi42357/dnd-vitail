@@ -13,7 +13,7 @@
   S('chill', { name: '冰寒', icon: 'snow', c: '#8fd8ff', bad: 1, decay: .34, max: 6, text: n => `d20 骰值 -${n}，每回合消退約三分之一。累積到 6 層會凍結（暈眩一回合）。`, on(C, t, v) { if (v >= 6) { delete t.st.chill; C.ev('status', { tg: t.uid, id: 'chill', n: 0, v: 0 }); C.stack(t, 'stun', 1); } }, hooks: { q_die(C, e, u, n) { if (e.u === u) e.v -= n; }, q_val(C, e, u, n) { if (e.u === u) e.v -= n; } } });
   S('charm', { name: '魅惑', icon: 'heart', c: '#ff8ad0', bad: 1, boss: 0, text: () => '下一次行動改為攻擊自己的同伴；原本不打算攻擊的話，那次行動就白費了。沒有同伴時無效。' });
   S('silence', { name: '沉默', icon: 'mask', c: '#a0a0b8', bad: 1, dur: 1, text: n => `無法施展法術。剩 ${n} 回合。` });
-  S('hex', { name: '蝕印', icon: 'eye', c: '#b46bff', bad: 1, dur: 1, text: n => `每次受到攻擊時，傷害 +3。剩 ${n} 回合。`, hooks: { dmg(C, e, u) { if (e.t === u && !e.o.dot) e.add += 3; } } });
+  S('hex', { name: '蝕印', icon: 'eye', c: '#b46bff', bad: 1, dur: 1, text: n => `受到的每一擊傷害 +3。剩 ${n} 回合。`, hooks: { dmg(C, e, u) { if (e.t === u && !e.o.dot) e.each += 3; } } });
   S('marked', { name: '光痕', icon: 'sun', c: '#ffe9a0', bad: 1, text: () => '攻擊它的檢定 +5、傷害 +40%。被命中一次後消失。', hooks: { attack(C, e, u) { if (e.t === u) e.plus += 5; }, strike(C, e, u) { if (e.t === u) e.mul *= 1.4; }, hit(C, e, u) { if (e.t === u) C.clear(u, 'marked'); }, q_def(C, e, u) { if (e.u === u && u.side === 'hero') e.v -= 5; }, dmg(C, e, u) { if (e.t === u && u.side === 'hero' && e.u && !e.o.dot) e.mul *= 1.4; }, foeHit(C, e, u) { if (e.t === u) C.clear(u, 'marked'); } } });
   S('jinx', { name: '反噬', icon: 'curse', c: '#d060a0', bad: 1, dur: 1, text: n => `使用 6 點以下的骰子時受到 4 點傷害。剩 ${n} 回合。`, hooks: { dieUsed(C, e, u) { if (e.u === u && e.die.face <= 6) C.damage(null, u, 4, 'shadow', { dot: 1 }); } } });
   S('sunder', { name: '破甲', icon: 'broken', c: '#d8a070', bad: 1, max: 4, text: n => `護甲 -${n}（整場戰鬥）。`, hooks: { q_ac(C, e, u, n) { if (e.u === u) e.v -= n; } } });
@@ -21,10 +21,10 @@
   S('regen', { name: '再生', icon: 'leaf', c: '#7ae08a', decay: .01, text: n => `回合結束時恢復 ${n} 點生命，之後減 1 層。`, tick(C, u, n) { C.heal(u, n, u); } });
   S('haste', { name: '加速', icon: 'wing', c: '#8affe0', dur: 1, text: n => `每回合多 1 個行動點。剩 ${n} 回合。`, hooks: { q_acts(C, e, u) { if (e.u === u) e.v += 1; } } });
   S('bless', { name: '祝福', icon: 'sun', c: '#ffe9a0', dur: 1, text: n => `攻擊檢定 +3、所有防禦 +1。剩 ${n} 回合。`, hooks: { q_atk(C, e, u) { if (e.u === u) e.v += 3; }, q_def(C, e, u) { if (e.u === u) e.v += 1; } } });
-  S('might', { name: '激昂', icon: 'fist', c: '#ff9a5a', text: n => `每次攻擊傷害 +${n}（整場戰鬥）。`, hooks: { dmg(C, e, u, n) { if (e.u === u && !e.o.dot) e.add += n; } } });
-  S('hidden', { name: '隱匿', icon: 'mask', c: '#7a8ab8', dur: 1, text: () => '敵人的單體招式無法鎖定你，出手攻擊後現身。遊蕩者從隱匿中出手必為偷襲。' });
+  S('might', { name: '激昂', icon: 'fist', c: '#ff9a5a', text: n => `傷害 +${n}（整場戰鬥）。`, hooks: { dmg(C, e, u, n) { if (e.u === u && !e.o.dot) e.add += n; } } });
+  S('hidden', { name: '隱匿', icon: 'mask', c: '#7a8ab8', dur: 1, text: () => '敵人的單體招式無法鎖定你，出手攻擊後現身。盜賊從隱匿中出手必為偷襲。' });
   S('taunt', { name: '嘲諷', icon: 'shield', c: '#ffcf5a', dur: 1, text: () => '敵人的單體攻擊必須以你為目標。' });
-  S('thorns', { name: '荊棘', icon: 'thorn', c: '#8ab85a', text: n => `被攻擊命中時反彈 ${n} 點傷害（敵人的荊棘只反彈近戰）。`, hooks: { foeHit(C, e, u, n) { if (e.t === u) C.damage(u, e.u, n, 'pierce', { dot: 1 }); }, hit(C, e, u, n) { if (e.t === u && u.side === 'foe' && e.a.skill && e.a.skill.reach === 'melee') C.damage(u, e.u, n, 'pierce', { dot: 1 }); } } });
+  S('thorns', { name: '荊棘', icon: 'thorn', c: '#8ab85a', text: n => `每被打中一下，反彈 ${n} 點傷害（敵人的荊棘只反彈近戰）。`, hooks: { foeHit(C, e, u, n) { if (e.t === u) C.damage(u, e.u, n, 'pierce', { dot: 1 }); }, hit(C, e, u, n) { if (e.t === u && u.side === 'foe' && e.a.skill && e.a.skill.reach === 'melee') C.damage(u, e.u, n, 'pierce', { dot: 1 }); } } });
   S('evade', { name: '閃避', icon: 'feather', c: '#c8e8ff', text: n => `完全避開接下來 ${n} 次攻擊（必中的招式除外）。先用不重要的攻擊騙掉它。` });
   S('frenzy', { name: '狂暴', icon: 'fist', c: '#ff5a3a', dur: 1, text: n => `傷害 +4，受到的傷害 -25%。剩 ${n} 回合。`, hooks: { dmg(C, e, u) { if (e.u === u && !e.o.dot) e.add += 4; if (e.t === u && !e.o.dot) e.mul *= .75; } } });
   S('ward', { name: '結界', icon: 'orb', c: '#8fb8ff', dur: 1, text: n => `所有防禦 +4。剩 ${n} 回合。`, hooks: { q_def(C, e, u) { if (e.u === u) e.v += 4; } } });
