@@ -85,7 +85,7 @@
       (q, e) => { if (e.m === 1) q.t = Math.min(.74, q.t + .1); else if (e.m === 2) q.t = Math.max(.06, q.t + .1); else if (e.m === 3) q.t = Math.min(.95, q.t + .18); }, { edge, glow: o.glow });
   };
 
-  /* 踏入深淵：拱門裡一階一階往下，盡頭有光 */
+  /* 踏入異界：拱門裡一階一階往下，盡頭有光 */
   Lit.abyss = (g, x, y, z) => {
     const p = L => L.map(q => [x + q[0] * z, y + q[1] * z, 1]), arch = (w, top, b, n = 7) => { const L = [[-w, b], [-w, top + w * 1.5]]; for (let i = 1; i < n; i++) { const t = i / n * 1.047; L.push([-w + (1 - Math.cos(t)) * 2 * w, top + w * 1.732 - Math.sin(t) * 2 * w]); } L.push([0, top]); for (let i = n - 1; i > 0; i--) { const t = i / n * 1.047; L.push([w - (1 - Math.cos(t)) * 2 * w, top + w * 1.732 - Math.sin(t) * 2 * w]); } L.push([w, top + w * 1.5], [w, b]); return L; };
     g.s('#000000', p(arch(20, -26, 23)), { cut: '0', a: 0, lead: 12 }).m = 9; const o = arch(19, -25, 22), i = arch(13.4, -17.4, 22), k = o.length;
