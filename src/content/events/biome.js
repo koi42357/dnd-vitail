@@ -8,11 +8,11 @@
     { t: '推開棺蓋', d: '用肩膀頂開石蓋。裡面的不一定友善', check: { s: 'str', dc: 0, tag: 'force' }, ok: E => { if (E.rng.chance(.65)) { E.relic(2); return '「終於有人了。幫我關上，外面好吵。」'; } E.fight({ biome: 'crypt', note: '棺中之物' }); return '裡面的東西鬆了口氣，撲了過來。'; }, bad: E => { E.hurt(.12, E.hi); return '一根手指伸出來，搖了搖。'; } },
     { t: '敲回去', d: '叩叩，叩。照它的節奏回一段。', check: { s: 'cha', dc: -1, tag: 'music' }, ok: E => { E.insp(2); E.xp(4); return '敲成了曲子，棺材裡有掌聲。'; }, bad: E => { E.light(-6); return '你好像敲了句失禮的話。'; } },
     { t: '壓上石頭', d: '找塊夠重的石頭放上去，當作沒聽見。', check: { s: 'str', dc: -2 }, ok: E => { E.xp(5); return '敲擊聲變成長長的嘆氣。'; }, bad: E => { E.hurt(.08, E.hi); return '砸到腳了。棺材「噗」了一聲。'; } }] });
-  V('bone_flute', { name: '骨笛', art: 'p_bones', biome: ['crypt'], text: '骨骸捧著自己手臂骨做的笛子，像要遞給你。', ops: [
+  V('bone_flute', { name: '骨笛', art: 'p_fluter', biome: ['crypt'], text: '骨骸捧著自己手臂骨做的笛子，像要遞給你。', ops: [
     { t: '吹響骨笛', d: '接過笛子，擦一擦，湊到嘴邊。失敗：引來戰鬥', check: { s: 'cha', dc: 0, tag: 'music' }, ok: E => { E.next1('n_weakfoe'); E.insp(1); return '骸骨打起拍子，不想打架了。'; }, bad: E => { E.fight({ biome: 'crypt', note: '走音的代價' }); return '難聽到死人都受不了。'; } },
     { t: '把笛子還他', d: '恢復少許生命，燈火 +8', go: E => { E.heal(.2); E.light(8); return '風吹過骨骸，響起搖籃曲。'; } },
     { t: '拿去賣', d: '換金幣，但可能受詛咒「失語」', go: E => { E.gold(38); if (E.rng.chance(.4)) E.curse('hush'); return '笛子偶爾會自己嗚一聲。'; } }] });
-  V('tax_tomb', { name: '收稅官之墓', art: 'p_sarcophagus', biome: ['crypt'], text: '墓碑寫著：「過路費：隨意，但我會記得。」', ops: [
+  V('tax_tomb', { name: '收稅官之墓', art: 'p_taxtomb', biome: ['crypt'], text: '墓碑寫著：「過路費：隨意，但我會記得。」', ops: [
     { t: '繳 20 金幣', d: '有收據，還有贈品', req: { gold: 20 }, use: { gold: 20 }, go: E => { E.key(1); E.item(); E.reveal(['chest']); return '墓碑底下滑出鑰匙和贈品，還附收據。'; } },
     { t: '竄改帳冊', d: '趁沒人，替自己改幾筆。失敗：罰 25 金幣，反噬進下一戰', check: { s: 'int', dc: 1, tag: 'lie' }, ok: E => { E.gold(70); return `照${E.name}算，是他欠你們。`; }, bad: E => { E.gold(-25); E.next1('n_hex'); return '「逃漏稅，罰款加倍。」'; } },
     { t: '踢開帳冊', d: '引來一場菁英戰', go: E => { E.fight({ biome: 'crypt', elite: 1, note: '稅務糾紛' }); return '收稅官從沒受過這種氣。'; } }] });
