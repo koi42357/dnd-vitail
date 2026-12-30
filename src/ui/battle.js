@@ -165,12 +165,12 @@
     /* 道具攤在骰子左邊；沒變就不重畫，指著的那件才不會閃 */
     items() {
       const C = this.C, L = this.run.items, max = Math.max(this.run.itemMax, L.length), sig = [L.map(i => i + (C.itemWhy(i) ? '!' : '')).join(), this.sel.item, max].join('|'); if (sig === this.itSig) return; this.itSig = sig;
-      U.put(U.clear(this.eIt), Array.from({ length: max }, (_, i) => { const id = L[i]; if (!id) return h('i.itm.nul'); const d = G.get('item', id), why = C.itemWhy(id), k = G.BattleUI.ITEM_KEYS[i]; return h('button.itm.gw' + (why ? '.no' : '') + (this.sel.item === i ? '.on' : ''), { 'aria-label': d.name, onclick: () => this.tapItem(i), tip: () => `<div class="tt"><h4 style="color:${d.c}">${d.name}</h4><p>${U.rich(d.desc)}</p>${why ? `<p style="color:#ff9a80">${why}</p>` : ''}</div>` }, Lit.pair(itWin(d)), k ? h('kbd', k.toUpperCase()) : null); }));
+      U.put(U.clear(this.eIt), Array.from({ length: max }, (_, i) => { const id = L[i]; if (!id) return h('i.itm.nul'); const d = G.get('item', id), why = C.itemWhy(id), k = G.BattleUI.ITEM_KEYS[i]; return h('button.itm.gw' + (why ? '.no' : '') + (this.sel.item === i ? '.on' : ''), { 'aria-label': d.name, onclick: () => this.tapItem(i), tip: () => d.lore ? U.itemTip(id, why ? `<p style="color:#ff9a80">${why}</p>` : '') : `<div class="tt"><h4 style="color:${d.c}">${d.name}</h4><p>${U.rich(d.desc)}</p>${why ? `<p style="color:#ff9a80">${why}</p>` : ''}</div>` }, Lit.pair(itWin(d)), k ? h('kbd', k.toUpperCase()) : null); }));
     }
     /* 骰子上方那一行：選了招式就是算式；沒選時，指著敵人看牠打算怎麼打 */
     info() {
       const s = this.sel, C = this.C, hr = C.get(s.h), run = this.run, room = this.rm; if (this.busy) return this.live ? this.liveLed() : null; if (this.ul) return null; if (s.rr) return U.plainLed(`花 1 點靈感重擲一顆骰子（還有 ${run.insp} 點）。`);
-      if (s.item != null) { const d = G.get('item', run.items[s.item]); return U.plainLed(d.desc.replace(/探索：[^。]*。/g, ''), d.name, d.c); }
+      if (s.item != null) { const d = G.get('item', run.items[s.item]); return U.plainLed(d.lore ? U.uses(d).filter(x => x[0] !== '探索').map(x => x[1]).join('') : d.desc.replace(/探索：[^。]*。/g, ''), d.name, d.c); }
       if (s.s != null && hr) { const k = hr.skills[s.s], F = this.foc, text = U.skillDesc(run, hr.ref, k.id, k.lv, C, hr); return this.K ? U.ledger(this.K, { brief: 1, hp: F.hp, max: F.max, block: F.block, room, pick: TOUCH() ? '點一顆骰子' : 'A D 或點一顆骰子', plain: h('span', { html: U.rich(text) }) }) : U.plainLed(text); }
       if (this.live && performance.now() < this.liveT) return this.liveLed(); const f = this.hv && C.get(this.hv); return f && f.side === 'foe' && !f.dead ? this.foeLed(f) : null;
     }

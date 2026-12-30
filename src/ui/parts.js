@@ -22,7 +22,11 @@
   const simple = (d, tag, c, extra) => `<div class="tt"><h4 style="color:${c || d.c || '#ffe9c0'}">${d.icon ? U.iconHTML(d.icon, d.c) : ''}${E(d.name)}</h4><small>${tag}</small><p>${U.rich(d.desc || '')}</p>${extra || ''}</div>`;
   U.relicTip = id => { const d = G.get('relic', id), s = d.stats ? Object.entries(d.stats).map(([k, v]) => `${G.STATS[k]} ${U.sign(v)}`).join('、') : ''; return simple(d, `${U.RAR[d.rar][0]}・${d.slot === 'hero' ? '裝備（一位英雄）' : '聖物（全隊）'}${s ? '・' + s : ''}`, U.RAR[d.rar][1], d.only ? `<small>適合：${d.only.map(c => G.get('class', c).name).join('、')}</small>` : ''); };
   U.dieTip = id => { const d = G.get('die', id); return simple(Object.assign({}, d, { icon: null }), '骰子・' + U.RAR[d.rar][0], d.c); };
-  U.itemTip = id => { const d = G.get('item', id); return simple(d, '道具・' + (d.battle && d.field ? '隨時可用' : d.battle ? '戰鬥中使用' : '探索中使用'), d.c); };
+  /* 道具的說明：先一句味道（lore），下面每種用法各一行。沒有 lore 就照原樣顯示 desc。
+     desc 裡的「探索：」「戰鬥：」拿來當那一行的開頭，沒寫的就是隨時都能用 */
+  U.uses = d => { const O = ['隨時', '探索', '戰鬥']; return (d.desc || '').split(/(?=(?:探索|戰鬥)：)/).map(s => { const m = /^(探索|戰鬥)：/.exec(s); return m ? [m[1], s.slice(3)] : [d.battle && d.field ? O[0] : '', s]; }).sort((a, b) => O.indexOf(a[0]) - O.indexOf(b[0])); };
+  U.about = (d, fx) => d.lore ? (fx ? '' : `<span class="lore">${E(d.lore)}</span>`) + U.uses(d).map(([k, t]) => `<span class="use">${k ? `<i class="u${['隨時', '探索', '戰鬥'].indexOf(k)}">${k}</i>` : ''}<span>${U.rich(t)}</span></span>`).join('') : U.rich(d.desc || '');
+  U.itemTip = (id, more) => { const d = G.get('item', id); if (d.lore) return `<div class="tt"><h4 style="color:${d.c}">${U.iconHTML(d.icon, d.c)}${E(d.name)}</h4><div>${U.about(d)}</div>${more || ''}</div>`; return simple(d, '道具・' + (d.battle && d.field ? '隨時可用' : d.battle ? '戰鬥中使用' : '探索中使用'), d.c); };
   U.traitTip = id => simple(G.get('trait', id), '特質', '#d8c8ff');
 
   /* ---------- 小圖標 ---------- */
