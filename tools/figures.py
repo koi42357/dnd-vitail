@@ -11,7 +11,7 @@ import cdp
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'out' / 'figures'
 # 事件裡沒有出現、所以抓不到名字的
-NAME = dict(p_chest='寶箱', p_chest_open='打開的寶箱', p_chest_empty='空寶箱', p_chest_cursed='受詛咒的寶箱', p_lamp='立燈', p_lamp_off='熄滅的立燈', p_shard='碎片', p_gate='大門', p_stairs='樓梯', p_camp='營火', p_door='門', p_merchant='商人',
+NAME = dict(p_chest='寶箱', p_chest_open='打開的寶箱', p_chest_empty='空寶箱', p_chest_cursed='受詛咒的寶箱', p_lamp='立燈', p_lamp_off='熄滅的立燈', p_shard='碎片', p_gate='大門', p_stairs='樓梯', p_camp='營火', p_vigil='躺好的骨兵', p_door='門', p_merchant='商人',
             p_keeper='守窗人', p_gambler='賭徒', p_ghost='幽魂', p_smith='鐵匠', s_glass='玻璃', s_shelf='書架', s_fly='飛蟲')
 LIST = r'''await (async () => { while (document.title !== 'ready') await new Promise(r => setTimeout(r, 50)); const o = [], F = G.art.figures, ev = {};
   for (const e of [...G.all('event'), ...G.all('trap')]) if (e.art) (ev[e.art] = ev[e.art] || []).push(e.name);
