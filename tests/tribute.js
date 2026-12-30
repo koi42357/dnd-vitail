@@ -33,11 +33,21 @@ window.TRIBUTE = async (name, vigil) => {
   ck('打倒骨兵，骰子回到骰盤', B.tray.includes(d.id) && !$$('.sts .held').length);
   ck('墓王變回自己的點數', !top.querySelector('.own') && top.querySelector('.d20') && top.querySelector('.d20').textContent === '5', top.textContent);
   ck(vigil ? '守過夜的骨兵寫「躺好了」' : '沒守夜不會寫「躺好了」', has('躺好了') === !!vigil, said);
-  eye.disconnect(); return out.concat(G.app.errs.splice(0).map(e => 'NG ' + e)).join('\n');
+
+  /* 結束回合以後才搶回來：留到下一回合，點數不變、不重擲，下面寫「奪回」 */
+  const thief = C.live().find(f => f !== K) || C.summon('skeleton'); for (const q of C.dice) q.used = true; C.plan = function (f) { plan.call(this, f); if (f === K) f.intent = { id: 'cleave', m: K.def.moves.cleave, face: 5, plus: 0, tg: [C.heroes[0].uid] }; };
+  await run(() => { C.nextRound(); }); const t2 = C.get(K.mem.tax), d2 = C.dice.find(q => q.stolenBy === K.mem.tax); said.length = 0;
+  if (thief && t2 && d2) {
+    const spun = []; await run(() => { C.late = 1; C.ev('enemyTurn', {}); C.damage(C.heroes[0], t2, 9999, 'blunt', {}); }); ck('敵人回合裡搶回來也會寫「奪回！」', has('奪回！'), said);
+    for (const h of C.heroes) h.hp = h.max; const D = G.Dice.get; B.rollIn = async function () { const r0 = Object.getPrototypeOf(D('zz')).roll; Object.getPrototypeOf(D('zz')).roll = function (f, o) { spun.push(this.id); return r0.call(this, f, o); }; try { return await roll.call(this); } finally { Object.getPrototypeOf(D('zz')).roll = r0; G.Dice.drop('zz'); } };
+    await run(() => { C.nextRound(); }); B.rollIn = roll; const k = C.dice.find(q => C.fresh(q)), s = k && document.querySelector(`.slot[data-id="${k.id}"]`);
+    ck('留到下一回合，點數一樣', k && k.face === d2.face, [k && k.face, d2.face]); ck('那顆不重擲，其他的照擲', k && !spun.includes(k.id) && spun.length >= 3, spun.length); ck('骰子下面寫「奪回」', s && s.textContent.includes('奪回'), s && s.textContent); ck('說明寫了不會再被搶', k && /不會再被搶/.test(B.dieTip(k.id)));
+  } else ck('第二次也有骰子被搶', false);
+  C.plan = plan; eye.disconnect(); return out.concat(G.app.errs.splice(0).map(e => 'NG ' + e)).join('\n');
 };
 /* 守夜的卡片：一眼看得出骨兵會躺好 */
 window.VIGIL = async () => {
   await T.delve({ party: 'fighter,rogue,wizard', seed: 's4', floor: 1, biome: 'crypt', at: 'camp' }); G.app.dv.act(0); await T.until(T.see('.evp .wn'));
-  const w = [...document.querySelectorAll('.evp .op')].find(e => /守夜/.test(e.getAttribute('aria-label') || e.textContent)), t = w ? w.textContent : '';
-  return `${/躺好/.test(t) && /30/.test(t) ? 'OK' : 'NG'} 守夜的卡片寫出燈火和骨兵躺好 ${t}`;
+  const w = [...document.querySelectorAll('.evp .op')].find(e => /守夜/.test(e.getAttribute('aria-label') || e.textContent)), t = w ? w.textContent : '', n = w ? w.querySelectorAll('.ok .hn').length : 0;
+  return `${/躺好/.test(t) && /30/.test(t) && n === 3 ? 'OK' : 'NG'} 守夜的卡片寫出燈火、骨兵躺好和道具 ${t} ${n}`;
 };
