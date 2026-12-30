@@ -29,6 +29,12 @@
   };
   /* 左右相鄰兩者的最小間距：讓站後面的那個最多被擋住 lim */
   const spacing = (l, r, rFront, lim) => { let q = .9; while (q < 3.4 && (rFront ? covered(l, r, q) : covered(r, l, -q)) > lim) q += .08; return q; };
+  /* 同一排相鄰的兩位英雄（l 在左、站前面）要隔多遠：身體最多擋住一成，臉幾乎不能擋到 */
+  const apart = (l, r) => {
+    const A = silhouette(r.u.fig), B = silhouette(l.u.fig), f = G.art.figures[r.u.fig], S = G.PX / CELL, c = (f.crop || [f.w * .3, 0, f.w * .4, f.w * .4]).map(v => v * S), up = Math.round(B.gy - A.gy);
+    const face = q => { let n = 0, all = 0; for (let y = Math.floor(c[1]); y < c[1] + c[3]; y++) for (let x = Math.floor(c[0]); x < c[0] + c[2]; x++) if (A.m[y * A.w + x]) { all++; const u = Math.round(B.w / 2 + x - A.w / 2 + q / CELL), v = y + up; if (v >= 0 && v < B.h && u >= 0 && u < B.w && B.m[v * B.w + u]) n++; } return n / Math.max(1, all); };
+    let q = 1.36; while (q < 1.66 && (covered(r, l, -q) > .1 || face(q) > .04)) q += .06; return q;
+  };
   class Battle3D {
     constructor() { const st = this.st = new G.Stage(); this.fx = st.fx = new G.FX(); st.fxTop = true; st.post = { bloom: .55, vig: .62, expo: 1.06, desat: 0, ab: 0, fade: 0 }; this.units = new Map(); this.timers = []; this.tw = []; this.speed = 1; this.slow = 1; this.on = () => { }; this.cam = { x: 0, y: 0, zoom: 1, roll: 0 }; this.want = { x: 0, y: 0, zoom: 1, roll: 0 }; this.shakeK = 1; st.onUpdate = dt => this.tick(dt); this.marks = new Map(); this.t = 0; this.dim = 1; this.dimW = 1; }
     get playing() { return !!this._playing; }
@@ -47,7 +53,7 @@
     layout(now) {
       if (innerWidth / innerHeight < .95) return this.stairs(now);
       const put = (n, x, z) => { n.home = [OX + x, OZ + z]; if (now || n.fresh) { n.a.x = n.home[0]; n.a.z = n.home[1]; n.fresh = 0; } else this.tween(.45, t => { n.a.x = G.lerp(sx, n.home[0], t); n.a.z = G.lerp(sz, n.home[1], t); }, sm); const sx = n.a.x, sz = n.a.z; };
-      const H = this.living('hero').sort((a, b) => a.u.i - b.u.i); let x = -1.35; H.forEach((n, i) => { if (i) x -= Math.max(1.36, (H[i - 1].w + n.w) * .5 * 1.2); put(n, x, [.45, -.4, .4, -.4][i]); });
+      const H = this.living('hero').sort((a, b) => a.u.i - b.u.i); let gap = 1.36; H.forEach((n, i) => { if (i) gap = Math.max(gap, apart(n, H[i - 1])); }); /* 英雄的腳踩在同一條線上，間距都一樣寬：以最需要空間的那兩位為準。大家面向右邊，所以左邊的站前面一點點，才不會擋到臉 */ H.forEach((n, i) => put(n, -1.35 - i * gap, .42 + i * .01));
       const F = this.living('foe'), B = F.find(n => n.u.boss); if (B) { put(B, 2.9, -.55); const m = F.filter(n => n !== B); m.forEach((n, i) => put(n, [1.15, 4.75, 1.9, 4.1][i], [.75, .7, 1.25, 1.3][i])); } else { const fr = F.filter(n => !n.u.row).sort((a, b) => a.u.slot - b.u.slot), bk = F.filter(n => n.u.row).sort((a, b) => a.u.slot - b.u.slot); if (!fr.length) fr.push(...bk.splice(0, bk.length)); 
         /* 前排在左、後排在右，依輪廓寬度排開；放不下時一起縮緊。敵人面向左邊，所以同一排由右邊的站前面，才不會擋到臉 */
         const row = fr.concat(bk), X = []; if (!row.length) return; /* 最後一個敵人剛消失時也可能重排（旋轉手機、自動降畫質） */ let q = 0; row.forEach((n, i) => { if (i) q += spacing(row[i - 1], n, i !== fr.length, .13); X.push(q); });
