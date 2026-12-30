@@ -27,7 +27,7 @@
   const fb = [1, 2, 3].map(f => h('button', { className: f === 1 ? 'on' : '', onclick: () => { floor = f; fb.forEach((b, i) => b.classList.toggle('on', i + 1 === f)); } }, '第' + '一二三'[f - 1] + '層'));
   const PL = { 起點: 'start', 路線: 'route', 首領: 'boss', 菁英: 'elite', 聖印: 'seal', 怪物: 'mob', 寶箱: 'chest', 事件: 'event', 陷阱: 'trap', 商店: 'shop', 營火: 'camp', 燭火: 'candle' };
   const pb = Object.entries(PL).map(([t, k]) => h('button', { onclick: () => jump(k) }, t));
-  const jump = async k => { if (busy) return; busy = 1; pb.forEach(b => { b.disabled = true; }); wake(); const b = bot; stop(); if (!WARP.rate) speed(1); say(''); try { while (A.going) await WARP.sleep(30); await T.jump({ at: floor + '-' + k, seed: seed.value, party: party() }); show(false); if (b) go(); } catch (e) { say(e.message); } pb.forEach(b => { b.disabled = false; }); busy = 0; };
+  const jump = async (k, biome) => { if (busy) return; busy = 1; pb.forEach(b => { b.disabled = true; }); wake(); const b = bot; stop(); if (!WARP.rate) speed(1); say(''); try { while (A.going) await WARP.sleep(30); await T.jump({ at: floor + '-' + k, biome, seed: seed.value, party: party() }); show(false); if (b) go(); } catch (e) { say(e.message); } pb.forEach(b => { b.disabled = false; }); busy = 0; };
 
   const stop = () => { if (!bot) return; bot = 0; T.stop = 1; ab.classList.remove('on'); mark(); }, go = () => { wake(); const my = bot = {}; ab.classList.add('on'); if (!WARP.rate) speed(1); mark(); T.auto({ seed: seed.value, runs: 1, skip: 1, step: 350, reload: 0, tour: 0, coach: 0 }).then(o => { if (bot === my) stop(); const L = o.bad.filter(x => !/^(面板)?超出畫面/.test(x)); /* 滑入動畫途中量到的位置不算 */ if (L.length) { say(L.slice(-3).join('\n')); show(true); } }); };
   const ab = h('button', { onclick: () => { if (bot) stop(); else if (!busy) { go(); show(false); } } }, '自動玩');
@@ -37,7 +37,10 @@
   const EV = ['lost_soldier', 'nameless_altar', 'still_spring', 'silent_bell', 'gambler', 'tax_tomb']; let en = 0;
   const cut = async k => { if (busy) return; wake(); stop(); if (!WARP.rate) speed(1); while (A.going) await WARP.sleep(30); show(false); A.go(k, {}, { cut: 1 }); }, open = async at => { await jump(at); if (A.name === 'delve' && A.dv) A.dv.act(0); };
   const sc = [['標題', () => cut('title')], ['聖堂', () => cut('hub')], ['事件', () => open('event:' + EV[en++ % EV.length])], ['戰鬥', () => jump('battle')]].map(([t, f]) => h('button', { onclick: f }, t));
+  /* 從看板打開時帶著要去的地方：{at:'2-event:snow_statues', biome:'frost'} 跳過去，{go:'select'} 直接開那個畫面 */
+  const visit = async o => { if (!o || busy) return; await T.rdy; if (o.go) return cut(o.go); if (!/^[1-3]-[a-z]+(:\w+)?$/.test(o.at)) return; const [f, k] = [+o.at[0], o.at.slice(2)]; fb[f - 1].click(); await jump(k, o.biome); if (/^event/.test(k) && A.name === 'delve' && A.dv) A.dv.act(0); };
+  addEventListener('pointerdown', wake, { once: true }); if (window.claude && claude.use) claude.use('embed').then(e => { if (!e || !e.input) return; visit(e.input()); if (e.onInput) e.onInput(visit); }).catch(() => {});
   const show = v => { p.hidden = !v; side.hidden = v; }, tab = h('button', { id: 'tab', onclick: () => show(true), 'aria-label': '試玩工具' }, ico('<path d="M8 4l8 8-8 8z"/>'));
   const side = h('div', { id: 'side' }, tab), p = h('div', { id: 'p', hidden: true }, h('div', { className: 'r' }, ...sc), h('div', { className: 'r' }, seed, h('button', { className: 's', 'aria-label': '換種子', onclick: () => { seed.value = rnd(); keep(); } }, ico(I.dice)), h('button', { className: 's', 'aria-label': '收起', onclick: () => show(false) }, ico(I.x))), h('div', { className: 'r' }, rb[0], step, ...rb.slice(1)), h('div', { className: 'r' }, ...team), h('div', { className: 'r' }, ...fb), h('div', { className: 'g' }, ...pb), h('div', { className: 'r' }, ab, sb), out);
-  R.append(side, p); speed(1); window.PT = { jump, speed, go, stop, show, seed, get bot() { return !!bot; }, root: R };
+  R.append(side, p); speed(1); window.PT = { jump, visit, speed, go, stop, show, seed, get bot() { return !!bot; }, root: R };
 })();
