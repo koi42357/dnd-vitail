@@ -57,8 +57,8 @@
       const mix = (k, out, d) => { const p = A0[1][k], q = B0[1][k]; if (!p && !q) return; for (let j = 0; j < 5; j++) { const v0 = p && p[j] != null ? p[j] : d[j], v1 = q && q[j] != null ? q[j] : d[j], v = v0 + (v1 - v0) * e; if (j < 3) out[j] += v; else out[j] *= v; } };
       for (const p of a.T.a.parts) mix(p.id, pose[p.id], DEF.part); mix('root', root, DEF.root); if (t >= 1 && !n.hold) a.anim = null;
     }
-    /* 一直維持的姿勢（舉盾）：往那個姿勢靠過去，出招時照樣疊得上別的部件 */
-    const H = a.hold; if (H && H.k > .001) for (const p of a.T.a.parts) { const w = H.p[p.id], q = pose[p.id]; if (w) for (let j = 0; j < 5; j++) q[j] += ((w[j] == null ? DEF.part[j] : w[j]) - q[j]) * H.k * (p.id === H.part ? .9 : n ? .2 : .8); }
+    /* 一直維持的姿勢（hold 舉盾、grab 把搶來的骰子舉高）：往那個姿勢靠過去，出招時照樣疊得上別的部件 */
+    for (const H of [a.hold, a.grab]) if (H && H.k > .001) for (const p of a.T.a.parts) { const w = H.p[p.id], q = pose[p.id]; if (w) for (let j = 0; j < 5; j++) q[j] += ((w[j] == null ? DEF.part[j] : w[j]) - q[j]) * H.k * (p.id === H.part ? .9 : n ? .2 : .8); }
     a.root = root;
   };
 })(globalThis.G);

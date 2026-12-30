@@ -83,7 +83,7 @@
     /* ---------- 回合流程 ---------- */
     start() { this.nextRound(); return this; }
     drawDice() {
-      const n = this.q(null, 'draw', Math.max(3, 2 + this.up().length)) + (this.round === 1 ? (this.o.ambush === 'hero' ? 1 : this.o.ambush === 'foe' ? -1 : 0) : 0); const kept = this.dice.filter(d => (d.held && !d.used) || (d.stolenBy && this.live().some(f => f.uid === d.stolenBy))); for (const d of this.dice) if (!d.held && !d.temp && !d.stolenBy) this.disc.push({ type: d.type, idx: d.idx }); this.dice = []; kept.forEach(d => { if (d.held) { d.held = false; d.wasHeld = true; } this.dice.push(d); });
+      const n = this.q(null, 'draw', Math.max(3, 2 + this.up().length)) + (this.round === 1 ? (this.o.ambush === 'hero' ? 1 : this.o.ambush === 'foe' ? -1 : 0) : 0); const kept = this.dice.filter(d => (d.held && !d.used) || this.fresh(d) || (d.stolenBy && this.live().some(f => f.uid === d.stolenBy))); for (const d of this.dice) if (!d.held && !d.temp && !d.stolenBy) this.disc.push({ type: d.type, idx: d.idx }); this.dice = []; kept.forEach(d => { if (!d.held && this.fresh(d)) { /* 原本那顆已經回袋裡，手上這顆是多出來的，所以換一個編號：dieKeep { id 新編號, from 原本編號, face } */ const from = d.id; d = Object.assign({}, d, { id: 'd' + (UID++), temp: true, idx: undefined }); this.ev('dieKeep', { id: d.id, from, face: d.face }); } if (d.held) { d.held = false; d.wasHeld = true; } this.dice.push(d); });
       /* 整袋都抽完了還不夠，就用臨時素骰補足，這樣「多一顆骰子」對小骰袋也有效 */
       for (let k = n; k > 0; k--) { if (!this.bag.length && this.disc.length) { this.bag = this.rng.shuffle(this.disc); this.disc = []; } const b = this.bag.pop(); this.dice.push(b ? this.mkDie(b.type, { idx: b.idx }) : this.mkDie('plain', { temp: true })); }
       const ex = this.flags.nextDice || []; this.flags.nextDice = []; for (const e of ex) this.addDie(e);
@@ -93,7 +93,7 @@
     tumble(d) { const T = G.get('die', d.type); d.face = T.roll ? T.roll(this, this.rng) : this.rng.die(20); if (d.face === 20) this.stats.nat20++; return d.face; }
     addDie(o) { const d = this.mkDie((o && o.type) || 'plain', Object.assign({ temp: true }, o || {})); this.dice.push(d); this.ev('addDie', { id: d.id }); return d; }
     nextRound() {
-      this.round++; this.phase = 'player'; this.acted = 0; this.flags.used = 0; this.flags.items = 0; this.flags.hitBy = {}; this.ev('round', { n: this.round });
+      this.round++; this.phase = 'player'; this.late = 0; this.acted = 0; this.flags.used = 0; this.flags.items = 0; this.flags.hitBy = {}; this.ev('round', { n: this.round });
       for (const h of this.up()) { h.block = this.q(h, 'keepBlock', 0) ? Math.floor(h.block * this.q(h, 'keepBlock', 0)) : 0; h.acts = this.q(h, 'acts', h.def.acts || 2); h.mem.turn = {}; h.usedTurn = 0; for (const s of h.skills) if (s.cd > 0) s.cd--; for (const s of h.skills) s.turn = 0; }
       this.drawDice(); for (const f of this.live()) this.plan(f); this.fire('roundStart', {}); for (const h of this.heroes) if (h.st.stun && !h.down) { h.acts = 0; } this.ev('dice', {}); this.ev('intents', {}); this.checkEnd();
     }
@@ -131,7 +131,13 @@
     reroll(d, free) { if (!d || !this.usable(d) || d.st.frozen) return false; if (!free) { if (this.run.insp < this.rerollCost(d, true)) return false; this.run.insp -= this.rerollCost(d); } const o = d.face; this.tumble(d); this.fire('dieRoll', { die: d, re: true }); this.fire('reroll', { die: d, from: o }); this.ev('reroll', { id: d.id, face: d.face }); return true; }
     /* 敵人對我方骰子的干擾：web 沾黏、stone 石化、frozen 凍結（定石骰免疫） */
     dieSt(d, id, v) { if (!d || d.used || G.get('die', d.type).solid) return false; const e = this.fire('dieHex', { die: d, id, v: v == null ? 1 : v, stop: false }); if (e.stop) return false; d.st[id] = e.v; this.ev('dieSt', { id: d.id, st: id }); return true; }
-    steal(f, d) { if (!d || d.used || d.stolenBy || G.get('die', d.type).solid) return false; d.stolenBy = f.uid; this.ev('dieSteal', { id: d.id, u: f.uid }); return true; }
+    fresh(d) { return !!d.back && d.back === this.round && !d.used && !d.stolenBy; }
+    steal(f, d) { if (!d || d.used || d.stolenBy || this.fresh(d) || G.get('die', d.type).solid) return false; d.stolenBy = f.uid; this.ev('dieSteal', { id: d.id, u: f.uid }); return true; }
+    /* 手一鬆，搶走的骰子全部還回來：倒下時，還有骨兵被打散、重組之前。
+       玩家已經結束回合才還回來的（dieBack 帶 next:1），帶著原本的點數留到下一回合，算多出來的一顆臨時骰，那一回合也不會再被搶 */
+    unhand(f) { for (const d of this.dice) if (d.stolenBy === f.uid) { d.stolenBy = null; if (this.late) d.back = this.round + 1; this.ev('dieBack', { id: d.id, u: f.uid, next: this.late ? 1 : 0 }); this.fire('dieBack', { die: d, u: f }); } }
+    /* 守過夜的這一層，骨兵倒下就安靜躺好（die 事件會帶 laid:1） */
+    laid(f) { return f.def.reform && G.Run.vigil(this.run) ? 1 : 0; }
     foeDie(f, n) { if (!f || !f.intent || f.dead) return; if (f.boss && n < 0) n = Math.ceil(n * .7); f.intent.plus += n; this.ev('foeDie', { u: f.uid, n }); this.ev('intents', {}); }
     setFoeDie(f, face) { if (!f || !f.intent || f.dead) return; if (f.boss && face < f.intent.face) face = Math.round((face + f.intent.face) / 2); f.intent.face = G.clamp(face, 1, 20); this.ev('foeDie', { u: f.uid, set: face }); this.ev('intents', {}); }
 
@@ -191,10 +197,10 @@
     lose(t, n, why) { n = Math.round(n); t.hp = Math.max(1, t.hp - n); this.ev('dmg', { tg: t.uid, n, bl: 0, type: 'shadow', hp: t.hp, block: t.block, cost: true }); this.fire('hurt', { u: null, t, n, type: 'cost', o: { cost: true } }); }
     kill(t, u) {
       if (t.dead || t.down) return; const e = this.fire('lethal', { t, u, save: false }); if (e.save) return; t.hp = 0;
-      if (t.side === 'foe') { t.dead = true; this.kills++; for (const d of this.dice) if (d.stolenBy === t.uid) { d.stolenBy = null; this.ev('dieBack', { id: d.id }); } this.ev('die', { u: t.uid }); this.fire('death', { t, u }); this.src = this.src.filter(s => s.owner !== t); this.idx = null; if (t.boss) this.fall(t); } else { t.down = true; t.st = {}; t.block = 0; t.acts = 0; this.stats.falls++; this.ev('down', { u: t.uid }); this.fire('heroDown', { t, u }); }
+      if (t.side === 'foe') { t.dead = true; this.kills++; this.unhand(t); this.ev('die', { u: t.uid, laid: this.laid(t) }); this.fire('death', { t, u }); this.src = this.src.filter(s => s.owner !== t); this.idx = null; if (t.boss) this.fall(t); } else { t.down = true; t.st = {}; t.block = 0; t.acts = 0; this.stats.falls++; this.ev('down', { u: t.uid }); this.fire('heroDown', { t, u }); }
     }
     /* 首領倒下時，在場的僕從一起碎裂：決戰就結束在最後一擊，不必再花一回合收拾 */
-    fall(t) { for (const f of this.live()) if (!f.boss) { f.hp = 0; f.dead = true; this.src = this.src.filter(s => s.owner !== f); this.ev('die', { u: f.uid, by: t.uid }); } this.idx = null; }
+    fall(t) { for (const f of this.live()) if (!f.boss) { f.hp = 0; f.dead = true; this.src = this.src.filter(s => s.owner !== f); this.ev('die', { u: f.uid, by: t.uid, laid: this.laid(f) }); } this.idx = null; }
     cleanup() { if (this.live().some(f => f.intent && f.intent.tg.some(id => { const h = this.get(id); return !h || h.down; }))) this.retarget(); }
     heal(t, n, u) { if (!t || t.down) return 0; const e = this.fire('heal', { t, u, n }); n = Math.round(e.n); const o = t.hp; t.hp = Math.min(t.max, t.hp + n); const r = t.hp - o; if (t.side === 'hero') this.stats.healed += r; this.ev('heal', { tg: t.uid, n: r, hp: t.hp, src: u && u.uid }); this.fire('healed', { t, u, n: r, over: n - r }); return r; }
     revive(t, n) { if (!t.down) return; t.down = false; t.hp = Math.max(1, Math.round(n)); t.st = {}; t.acts = 0; t.mem.turn = {}; for (const s of t.skills) s.turn = 0; this.ev('revive', { u: t.uid, hp: t.hp }); }
@@ -210,7 +216,7 @@
 
     /* ---------- 敵方回合 ---------- */
     endTurn() {
-      if (this.phase !== 'player') return; this.fire('turnEnd', {}); this.checkEnd(); if (this.phase === 'over') return; this.phase = 'enemy'; this.ev('enemyTurn', {}); for (const f of this.live()) f.block = f.st.fortify ? f.block : 0;
+      if (this.phase !== 'player') return; this.late = 1; this.fire('turnEnd', {}); this.checkEnd(); if (this.phase === 'over') return; this.phase = 'enemy'; this.ev('enemyTurn', {}); for (const f of this.live()) f.block = f.st.fortify ? f.block : 0;
       for (const f of this.live()) { if (f.dead || this.phase === 'over') continue; this.foeAct(f); this.cleanup(); this.checkEnd(); if (this.phase === 'over') return; }
       this.endRound();
     }

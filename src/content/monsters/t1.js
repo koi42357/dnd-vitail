@@ -3,10 +3,10 @@
   'use strict';
   const { monster, hurtAlly } = G.M;
   monster('skeleton', {
-    name: '鏽骨衛兵', tier: 1, cr: 1, hp: 24, ac: 14, fort: 11, ref: 11, will: 10, atk: 4, weak: ['blunt', 'holy'], resist: ['pierce', 'shadow'], immune: ['bleed', 'poison', 'fear'], tags: ['undead'], voice: 'foe_bone',
-    desc: '守墓的骨骸，連「死」這件事都忘了。', trait: ['重組', '第一次被擊倒時以 40% 生命站起。用鈍擊或神聖傷害擊殺可阻止。'], tip: '最後一擊用鎚子或聖光。',
+    name: '鏽骨衛兵', reform: 1, tier: 1, cr: 1, hp: 24, ac: 14, fort: 11, ref: 11, will: 10, atk: 4, weak: ['blunt', 'holy'], resist: ['pierce', 'shadow'], immune: ['bleed', 'poison', 'fear'], tags: ['undead'], voice: 'foe_bone',
+    desc: '守墓的骨骸，連「死」這件事都忘了。', trait: ['重組', '第一次被擊倒時以 40% 生命站起。用鈍擊或神聖傷害擊殺可阻止，替他們守過夜也不會再站起來。'], tip: '最後一擊用鎚子或聖光。',
     moves: { slash: { name: '鏽劍斬', w: 4, d: [1, 8, 1], type: 'slash', fx: 'slash' }, bash: { name: '盾擊', w: 1.5, cd: 2, d: [1, 6], type: 'blunt', vs: 'fort', fx: 'impact', on: (C, f, h) => C.stack(h, 'weak', 1), text: '命中時附加虛弱' }, guard: { name: '舉盾', w: 1.2, cd: 2, tg: 'allies', kind: 'guard', anim: 'buff', fx: 'guard', use(C, f) { for (const x of C.live()) C.block(x, 5 + 2 * C.tier); }, text: '全體獲得護盾' } },
-    hooks: { lethal(C, e, o) { if (e.t !== o || o.mem.re || ['blunt', 'holy'].includes(C.lastType)) return; o.mem.re = 1; o.hp = Math.round(o.max * .4); o.st = {}; e.save = true; C.ev('reform', { u: o.uid, hp: o.hp }); C.ev('text', { u: o.uid, s: '重組！', c: '#7ad0ff' }); } }
+    hooks: { lethal(C, e, o) { if (e.t !== o || o.mem.re || ['blunt', 'holy'].includes(C.lastType) || C.laid(o)) return; o.mem.re = 1; C.unhand(o); o.hp = Math.round(o.max * .4); o.st = {}; e.save = true; C.ev('reform', { u: o.uid, hp: o.hp }); C.ev('text', { u: o.uid, s: '重組！', c: '#7ad0ff' }); } }
   });
   monster('ghoul', {
     name: '食屍鬼', tier: 1, cr: 1.1, hp: 28, ac: 12, fort: 12, ref: 12, will: 9, atk: 5, weak: ['fire', 'holy'], resist: ['shadow'], immune: ['poison'], tags: ['undead'], voice: 'foe_growl',
@@ -34,7 +34,7 @@
     name: '哥布林扒手', tier: 1, cr: .8, hp: 18, ac: 13, fort: 9, ref: 14, will: 9, atk: 5, tags: ['humanoid'], voice: ['foe_cackle', 1.1],
     desc: '牠的語言裡，沒有「還」這個字。', trait: ['順手牽骰', '偷走你下回合點數最高的骰子。打倒牠就能拿回來。'], tip: '先打拿著骰子的那隻。',
     moves: { stab: { name: '陰險短刀', w: 3, d: [1, 6, 1], type: 'pierce', anim: 'attack', fx: 'stab' }, steal: { name: '順手牽骰', w: 3, cd: 3, tg: 'one', kind: 'curse', fx: 'dark', when: (C, f) => !C.dice.some(d => d.stolenBy === f.uid) && C.live().filter(x => x.intent && x.intent.id === 'steal').length < 1, use(C, f) { f.mem.steal = 1; C.ev('text', { u: f.uid, s: '嘿嘿…', c: '#ffd35a' }); }, text: '下回合偷走你最高的骰子' }, sand: { name: '撒沙', w: 1.2, cd: 3, d: [1, 4], type: 'pierce', vs: 'ref', fx: 'dust', on: (C, f, h) => C.stack(h, 'weak', 1), text: '命中時虛弱' } },
-    hooks: { roundStart(C, e, o) { if (o.mem.steal) { o.mem.steal = 0; if (C.dice.filter(d => C.usable(d)).length > 3) C.steal(o, C.top()); } } }
+    hooks: { roundStart(C, e, o) { if (o.mem.steal) { o.mem.steal = 0; if (C.dice.filter(d => C.usable(d)).length > 3) C.steal(o, C.top(1)); } } }
   });
   monster('myconid', {
     name: '菌靈', tier: 1, cr: 1.15, hp: 26, ac: 11, fort: 13, ref: 9, will: 12, atk: 4, row: 1, weak: ['fire', 'slash'], immune: ['poison', 'bleed'], tags: ['plant'], voice: ['foe_squish', 1.2],

@@ -4,7 +4,8 @@
   const P = G.Combat.prototype;
   /* 讓 n 顆骰子陷入異常；一定會留下至少兩顆能用的骰子，不會把玩家鎖死 */
   P.hexDice = function (n, id, sort) { let L = this.dice.filter(d => this.usable(d) && !d.st[id] && !G.get('die', d.type).solid); if (id === 'web' || id === 'stone') n = Math.min(n, this.dice.filter(d => this.usable(d)).length - 2); L = sort ? L.slice().sort(sort) : this.rng.shuffle(L); let k = 0; for (const d of L) { if (k >= n) break; if (this.dieSt(d, id)) k++; } return k; };
-  P.top = function () { return this.dice.filter(d => this.usable(d)).sort((a, b) => b.face - a.face)[0]; };
+  /* grab：要拿來偷的，剛搶回來的那顆不算 */
+  P.top = function (grab) { return this.dice.filter(d => this.usable(d) && !(grab && this.fresh(d))).sort((a, b) => b.face - a.face)[0]; };
   /* 扯開蛛網／敲碎石殼：花 1 個行動點。uid 指定由誰支付；沒指定就由剩餘行動點最多的英雄支付 */
   P.locked = d => !!d && !d.used && !d.stolenBy && !!(d.st.web || d.st.stone);
   P.freeDie = function (id, uid) { const d = this.dice.find(x => x.id === id); if (this.phase !== 'player' || !this.locked(d)) return false; const L = this.up().filter(x => x.acts > 0), h = uid ? L.find(x => x.uid === uid) : L.sort((a, b) => b.acts - a.acts)[0]; if (!h) return false; h.acts--; const st = d.st.stone ? 'stone' : 'web'; delete d.st.web; delete d.st.stone; this.ev('dieFree', { id, u: h.uid, st, acts: h.acts }); return true; };
