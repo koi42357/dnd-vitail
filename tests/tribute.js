@@ -15,12 +15,19 @@ window.TRIBUTE = async (name, vigil) => {
   for (const d of C.dice) d.used = true; await run(() => { C.nextRound(); }); B.rollIn = roll;
   const H = C.foes.find(f => f.def.prop), d = C.dice.find(q => H && q.stolenBy === H.uid);
   ck('被抓的骰子先擲給玩家看', rolled === C.dice.length, [rolled, C.dice.length]);
-  if (vigil) { ck('守過夜：骨手自己鬆開，骰子都在骰盤上', !C.live().some(f => f.def.prop) && !d && B.tray.length === C.dice.length && !held().length, B.tray.length); ck('墓王罵自己的手', has('誰准你放手的'), said); }
+  if (vigil) { ck('守過夜：骨手自己鬆開，骰子都在骰盤上', !C.live().some(f => f.def.prop) && !d && B.tray.length === C.dice.length && !held().length, B.tray.length); ck('墓王罵自己的手', has('誰准你放手的'), said); ck('鬆手還回來的寫「還你了」', has('還你了') && !has('奪回！'), said); }
   else {
     ck('有一顆骰子被骨手抓住', !!H && !H.dead && !!d); if (!d) { eye.disconnect(); return out.join('\n'); }
-    const chip = held(); ck('骰盤上少了那一顆', !B.tray.includes(d.id)); ck('看得到骨手抓著幾點', chip.length === 1 && B.u.get(H.uid).plate.contains(chip[0]) && chip[0].textContent === String(d.face) && inside(box(chip[0])), chip.map(e => e.textContent));
+    const chip = held(); ck('骰盤上少了那一顆', !B.tray.includes(d.id)); ck('看得到骨手抓著幾點', chip.length === 1 && B.u.get(H.uid).plate.contains(chip[0]) && chip[0].textContent === String(d.face) && inside(box(chip[0])), chip.map(e => e.textContent)); ck('骨手沒有血條', !B.u.get(H.uid).hp.offsetWidth);
     await run(() => C.damage(C.heroes[0], H, 1, 'slash', {})); ck('打碎骨手，骰子回到骰盤', B.tray.includes(d.id) && !held().length && H.dead);
   }
+
+  /* 意圖後面標出命中會附加的狀態；燈籠跟著當場變暗，寫出少了多少 */
+  const P = C.plan; C.plan = function (f) { P.call(this, f); if (f === K) f.intent = { id: 'decree', m: K.def.moves.decree, face: 15, plus: 0, tg: C.heroes.map(q => q.uid) }; }; C.plan(K); B.intents(); C.plan = P; const ad = [...B.u.get(K.uid).top.querySelectorAll('.ad')];
+  ck('意圖標出恐懼和靈魂之火', ad.length === 2 && ad[1].textContent === '2' && ad.every(e => e.offsetWidth && e.querySelector('svg')), ad.map(e => e.textContent)); ck('意圖沒有超出畫面', inside(box(B.u.get(K.uid).top)));
+  const lamp = document.querySelector('.blt'), num = () => +lamp.querySelector('.num').textContent, l0 = num(); ck('戰鬥中看得到燈火', l0 === B.run.light - (C.lightLoss || 0) && inside(box(lamp)), [l0, B.run.light]);
+  await run(() => C.dim(4, C.heroes[0])); ck('燈火當場變少，寫出少了多少', num() === l0 - 4 && lamp.classList.contains('dim') && lamp.textContent.includes('-4'), lamp.textContent);
+  for (const [n, e] of [['首領血條', document.querySelector('.bosshp')], ['首領名字', document.querySelector('.bn')], ['回合', B.eRound]]) { const a = box(lamp), b = box(e); ck('燈籠沒有壓到' + n, !(Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1)); }
 
   /* 靈魂之火：第一次著火說火是冰的，治療弄熄說暖起來了，各說一次；自己燒完不說 */
   const [h0, h1] = C.heroes, L0 = G.BARKS[h0.cls], fire = h => run(() => C.stack(h, 'soulfire', 3)), n = t => said.filter(s => s.includes(t)).length;
