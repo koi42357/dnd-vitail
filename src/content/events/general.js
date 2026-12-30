@@ -88,7 +88,7 @@
   V('stranger_fire', { name: '營火旁的陌生人', art: 'p_camp', text: '鍋裡滾著湯，兜帽下的人說：「講個故事當飯錢。」', ops: [
     { t: '說段冒險故事', d: '挑一段最驚險的，加油添醋講給他聽。', check: { s: 'cha', dc: -1, tag: 'music' }, ok: E => { E.heal(.3); E.insp(1); return `陌生人給${E.name}續了三碗湯。`; }, bad: E => { E.heal(.15); return '他睡著了。湯還是熱的。'; } },
     { t: '安靜喝湯', d: '恢復少許生命，燈火 +10', go: E => { E.heal(.18); E.light(10); return '只有火堆劈啪作響。'; } },
-    { t: '問他是誰', d: '盯著兜帽底下看。他一直不讓火光碰到臉。', check: { s: 'wis', dc: 1, tag: 'insight' }, ok: E => { E.relic(2); E.shard(5); return '兜帽下是片玻璃：「我以前是一扇窗。」'; }, bad: E => { E.light(-12); return '人和湯都不見了。只有碗是真的。'; } }] });
+    { t: '問他是誰', d: '盯著兜帽底下看。他一直不讓火光碰到臉。', check: { s: 'wis', dc: 1, tag: 'insight' }, ok: E => { E.relic(2); E.shard(5); return '他拉下兜帽，笑了笑：「我也是來找彩窗的，只是走得比較慢。」'; }, bad: E => { E.light(-12); return '人和湯都不見了。只有碗是真的。'; } }] });
 
   V('echo_well', { name: '回音井', art: 'p_pool', text: '你對井底喊「喂」。很久後，底下回了聲「來了」。', ops: [
     { t: '垂繩下去', d: '綁緊繩結，一個人慢慢往下放。', req: { item: 'rope' }, use: { item: 'rope' }, go: E => { E.gold(12); E.relic(2); return '井底的鸚鵡說牠是館長。'; } },

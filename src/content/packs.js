@@ -35,7 +35,7 @@
   R('p2_wick', 'relic2', 2, '黑色燈芯', 'candle', '#8a7ab0', '燈火上限減半。傷害 +3，敵人因黑暗得到的骰值加成，你也享有。', { gain(run) { run.lightMax = Math.round((run.lightMax || 100) / 2); run.light = Math.min(run.light, run.lightMax); }, hooks: { q_atk(C, e) { if (hero(e)) e.v += C.dark; }, dmg(C, e) { if (hero(e) && C.dark && !e.o.dot) e.add += 3; } } });
   R('p2_eye', 'relic2', 3, '無光之眼', 'eye', '#c060ff', '每回合多抽 2 顆骰子，但隨機一顆變成 1 點（保留的骰子與定石骰除外）。', { hooks: { q_draw(C, e) { e.v += 2; }, roundStart(C) { const L = C.dice.filter(d => C.usable(d) && !d.wasHeld && !G.get('die', d.type).solid); if (L.length) C.setFace(C.rng.pick(L), 1); } } });
   R('p2_hollow', 'relic2', 3, '挖空的心', 'heart', '#6a5a80', '全隊傷害 +7；紮營無法恢復生命。', { on: { rest(run, e) { e.v = -9; } }, hooks: { dmg(C, e) { if (hero(e) && !e.o.dot) e.add += 7; } } });
-  R('p2_nail', 'relic2', 3, '第十三根釘', 'needle', '#d0c8e0', '你擲出的 13 點全變成 20 點。', { hooks: { dieRoll(C, e) { if (e.die.face === 13) e.die.face = 20; } } });
+  R('p2_nail', 'relic2', 3, '倒楣的釘子', 'needle', '#d0c8e0', '你擲出的 13 點全變成 20 點。', { hooks: { dieRoll(C, e) { if (e.die.face === 13) e.die.face = 20; } } });
   R('p2_debt', 'relic2', 2, '影之借據', 'scroll', '#a08a40', '立刻獲得 150 金幣；之後獲得的金幣 -50%。', { gain(run) { run.gold += 150; run.stats.maxGold = Math.max(run.stats.maxGold || 0, run.gold); }, on: { goldGain(run, e) { e.v *= .5; } } });
   R('p2_liar', 'relic2', 2, '說謊的鏡子', 'mirror', '#90a8c8', '敵人的 20 點變 1 點，1 點變 20 點。', { hooks: { foePlan(C, e) { if (e.it.face === 20) e.it.face = 1; else if (e.it.face === 1) e.it.face = 20; } } });
   R('p2_skin', 'relic2', 2, '褪下的玻璃皮', 'cloak', '#b8d8e8', '全隊護甲 -2；每回合開始依樓層獲得 5／7／9 點護盾。', { hooks: { q_ac(C, e) { if (hero(e)) e.v -= 2; }, roundStart(C) { for (const h of C.up()) C.block(h, 3 + 2 * T(C)); } } });
