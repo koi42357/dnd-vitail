@@ -36,7 +36,7 @@
     let q = 1.36; while (q < 1.66 && (covered(r, l, -q) > .1 || face(q) > .04)) q += .06; return q;
   };
   class Battle3D {
-    constructor() { const st = this.st = new G.Stage(); this.fx = st.fx = new G.FX(); st.fxTop = true; st.post = { bloom: .55, vig: .62, expo: 1.06, desat: 0, ab: 0, fade: 0 }; this.units = new Map(); this.timers = []; this.tw = []; this.speed = 1; this.slow = 1; this.on = () => { }; this.cam = { x: 0, y: 0, zoom: 1, roll: 0 }; this.want = { x: 0, y: 0, zoom: 1, roll: 0 }; this.shakeK = 1; st.onUpdate = dt => this.tick(dt); this.marks = new Map(); this.t = 0; this.frames = 0; this.dim = 1; this.dimW = 1; }
+    constructor() { const st = this.st = new G.Stage(); this.fx = st.fx = new G.FX(); st.fxTop = true; st.post = { bloom: .55, vig: .62, expo: 1.06, desat: 0, ab: 0, fade: 0 }; this.units = new Map(); this.timers = []; this.tw = []; this.speed = 1; this.slow = 1; this.on = () => { }; this.cam = { x: 0, y: 0, zoom: 1, roll: 0 }; this.want = { x: 0, y: 0, zoom: 1, roll: 0 }; this.shakeK = 1; st.onUpdate = dt => this.tick(dt); this.marks = new Map(); this.t = 0; this.frames = 0; this.dim = 1; this.dimW = 1; this.glim = 1; }
     get playing() { return !!this._playing; }
     /* ---------- 佈置 ---------- */
     setup(C, run, o) {
@@ -55,7 +55,7 @@
       const put = (n, x, z) => { n.home = [OX + x, OZ + z]; if (now || n.fresh) { n.a.x = n.home[0]; n.a.z = n.home[1]; n.fresh = 0; } else this.tween(.45, t => { n.a.x = G.lerp(sx, n.home[0], t); n.a.z = G.lerp(sz, n.home[1], t); }, sm); const sx = n.a.x, sz = n.a.z; };
       const H = this.living('hero').sort((a, b) => a.u.i - b.u.i); let gap = 1.36; H.forEach((n, i) => { if (i) gap = Math.max(gap, apart(n, H[i - 1])); }); /* 英雄的腳踩在同一條線上，間距都一樣寬：以最需要空間的那兩位為準。大家面向右邊，所以左邊的站前面一點點，才不會擋到臉 */ H.forEach((n, i) => put(n, -1.35 - i * gap, .42 + i * .01));
       /* 縮小一點（大隻的怪物擠在一起時），人和影子一起縮 */ const size = (n, k) => { if (n.s0 == null) n.s0 = n.a.scale; const s = n.s0 * k; if (now || n.fresh) n.a.scale = s; else if (Math.abs(n.a.scale - s) > .001) { const from = n.a.scale; this.tween(.45, t => { n.a.scale = G.lerp(from, s, t); }, sm); } n.sk = k; };
-      const F = this.living('foe'), B = F.find(n => n.u.boss);
+      const all = this.living('foe'), F = all.filter(n => !n.u.def.prop), B = F.find(n => n.u.boss); /* 骨手：英雄和骨兵中間，站在大家前面 */ for (const n of all) if (n.u.def.prop) put(n, .1, 1.5);
       if (B) { /* 首領的僕從：一左一右，第三隻站正中間的前面（只到首領胸口，擋不到臉），四隻就平均散開 */
         put(B, 2.9, -.55); const m = F.filter(n => n !== B), at = m.length > 3 ? [.8, 5, 2.2, 3.6] : [1, 4.8, 2.9], wide = Math.max(0, ...m.map(n => n.L + n.R)), k = m.length < 2 ? 1 : G.clamp((m.length > 3 ? 1.45 : 1.95) / wide, .8, 1); m.forEach((n, i) => { size(n, k * (i > 1 ? .86 : 1)); put(n, at[i % at.length], .7 + (i > 1 ? .12 : 0)); }); } else { const fr = F.filter(n => !n.u.row).sort((a, b) => a.u.slot - b.u.slot), bk = F.filter(n => n.u.row).sort((a, b) => a.u.slot - b.u.slot); if (!fr.length) fr.push(...bk.splice(0, bk.length)); 
         /* 前排在左、後排在右，依輪廓寬度排開；放不下時一起縮緊。敵人面向左邊，所以同一排由右邊的站前面，才不會擋到臉 */
@@ -68,13 +68,14 @@
     stairs(now) {
       for (const n of this.units.values()) if (n.sk && n.sk !== 1) { n.a.scale = n.s0; n.sk = 1; }
       const put = (n, x, z) => { const sx = n.a.x, sz = n.a.z; n.home = [OX + x, OZ + z + FWD()]; if (now || n.fresh) { n.a.x = n.home[0]; n.a.z = n.home[1]; n.fresh = 0; } else this.tween(.45, t => { n.a.x = G.lerp(sx, n.home[0], t); n.a.z = G.lerp(sz, n.home[1], t); }, sm); };
-      const H = this.living('hero').sort((a, b) => a.u.i - b.u.i), F = this.living('foe'), B = F.find(n => n.u.boss), row = F.filter(n => n !== B).sort((a, b) => a.u.row - b.u.row || a.u.slot - b.u.slot), N = row.length, mob = B && N; /* 首領帶著小怪：英雄再往前站，矮的畫面兩側還有空位就站開 */
+      const H = this.living('hero').sort((a, b) => a.u.i - b.u.i), all = this.living('foe'), F = all.filter(n => !n.u.def.prop), B = F.find(n => n.u.boss), row = F.filter(n => n !== B).sort((a, b) => a.u.row - b.u.row || a.u.slot - b.u.slot), N = row.length, mob = B && N; /* 首領帶著小怪：英雄再往前站，矮的畫面兩側還有空位就站開 */
       const asp = innerWidth / innerHeight, wide = G.clamp(asp / .5, 1, 1.6), S = mob ? G.clamp(5.1 + (asp - .462) * 28, 5.1, 8.6) : 4.7 * wide, far = G.clamp(22 + (asp - .462) * 40, 22, 26) * (mob ? 1.22 : 1) /* frame() 算出來的鏡頭距離，大約值 */, on = [], set = (n, x, z) => { const o = { n, x, z }; on.push(o); return o; };
       const Z = [-1.6, -2.4, -3.2], step = 1.25 * Math.min(1.3, wide), hide = (a, b) => a.z < b.z ? hidden(a, b, far) : hidden(b, a, far);
       H.forEach((n, i) => set(n, -S / 2 + .68 + (H.length - 1 - i) * step, [1.9, 1.65, 1.4, 1.8][i] + (mob ? .8 : 0))); if (B) set(B, S / 2 - B.R - .1, -1.5);
       const M = row.map((n, i) => { const lo = -S / 2 + n.L * .8, hi = S / 2 - n.R * .9, mid = N < 2 ? hi : G.lerp(lo, hi, B ? i / N : (i + 1) / (N + .001)); return Object.assign(set(n, G.clamp(mid, lo, hi), Z[n.u.row ? 1 : i % 2 && N > 3 ? 1 : 0]), { lo, hi, mid }); });
       const cost = m => { let c = .12 * Math.abs(m.x - m.mid); for (const o of on) if (o !== m) { const h = hide(m, o); c += h * h * 4 + h * .5; } return c; };
       for (let t = 0; t < 3; t++) { let moved = 0; for (const m of M) { let best = [cost(m) - .01, m.x, m.z]; for (const z of Z) { if (m.n.u.row && z === Z[0]) continue; for (let x = m.lo; x <= m.hi + .001; x += (m.hi - m.lo) / 14 || 9) { m.x = x; m.z = z; const c = cost(m); if (c < best[0]) { best = [c, x, z]; moved = 1; } } } m.x = best[1]; m.z = best[2]; } if (!moved) break; }
+      for (const n of all) if (n.u.def.prop) put(n, S / 2 - .8, 2.15 + (mob ? .8 : 0)); /* 骨手：英雄右邊的空位，站在盾牌前面 */
       /* 同一排的錯開一點點，前後才分明 */ on.forEach((o, i) => put(o.n, o.x, o.z - i * .01));
     }
     /* 敵方最右邊可以站到哪裡：以「不必把鏡頭拉遠」為準 */
@@ -100,7 +101,7 @@
       this.t += dt; const st = this.st; if (this.wards) this.wards.update(dt); for (const w of this.timers.slice()) { w.t -= dt; if (w.t <= 0) { this.timers.splice(this.timers.indexOf(w), 1); w.r(); } } for (const w of this.tw.slice()) { w.t += dt; const k = Math.min(1, w.t / w.d); w.fn(w.ease(k)); if (k >= 1) { this.tw.splice(this.tw.indexOf(w), 1); w.res(); } }
       const c = this.cam, w = this.want, q = 1 - Math.exp(-dt * 7); for (const k in c) c[k] += (w[k] - c[k]) * q; const b = this.base; if (!b) return; const f = this.free || { dx: 0, dy: 0, dz: 1 };
       st.cam.fov = b.fov * c.zoom; st.cam.p = [b.x + c.x + Math.sin(this.t * .35) * .07 + f.dx, b.y + c.y + Math.sin(this.t * .5) * .03 + f.dy, OZ + .4 + (b.z - OZ - .4) * f.dz]; st.cam.yaw = 0; st.cam.pitch = PITCH; st.cam.roll = c.roll; st.cam.sy = b.sy * (2 - c.zoom); st.cam.sx = 0;
-      this.dim += (this.dimW - this.dim) * q; st.lamp = { p: [b.x, 3.3, OZ + 3.6 + FWD()], c: this.th.lamp.map(v => v * .95 * this.dim), r: 14 }; st.post.expo = 1.06 * (.72 + .28 * this.dim);
+      const gl = this.glimW == null ? 1 : this.glimW; this.glim += (gl - this.glim) * (1 - Math.exp(-dt * 2.4)); /* 燈火剩幾成：跨段時整個戰場跟著暗一階（bonehand.js） */ this.dim += (this.dimW - this.dim) * q; st.bakeK = .35 + .65 * this.glim; st.lamp = { p: [b.x, 3.3, OZ + 3.6 + FWD()], c: this.th.lamp.map(v => v * .95 * this.dim * this.glim), r: 14 }; st.post.expo = 1.06 * (.72 + .28 * this.dim * this.glim);
       const D = DUST[this.th.id]; st.fx.ambient(st, D, [b.x - 6, .1, OZ - 1.4, b.x + 6, 3.4, OZ + 2.4], .45);
       for (const n of this.units.values()) { if (n.gone) continue; const a = n.a, S = n.v.st; const hid = S.hidden || S.phased; const ta = hid ? .42 : 1; a.alpha += (ta - a.alpha) * q; const cold = S.chill ? Math.min(1, S.chill / 6) : 0, rock = S.fortify ? 1 : 0; a.tint = [1 - cold * .35 - rock * .3, 1 - cold * .08 - rock * .28, 1 - rock * .22]; for (const id in S) { const A = G.AURA[id]; if (!A || a.alpha < .1) continue; n.au[id] = (n.au[id] || 0) + dt * A[0]; while (n.au[id] > 1) { n.au[id]--; A[1](this, a); } } if (n.v.hp > 0 && n.v.hp / n.v.max < .25 && n.side === 'hero' && Math.random() < dt * 3) st.fx.add({ t: 'shard', p: [a.x + rnd(-.3, .3), a.height * rnd(.3, .9), a.z + .2], v: [rnd(-.4, .4), .2, 0], c: G.art.color.hex2rgb(n.u.def.color || '#ffffff'), s: .1, life: 1, g: 5, vr: 8, a: .8 }); }
       for (const [uid, m] of this.marks) { const n = this.units.get(uid); if (!n || n.gone) continue; const r = Math.max(1.1, n.w * 1.05); st.fx.add({ t: 'ring', p: [n.a.x, .03, n.a.z + .1], c: m.c, s: r * (1 + Math.sin(this.t * 5) * .03), life: Math.max(.02, dt * 1.6), flat: 1, layer: 'under', a: m.a || .9 }); if (m.rune) st.fx.add({ t: 'rune', p: [n.a.x, .02, n.a.z + .1], c: m.c, s: r * 1.15, life: Math.max(.02, dt * 1.6), flat: 1, layer: 'under', a: .5, rot: this.t * .5 }); }
@@ -115,7 +116,7 @@
 
     /* ---------- 播放事件 ---------- */
     async play(evs) { this._playing = (this._playing || 0) + 1; try { for (let i = 0; i < evs.length; i++) await this.step(evs[i], evs, i); await this.finish(); } finally { this._playing--; } }
-    async step(e, evs, i) { if (G.audio && G.audio.event) G.audio.event(e); const f = this['e_' + e.t]; if (f) await f.call(this, e, evs, i); else { const r = this.on(e); if (r && r.then) await r; } }
+    async step(e, evs, i) { if (!e.mute && G.audio && G.audio.event) G.audio.event(e); const f = this['e_' + e.t]; if (f) await f.call(this, e, evs, i); else { const r = this.on(e); if (r && r.then) await r; } }
     n(uid) { return this.units.get(uid); }
     col(e, d) { const ty = e.type || (d && d.type); if (d && d.c) return d.c; if (ty && G.DTYPES[ty]) return G.DTYPES[ty][1]; const s = this.n(e.src); return (s && s.u.def && s.u.def.color) || '#ffe9c0'; }
     /* 出手：衝刺（近戰）→ 蓄力 → 命中瞬間交給後續的 atk／dmg 事件 */
