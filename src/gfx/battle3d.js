@@ -29,6 +29,12 @@
   };
   /* 左右相鄰兩者的最小間距：讓站後面的那個最多被擋住 lim */
   const spacing = (l, r, rFront, lim) => { let q = .9; while (q < 3.4 && (rFront ? covered(l, r, q) : covered(r, l, -q)) > lim) q += .08; return q; };
+  /* 同一排相鄰的兩位英雄（l 在左、站前面）要隔多遠：身體最多擋住一成，臉幾乎不能擋到 */
+  const apart = (l, r) => {
+    const A = silhouette(r.u.fig), B = silhouette(l.u.fig), f = G.art.figures[r.u.fig], S = G.PX / CELL, c = (f.crop || [f.w * .3, 0, f.w * .4, f.w * .4]).map(v => v * S), up = Math.round(B.gy - A.gy);
+    const face = q => { let n = 0, all = 0; for (let y = Math.floor(c[1]); y < c[1] + c[3]; y++) for (let x = Math.floor(c[0]); x < c[0] + c[2]; x++) if (A.m[y * A.w + x]) { all++; const u = Math.round(B.w / 2 + x - A.w / 2 + q / CELL), v = y + up; if (v >= 0 && v < B.h && u >= 0 && u < B.w && B.m[v * B.w + u]) n++; } return n / Math.max(1, all); };
+    let q = 1.36; while (q < 1.66 && (covered(r, l, -q) > .1 || face(q) > .04)) q += .06; return q;
+  };
   class Battle3D {
     constructor() { const st = this.st = new G.Stage(); this.fx = st.fx = new G.FX(); st.fxTop = true; st.post = { bloom: .55, vig: .62, expo: 1.06, desat: 0, ab: 0, fade: 0 }; this.units = new Map(); this.timers = []; this.tw = []; this.speed = 1; this.slow = 1; this.on = () => { }; this.cam = { x: 0, y: 0, zoom: 1, roll: 0 }; this.want = { x: 0, y: 0, zoom: 1, roll: 0 }; this.shakeK = 1; st.onUpdate = dt => this.tick(dt); this.marks = new Map(); this.t = 0; this.dim = 1; this.dimW = 1; }
     get playing() { return !!this._playing; }
@@ -47,16 +53,20 @@
     layout(now) {
       if (innerWidth / innerHeight < .95) return this.stairs(now);
       const put = (n, x, z) => { n.home = [OX + x, OZ + z]; if (now || n.fresh) { n.a.x = n.home[0]; n.a.z = n.home[1]; n.fresh = 0; } else this.tween(.45, t => { n.a.x = G.lerp(sx, n.home[0], t); n.a.z = G.lerp(sz, n.home[1], t); }, sm); const sx = n.a.x, sz = n.a.z; };
-      const H = this.living('hero').sort((a, b) => a.u.i - b.u.i); let x = -1.35; H.forEach((n, i) => { if (i) x -= Math.max(1.36, (H[i - 1].w + n.w) * .5 * 1.2); put(n, x, [.45, -.4, .4, -.4][i]); });
-      const F = this.living('foe'), B = F.find(n => n.u.boss); if (B) { put(B, 2.9, -.55); const m = F.filter(n => n !== B); m.forEach((n, i) => put(n, [1.15, 4.75, 1.9, 4.1][i], [.75, .7, 1.25, 1.3][i])); } else { const fr = F.filter(n => !n.u.row).sort((a, b) => a.u.slot - b.u.slot), bk = F.filter(n => n.u.row).sort((a, b) => a.u.slot - b.u.slot); if (!fr.length) fr.push(...bk.splice(0, bk.length)); 
+      const H = this.living('hero').sort((a, b) => a.u.i - b.u.i); let gap = 1.36; H.forEach((n, i) => { if (i) gap = Math.max(gap, apart(n, H[i - 1])); }); /* 英雄的腳踩在同一條線上，間距都一樣寬：以最需要空間的那兩位為準。大家面向右邊，所以左邊的站前面一點點，才不會擋到臉 */ H.forEach((n, i) => put(n, -1.35 - i * gap, .42 + i * .01));
+      /* 縮小一點（大隻的怪物擠在一起時），人和影子一起縮 */ const size = (n, k) => { if (n.s0 == null) n.s0 = n.a.scale; const s = n.s0 * k; if (now || n.fresh) n.a.scale = s; else if (Math.abs(n.a.scale - s) > .001) { const from = n.a.scale; this.tween(.45, t => { n.a.scale = G.lerp(from, s, t); }, sm); } n.sk = k; };
+      const F = this.living('foe'), B = F.find(n => n.u.boss);
+      if (B) { /* 首領的僕從：一左一右，第三隻站正中間的前面（只到首領胸口，擋不到臉），四隻就平均散開 */
+        put(B, 2.9, -.55); const m = F.filter(n => n !== B), at = m.length > 3 ? [.8, 5, 2.2, 3.6] : [1, 4.8, 2.9], wide = Math.max(0, ...m.map(n => n.L + n.R)), k = m.length < 2 ? 1 : G.clamp((m.length > 3 ? 1.45 : 1.95) / wide, .8, 1); m.forEach((n, i) => { size(n, k * (i > 1 ? .86 : 1)); put(n, at[i % at.length], .7 + (i > 1 ? .12 : 0)); }); } else { const fr = F.filter(n => !n.u.row).sort((a, b) => a.u.slot - b.u.slot), bk = F.filter(n => n.u.row).sort((a, b) => a.u.slot - b.u.slot); if (!fr.length) fr.push(...bk.splice(0, bk.length)); 
         /* 前排在左、後排在右，依輪廓寬度排開；放不下時一起縮緊。敵人面向左邊，所以同一排由右邊的站前面，才不會擋到臉 */
-        const row = fr.concat(bk), X = []; if (!row.length) return; /* 最後一個敵人剛消失時也可能重排（旋轉手機、自動降畫質） */ let q = 0; row.forEach((n, i) => { if (i) q += spacing(row[i - 1], n, i !== fr.length, .13); X.push(q); });
-        const last = row[row.length - 1], x0 = Math.max(1.3, .5 + row[0].L), lim = this.limit(), k = q ? Math.min(1, Math.max(.45, (lim - x0 - last.R) / q)) : 1;
-        const zf = (f, j) => f ? .45 - (fr.length - 1 - j) * .22 : -.55 - (bk.length - 1 - j) * .2;
-        row.forEach((n, i) => { const f = i < fr.length; put(n, x0 + X[i] * k, zf(f, f ? i : i - fr.length)); }); }
+        const row = fr.concat(bk), X = []; if (!row.length) return; /* 最後一個敵人剛消失時也可能重排（旋轉手機、自動降畫質） */ let q = 0; row.forEach((n, i) => { if (i) q += spacing(row[i - 1], n, i !== fr.length, .05); X.push(q); });
+        const last = row[row.length - 1], L0 = row[0].L, lim = this.limit() + .08, x1 = Math.max(1.2, .45 + L0), k = q ? G.clamp((lim - x1 - last.R) / q, .4, 1) : 1, z = Math.max(innerHeight <= 560 ? 1 : .8, Math.min(1, k * 1.04)) /* 放不下就整組縮小一點，最多縮兩成；矮的手機畫面本來就小，不再縮 */, x0 = Math.max(1.2, .45 + L0 * z); row.forEach(n => size(n, z)); const kk = q ? Math.min(z, Math.max(.4, (lim - x0 - last.R * z) / q)) : 1;
+        const zf = (f, j) => f ? .44 - (fr.length - 1 - j) * .02 : .12 - (bk.length - 1 - j) * .02; /* 和英雄同一條線 */
+        row.forEach((n, i) => { const f = i < fr.length; put(n, x0 + X[i] * kk, zf(f, f ? i : i - fr.length)); }); }
     }
     /* 直拿：兩排。英雄在前排左邊攤開，敵人在後排高出一截；敵人的位置用輪廓一個一個試，挑大家的臉和身形露出最多的 */
     stairs(now) {
+      for (const n of this.units.values()) if (n.sk && n.sk !== 1) { n.a.scale = n.s0; n.sk = 1; }
       const put = (n, x, z) => { const sx = n.a.x, sz = n.a.z; n.home = [OX + x, OZ + z + FWD()]; if (now || n.fresh) { n.a.x = n.home[0]; n.a.z = n.home[1]; n.fresh = 0; } else this.tween(.45, t => { n.a.x = G.lerp(sx, n.home[0], t); n.a.z = G.lerp(sz, n.home[1], t); }, sm); };
       const H = this.living('hero').sort((a, b) => a.u.i - b.u.i), F = this.living('foe'), B = F.find(n => n.u.boss), row = F.filter(n => n !== B).sort((a, b) => a.u.row - b.u.row || a.u.slot - b.u.slot), N = row.length, mob = B && N; /* 首領帶著小怪：英雄再往前站，矮的畫面兩側還有空位就站開 */
       const asp = innerWidth / innerHeight, wide = G.clamp(asp / .5, 1, 1.6), S = mob ? G.clamp(5.1 + (asp - .462) * 28, 5.1, 8.6) : 4.7 * wide, far = G.clamp(22 + (asp - .462) * 40, 22, 26) * (mob ? 1.22 : 1) /* frame() 算出來的鏡頭距離，大約值 */, on = [], set = (n, x, z) => { const o = { n, x, z }; on.push(o); return o; };
