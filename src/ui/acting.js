@@ -50,7 +50,7 @@
 
   /* 結果出來了。擲過骰的，成敗剛剛演過；沒擲骰的，這時候才有人上前去做。Act.went 是去的人（沒有指定就派第一個還站著的） */
   Act.tell = k => {
-    const s = begin(k), w = Act.went, E = k.E, L = E.log; Act.went = null; if (!s) return; shot(s.dg, .6, 'told'); if (!w) return; if (k.roll) return Act.spoils(E, s.a); const P = s.dv.run.party;
+    const s = begin(k), w = Act.went, E = k.E, L = E.log; Act.went = null; if (!s) return; const own = s.dg.acts(s.o); shot(s.dg, .6, 'told'); if (own) return Act.spoils(E); if (!w) return; if (k.roll) return Act.spoils(E, s.a); const P = s.dv.run.party;
     Act.come(w.cls || (P.find(x => x.hp > 0) || P[0]).cls, 'told').then(a => { if (!a || !k.p.isConnected) return; const bad = E.sprung || L.some(l => !l.good && l.icon !== 'coin') && !L.some(l => l.good), q = G.Anim.play(a, 'buff'); if (set()) s.dg.tween(q.hit, () => 0).then(() => { if (E.after.some(x => x.t === 'fight')) return Act.roar(); (bad ? Act.lost : Act.won)(0); Act.spoils(E, a); }); });
   };
 })(globalThis.G);
