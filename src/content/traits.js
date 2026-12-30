@@ -3,7 +3,7 @@
   'use strict';
   const T = (id, d) => G.def('trait', id, d), mine = G.H.mine;
   T('hardy', { name: '硬骨頭', desc: '最大生命 +9。', maxHp: 9 });
-  T('nightowl', { name: '夜行者', desc: '燈火不明亮時，攻擊檢定 +2、傷害 +1。', hooks: { q_atk: mine((C, e) => { if (C.dark) e.v += 2; }), dmg: mine((C, e) => { if (C.dark && !e.o.dot) e.add += 1; }) } });
+  T('nightowl', { name: '夜行者', desc: '燈火 60 以下時，攻擊檢定 +2、傷害 +1。', hooks: { q_atk: mine((C, e) => { if (C.dark > 1) e.v += 2; }), dmg: mine((C, e) => { if (C.dark > 1 && !e.o.dot) e.add += 1; }) } });
   T('lampboy', { name: '守燈童', desc: '每 5 步有 1 步不消耗燈火。', on: { lightLoss(run, e) { if (e.step && run.steps % 5 === 0) e.v = 0; } } });
   T('gambler', { name: '賭徒', desc: '使用 20 點的骰子時，獲得 6 金幣。', hooks: { dieUsed: mine((C, e) => { if (e.die.face === 20) { C.gold += 6; C.ev('gold', { n: 6 }); } }) } });
   T('sapper', { name: '拆線手', desc: '陷阱與開鎖檢定 +3。', check: { tag: { trap: 3, lock: 3 } } });

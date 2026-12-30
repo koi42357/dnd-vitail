@@ -10,12 +10,12 @@
   P.freeDie = function (id, uid) { const d = this.dice.find(x => x.id === id); if (this.phase !== 'player' || !this.locked(d)) return false; const L = this.up().filter(x => x.acts > 0), h = uid ? L.find(x => x.uid === uid) : L.sort((a, b) => b.acts - a.acts)[0]; if (!h) return false; h.acts--; const st = d.st.stone ? 'stone' : 'web'; delete d.st.web; delete d.st.stone; this.ev('dieFree', { id, u: h.uid, st, acts: h.acts }); return true; };
   P.flee = function (f) { if (f.dead) return; f.dead = true; f.fled = true; for (const d of this.dice) if (d.stolenBy === f.uid) d.stolenBy = null; this.ev('flee', { u: f.uid }); this.src = this.src.filter(s => s.owner !== f); this.idx = null; };
   G.DIE_ST = { web: ['蛛網', '#d8e0e8', '不能用。選一位英雄花 1 行動點扯開。', '扯開蛛網'], stone: ['石化', '#c8bca0', '不能用。選一位英雄花 1 行動點敲開。', '敲開石殼'], frozen: ['凍結', '#8fd8ff', '點數無法改變；使用者受到 3 點寒冰傷害。'], veil: ['遮蔽', '#8a80a0', '使用時才看得到點數。'], molten: ['熔融', '#ff7a2a', '點數 +4，但使用者受到 5 點火焰傷害。'] };
-  G.baseRules = { name: '黑暗', icon: 'torch', c: '#9a86c8', hooks: {
+  G.baseRules = { name: '燈火', icon: 'lantern', c: '#ffc46a', hooks: {
     dieUse(C, e) { if (e.die.st.molten) e.a.val += 4; if (e.die.st.veil) { delete e.die.st.veil; C.ev('dieFace', { id: e.die.id, face: e.die.face }); } },
     dieUsed(C, e) { const k = C.tier; if (e.die.st.molten && !e.u.down) C.damage(null, e.u, 3 + k, 'fire', { dot: 1 }); if (e.die.st.frozen && !e.u.down) C.damage(null, e.u, 1 + k, 'cold', { dot: 1 }); },
-    /* 燈火越暗，敵人越強（獎勵也越好，見 run.js） */
-    q_die(C, e) { if (e.u && e.u.side === 'foe') e.v += C.dark || 0; },
-    dmg(C, e) { if (C.dark && e.u && e.u.side === 'foe' && !e.o.dot) e.mul *= 1 + C.dark * .06; }
+    /* 燈亮時英雄變強，暗了變弱；快熄時敵人也變強（獎勵也越好，見 run.js） */
+    q_die(C, e) { if (e.u && e.u.side === 'foe') e.v += G.BAL.lamp.die[C.dark]; },
+    dmg(C, e) { if (e.u && !e.o.dot && !(e.u.side === 'hero' && C.dark > 1 && C.nodim)) e.mul *= G.BAL.lamp[e.u.side === 'foe' ? 'foe' : 'hero'][C.dark]; }
   } };
   const S = (id, d) => G.def('status', id, d);
   S('numb', { name: '麻痺', icon: 'spiral', c: '#c8c060', bad: 1, dur: 1, ai: 6, text: () => '下回合少 1 個行動點。', hooks: { q_acts(C, e, u) { if (e.u === u) e.v = Math.max(0, e.v - 1); } } });

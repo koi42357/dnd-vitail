@@ -15,7 +15,7 @@
   A('mending', { name: '不息', c: '#7ae08a', desc: '每回合恢復 7% 生命，燃燒或中毒時停止。', hooks: { roundEnd(C, e, o) { if (!o.dead && !o.st.burn && !o.st.poison) C.heal(o, o.max * .07, o); } } });
   A('blazing', { name: '熾燃', c: '#ff6a2a', desc: '每打中一下，附加燃燒。', hooks: { foeHit(C, e, o) { if (e.u === o) C.stack(e.t, 'burn', E(o, 1 + T(C))); } } });
   A('gelid', { name: '凜寒', c: '#8fd8ff', desc: '每打中一下，附加冰寒。', hooks: { foeHit(C, e, o) { if (e.u === o) C.stack(e.t, 'chill', 2); } } });
-  A('dimming', { name: '噬光', c: '#5a5070', desc: '每次行動吞食 3 點燈火。燈火越暗，牠越強。', hooks: { foeActed(C, e, o) { if (e.u === o) { C.lightLoss = (C.lightLoss || 0) + 3; C.ev('light', { n: -3 }); } }, dmg(C, e, o) { if (e.u === o && !e.o.dot) e.add += C.dark * 2; } } });
+  A('dimming', { name: '噬光', c: '#5a5070', desc: '每次行動吞食 3 點燈火。燈火越暗，牠越強。', hooks: { foeActed(C, e, o) { if (e.u === o) { C.lightLoss = (C.lightLoss || 0) + 3; C.ev('light', { n: -3 }); } }, dmg(C, e, o) { if (e.u === o && !e.o.dot) e.add += Math.max(0, C.dark - 1) * 2; } } });
   A('fated', { name: '天命', c: '#ffd35a', desc: '牠的骰子不會低於 10 點。', hooks: { foePlan(C, e, o) { if (e.u === o && e.it.face < 10) e.it.face = 10; } } });
   A('commander', { name: '統帥', c: '#ff9a5a', desc: '存活時，其他敵人傷害 +25%。', hooks: { dmg(C, e, o) { if (e.u && e.u !== o && e.u.side === 'foe' && !e.o.dot) e.mul *= 1.25; } } });
   A('elusive', { name: '縹緲', c: '#c8e8ff', desc: '每隔一回合，閃避一次攻擊。', hooks: { roundStart(C, e, o) { if (C.round % 2) C.stack(o, 'evade', 1); } } });
