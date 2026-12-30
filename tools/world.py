@@ -67,7 +67,7 @@ def build(raw, table, base):
         c['lines'] = L
     rows = [dict(r, m=[Rule(m) for m in r['m']]) for r in table['rows']]; old = {}
     for r in rows:
-        if r['g'] in ('andy', 'try', 'shown', 'new') and squash(r['t']) not in base: warn.append(f"設定改過了，和 目前的底.md 對不上：{r['n']}")
+        if r['g'] in ('andy', 'try', 'shown', 'new') and any(squash(x) not in base for x in r['t'].split('\n')): warn.append(f"設定改過了，和 目前的底.md 對不上：{r['n']}")
         if r['g'] == 'void':
             for c in cards:
                 for i, l in enumerate(c['lines']):
