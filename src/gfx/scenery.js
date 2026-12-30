@@ -6,7 +6,7 @@
   const TOP = 4.62; /* 天花板最高處 */
   const SETS = G.SETS = {
     crypt: { big: [['d_tomb', 1.05, [.4, 1.3, .55]], ['d_root', 1.3, [.35, .9, .4]]], low: [['d_coffin', .92, [.5, 1.6, .7]]], boss: ['b_throne', 1.4, [.6, 2.1, .95]] },
-    fungal: { big: [['d_bigcap', 1.25, [.5, 1.7, 1.7]]], low: [['d_caps', .95, [.4, 1.3, 1.5]]], hang: [['d_threads', 1.1, [.5, 1.2, 1.7]]], boss: ['b_mother', 1.42, [.5, 1.9, 2.0], .46] },
+    fungal: { big: [['d_bigcap', 1.25, [2.2, 1.25, .6]]], low: [['d_caps', .95, [2.0, 1.1, .5]]], hang: [['d_threads', 1.1, [1.8, 1.1, .6]]], boss: ['b_mother', 1.42, [2.4, 1.3, .7], .46] },
     foundry: { big: [['d_kiln', 1.08, [2.6, 1.0, .3]], ['d_flow', 1.28, [2.4, 1.0, .3]]], low: [['d_rods', .9, [1.4, .6, .25]]], boss: ['b_furnace', 1.4, [3.0, 1.15, .35]] },
     frost: { big: [['d_icicle', 1.3, [.6, 1.1, 1.8]], ['d_bell', 1.1, [.5, .9, 1.4]]], low: [['d_pew', .92]], boss: ['b_organ', 1.42, [.6, 1.0, 1.7], .5] },
     cathedral: { big: [], low: [['d_candles', .9, [1.8, 1.25, .6]]], hang: [['d_lustre', .95, [1.8, 1.3, .7]], ['d_angel', 1.12, [.9, .7, 1.2]]], boss: ['b_rosewin', 1.4, [1.7, 1.0, 2.1], .5] },
@@ -31,5 +31,5 @@
   /* 把擺設放上舞台。back 壓暗，才不會搶走角色的注意。
      直拿的手機上敵人站得很後面：擺設退到牆邊，包柱子的藤收起來，首領背後那件往左移才看得到。轉方向時會跟著換 */
   const upright = () => innerWidth / innerHeight < .95, step = G.Actor.prototype.update;
-  G.dressSets = (st, L) => { for (const e of L || []) { const a = new G.Actor(e.fig, { x: e.x, y: e.y, z: e.z, scale: e.scale, flip: e.flip, S: G.setS(), back: e.boss ? e.dim || .62 : .5, idleAmp: 1, noShadow: e.hang }); a.update = function (dt) { const p = upright(); this.x = p && e.px ? e.px : e.x; this.z = p && !e.boss ? Math.min(e.z, -1.2) : e.z; this.hidden = p && !!e.pier; step.call(this, dt); }; st.actors.push(a); } };
+  G.dressSets = (st, L) => { for (const e of L || []) { const a = new G.Actor(e.fig, { x: e.x, y: e.y, z: e.z, scale: e.scale, flip: e.flip, S: G.setS(), back: (e.boss ? e.dim || .62 : .5) * (st.theme.setK || 1), idleAmp: 1, noShadow: e.hang }); a.update = function (dt) { const p = upright(); this.x = p && e.px ? e.px : e.x; this.z = p && !e.boss ? Math.min(e.z, -1.2) : e.z; this.hidden = p && !!e.pier; step.call(this, dt); }; st.actors.push(a); } };
 })(globalThis.G);
