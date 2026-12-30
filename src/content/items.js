@@ -3,7 +3,7 @@
   'use strict';
   const I = (id, d) => G.def('item', id, d), T = C => C.tier, R = () => G.Run;
   const src = C => C.up()[0];
-  I('potion', { name: '治療藥水', icon: 'potion_red', c: '#ff5a6a', rar: 1, price: 26, target: 'ally', fx: 'heal', lore: '草莓的顏色，鐵鏽的味道。捏著鼻子一口氣喝完。', desc: '恢復 35% 最大生命＋8。戰鬥與探索皆可使用。', battle(C, t) { C.heal(t, t.max * .35 + 8); }, field(run, h) { const n = R().heal(run, h, G.heroMaxHp(run, h) * .35 + 8); return `${h.name}恢復 ${n} 點生命。`; }, fieldTarget: 1 });
+  I('potion', { name: '治療藥水', icon: 'potion_red', c: '#ff5a6a', rar: 1, price: 26, target: 'ally', fx: 'heal', lore: '草莓的顏色，鐵鏽的味道。捏著鼻子一口氣喝完。', desc: '恢復 35% 最大生命＋8。', battle(C, t) { C.heal(t, t.max * .35 + 8); }, field(run, h) { const n = R().heal(run, h, G.heroMaxHp(run, h) * .35 + 8); return `${h.name}恢復 ${n} 點生命。`; }, fieldTarget: 1 });
   I('elixir', { name: '聖泉瓶', icon: 'potion_blue', c: '#7ad0ff', rar: 2, price: 48, target: 'allies', fx: 'heal', lore: '冰到牙根發酸，喝完連打三個冷顫。', desc: '全隊恢復 28% 最大生命，並移除負面狀態。', battle(C) { for (const h of C.up()) { C.heal(h, h.max * .28); C.cleanse(h); } }, field(run) { const n = R().healAll(run, .28); return `全隊共恢復 ${n} 點生命。`; } });
   I('oil', { name: '暖身酒', icon: 'oil', c: '#ffb04a', rar: 1, price: 18, target: 'foe', fx: 'fire', lore: '一口下肚，連靈魂都能暖起來的熱度在腹中蔓延開來。', desc: '探索：燈火 +35。戰鬥：潑向敵人點火，依樓層附加 8／10／12 層燃燒。', battle(C, t) { C.stack(t, 'burn', 6 + 2 * T(C)); }, field(run) { return `燈火 +${R().light(run, 35)}。`; } });
   I('bomb', { name: '玻璃炸彈', icon: 'bomb', c: '#ff7a2a', rar: 1, price: 30, target: 'foes', fx: 'fireball', lore: '別搖。', desc: '探索：炸開某些障礙。戰鬥：依樓層對所有敵人造成 9／15／21 點火焰傷害。', battle(C) { for (const f of C.live()) C.damage(src(C), f, 3 + 6 * T(C), 'fire', { item: 1, dot: 1 }); } });
