@@ -126,7 +126,7 @@
   V('chess', { name: '石之棋局', art: 'p_chess', text: '棋子和人一樣高。黑方只剩國王，輪到白方。', ops: [
     { t: '替白方下完', d: '站到棋盤邊，走完剩下的幾步。棋子們都在看。', check: { s: 'int', dc: 0, tag: 'puzzle' }, ok: E => { E.relic(2); return `三步將死。${E.name}得到黑王的王冠。`; }, bad: E => { E.hurt(.1, 'all'); return '城堡走了斜線，棋子們很不滿。'; } },
     { t: '掩護黑王撤退', d: '舉盾擋在黑王前面。白騎士已經壓低了長槍。', check: { s: 'str', dc: 1, tag: 'guard' }, ok: E => { E.stat(G.get('class', E.h.cls).main, 1); E.insp(1); return '他變回一個很老的人：「謝謝。」'; }, bad: E => { E.hurt(.18, E.hi); return '白騎士比看起來重得多。'; } },
-    { t: '站上空格', d: '可能得激昂，也可能白燒燈油', go: E => { if (E.rng.chance(.5)) { E.next1('n_might'); return '你忽然知道誰該讓開。'; } E.light(-15); return '回過神時，燈油少了一截。'; } }] });
+    { t: '站上空格', d: '可能得激昂，也可能燈火 -15', go: E => { if (E.rng.chance(.5)) { E.next1('n_might'); return '你忽然知道誰該讓開。'; } E.light(-15); return '回過神時，燈籠暗了一截。'; } }] });
 
   /* ---- 連續劇情：以前走過迷宮的人留下的筆記。每趟最多推進一封，寫進永久存檔 ---- */
   const LET = [
