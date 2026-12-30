@@ -14,7 +14,7 @@
   T('grudge_c', { name: '宿怨：造物', desc: '對構裝體傷害 +3。', hooks: { dmg: mine((C, e) => { if (!e.o.dot && e.t.def.tags && e.t.def.tags.includes('construct')) e.add += 3; }) } });
   T('cook', { name: '營地廚師', desc: '每場戰鬥後，全隊恢復 2 點生命；紮營恢復量 +5%。', on: { battleEnd(run) { for (const h of run.party) G.Run.heal(run, h, 2); }, rest(run, e) { e.v += .05; } } });
   T('listener', { name: '聽風者', desc: '隊伍不會遭到伏擊；感知檢定 +1。', check: { wis: 1 }, on: { ambush(run, e) { e.v = -9; } } });
-  T('haggler', { name: '商人之子', desc: '商店價格 -8%；魅力檢定 +1。', check: { cha: 1 }, on: { price(run, e) { e.v *= .92; } } });
+  T('haggler', { name: '生意頭腦', desc: '商店價格 -8%；魅力檢定 +1。', check: { cha: 1 }, on: { price(run, e) { e.v *= .92; } } });
   T('bloodthirst', { name: '血性', desc: '親手擊殺敵人時，恢復 5 點生命。', hooks: { death(C, e, o) { if (e.u === o) C.heal(o, 5, o); } } });
   T('eager', { name: '蓄勢', desc: '戰鬥開始時，職業資源多 1 點。', hooks: { q_resStart: mine((C, e) => { e.v += 1; }) } });
   T('odd', { name: '左撇子', desc: '使用奇數骰時，傷害 +2。', hooks: { dmg: mine((C, e) => { if (!e.o.dot && e.o.a && e.o.a.die && e.o.a.die.face & 1) e.add += 2; }) } });
@@ -24,7 +24,7 @@
   T('scholar', { name: '遺跡學者', desc: '智力 +2；智力檢定 +2。', stats: { int: 2 }, check: { int: 2 } });
   T('keen', { name: '銳眼', desc: '更容易發現陷阱與密牆；感知檢定 +2。', check: { wis: 2 }, on: { sense(run, e) { e.v += 4; } } });
   T('survivor', { name: '倖存者', desc: '生命低於 30% 時，所有防禦 +3。', hooks: { q_def: mine((C, e, o) => { if (o.hp < o.max * .3) e.v += 3; }) } });
-  T('protector', { name: '長兄', desc: '每場戰鬥開始時，其他隊友獲得 4 點護盾。', hooks: { roundStart(C, e, o) { if (C.round === 1) for (const h of C.up()) if (h !== o) C.block(h, 4); } } });
+  T('protector', { name: '護短', desc: '每場戰鬥開始時，其他隊友獲得 4 點護盾。', hooks: { roundStart(C, e, o) { if (C.round === 1) for (const h of C.up()) if (h !== o) C.block(h, 4); } } });
   T('unlucky', { name: '倒楣鬼', desc: '使用 5 點以下的骰子時，獲得 4 點護盾。', hooks: { dieUsed: mine((C, e, o) => { if (e.die.face <= 5) C.block(o, 4); }) } });
   /* 詛咒：來自詛咒寶箱、失敗的儀式。可用聖水、聖壇或商人解除 */
   const K = (id, d) => G.def('curse', id, d);

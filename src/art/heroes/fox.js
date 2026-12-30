@@ -1,4 +1,4 @@
-/* 遊蕩者 — 赤狐：精瘦、細腰長腿的雙刀客，低姿態蓄勢待發，巨大的狐尾是招牌剪影 */
+/* 盜賊 — 赤狐：精瘦、細腰長腿的雙刀客，低姿態蓄勢待發，巨大的狐尾是招牌剪影 */
 (function (G) {
   'use strict';
   const { flatten, centroid, parse } = G.art.geo, { clamp, lerp } = G;

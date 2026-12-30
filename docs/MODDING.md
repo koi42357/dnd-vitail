@@ -55,8 +55,8 @@ on:    { rest(run, e, hero) { e.v += .1; } }       // run＝這一趟冒險
 | `dieUse` | 骰子放上技能、還沒結算 | `e.u` `e.die` `e.a.val`（可改點數） |
 | `dieUsed` | 用掉骰子之後 | `e.u` `e.die` `e.a` |
 | `attack` | 計算命中 | `e.plus`（加值）`e.crit`（重擊門檻）`e.force='hit'`（必中）`e.noCrit=1`（不會重擊）；`e.pre` 表示只是預覽 |
-| `strike` | 計算基礎傷害 | `e.base` `e.mul` `e.type` `e.r.hit` `e.r.crit` |
-| `dmg` | 傷害套用前 | `e.u` 攻擊者、`e.t` 目標、`e.n`、`e.type`、`e.add`（加法）`e.mul`（倍率）、`e.o.dot`（持續傷害） |
+| `strike` | 計算基礎傷害 | `e.once`（一招只加一次）`e.base`（每一擊都加）`e.mul` `e.type` `e.r.hit` `e.r.crit` |
+| `dmg` | 傷害套用前 | `e.u` 攻擊者、`e.t` 目標、`e.n`、`e.type`、`e.add`（加傷，一招對每個敵人只加一次）`e.each`（每一擊都加）`e.mul`（倍率）、`e.o.dot`（持續傷害） |
 | `damaged` | 傷害算完、扣護盾之前，最後一次調整的機會 | `e.t` `e.u` `e.n`（可改，例如設上限）`e.type` `e.o.dot` |
 | `hit` `missed` `crit` | 英雄打中／失手／重擊 | `e.u` `e.t` `e.a` |
 | `hurt` `lethal` `death` | 失去生命／即將倒下（`e.save=true` 可救回）／倒下 | `e.t` `e.u` `e.n` |
@@ -66,12 +66,12 @@ on:    { rest(run, e, hero) { e.v += .1; } }       // run＝這一趟冒險
 | `foePlan` `foeAct` `foeStrike` `foeHit` `foeMiss` `foeActed` | 敵人決定意圖／開始行動／出手前／打中／落空／行動後 | `e.it` 意圖、`e.t` 目標、`e.hit` |
 | `foeTarget` | 決定這一擊由誰承受。頭上的預告也會呼叫它，所以不可以有副作用 | `e.t` 可改成別的英雄（例如「代受苦難」） |
 | `dieRoll` `dieChanged` `reroll` `rerollCost` `dieHex` | 擲出／點數改變／重擲／重擲費用／骰子異常（`e.stop=true` 可擋下） | `e.die`；`rerollCost` 的 `e.pre` 表示只是詢問價格，不要扣次數 |
-| `sneak` `smite` `flip` `hold` | 內建技能自己觸發的時機：偷襲、神聖懲擊、翻面、預留骰子 | `e.u`，以及 `e.t` 或 `e.die` |
+| `sneak` `smite` `flip` `hold` | 內建技能自己觸發的時機：偷襲、天罰、翻面、預留骰子 | `e.u`，以及 `e.t` 或 `e.die` |
 | `skillCost` `afterAct` `itemUsed` `summon` | 計算技能花費／行動完成／用道具／召喚 | `e.res` `e.acts` `e.hp`；`afterAct` 可從 `a.cost` 讀到實際花費 |
 
 兩個補充：
 
-- `whenDown: 1` 不是時機，而是標記。怪物倒下後，掛勾預設就不再執行；要寫「死亡時爆炸」這類效果，就同時加上它（見 `affixes.js` 的「裂變」）。
+- `whenDown: 1` 不是時機，而是標記。怪物倒下後，掛勾預設就不再執行；要寫「死亡時爆炸」這類效果，就同時加上它（見 `affixes.js` 的「爆裂」）。
 - 你也可以自訂時機：在技能裡呼叫 `C.fire('my_event', { u: a.src })`，其他內容就能寫 `hooks: { my_event(C, e, o) { … } }`。請順手登記 `(G.customHooks = G.customHooks || []).push('my_event')`，檢查頁才不會把它當成打錯字。
 
 **數值掛勾**以 `q_` 開頭，改 `e.v` 就會影響結果：`q_draw`（每回合抽幾顆）、`q_acts`（行動點）、`q_ac` `q_fort` `q_ref` `q_will` `q_def`（防禦）、`q_atk`（命中）、`q_val`（英雄骰值）、`q_die`（敵人骰值）、`q_crit`（重擊門檻）、`q_critMul`（重擊倍率）、`q_graze`（擦傷比例）、`q_half`（「成功者減半」的比例）、`q_keepBlock`（回合開始保留多少護盾）、`q_resMax` `q_resStart`（職業資源）、`q_cd` `q_uses` `q_perTurn_技能編號`、`q_reach`、`q_itemsPerRound`、`q_mod_str`…（屬性加值）。
@@ -105,7 +105,7 @@ C.ev('text', { u: 單位.uid, s: '跳出來的字', c: '#ffd35a' })
 ```js
 G.def('die', 'my_die', { name, c: '#顏色', rar: 1, desc,
   roll: (C, r) => Math.max(8, r.die(20)),          // 自訂擲法（選填）
-  hit(C, a, d, t, x) { x.base += 5; }, pure: 1,     // 用它打中時；pure 表示沒有副作用，預覽會算進去
+  hit(C, a, d, t, x) { x.once += 5; }, pure: 1,     // 用它打中時；pure 表示沒有副作用，預覽會算進去
   used(C, a, d) { … } });                           // 使用後
 ```
 

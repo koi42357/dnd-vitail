@@ -19,13 +19,13 @@
   monster('hound', {
     name: '燼火獵犬', tier: 2, cr: 1.5, hp: 40, ac: 14, fort: 13, ref: 15, will: 10, atk: 8, weak: ['cold'], resist: ['fire'], immune: ['burn'], tags: ['beast'], voice: 'foe_bark',
     desc: '你看見第一雙眼睛時，其他的已繞到背後。', trait: ['獵群', '場上每有一隻其他獵犬，傷害 +2。總是撲向最虛弱的獵物。'], tip: '先減少數量；保護受傷的人。',
-    moves: { bite: { name: '獵喉', w: 3, d: [1, 10, 2], tg: 'weak', type: 'pierce', fx: 'bite' }, breath: { name: '火焰吐息', w: 2, cd: 3, tg: 'all', vs: 'ref', half: 1, d: [1, 8, 1], type: 'fire', anim: 'cast', fx: 'breath', on: (C, f, h) => C.stack(h, 'burn', 1 + C.tier), text: '附加燃燒' }, maul: { name: '撲倒', w: 1.5, cd: 2, tg: 'weak', d: [1, 8, 1], vs: 'fort', type: 'blunt', fx: 'claw', on: (C, f, h) => C.stack(h, 'exposed', 1), text: '命中時露出破綻' } },
+    moves: { bite: { name: '咬喉', w: 3, d: [1, 10, 2], tg: 'weak', type: 'pierce', fx: 'bite' }, breath: { name: '火焰吐息', w: 2, cd: 3, tg: 'all', vs: 'ref', half: 1, d: [1, 8, 1], type: 'fire', anim: 'cast', fx: 'breath', on: (C, f, h) => C.stack(h, 'burn', 1 + C.tier), text: '附加燃燒' }, maul: { name: '撲倒', w: 1.5, cd: 2, tg: 'weak', d: [1, 8, 1], vs: 'fort', type: 'blunt', fx: 'claw', on: (C, f, h) => C.stack(h, 'exposed', 1), text: '命中時露出破綻' } },
     hooks: { dmg(C, e, o) { if (e.u === o && !e.o.dot) e.add += 2 * C.live().filter(x => x !== o && x.def.id === 'hound').length; } }
   });
   monster('armor', {
     name: '空心甲冑', tier: 2, cr: 1.1, hp: 48, ac: 17, fort: 15, ref: 11, will: 10, atk: 8, weak: ['bolt', 'blunt'], resist: ['slash', 'pierce'], immune: ['poison', 'bleed', 'fear'], tags: ['construct'], voice: 'foe_clank',
     desc: '裡面沒有人，但它記得主人的每一招。', trait: ['見招拆招', '近戰沒打中牠時，會立刻遭到反擊。'], tip: '用高點數打，或從遠處攻擊。',
-    moves: { cleave: { name: '制式斬擊', w: 3, d: [1, 12, 2], type: 'slash', fx: 'slash' }, thrust: { name: '突刺', w: 2, cd: 1, d: [1, 10, 2], tg: 'back', type: 'pierce', anim: 'stab', fx: 'stab' }, wall: { name: '方陣', w: 1.5, cd: 3, tg: 'allies', kind: 'guard', anim: 'block', fx: 'guard', use(C) { for (const x of C.live()) C.block(x, 5 + 3 * C.tier); }, text: '全體獲得護盾' } },
+    moves: { cleave: { name: '制式斬擊', w: 3, d: [1, 12, 2], type: 'slash', fx: 'slash' }, thrust: { name: '突刺', w: 2, cd: 1, d: [1, 10, 2], tg: 'back', type: 'pierce', anim: 'stab', fx: 'stab' }, wall: { name: '結陣', w: 1.5, cd: 3, tg: 'allies', kind: 'guard', anim: 'block', fx: 'guard', use(C) { for (const x of C.live()) C.block(x, 5 + 3 * C.tier); }, text: '全體獲得護盾' } },
     hooks: { missed(C, e, o) { if (e.t === o && e.a.skill && e.a.skill.reach === 'melee' && !o.st.stun && !e.u.down) { C.ev('counter', { src: o.uid, tg: e.u.uid, name: '拆招' }); C.damage(o, e.u, C.roll([1, 6, 1]) * o.dk, 'slash', { counter: 1 }); } } }
   });
   monster('frostmonk', {

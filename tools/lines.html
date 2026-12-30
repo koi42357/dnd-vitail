@@ -1,0 +1,134 @@
+<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><title>萬獸聖窗・對白與事件</title>
+<meta name="claude:search" content="彩繪玻璃風格遊戲的對白與事件總覽。照玩家遇到的順序排列，可以點角色或怪物的頭像篩選，也可以搜尋文字；每個事件選項和成功、失敗的結果並排。深色底、有插圖的劇本。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&display=swap">
+<style>
+/* 對白與事件總覽：內容全部直接讀 src/content，改了文字重新整理就會更新。打包成單一檔案：python tools/lines.py */
+:root{color-scheme:dark;--ink:#f3e9d6;--dim:#b3a59a;--gold:#ffd37a;--ok:#9be3a4;--bad:#ff9d8c;--c:#ffd37a}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:var(--bar,9rem)}
+body{margin:0;background:#120d1a;color:var(--ink);font:16px/1.7 system-ui,"Microsoft JhengHei",sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#bar{position:sticky;top:0;z-index:5;background:#1c1428;box-shadow:0 1px 0 #5a4636,0 .6rem 1.4rem #0009;padding:.55rem max(1rem,calc(50vw - 38rem)) .35rem}
+#top{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+#nav{display:flex;flex:1 1 28rem;overflow-x:auto;scrollbar-width:none}#nav a{flex:none;color:var(--dim);text-decoration:none;font:600 1.06rem/1 "Noto Serif TC",serif;padding:.85rem .8rem;border-bottom:3px solid transparent}#nav a.on{color:#ffe9b8;border-color:var(--gold)}
+#q{flex:1 1 11rem;max-width:18rem;background:#0b0711;border:1px solid #6a5340;border-radius:.4rem;padding:.5rem .8rem;height:2.75rem}
+#old{height:2.75rem;padding:0 .9rem;border:1px solid #6a5340;border-radius:.4rem}#old.on{background:#8f2f3b;border-color:#e08a86;color:#fff}
+#who{display:flex;gap:.2rem;overflow-x:auto;padding:.4rem 0;scrollbar-width:thin;scrollbar-color:#6a5340 transparent}
+#who button{flex:none;width:3.1rem;height:3.1rem;padding:0;border-radius:50%;overflow:hidden;border:2px solid #4a3b45;background:#2a2036}#who button canvas{width:100%;height:100%;display:block;object-fit:cover}#who button.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}#who i{flex:none;width:.8rem}
+#who.sel button:not(.on){opacity:.45}
+main{padding-bottom:5rem}
+section{--w:max(1rem,calc(50vw - 38rem))}
+.h{display:flex;align-items:flex-end;gap:1.6rem;padding:2rem var(--w) 1.4rem;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 34%,#120d1a),color-mix(in srgb,var(--c) 9%,#120d1a))}
+.h canvas{height:15rem;width:auto;max-width:34vw;object-fit:contain;filter:drop-shadow(0 .5rem 1.2rem #000a)}
+.h h2{font:900 clamp(2rem,5vw,3.1rem)/1.1 "Noto Serif TC",serif;margin:0 0 .5rem;color:#fff6e2}.h p{margin:.15rem 0;max-width:44rem}
+.L{padding:.5rem var(--w) 1rem}
+article{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:0 1.5rem;padding:1.4rem 0;border-top:1px solid #3a2d3d}article:first-child{border:0}
+article>canvas,article>.ph{width:8.5rem;height:9.5rem;object-fit:contain;object-position:50% 0;grid-row:1/9}
+h3{font:900 1.35rem/1.35 "Noto Serif TC",serif;margin:0 0 .25rem;color:#ffe9b8}h3 em{font:400 .88rem system-ui,"Microsoft JhengHei";color:var(--dim);margin-left:.7rem}
+article p{margin:.2rem 0;white-space:pre-line;max-width:46rem}
+.np{grid-template-columns:minmax(0,1fr)!important}
+.op{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 1.4rem;padding:.65rem 0;border-top:1px dotted #4b3c4a;margin-top:.4rem}.op+.op{margin-top:0}
+.op b{color:#fff}.op small,.fx{font-size:.88rem;color:var(--dim)}.op small{display:block}
+.r{position:relative;padding-left:1.5rem;margin-bottom:.35rem}.r::before{content:"";position:absolute;left:.15rem;top:.62em;width:.62rem;height:.62rem;transform:rotate(45deg);background:var(--gold)}.r.ok::before{background:var(--ok)}.r.bad::before{background:var(--bad)}.r.ok{color:#dff7e0}.r.bad{color:#ffdcd4}
+.fx{margin-left:.6rem}.fx s{text-decoration:none;white-space:nowrap;margin-right:.6rem}
+.n{color:var(--gold);border-bottom:1px dotted}
+.say{display:grid;grid-template-columns:2.6rem minmax(0,1fr);gap:.7rem;align-items:center;margin:.35rem 0}.say canvas,.say .ph{width:2.6rem;height:2.6rem;border-radius:50%;object-fit:cover;background:#2a2036}
+.k{display:grid;grid-template-columns:6.5rem minmax(0,1fr);gap:.2rem 1rem;padding:.3rem 0}.k>span{color:var(--gold)}.k p{margin:0}
+.sub{margin:.4rem 0 .4rem 1rem;padding-left:1rem;border-left:3px solid #6a5340}
+mark{background:#ffd37a;color:#241803;border-radius:.15rem}
+#none{padding:5rem 1rem;text-align:center;font:600 1.3rem "Noto Serif TC",serif}
+@media(max-width:700px){article{grid-template-columns:minmax(0,1fr)}article>canvas,article>.ph{width:6rem;height:6.6rem;grid-row:auto}.op{grid-template-columns:minmax(0,1fr);gap:.4rem}.h canvas{height:9rem}.h{gap:1rem}#who button{width:2.75rem;height:2.75rem}.k{grid-template-columns:5rem minmax(0,1fr)}}
+</style>
+<script src="../src/manifest.js"></script></head><body>
+<div id="bar"><div id="top"><nav id="nav"></nav><input id="q" type="search" placeholder="搜尋" aria-label="搜尋"><button id="old" aria-pressed="false"></button></div><div id="who"></div></div>
+<main id="m"></main><p id="none" hidden>找不到</p>
+<script>
+vitrailLoad(['core', 'rules', 'content', 'art'], '../', async () => {
+  const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), CJK = /[\u4e00-\u9fff]/;
+  const src = async f => { const e = $('src:' + f); if (e) return e.textContent; try { return await (await fetch('../src/' + f + '.js')).text(); } catch (_) { return ''; } };
+  const HZ = await src('content/events/hazards'), PL = await src('ui/places');
+  const run = G.newRun({ party: ['fighter', 'cleric', 'bard'], seed: 'lines' }); run.floor = 1; const NAME = '\u0001';
+  const show = s => esc(s).replaceAll(NAME, '<span class="n">〇〇</span>');
+
+  /* ---------- 從結果函式的原始碼讀出每一種結局的文字與變化 ---------- */
+  const close = (s, i) => { const P = { '(': ')', '{': '}', '[': ']' }, st = []; for (; i < s.length; i++) { const c = s[i]; if (c === "'" || c === '"' || c === '`') { i = str(s, i)[1] - 1; continue; } if (P[c]) st.push(P[c]); else if (c === st[st.length - 1]) { st.pop(); if (!st.length) return i; } } return s.length; };
+  function str(s, i) { const q = s[i]; let t = ''; for (i++; i < s.length && s[i] !== q; i++) { if (s[i] === '\\') { t += s[++i] === 'n' ? '\n' : s[i]; continue; } if (q === '`' && s[i] === '$' && s[i + 1] === '{') { const e = close(s, i + 1), x = s.slice(i + 2, e), L = [...x.matchAll(/'([^']*)'/g)].map(m => m[1]).filter(y => CJK.test(y)); t += L.length ? L.join('／') : /name/i.test(x) ? NAME : '…'; i = e; continue; } t += s[i]; } return [t, i + 1]; }
+  const args = s => { const L = []; let a = 0; for (let i = 0; i < s.length; i++) { const c = s[i]; if ('([{'.includes(c)) i = close(s, i); else if ("'\"`".includes(c)) i = str(s, i)[1] - 1; else if (c === ',') { L.push(s.slice(a, i)); a = i + 1; } } L.push(s.slice(a)); return L.map(x => x.trim()); };
+  const lit = x => { const m = /^'([^']*)'$/.exec(x || ''); return m && m[1]; }, sg = n => (+n > 0 ? '+' : '') + n, pc = n => +n < 1.01 ? Math.round(n * 100) + '%' : n, nm = (k, x) => lit(x) && G.has(k, lit(x)) ? G.get(k, lit(x)).name : '';
+  const who = x => !x ? '' : /all/.test(x) ? '全隊' : '', opt = (x, k) => { const m = new RegExp(k + ":\\s*'([^']*)'").exec(x); return m && m[1]; };
+  const FX = {
+    gold: a => `金幣 ${sg(a[0]).replace(/^\+?E\.rng\.\w+\((\d+), (\d+)\)$/, '+$1~$2')}`, heal: a => `${a[1] ? '' : '全隊'}恢復 ${pc(a[0])}`, hurt: a => `${who(a[1])}生命 -${pc(a[0])}`, light: a => `燈火 ${sg(a[0])}`, insp: a => `靈感 ${sg(a[0])}`, xp: a => `經驗 +${a[0]}`, key: a => `鑰匙 ${sg(a[0])}`,
+    item: a => nm('item', a[0]) || '道具', lose: a => `失去${nm('item', a[0])}`, relic: a => +a[0] > 1 ? `聖物 ${a[0]} 選 1` : '聖物', relicId: a => nm('relic', a[0]) || '聖物', dice: a => +a[0] > 1 ? `骰子 ${a[0]} 選 1` : '骰子', die: a => nm('die', a[0]) || '骰子', cut: () => '敲碎一顆骰子', give: () => '交出一件道具', card: a => lit(a[0]) === 'up' ? '強化技能' : '技能卡',
+    curse: a => nm('curse', a[0]) ? '詛咒：' + nm('curse', a[0]) : '詛咒', uncurse: () => '解除詛咒', stat: a => `${G.STATS[lit(a[0])] || '能力'} ${sg(a[1])}`, maxHp: a => `${a[1] ? '' : '全隊'}最大生命 ${sg(a[0])}`, scar: a => +a[0] > 0 ? '傷痕' : '癒合傷痕', fight: a => ['戰鬥', opt(a[0], 'note'), { hero: '先手', foe: '遭伏擊' }[opt(a[0], 'ambush')]].filter(Boolean).join('・'), seal: () => '碎光聖印', reveal: () => '地圖標記', next1: a => '下一戰：' + (nm('mod', a[0]) || '？'), shard: a => `聖窗碎片 +${a[0]}`, out: a => lit(a[1]) || ''
+  };
+  function read(fn, cx) {
+    const out = [], go = (s, base) => { const st = []; let fx = base.slice(); for (let i = 0; i < s.length; i++) {
+      const c = s[i], r = s.slice(i, i + 80); let m;
+      if (c === '{') { st.push(fx); fx = fx.slice(); } else if (c === '}') { if (/return[^;]*;?\s*$/.test(s.slice(0, i)) || st.length === 1) fx = st.pop() || fx; else { const n = fx; fx = st.pop() || fx; if (!/^\w+:/.test(r)) fx = n; } }
+      else if (c === "'" || c === '`' || c === '"') { const [t, e] = str(s, i); if (CJK.test(t)) out.push({ t, fx: fx.slice() }); i = e - 1; }
+      else if (!/[\w.]/.test(s[i - 1] || '') && (m = /^E\.(\w+)\(/.exec(r))) { const e = close(s, i + m[0].length - 1), a = args(s.slice(i + m[0].length, e)); if (m[1] === 'spring' && cx.trap) out.push({ t: cx.trap.hit, fx: fx.concat(`${cx.trap.after ? FX.next1([`'${cx.trap.after}'`]) + '　' : ''}生命 -${pc(cx.trap.dmg * (+a[0] || 1))}`) }); else if (m[1] === 'goto') (cx.go = cx.go || []).push(lit(a[0])); else if (FX[m[1]]) { const x = FX[m[1]](a); if (x) fx.push(x); } i = e; }
+      else if (!/[\w.]/.test(s[i - 1] || '') && (m = /^(?:\(k === 'gold' \? loot\.gold : )?loot\.(\w+)\)?\(E\)/.exec(r) || /^\(k === 'gold' \? loot\.gold : loot\.(\w+)\)\(E\)/.exec(r))) { fx.push(...sub(G.CHEST.loot[m[1]].toString())); i += m[0].length - 1; }
+      else if (!/[\w.]/.test(s[i - 1] || '') && (m = /^(win|disarm)\(E, /.exec(r))) fx.push(...(m[1] === 'win' ? ['經驗 +5', '碎光聖印'] : ['經驗 +3', '可能撿到金幣或道具']));
+      else if (/^trapGo\(E\)/.test(r)) { const k = HZ.indexOf('const trapGo = '), b = HZ.indexOf('{', k); if (k >= 0) go(HZ.slice(b, close(HZ, b) + 1), fx); i += 8; }
+    } }, sub = s => [...s.matchAll(/E\.(gold|item|relic|dice)\(/g)].map(m => { const a = m.index + m[0].length; return FX[m[1]](args(s.slice(a, close(s, a - 1)))); }).filter((x, i, L) => L.indexOf(x) === i);
+    if (cx.leave) return [{ t: fn({ ent: {} }), fx: [] }]; const s = fn.toString(); go(s, []); if (!out.length) { const L = [...s.matchAll(/E\.(\w+)\(/g)].map(m => { const a = m.index + m[0].length; return FX[m[1]] && FX[m[1]](args(s.slice(a, close(s, a - 1)))); }).filter(Boolean); if (L.length || !cx.go) out.push({ t: '', fx: L }); } return out;
+  }
+  const res = (L, c) => L.filter(o => o.t || o.fx.length).map(o => `<div class="r ${c}">${show(o.t)}${o.fx.length ? `<span class="fx">${o.fx.map(x => `<s>${esc(x)}</s>`).join('')}</span>` : ''}</div>`).join('');
+  const need = o => [o.check && `${o.check.s === 'luck' ? '運氣' : G.STATS[o.check.s]}檢定${o.check.tag ? '・' + G.TAGS[o.check.tag] : ''}`, o.req && o.req.cls && G.get('class', o.req.cls).hero, o.req && o.req.item && G.get('item', o.req.item).name, o.req && o.req.gold && o.req.gold + ' 金幣', o.req && o.req.insp && '靈感', o.req && o.req.key && '鑰匙', o.req && o.req.text].filter(Boolean).map(esc).join('　');
+  function ops(L, cx, seen) { return L.map(o => { const go = {}; const R = [['crit', 'ok'], ['ok', 'ok'], ['go', ''], ['bad', 'bad'], ['fumble', 'bad']].map(([k, c]) => o[k] ? res(read(o[k], Object.assign(go, cx, { leave: o.leave })), c) : '').join('');
+    const deep = (go.go || []).filter(k => cx.nodes && cx.nodes[k] && !seen.includes(k)).map(k => { seen.push(k); const n = cx.nodes[k]; return `<div class="sub"><p>${show(G.Event.text(n, run))}</p>${ops(n.ops, cx, seen)}</div>`; }).join('');
+    return `<div class="op"><div><b>${esc(o.t)}</b><small>${show([o.d].filter(Boolean).join(''))}</small><small>${need(o)}</small></div><div>${R}</div></div>${deep}`; }).join(''); }
+
+  /* ---------- 內容 ---------- */
+  const S = [], C = G.all('class'), M = G.all('monster').filter(m => !m.boss), B = G.all('monster').filter(m => m.boss), GR = G.all('group'), EV = G.all('event'), bio = G.all('biome');
+  const stage = (id, tab) => { const s = { id, tab, parts: [] }; S.push(s); return s; }, part = (s, name, c, pic, text) => { const p = { name, c, pic, text, L: [] }; s.parts.push(p); return p; }, add = (p, pic, name, em, html, w) => p.L.push({ pic, name, em, html, who: w || [] });
+  const hero = id => (G.has('class', id) ? G.get('class', id).hero : ''), say = (id, t) => `<div class="say" data-p="${id}"><div class="ph" data-f="${id}"></div><p>${show(t)}</p></div>`, P = t => `<p>${show(t)}</p>`;
+  const when = f => f.toString().replace(/^d => /, '').replace(/d\.codex\.ending\.(\w+)/g, (_, b) => `${G.get('biome', b).name}結局`).replace(/!d\.wins/, '沒通關過').replace(/d\.runs/, '出發次數').replace(/d\.wins/, '通關次數').replace(/d\.letters/, '信').replace(/d\.nodes\.length/, '花窗').replace(/d\.asc/, '深淵刻度').replace(/ && /g, '，').replace(/ === /g, ' ').replace(/ >= (\d+)/g, ' $1 以上');
+  const evt = (p, e) => { const w = new Set(), cx = { nodes: e.nodes }; const all = [...e.ops, ...Object.values(e.nodes || {}).flatMap(n => n.ops || [])]; for (const o of all) if (o.req && o.req.cls) w.add(o.req.cls); for (const m of M) if (JSON.stringify([e.text + '', all.map(o => Object.values(o).join())]).includes(`'${m.id}'`)) w.add(m.id);
+    if (e.id === 'letter') return add(p, e.art, e.name, '', P(G.Event.text(e, run).split('\n')[0]) + G.LETTERS.map(l => `<div class="k"><span>${esc(l[0])}</span><div>${P(l[1])}${P(l[2])}</div></div>`).join('') + ops(e.ops.map(o => /LET\[/.test(o.go || '') ? Object.assign({}, o, { go: E => { E.shard(12); E.insp(1); } }) : o), cx, []), [...w]);
+    add(p, e.art, e.name, '', P(G.Event.text(e, run)) + ops(e.ops, cx, []), [...w]); };
+
+  { const s = stage('sanctum', '聖堂'), p = part(s, '守窗人', '#d9a24a', G.art.figures.p_keeper ? 'p_keeper' : null); for (const k of G.KEEPER) add(p, null, when(k.when), '', k.t.map(P).join('')); add(p, null, '平時', '', G.KEEPER_IDLE.map(f => read(f, {}).map(o => P(o.t.replaceAll(NAME, '…'))).join('')).join(''));
+    const q = part(s, '九位英雄', '#b5562e'); for (const c of C) add(q, c.id, c.hero, `${c.beast}・${c.name}`, P(c.blurb), [c.id]); }
+  { const s = stage('enter', '踏進深淵'); for (const b of bio) { const p = part(s, b.name, b.accent, { biome: b }, [b.hint, b.line]); if (b.desc) p.text.push(b.desc); add(p, null, '', '', C.map(c => G.BARKS[c.id].biome[b.id] ? say(c.id, G.BARKS[c.id].biome[b.id]) : '').join(''), C.map(c => c.id)); } }
+  const KD = { idle: '停下來', dark: '燈火不足', hurt: '帶著重傷', trap: '踩到陷阱', ok: '檢定成功', bad: '檢定失敗', chest: '看見寶箱', elite: '看見菁英', secret: '發現密室', camp: '看見營火', gate: '走到大門', start: '開戰', boss: '面對首領', crit: '重擊', miss: '失手', kill: '擊倒敵人', ally: '夥伴倒下', low: '瀕死', thx: '被治療', win: '勝利' }, bark = (p, ks) => { for (const c of C) add(p, c.id, c.hero, '', ks.map(k => (G.BARKS[c.id][k] || []).length ? `<div class="k"><span>${KD[k]}</span><div>${G.BARKS[c.id][k].map(P).join('')}</div></div>` : '').join(''), [c.id]); };
+  { const s = stage('road', '路上'); bark(part(s, '邊走邊說', '#4a7f9a'), ['idle', 'dark', 'hurt', 'trap', 'ok', 'bad', 'chest', 'elite', 'secret', 'camp', 'gate']);
+    const p = part(s, '陷阱', '#a8443a'); for (const t of G.all('trap')) add(p, t.art, t.name, '', P(t.seen) + P(t.hit) + ops(t.ops, { trap: t }, []));
+    const q = part(s, '寶箱與密室', '#c08a2c'), ST = { '': '', unsure: '檢查失敗', safe: '確認安全', lock: '上鎖', trap: '有機關', mimic: '是寶箱怪' }, got = new Set(); for (const k of ['plain', 'locked', 'trapped', 'mimic', 'gold', 'cursed']) for (const st in ST) { const e = { k: 'chest', kind: k, st }, t = G.CHEST.text(e), h = P(t) + ops(G.CHEST.ops(run, e), {}, []); if (got.has(h)) continue; got.add(h); add(q, st === 'mimic' ? 'mimic' : G.CHEST.art(k), G.CHEST.name(k), [{ plain: '普通', locked: '會上鎖', trapped: '有機關', mimic: '寶箱怪' }[k], ST[st]].filter((x, i, L) => x && L.indexOf(x) === i).join('・'), h, k === 'mimic' ? ['mimic'] : []); }
+    for (const k in G.SECRET) { const x = G.Explore.scene(run, { k: 'secret', kind: k }); add(q, x.art, '密室', '', P(x.text) + res(read(G.SECRET[k].go, {}), '') + ops(x.ops, {}, [])); }
+    const r = part(s, '碎光聖印', '#7a5bc0'); for (const e of EV.filter(e => e.special === 'seal')) evt(r, e); const g0 = GR[0]; for (const k of ['elite', 'seal']) { const x = G.Explore.scene(run, { k, guard: 'fight', g: g0.id, fig: g0.m[0] }); add(r, null, x.name, '', P(x.text.split('\n').pop()) + ops(x.ops, {}, [])); }
+    const u = part(s, '走遍整層', '#5e8f6a'); add(u, null, '石獸', '', ops(G.Explore.fullOps(run), {}, []));
+    const cut = (a, b) => { const i = PL.indexOf(a), j = PL.indexOf(b, i); return i < 0 ? [] : [...new Set(PL.slice(i, j).match(/「[^」]*」(?=[^`\n]{0,14}')/g) || [])]; }, ml = cut('浣熊商人', '營火 ------'); if (ml.length) add(part(s, '浣熊商人・巴托', '#b77b3e'), G.art.figures.p_merchant ? 'p_merchant' : null, '', '', ml.map(P).join('')); }
+  { const s = stage('events', '事件'), free = EV.filter(e => e.special !== 'seal'); for (const b of bio) { const L = free.filter(e => (e.biome || []).includes(b.id)); if (L.length) { const p = part(s, b.name, b.accent, { biome: b }); L.forEach(e => evt(p, e)); } } const p = part(s, '哪裡都會遇到', '#4f6fa8'); free.filter(e => !e.biome && !e.lock).forEach(e => evt(p, e)); const N = {}; for (const x of Object.values(G.PACKS || {})) if (x && x.id) N[x.id] = x.name; for (const l of [...new Set(free.filter(e => e.lock).map(e => e.lock))]) { const L = free.filter(e => e.lock === l && !e.biome), k = G.has('node', l) ? G.get('node', l).name : N[l]; if (L.length) { const q = part(s, k || { ev1: '迴廊傳聞', ev2: '第十三族' }[l] || l, '#8a4a78'); L.forEach(e => evt(q, e)); } } }
+  { const s = stage('camp', '營火'), p = part(s, '營火', '#d8702c'); const T = [...new Set((PL.match(/text: T \? '([^']*)' : '([^']*)'/) || []).slice(1))]; add(p, G.art.figures.p_camp ? 'p_camp' : null, '', '', T.map(P).join('') + ops(G.Camp.ops(run), {}, [])); const q = part(s, '圍著火聊天', '#9a4f2a'); for (const b of G.BANTER) add(q, null, b.who.map(hero).join('、'), '', b.lines.map(([w, t]) => w === '*' ? P(t) : say(w, t)).join(''), b.who); }
+  { const s = stage('battle', '戰鬥'); for (const b of bio) { const L = GR.filter(g => g.biome === b.id && g.text); if (L.length) { const p = part(s, b.name, b.accent, { biome: b }); for (const g of L) add(p, G.get('monster', g.m[0]).art || g.m[0], g.name, [...new Set(g.m)].map(m => G.get('monster', m).name).join('、'), P(g.text), [...new Set(g.m)]); } }
+    const p = part(s, '怪物', '#7d3b5c'); for (const m of M) add(p, m.art || m.id, m.name, '', P(m.desc) + (m.trait ? `<div class="k"><span>${esc(m.trait[0])}</span>${P(m.trait[1])}</div>` : '') + (m.tip ? P(m.tip) : ''), [m.id]); bark(part(s, '邊打邊說', '#4a7f9a'), ['start', 'boss', 'crit', 'miss', 'kill', 'ally', 'low', 'thx', 'win']); }
+  { const s = stage('bosses', '首領'); const g = G.Explore.scene(Object.assign({}, run, { biome: 'crypt', seals: 0 }), { k: 'gate' }), p0 = part(s, '首領之門', '#8a6a3a'), g1 = G.Explore.scene(Object.assign({}, run, { biome: 'crypt', seals: 3 }), { k: 'gate' }); add(p0, 'p_gate', '', '', P(g.text) + ops(g1.ops, {}, [])); for (const m of B) { const b = bio.find(b => b.boss === m.id), p = part(s, m.name, b ? b.accent : '#888', m.art || m.id, [m.title, m.desc]), y = m.say || {}; add(p, null, '', '', [['現身', m.intro], ['變身', ...(y.phase || [])], ['擊倒英雄', y.down], ['獲勝', y.win], ['落敗', y.death], ['', m.trait && m.trait[0] + '，' + m.trait[1]], ['', m.tip]].filter(x => x[1]).map(([k, ...t]) => `<div class="k"><span>${k}</span><div>${t.map(P).join('')}</div></div>`).join(''), [m.id]); } }
+  { const s = stage('endings', '結局'); for (const b of bio.filter(b => b.ending)) add(part(s, b.ending.name, b.accent, { biome: b }), null, '', '', b.ending.t.map(P).join('')); }
+
+  /* ---------- 畫面 ---------- */
+  const OLD = /三百|十二族|十二片|十二種|十三族|第十三|盟約|盟書|無光者|先祖|拼回|重拼|刮掉|弟弟|兄弟|黑色的信|六封/;
+  const m = $('m'); let n = 0;
+  m.innerHTML = S.map(s => `<section id="${s.id}">${s.parts.map((p, i) => `<div class="pt" style="--c:${p.c}"><div class="h">${p.pic ? `<div class="ph" data-${p.pic.biome ? 'b' : 'g'}="${p.pic.biome ? p.pic.biome.id : p.pic}"></div>` : ''}<div><h2>${esc(p.name)}</h2>${(p.text || []).filter(Boolean).map(P).join('')}</div></div><div class="L">${p.L.map(x => `<article${x.pic && G.art.figures[x.pic] ? '' : ' class="np"'} data-w=" ${x.who.join(' ')} ">${x.pic && G.art.figures[x.pic] ? `<div class="ph" data-g="${x.pic}"></div>` : ''}<div>${x.name || x.em ? `<h3>${esc(x.name)}${x.em ? `<em>${esc(x.em)}</em>` : ''}</h3>` : ''}${x.html}</div></article>`).join('')}</div></div>`).join('')}</section>`).join('');
+  $('nav').innerHTML = S.map(s => `<a href="#${s.id}">${s.tab}</a>`).join('');
+  const faces = new Map(), face = id => { if (!faces.has(id)) { const f = G.art.figures[id], c = f.crop || [f.w * .3, 0, f.w * .4, f.w * .4]; faces.set(id, G.art.still(id, { crop: c, scale: 110 / c[2], cache: false })); } const a = faces.get(id), b = document.createElement('canvas'); b.width = a.width; b.height = a.height; b.getContext('2d').drawImage(a, 0, 0); return b; };
+  const copy = a => { const b = document.createElement('canvas'); b.width = a.width; b.height = a.height; b.getContext('2d').drawImage(a, 0, 0); return b; }, whole = new Map(), full = (id, h) => { const k = id + h; if (!whole.has(k)) { const f = G.art.figures[id]; whole.set(k, G.art.still(id, { scale: h / Math.max(f.h, f.w * .9), cache: false })); } return copy(whole.get(k)); };
+  const io = new IntersectionObserver(L => { for (const x of L) if (x.isIntersecting) { io.unobserve(x.target); const d = x.target.dataset, big = x.target.closest('.h'); try { const b = d.b && G.get('biome', d.b); x.target.replaceWith(d.f ? face(d.f) : b ? copy(G.art.lancet(b.id, b.glass, b.win)) : full(d.g, big ? 480 : 300)); } catch (e) { console.error(d, e); x.target.remove(); } } }, { rootMargin: '400px' }); document.querySelectorAll('.ph').forEach(e => io.observe(e));
+  const A = [...m.querySelectorAll('article')], W = $('who'), TX = new Map(); for (const a of A) TX.set(a, a.textContent); for (const p of m.querySelectorAll('.pt')) TX.set(p, p.querySelector('.h').textContent);
+  let sel = null, old = false; const seen = [...C, ...M, ...B];
+  const words = () => $('q').value.trim(); const unmark = () => { for (const k of m.querySelectorAll('mark')) { const p = k.parentNode; k.replaceWith(k.textContent); p.normalize(); } };
+  const mark = (el, re) => { const w = document.createTreeWalker(el, 4), L = []; while (w.nextNode()) L.push(w.currentNode); for (const t of L) { const s = t.data; re.lastIndex = 0; if (!re.test(s)) continue; const f = document.createDocumentFragment(); let i = 0; s.replace(re, (x, ...r) => { const o = r[r.length - 2]; f.append(s.slice(i, o)); const k = document.createElement('mark'); k.textContent = x; f.append(k); i = o + x.length; return x; }); f.append(s.slice(i)); t.replaceWith(f); } };
+  function draw(jump) {
+    unmark(); const q = words(), re = q ? new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g') : null, or = new RegExp(OLD.source, 'g'); let any = 0;
+    for (const s of m.children) { let sv = 0; for (const p of s.children) { const ht = TX.get(p), hh = (!q || ht.includes(q)) && (!old || OLD.test(ht)); let k = 0; for (const a of p.lastElementChild.children) { const t = TX.get(a), v = (!sel || a.dataset.w.includes(` ${sel} `)) && (!q || t.includes(q) || (ht.includes(q) && !old && p.querySelector('h2').textContent.includes(q))) && (!old || OLD.test(t)); a.hidden = !v; if (v) { k++; if (re) mark(a, re); if (old) mark(a, or); }
+      for (const y of a.querySelectorAll('.say')) y.hidden = !!sel && !a.querySelector('h3') && y.dataset.p !== sel; } const v = k || (!sel && (q || old) && hh); p.hidden = !v; if (v) { sv = 1; const h = p.firstElementChild; if (re) mark(h, re); if (old) mark(h, or); } } s.hidden = !sv; any |= sv; $('nav').children[[...m.children].indexOf(s)].hidden = !sv; }
+    $('none').hidden = !!any; W.classList.toggle('sel', !!sel); for (const b of W.querySelectorAll('button')) { const on = b.dataset.i === sel; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } $('old').classList.toggle('on', old); $('old').setAttribute('aria-pressed', old); if (jump) scrollTo(0, 0);
+  }
+  for (const [L, last] of [[C], [M], [B, 1]]) { for (const x of L) { const id = x.art || x.id, b = document.createElement('button'); b.dataset.i = x.id; b.title = x.hero || x.name; b.setAttribute('aria-label', b.title); b.onclick = () => { sel = sel === x.id ? null : x.id; draw(1); }; b.append(face(id)); W.append(b); } if (!last) W.append(document.createElement('i')); await new Promise(r => setTimeout(r)); }
+  $('old').textContent = `舊故事 ${A.filter(a => OLD.test(TX.get(a))).length}`; $('old').onclick = () => { old = !old; draw(1); }; let tm; $('q').oninput = () => { clearTimeout(tm); tm = setTimeout(() => draw(1), 160); };
+  const size = () => document.documentElement.style.setProperty('--bar', $('bar').offsetHeight + 'px'); new ResizeObserver(size).observe($('bar')); size();
+  const spy = () => { const y = $('bar').offsetHeight + 20; let on = null; [...m.children].forEach((s, i) => { if (!s.hidden && s.getBoundingClientRect().top <= y) on = i; }); [...$('nav').children].forEach((a, i) => a.classList.toggle('on', i === (on == null ? 0 : on))); }; addEventListener('scroll', spy, { passive: true }); spy(); if (location.hash && $(location.hash.slice(1))) $(location.hash.slice(1)).scrollIntoView();
+  window.ready = 1;
+});
+</script></body></html>

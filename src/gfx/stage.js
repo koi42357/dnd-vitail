@@ -108,7 +108,7 @@
       const ds = a => (a.x - this.eye[0]) * this.fwd[0] + (a.y - this.eye[1]) * this.fwd[1] + (a.z - this.eye[2]) * this.fwd[2]; const list = this.actors.filter(a => !a.hidden && a.alpha > .01).sort((a, b) => ds(a) - ds(b));
       u = P.glass.use(); gl.uniformMatrix4fv(u.vp, false, this.vp); gl.uniform1i(u.tc, 0); gl.uniform1i(u.td, 1); gl.uniform1i(u.tk, 2); X.bind(2, cracks()); gl.depthMask(true); gl.uniform3fv(u.eye, this.eye); gl.uniform3fv(u.fogC, th.fog.c); gl.uniform1f(u.fogD, th.fog.d); gl.uniform1f(u.time, this.time); this.lightU(u); this.glassU = u;
       for (const a of list) { X.bind(0, a.T.c); X.bind(1, a.T.d); const bk = (th.back || [1, 1, 1]), ex = a.back * a.T.expo; gl.uniform3f(u.back, bk[0] * ex, bk[1] * ex, bk[2] * ex); gl.uniform1f(u.lit, a.T.expo); gl.uniform3fv(u.flashC, a.flashC); gl.uniform1f(u.seed, a.seed); gl.uniform1f(u.sweep, a.sweep); a.emit(this.sb, a.bill ? this.right : [1, 0, 0], [0, 1, 0], a.bill ? this.fwd : [0, 0, 1]); this.sb.flush(); }
-      if (this.fx) this.fx.drawShards(this, u); gl.depthMask(false);
+      if (this.fx) this.fx.drawShards(this, u); gl.depthMask(false); if (this.wards) this.wards.draw(this, P);
       /* 加色：火焰、光束、特效 */
       gl.blendFunc(gl.ONE, gl.ONE); if (this.flames.length) { u = P.fire.use(); gl.uniformMatrix4fv(u.vp, false, this.vp); gl.uniform1f(u.time, this.time); for (const f of this.flames) this.quadP(this.pb, f.p, this.right, [0, 1, 0], f.w, f.h, [0, 1, 1, 0], f.c, f.s || 0); this.pb.flush(); }
       pane(this.shafts, true, 3.2); if (this.fxTop) gl.disable(gl.DEPTH_TEST); if (this.fx) this.fx.draw(this, 'over', P); gl.enable(gl.DEPTH_TEST);

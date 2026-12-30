@@ -5,10 +5,10 @@
   const D = (id, d) => G.def('die', id, d);
   D('plain', { name: '素骰', c: '#b8c4d8', rar: 0, desc: '普通的二十面骰。' });
   D('gilded', { name: '鎏金骰', c: '#f0b840', rar: 2, desc: '不會低於 8 點。', roll: (C, r) => Math.max(8, r.die(20)) });
-  D('ember', { name: '餘燼骰', c: '#ff7a2a', rar: 1, desc: '用它攻擊命中時，附加 3 層燃燒。', hit(C, a, d, t) { C.stack(t, 'burn', 3, a.src); } });
-  D('frost', { name: '霜骰', c: '#7ad0ff', rar: 1, desc: '用它攻擊命中時，附加 3 層冰寒。', hit(C, a, d, t) { C.stack(t, 'chill', 3, a.src); } });
-  D('venom', { name: '毒牙骰', c: '#7ed04a', rar: 1, desc: '用它攻擊命中時，附加 4 層中毒。', hit(C, a, d, t) { C.stack(t, 'poison', 4, a.src); } });
-  D('blood', { name: '血骰', c: '#d02040', rar: 1, desc: '攻擊命中時傷害 +7；每次使用都會失去 2 點生命。', pure: 1, hit(C, a, d, t, x) { x.base += 7; }, used(C, a) { if (!a.src.down) C.lose(a.src, 2); } });
+  D('ember', { name: '餘燼骰', c: '#ff7a2a', rar: 1, desc: '用它攻擊時，每打中一下附加 3 層燃燒。', hit(C, a, d, t) { C.stack(t, 'burn', 3, a.src); } });
+  D('frost', { name: '霜骰', c: '#7ad0ff', rar: 1, desc: '用它攻擊時，每打中一下附加 3 層冰寒。', hit(C, a, d, t) { C.stack(t, 'chill', 3, a.src); } });
+  D('venom', { name: '毒牙骰', c: '#7ed04a', rar: 1, desc: '用它攻擊時，每打中一下附加 4 層中毒。', hit(C, a, d, t) { C.stack(t, 'poison', 4, a.src); } });
+  D('blood', { name: '血骰', c: '#d02040', rar: 1, desc: '用它攻擊時傷害 +7，沒命中就不加。每次使用失去 2 點生命。', pure: 1, hit(C, a, d, t, x) { x.once += 7; }, used(C, a) { if (!a.src.down) C.lose(a.src, 2); } });
   D('polar', { name: '兩極骰', c: '#e8e0ff', rar: 2, desc: '只會擲出 1 或 20。', roll: (C, r) => r.chance(.5) ? 20 : 1 });
   D('lucky', { name: '幸運骰', c: '#4ad08a', rar: 1, desc: '重擲它不消耗靈感（每回合一次）。', free: 1 });
   D('mirror', { name: '鏡骰', c: '#c8d8f0', rar: 2, desc: '每當你使用另一顆骰子，它就變成相同的點數（凍結時除外）。', mirror: 1 });
@@ -18,11 +18,11 @@
   D('greed', { name: '貪婪骰', c: '#ffd040', rar: 1, desc: '使用後獲得等同點數四分之一的金幣。', used(C, a, d) { const n = Math.ceil(d.face / 4); C.gold += n; C.ev('gold', { n }); } });
   D('echo', { name: '回音骰', c: '#b080ff', rar: 2, desc: '使用後，產生一顆點數減半的臨時骰。', used(C, a, d) { if (d.face > 1) C.addDie({ face: Math.ceil(d.face / 2) }); } });
   D('shield', { name: '護符骰', c: '#6aa0d8', rar: 1, desc: '使用後，使用者獲得 4 點護盾。', used(C, a) { C.block(a.src, 4); } });
-  D('bolt', { name: '雷鳴骰', c: '#ffe95a', rar: 2, desc: '用它攻擊命中時，對另一名敵人造成 6 點雷電傷害。', hit(C, a, d, t) { const o = C.live().filter(f => f !== t); if (o.length) C.damage(a.src, C.rng.pick(o), 6, 'bolt', { dot: 1 }); } });
+  D('bolt', { name: '雷鳴骰', c: '#ffe95a', rar: 2, desc: '用它攻擊時，每打中一下，對另一名敵人造成 6 點雷電傷害。', hit(C, a, d, t) { const o = C.live().filter(f => f !== t); if (o.length) C.damage(a.src, C.rng.pick(o), 6, 'bolt', { dot: 1 }); } });
   D('void', { name: '虛空骰', c: '#6a3aa0', rar: 2, desc: '用它攻擊必定命中，但不會重擊。', hit() { }, sure: 1 });
   D('prism', { name: '稜鏡骰', c: '#ff8ad0', rar: 3, desc: '以二十五面來擲，超過 20 的都算 20 點。', roll: (C, r) => Math.max(1, Math.min(20, r.die(25))), });
   D('fate', { name: '命運骰', c: '#ffffff', rar: 3, desc: '每回合第一次出現時，必定與你最高的骰子同點。', fate: 1 });
-  D('rose', { name: '玫瑰骰', c: '#e0405a', rar: 2, desc: '用它攻擊命中時，恢復傷害的 35%。', hit(C, a) { a.leech = .35; } });
+  D('rose', { name: '玫瑰骰', c: '#e0405a', rar: 2, desc: '用它攻擊時，恢復造成傷害的 35%。', hit(C, a) { a.leech = .35; } });
   D('cracked', { name: '裂紋骰', c: '#5a5060', rar: -1, desc: '【詛咒】不會高於 10 點。', roll: (C, r) => r.die(10) });
   /* 需要引擎配合的骰子效果，統一寫在這裡 */
   G.diceRules = { hooks: {
