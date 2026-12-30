@@ -12,13 +12,15 @@
   /* 平衡旋鈕（依樓層）：hp 生命、dmg 傷害、atk 命中；由 tools/sim.html 大量模擬校準 */
   /* 各層的平衡表：索引是樓層。第四層以後沒有填的話，會從最後一層往上推算 */
   G.bal = (k, f) => { const a = G.BAL[k]; return a[f] != null ? a[f] : a[a.length - 1] * Math.pow(1.12, f - a.length + 1); };
-  G.BAL = { budget: [0, 2.2, 2.5, 2.85], ramp: .2, rampMax: 4, burst: [0, 3, 4, 5], elite: [0, 1.35, 1.35, 1.35], eliteDmg: [0, 1.5, 1.38, 1.42], hp: [0, 2.1, 2.2, 2.2], dmg: [0, 2.92, 3.06, 3.17], atk: [0, 4, 4, 4], bossHp: [0, 1.05, 1.6, 1.85], bossDmg: [0, 2.1, 2.33, 2.49] };
+  G.BAL = { budget: [0, 2.2, 2.5, 2.85], ramp: .2, rampMax: 4, burst: [0, 3, 4, 5], elite: [0, 1.35, 1.35, 1.35], eliteDmg: [0, 1.5, 1.38, 1.42], hp: [0, 2.1, 2.2, 2.2], dmg: [0, 2.92, 3.06, 3.17], atk: [0, 4, 4, 4], bossHp: [0, 1.05, 1.6, 1.85], bossDmg: [0, 2.1, 2.33, 2.49],
+    /* 燈火四段（Run.dark：0 旺盛 1 明亮 2 昏黃 3 將熄）：英雄傷害、敵人傷害、敵人骰值、獎勵、怪物撞上來時變成伏擊的機率 */
+    lamp: { hero: [1.15, 1, .85, .75], foe: [1, 1, 1, 1.15], die: [0, 0, 0, 2], loot: [1, 1, 1.1, 1.35], ambush: [0, 0, .06, .35] } };
   let UID = 1;
 
   class Combat {
     constructor(run, group, o) {
       if (G.statusN !== G.all('status').length) G.indexStatuses(); o = o || {}; this.run = run; this.rng = o.rng || new G.RNG(run.seed + ':c' + (run.fights || 0)); this.o = o; this.round = 0; this.phase = 'start'; this.ev_ = []; this.silent = !!o.silent; this.heroes = []; this.foes = []; this.dice = []; this.src = []; this.flags = {}; this.kills = 0; this.gold = 0; this.stats = { dealt: 0, taken: 0, healed: 0, crits: 0, nat20: 0, falls: 0 };
-      this.dark = o.dark || 0; this.lvl = run.lvl; this.tier = o.tier || 1; this.pow = o.pow || 1;
+      this.dark = o.dark == null ? 1 : o.dark; this.lvl = run.lvl; this.tier = o.tier || 1; this.pow = o.pow || 1;
       run.party.forEach((h, i) => { const c = G.get('class', h.cls); const u = { uid: 'h' + i, side: 'hero', i, ref: h, name: h.name, cls: h.cls, def: c, fig: h.cls, hp: h.hp, max: G.heroMaxHp(run, h), block: 0, st: {}, res: 0, resMax: 0, acts: 0, down: h.hp <= 0, stats: h.stats, skills: h.skills.map(s => ({ id: s.id, lv: s.lv, cd: 0, uses: 0, def: G.get('skill', s.id) })), mem: {}, used: 0 }; this.heroes.push(u); });
       this.addSrc(G.diceRules, null); this.addSrc(G.baseRules, null);
       for (const h of this.heroes) { const c = h.def; this.addSrc(c, h); if (h.ref.sub) this.addSrc(G.get('subclass', h.ref.sub), h); for (const t of h.ref.talents || []) this.addSrc(G.get('talent', t), h); for (const t of h.ref.items || []) this.addSrc(G.get('relic', t), h); if (h.ref.trait && G.has('trait', h.ref.trait)) this.addSrc(G.get('trait', h.ref.trait), h); }

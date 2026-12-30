@@ -42,8 +42,8 @@
   R('overkill', 2, '連枷鎖鏈', 'chain', '#c0c0c8', '擊殺敵人時，依樓層對另一名敵人造成 10／16／22 點傷害。', { hooks: { death(C, e) { if (e.t.side !== 'foe') return; const L = C.live(); if (L.length) C.damage(e.u, C.rng.pick(L), 4 + 6 * T(C), 'blunt', { dot: 1 }); } } });
   R('banner', 2, '殘破戰旗', 'horn', '#e05a4a', '第三回合起，全隊傷害 +4。', { hooks: { dmg(C, e) { if (hero(e) && C.round >= 3 && !e.o.dot) e.add += 4; } } });
   R('scales', 2, '命運天秤', 'balance', '#e8d8a0', '回合開始時，若骰子總和不到 45，多抽 1 顆骰子。', { hooks: { roundStart(C) { if (G.sum(C.dice.map(d => d.face)) < 45) C.addDie({}); } } });
-  R('longcandle', 2, '長明燭', 'candle', '#fff0b0', '進入每層時燈火 +30；燈火明亮時，治療量 +25%。', { on: { floor(run) { F().light(run, 30); } }, hooks: { heal(C, e) { if (!C.dark && e.t.side === 'hero') e.n *= 1.25; } } });
-  R('nightsalve', 2, '夜視藥膏', 'moon', '#7a8ae0', '燈火低於 30 時，全隊攻擊檢定 +2、傷害 +4。', { hooks: { q_atk(C, e) { if (hero(e) && C.dark >= 2) e.v += 2; }, dmg(C, e) { if (hero(e) && C.dark >= 2 && !e.o.dot) e.add += 4; } } });
+  R('longcandle', 2, '長明燭', 'candle', '#fff0b0', '進入每層時燈火 +30；燈火高於 60 時，治療量 +25%。', { on: { floor(run) { F().light(run, 30); } }, hooks: { heal(C, e) { if (C.dark < 2 && e.t.side === 'hero') e.n *= 1.25; } } });
+  R('nightsalve', 2, '夜視藥膏', 'moon', '#7a8ae0', '燈火 60 以下時，全隊攻擊檢定 +2、傷害 +4。', { hooks: { q_atk(C, e) { if (hero(e) && C.dark >= 2) e.v += 2; }, dmg(C, e) { if (hero(e) && C.dark >= 2 && !e.o.dot) e.add += 4; } } });
   R('anvil', 2, '旅行鐵砧', 'anvil', '#a8a0a0', '紮營時可以額外強化一個技能。', { on: { campExtra(run, e) { e.v++; } } });
   R('firstlight', 2, '晨光徽記', 'sun', '#ffe08a', '每回合第一次治療時，依樓層額外對隨機敵人造成 8／14／20 點神聖傷害。', { hooks: { healed(C, e) { if (e.t.side === 'hero' && C.flags.fl !== C.round && C.live().length) { C.flags.fl = C.round; C.damage(C.up()[0], C.rng.pick(C.live()), 2 + 6 * T(C), 'holy', { dot: 1 }); } } } });
   R('tarot', 2, '無字塔羅', 'cards', '#c090ff', '靈感上限 +2，立刻獲得 2 點；重擲的骰子 +2。', { gain(run) { run.inspMax += 2; F().insp(run, 2); }, hooks: { reroll(C, e) { C.boost(e.die, 2); } } });
