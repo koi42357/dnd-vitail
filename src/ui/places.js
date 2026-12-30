@@ -13,7 +13,7 @@
     const SAY = { cut: '「喀啦！聽，多清脆。」', heal: '「我奶奶的配方，別問裡面有什麼。」', uncurse: '「呸呸呸，走開走開。好了。」', key: '「撿到的。真的是撿到的。」' };
     const serve = async s => { if (s.off || run.gold < S.price(run, e, s.p)) return U.sfx('error'); if (s.id === 'cut' && !(await G.tasks.cut(run, '返回'))) return; S.serve(run, e, s.id); U.sfx(s.id === 'heal' ? 'heal' : 'buy'); cheer(); say = SAY[s.id]; A.save(run); draw(); dv.hud(); };
     const service = s => { const pr = S.price(run, e, s.p); return h('button.good' + (s.off ? '.sold' : run.gold < pr ? '.poor' : ''), { tip: () => `<div class="tt"><h4>${s.name}</h4><p>${s.d}</p></div>`, onclick: () => { U.hideTip(); serve(s); } }, U.icon(s.icon, '#ffe0a0'), h('b', s.name), h('span.pr', U.icon('coin', '#ffd35a'), String(pr))); };
-    const haggle = async () => { const r = await SC.check(run, S.haggle.check, { t: '「哦？想跟浣熊談價錢？」成功全部八折，失敗貴一成。' }); if (!r) return; S.setHaggle(e, r.roll.ok); say = r.roll.ok ? '「……你這張嘴，不去當商人可惜了。」' : '「哼！就衝你這句話，漲價！」'; A.save(run); draw(); };
+    const haggle = async () => { const r = await SC.check(run, S.haggle.check, { t: '「哦？想跟浣熊談價錢？」成功全部八折，失敗貴一成。', ent: e.id }); if (!r) return; delete run.held; S.setHaggle(e, r.roll.ok); say = r.roll.ok ? '「……你這張嘴，不去當商人可惜了。」' : '「哼！就衝你這句話，漲價！」'; A.save(run); draw(); };
     const draw = () => {
       const k = e.stock, y = p.querySelector('.goods'), top = y ? y.scrollTop : 0, sec = (t, L) => [h('h5', t), h('div.gg', L)];
       const head = h('header', h('div', h('h2', '浣熊商人・巴托'), h('span', say)), h('div.cur', U.icon('coin', '#ffd35a'), h('b', String(run.gold))));
@@ -22,7 +22,7 @@
       const foot = h('div.eok', k.haggle ? h('small', k.haggle > 0 ? '殺價成功：全部八折' : '殺價失敗：貴了一成') : U.btn('殺價', haggle, { cls: 'viol', icon: 'balance' }), U.btn('離開', () => end(), { cls: 'gold' }));
       U.put(U.clear(p), [head, goods, desk, foot]); goods.scrollTop = top;
     };
-    draw(); const off = U.keys(ev => { if (U.modals.length) return; if (ev.key === 'Escape') { end(); return true; } return ev.key === 'Tab' || ev.key === 'Enter' ? undefined : true; }); await done; off(); if (!e.done) { e.done = 1; } A.save(run); p.classList.add('out'); setTimeout(() => p.remove(), 250); dv.el.classList.remove('inev'); A.music(run.biome); await dg.unfocus(); dg.refresh(e); dv.hud();
+    draw(); if (run.held && run.held.ent === e.id && !e.stock.haggle) haggle(); const off = U.keys(ev => { if (U.modals.length) return; if (ev.key === 'Escape') { end(); return true; } return ev.key === 'Tab' || ev.key === 'Enter' ? undefined : true; }); await done; off(); if (!e.done) { e.done = 1; } A.save(run); p.classList.add('out'); setTimeout(() => p.remove(), 250); dv.el.classList.remove('inev'); A.music(run.biome); await dg.unfocus(); dg.refresh(e); dv.hud();
   };
   /* ---------- 營火 ---------- */
   P.talk = function (run) { const ids = run.party.filter(x => x.hp > 0).map(x => x.cls), seen = run.flags.bt = run.flags.bt || [], L = (G.BANTER || []).filter(b => b.who.every(c => ids.includes(c)) && !seen.includes(b.id)); if (!L.length) return null; const b = A.rng(run).weighted(L, x => 1 + x.who.length); seen.push(b.id); return b.lines; };
