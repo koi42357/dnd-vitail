@@ -64,6 +64,7 @@
       Object.assign(this, { p, run, sc, res, o: o || {}, M: model(run, ops), f: null }); o = this.o;
       const q = o.leave ? h('button.leave', { onclick: () => this.leave() }, o.leave, h('kbd.kbd', 'Esc')) : null, story = h('div.etx.scroll', String(sc.text || '').split('\n').filter(Boolean).map(t => U.p(t)), o.extra || null);
       U.put(U.clear(p), [h('header', h('h2', sc.name)), story, h('div.wins.n' + this.M.length, this.M.map(m => this.pane(m))), /* 每一段說明都先佔好位置，只顯示指著的那一段：換一扇窗時版面不會跳 */ this.foot = h('div.fot', h('div.dsc', this.M.map(m => m.ds = m.d ? h('span', { html: U.rich(m.d) }) : null)), q)]); this.off = o.solo ? () => { } : U.keys(e => U.modals.length ? undefined : this.key(e)); if (!o.solo) Act.open(this);
+      const H = run.held, hm = H && o.ent != null && H.ent === o.ent && this.M.find(m => m.x.i === H.i && m.c && m.hs[H.hi]); if (hm) this.resume(hm, H); else if (H) delete run.held;
     }
     /* 一扇窗：圖樣（或人）、好處與壞處、成功率、底下的人選 */
     pane(m) {
@@ -76,16 +77,18 @@
     light(m) { this.f = m; for (const x of this.M) { x.box.classList.toggle('foc', x === m); if (x.ds) x.ds.classList.toggle('on', x === m); } }
     focus(m) { if (this.busy || this.over || this.f === m) return; U.sfx('hover', { vol: .4 }); this.light(m); }
     tap(m) { if (this.busy || this.over) return; if (this.f !== m) this.focus(m); else this.go(m); }
+    /* 上次擲完骰子、結果還沒出來就離開了：接著顯示同一次擲骰，不能重選也不會重擲 */
+    async resume(m, H) { this.busy = 1; m.hi = H.hi; this.light(m); paint(m); await U.wait(500); if (!this.p.isConnected || this.over) return; this.busy = 0; this.go(m, H); }
     /* 圈圈只負責選人；要出發得再點一次窗 */
     pick(m, k) { if (this.busy || this.over) return; const x = m.hs[k]; if (!x || x.off || m.why) return U.sfx('error'); if (this.f !== m) this.light(m); m.hi = k; U.sfx('die_pick', { vol: .7 }); paint(m); }
     step(k) { const m = this.f; if (!m || !m.hs.length) return; const L = m.hs.filter(x => !x.off), i = L.findIndex(x => x.k === m.hi); if (L.length) this.pick(m, L[i < 0 ? (k > 0 ? 0 : L.length - 1) : (i + k + L.length) % L.length].k); }
-    async go(m) {
-      if (this.busy || this.over) return; if (m.why) { U.sfx('error'); return U.shake(m.el); } U.sfx('click'); if (m.who && m.hi == null) return U.shake(m.hr); let roll = null; if (m.c) { this.busy = 1; roll = await this.roll(m); if (!roll) return; } Act.went = { cls: whose(m) }; this.end(Object.assign({}, m.x, { hi: m.hi, roll }));
+    async go(m, H) {
+      if (this.busy || this.over) return; if (m.why) { U.sfx('error'); return U.shake(m.el); } U.sfx('click'); if (m.who && m.hi == null) return U.shake(m.hr); let roll = null; if (m.c) { this.busy = 1; roll = await this.roll(m, H); if (!roll) return; } Act.went = { cls: whose(m) }; this.end(Object.assign({}, m.x, { hi: m.hi, roll }));
     }
     /* 擲骰；失敗時可以花一點靈感再擲一次。中途離開畫面回傳 null */
-    async roll(m) {
-      const rng = A.rng(this.run), run = this.run, dead = () => !this.p.isConnected || this.over; for (let used = 0; ;) {
-        const r = CK.roll(run, m.hi, m.c, rng); U.sfx('die_roll'); await this.throw(m, r); if (dead()) return null; U.sfx('die_land'); U.sfx(r.crit ? 'nat20' : r.fumble ? 'nat1' : r.ok ? 'success' : 'fail', { delay: .12 }); await this.land(m, r); if (dead()) return null;
+    async roll(m, H) {
+      const rng = A.rng(this.run), run = this.run, dead = () => !this.p.isConnected || this.over; for (let used = H ? H.used : 0; ;) {
+        /* 擲出來就記進存檔，結算時才清掉（scene.js、places.js） */ const r = H ? H.r : CK.roll(run, m.hi, m.c, rng); H = null; if (this.o.ent != null) { run.held = { ent: this.o.ent, i: m.x.i, hi: m.hi, used, r }; A.save(run); } U.sfx('die_roll'); await this.throw(m, r); if (dead()) return null; U.sfx('die_land'); U.sfx(r.crit ? 'nat20' : r.fumble ? 'nat1' : r.ok ? 'success' : 'fail', { delay: .12 }); await this.land(m, r); if (dead()) return null;
         if (r.ok || used || !(run.insp > 0) || !await this.again()) return dead() ? null : r; used = 1; run.insp--; run.stats.reroll = (run.stats.reroll || 0) + 1; m.box.classList.remove('lose'); paint(m); Act.back();
       }
     }

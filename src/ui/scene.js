@@ -13,7 +13,7 @@
   /* 單獨跳出來的檢定（商店殺價）：同一扇窗，開成小視窗。回傳 { hi, roll }，反悔是 null */
   SC.check = (run, c, o) => new Promise(res => {
     let k; const p = h('div.evp.solo'), M = U.modal({ cls: 'chk', x: false, dice: 1, body: p, key: e => k.key(e) === true, onclose: v => { G.Dice.drop('check'); res(v || null); } });
-    k = new G.choice.Ask(p, run, { name: '', text: (o && o.t) || '' }, [{ o: { t: (G.STATS[c.s] || '運氣') + '檢定', check: c }, i: 0, why: null }], { leave: '先不要', solo: 1 }, v => setTimeout(() => M.close(v), v ? 500 : 0)); k.focus(k.M[0]);
+    k = new G.choice.Ask(p, run, { name: '', text: (o && o.t) || '' }, [{ o: { t: (G.STATS[c.s] || '運氣') + '檢定', check: c }, i: 0, why: null }], { leave: '先不要', solo: 1, ent: o && o.ent }, v => setTimeout(() => M.close(v), v ? 500 : 0)); k.focus(k.M[0]);
   });
   /* 顯示結果並等待確認。字放在旁邊的一欄，事件本身留在畫面裡繼續演 */
   const LOG = (L, box, row, t) => h('div.' + box, L.map((l, i) => h('div' + row + (l.good ? '.good' : '.badl'), { style: { animationDelay: t + i * .1 + 's' } }, U.icon(l.icon, l.good ? '#ffe08a' : '#ff9a88'), h(row ? 'b' : 'span', l.text))));
@@ -29,7 +29,7 @@
   async function visit(dv, e) {
     const run = dv.run, dg = dv.dg; dv.el.classList.add('inev'); hello(e); await dg.focus(e); if (dv.dead) return; const p = SC.panel(dv); let fight = 0; if (e.k === 'event' || e.k === 'seal') G.Meta.see('event', e.ev);
     for (; ;) {
-      const sc = X.scene(run, e), ops = V.ops(run, sc), x = await SC.ask(p, run, sc, ops, { leave: ops.length ? '先離開' : '離開' }); if (!x || dv.dead) break; const { o, hi, roll } = x; if (roll) G.say.later(roll.ok ? 'ok' : 'bad', hi, .6);
+      const sc = X.scene(run, e), ops = V.ops(run, sc), x = await SC.ask(p, run, sc, ops, { leave: ops.length ? '先離開' : '離開', ent: e.id }); if (!x || dv.dead) break; const { o, hi, roll } = x; delete run.held; if (roll) G.say.later(roll.ok ? 'ok' : 'bad', hi, .6);
       const d0 = run.stats.disarm || 0, E = X.play(run, e, o, hi, roll, A.rng(run)); turn(e, E, o, roll, (run.stats.disarm || 0) > d0); run.tasks.push(...E.after); A.save(run); fight = E.after.some(a => a.t === 'fight'); SC.fx(dv, E, roll); if (e.st === 'mimic' || E.keepOpen) dg.morph(e); if (e.k === 'chest' && e.done && !fight) dg.refresh(e); dv.hud(); await SC.tell(p, sc, E, { roll, next: fight ? '迎戰' : '繼續', cls: fight ? 'ruby' : 'gold' }); if (dv.dead) return; if (!E.keepOpen || fight) break; dg.morph(e);
     }
     p.classList.add('out'); setTimeout(() => p.remove(), 250); dv.el.classList.remove('inev'); if (!fight) { await dg.unfocus(); dg.refresh(e); }

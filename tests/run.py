@@ -39,6 +39,7 @@ def jobs():
     J['tribute'] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('tribute.js') + warp), dict(js='await VIGIL()')] + [dict(js=f"await TRIBUTE('{w}x{h}', {i % 2})", w=w, h=h, touch=t) for i, (w, h, t) in enumerate([(1280, 720, 0), (1280, 720, 0), (1920, 1080, 0), (844, 390, 1), (390, 844, 1)])]   # 墓王搶骰子、替骨兵守夜
     go = "await T.rdy;G.Meta.d.tips={battle:1};await T.battle({party:'fighter,wizard,cleric',seed:'s3',lvl:3});await CALM(%d)"  # 系統開了「減少動態」時，數字與橫幅照樣看得到
     J['calm'] = [dict(page='tools/ui.html', js=rd('calm.js') + go % c, w=844, h=390, touch=True, calm=bool(c)) for c in (1, 0)]
+    J['held'] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('held.js'))]   # 擲骰、抽卡後重新整理，不能免費再來一次
     J['sim'] = [dict(page=f'tools/ui.html?rs={rs}&draw={d}', js=rd('sim.js') + f"await SIM('{t}')") for t, rs, d in (('clock', 'a', 0), ('one', 'a', 0), ('two', 'a', 0), ('draw', 'a', 1), ('other', 'b', 0))]   # 模擬工具：種子、時鐘、跳關、不畫圖
     return J
 
