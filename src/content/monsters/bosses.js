@@ -5,35 +5,36 @@
   /* 生命首次低於 k 時進入下一階段。跨過門檻的那一擊會停在門檻上，所以再強的爆發也看得到第二階段 */
   const phase = (k, n, fn) => function (C, e, o) { const line = o.max * (k + (C.run.asc >= 10 ? .15 : 0)); if (e.t !== o || o.phase >= n || o.hp > line) return; o.phase = n; o.hp = Math.max(1, Math.floor(line)); for (const s of ['stun', 'fear', 'weak', 'exposed', 'chill']) C.clear(o, s); C.ev('phase', { u: o.uid, n, hp: o.hp }); fn.call(this, C, o); };
   /* 召喚有次數上限，避免隊伍火力不足時陷入打不完的循環 */
-  const few = n => (C, f) => C.live().length < 3 && (f.mem.sum || 0) < n;
+  const few = n => (C, f) => C.army().length < 3 && (f.mem.sum || 0) < n;
   const called = f => { f.mem.sum = (f.mem.sum || 0) + 1; };
+
+  /* 骨手：墓王伸出來抓骰子的手。點得到、一碰就碎，不出手，也不算一名敵人（規則在 combat.js 的 grab、drop） */
+  G.def('monster', 'bonehand', { name: '骨手', prop: 1, nospawn: 1, get art() { return G.art && G.art.has('bonehand') ? 'bonehand' : 'skeleton'; }, /* 圖畫好之前先借骨兵的 */ tier: 1, cr: 0, hp: 1, ac: 5, fort: 5, ref: 5, will: 5, atk: 0, row: 0, weak: [], resist: [], immune: [], tags: ['undead'], voice: 'foe_bone', desc: '從石板底下伸出來的手。', trait: ['抓住', '抓著你的一顆骰子不放。任何一下打中，它就會碎，骰子馬上回來。'], tip: '用點數低的骰子打它。', moves: {} });
 
   boss('tombking', {
     name: '萬骨墓王', title: '奧斯維恩', tier: 1, hp: 240, ac: 15, fort: 15, ref: 11, will: 14, atk: 6, weak: ['holy', 'blunt'], resist: ['shadow', 'pierce'], immune: ['poison', 'bleed', 'fear', 'charm'], tags: ['undead'], voice: 'boss_bonelord',
-    desc: '他下令一整座城陪葬。如今他們都站起來了。', trait: ['不朽王權', '生命低於一半後，有骨兵存活時受到的傷害 -30%。每回合開始，一名骨兵會搶走你點數最高的骰子獻給他，他就用那個點數出手。打倒那名骨兵，骰子馬上還你。'], tip: '第二階段先打舉著骰子的骨兵。鎚子能阻止骨兵重組。', say: { phase: ['「起來。誰准你們躺下？」'], vigil: '「都給我起來。我還沒說可以睡！」', tax: '「最好的，都該獻給王。」', down: '「又一位臣民。退下。」', win: '「退朝。」', death: '「……終於，准我退位了。」' },
+    desc: '他下令一整座城陪葬。如今他們都站起來了。', trait: ['不朽王權', '從第二回合開始，地上會伸出骨手，抓住你點數最高的骰子。打碎骨手，骰子就會回來。他的生命剩一半時，倒下的骨兵會全部站起來。之後只要還有骨兵，他受到的傷害就 -30%。'], tip: '骨手一碰就碎，用點數低的骰子去打它。', say: { phase: ['「起來。誰准你們躺下？」'], vigil: '「都給我起來。我還沒說可以睡！」', tax: '「最好的，都該獻給王。」', down: '「又一位臣民。退下。」', win: '「退朝。」', death: '「……終於，准我退位了。」' },
     intro: '王座上的骨頭坐直了。「終於有人來朝見了。」', introVigil: '王座上的骨頭坐直了。「站崗的人呢？是誰准他們睡的？」', /* 守過夜：進場換成 introVigil，第二階段台詞用 say.vigil */
     moves: {
-      cleave: { name: '王者巨劍', w: 4, d: [2, 8, 4], type: 'slash', anim: 'heavy', fx: 'heavy' },
-      harvest: { name: '收割', w: 2, cd: 2, tg: 'weak', d: [2, 7, 2], type: 'shadow', vs: 'fort', anim: 'stab', fx: 'drain', on: (C, f, h, d) => C.heal(f, d, f), text: '恢復等量生命' },
-      decree: { name: '死者敕令', big: 1, w: 2.5, cd: 3, tg: 'all', d: [1, 8, 1], vs: 'will', half: 1, type: 'shadow', anim: 'cast', fx: 'dark', on: (C, f, h) => C.stack(h, 'fear', 1), text: '附加恐懼' },
-      legion: { name: '喚起亡者', w: 5, cd: 4, tg: 'self', kind: 'summon', anim: 'cast', fx: 'summon', when: few(3), use(C, f) { called(f); const n = f.phase ? 2 : 1; for (let i = 0; i < n; i++) if (C.live().length < 4) C.summon('skeleton', { pow: .55 }); }, text: '召喚骸骨僕從' }
+      cleave: { name: '王者巨劍', w: 4, d: [2, 8, 3], type: 'slash', anim: 'heavy', fx: 'heavy', adds: { poison: 2 }, text: '命中時中毒 2 層' },
+      harvest: { name: '收割', w: 2, cd: 2, tg: 'weak', d: [2, 7, 1], type: 'shadow', vs: 'fort', anim: 'stab', fx: 'drain', on: (C, f, h, d) => C.heal(f, d, f), text: '恢復等量生命' },
+      decree: { name: '死者敕令', big: 1, w: 2.5, cd: 3, tg: 'all', d: [1, 8], vs: 'will', half: 1, type: 'shadow', anim: 'cast', fx: 'dark', adds: { fear: 1, soulfire: 2 }, text: '命中時恐懼，並點燃靈魂之火 2 層' },
+      legion: { name: '喚起亡者', w: 5, cd: 4, tg: 'self', kind: 'summon', anim: 'cast', fx: 'summon', when: few(3), use(C, f) { called(f); const n = f.phase ? 2 : 1; for (let i = 0; i < n; i++) if (C.army().length < 4) C.summon('skeleton', { pow: .55 }); }, text: '召喚骸骨僕從' }
     },
     hooks: {
-      hurt: phase(.5, 1, (C, o) => { C.stack(o, 'shielded', 1); while (C.live().length < 3) if (!C.summon('skeleton', { pow: .55 })) break; }),
-      /* 納貢。o.mem.tax：拿著骰子的骨兵；o.mem.own：他自己原本的骰面。事件：
-         dieSteal { id 骰子, u 骨兵 } → tribute { u 骨兵, to 墓王, id 骰子, from 原本骰面, set 新骰面, first 這場第一次（配台詞 say.tax） }（原本就比較高時 set 等於 from）
-         打倒骨兵：dieBack { id, u } → tributeEnd { u, to, id, back:1, set 恢復後的骰面 }；玩家結束回合後才打倒，dieBack 會帶 next:1，骰子留到下一回合；整回合沒搶回來：tributeEnd { back:0 }，骰子算用掉
-         骰子不夠三顆時不搶，至少留兩顆給玩家 */
+      /* 起來：這一戰倒下的骨兵以一半生命站起來，再倒就不會重組；不到兩名就從地下再叫。守過夜的話，坐起來又躺回去，一個都不加入 */
+      hurt: phase(.5, 1, (C, o) => {
+        C.stack(o, 'shielded', 1); const D = C.foes.filter(f => f.dead && f.def.reform && !f.mem.up), laid = G.Run.vigil(C.run) ? 1 : 0, to = []; if (laid) { C.ev('riseAll', { u: o.uid, from: D.map(f => f.uid), to, laid }); return; }
+        const from = []; for (const f of D) { if (C.army().length > 3) break; const x = C.summon('skeleton', { pow: .55, hp: .5 }); if (!x) break; f.mem.up = 1; x.mem.re = x.mem.up = 1; from.push(f.uid); to.push(x.uid); }
+        C.ev('riseAll', { u: o.uid, from, to, laid }); while (C.army().length < 3) if (!C.summon('skeleton', { pow: .55 })) break;
+      }),
+      /* 骨手：從第二回合起，場上沒有手的時候，回合一開始就伸出一隻，抓住最高的骰子。能用的骰子不到三顆就不抓。
+         守過夜：這一戰只伸一次，抓到就認出你們，自己鬆開（handOpen） */
       roundStart(C, e, o) {
-        const it = o.intent, L = C.dice.filter(d => C.usable(d)), d = L.filter(x => !G.get('die', x.type).solid && !C.fresh(x)).sort((a, b) => b.face - a.face)[0], M = C.live().filter(f => f.def.reform), by = M.find(f => !f.st.stun) || M[0];
-        o.mem.tax = null; if (!o.phase || !it || !by || !d || L.length < 3 || !C.steal(by, d)) return;
-        o.mem.tax = by.uid; o.mem.own = it.face; it.face = Math.max(it.face, d.face); C.ev('tribute', { u: by.uid, to: o.uid, id: d.id, from: o.mem.own, set: it.face, first: o.mem.taxed ? 0 : 1 }); o.mem.taxed = 1;
-      },
-      dieBack(C, e, o) {
-        if (!o.mem.tax || e.u.uid !== o.mem.tax) return; o.mem.tax = null; const it = o.intent; if (it) it.face = Math.min(it.face, o.mem.own);
-        C.ev('tributeEnd', { u: e.u.uid, to: o.uid, id: e.die.id, back: 1, set: it ? it.face : 0 }); C.ev('intents', {});
-      },
-      roundEnd(C, e, o) { if (!o.mem.tax) return; for (const d of C.dice) if (d.stolenBy === o.mem.tax) { d.stolenBy = null; d.used = true; C.ev('tributeEnd', { u: o.mem.tax, to: o.uid, id: d.id, back: 0 }); } o.mem.tax = null; }
+        if (C.round < 2 || C.live().some(f => f.def.prop) || (o.mem.hands && G.Run.vigil(C.run))) return;
+        const d = C.top(1, x => !G.get('die', x.type).solid); if (!d || C.dice.filter(x => C.usable(x)).length < 3) return;
+        const f = C.grab(o, d); if (G.Run.vigil(C.run)) C.drop(f, 'handOpen');
+      }
     }
   });
 
