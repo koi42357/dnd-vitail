@@ -1,5 +1,5 @@
 /* 聖堂（據點）的場景：選單上的每一扇窗，在教堂裡都找得到長得一樣的實物。
-   正面是通往深淵的大門，玫瑰窗就在門的上方；右邊拱洞裡是晝夜盤與大沙漏，左邊拱洞裡是守窗人的書櫃；有存檔時，隊伍圍著營火等你。
+   正面是通往異界的大門，玫瑰窗就在門的上方；右邊拱洞裡是晝夜盤與大沙漏，左邊拱洞裡是守窗人的書櫃；有存檔時，隊伍圍著營火等你。
    指到哪一項，那一項就動起來：門打開、花窗發亮、沙漏翻轉、書飛出來、火燒旺。
    G.hall() 取得場景，G.hall.warm() 趁空檔先把素材烤好；標題、選角、玫瑰窗、圖鑑、結局用的是 sanctum.js 那一座 */
 (function (G) {
@@ -11,7 +11,7 @@
   const arch = (hw, t) => { const E = hw * .42, r = hw + E, th = Math.acos(E / r), k = t <= .5 ? 1 : -1, u = (t <= .5 ? t : 1 - t) * 2 * th; return [k * (E - Math.cos(u) * r), Math.sin(u) * r]; };
 
   /* ---------- 插圖 ---------- */
-  /* 深淵：一道道拱門往裡收，階梯往下，盡頭是火光。和選單「踏入深淵」的圖樣相同 */
+  /* 異界：一道道拱門往裡收，階梯往下，盡頭是火光。和選單「踏入異界」的圖樣相同 */
   const abyss = () => Art.pane('hall:abyss', 600, 972, .8, {}, g => {
     const cx = 300, cy = 500, ray = (r0, r1, n, L, o) => { for (let i = 0; i < n; i++) g.s(L[i % L.length], Art.ringSeg(cx, cy, r0, r1, i / n * TAU, (i + 1) / n * TAU, 2), Object.assign({ cut: '0', lead: 3.4, jit: .08, vol: .15 }, o)); };
     ray(330, 760, 26, ['#3a1230', '#4a1636', '#2c0e2a']); ray(236, 334, 26, ['#7c1c34', '#96243a']); ray(168, 238, 26, ['#c43e2a', '#d9542c'], { glow: .3 }); ray(104, 170, 26, ['#f08a30', '#ffa23a'], { glow: .6 }); ray(54, 106, 20, ['#ffd05a', '#ffe08a'], { glow: .9 }); g.circle('#fff6d0', cx, cy, 56, { n: 20, cut: '0', lead: 3.4, glow: 1 });
@@ -112,7 +112,7 @@
       /* 玫瑰窗與它照下來的光 */
       const qd = (x, y, r, z) => [[x - r, y + r, z], [x + r, y + r, z], [x + r, y - r, z], [x - r, y - r, z]]; st.roseP = { q: qd(CX, cy, RR, Z0 + .06), c: [2.5, 2.5, 2.5], a: 1 }; const R2 = 2.9, fz = 6.4; st.roseD = { q: [[CX - R2, .02, fz + R2 * 1.25], [CX + R2, .02, fz + R2 * 1.25], [CX + R2, .02, fz - R2 * 1.25], [CX - R2, .02, fz - R2 * 1.25]], c: [1, 1, 1], a: .6, fl: 0 }; st.panes.push(st.roseP); st.decals.push(st.roseD); this.sh = []; const N = 20; for (let i = 1; i <= N; i++) { const t = i / N, z = Z0 + .1 + t * 10.5, y = cy - t * cy * .96, r = RR * (1 + t * .06); this.sh.push({ q: [[CX - r, y + r * (1 - t * .55), z - t], [CX + r, y + r * (1 - t * .55), z - t], [CX + r, y - r * (1 - t * .55), z + t], [CX - r, y - r * (1 - t * .55), z + t]].map(p => [p[0], Math.max(.02, p[1]), p[2]]), c: [1, 1, 1], a: .036 * (1 - t * .72), fl: 1 }); } st.shafts.push(...this.sh);
       this.glow = st.light([CX, 3.4, 4], [1, .9, 1.1], 9); this.glow2 = st.light([CX, 6, 8.5], [.5, .45, .55], 8);
-      /* 門：深淵在最裡面，門扇在前 */
+      /* 門：異界在最裡面，門扇在前 */
       const tex = c => G.gfx.tex(c), P = (q, t, c) => { const o = { q, tex: t, c, a: 1 }; st.panes.push(o); return o; }, top = SPR + OW * 1.3565, zb = Z0 - DEEP + .12; this.pit = P([[CX - OW, top, zb], [CX + OW, top, zb], [CX + OW, SILL, zb], [CX - OW, SILL, zb]], tex(abyss()), [1.5, 1.35, 1.35]); const D = leaves(); this.door = D.map((c, i) => P([], tex(c), [1, 1, 1])); this.top = top;
       this.pool = { tex: this.pit.tex, q: [[CX - 1.5, SILL + .02, -1.9], [CX + 1.5, SILL + .02, -1.9], [CX + 2.4, .03, 5.4], [CX - 2.4, .03, 5.4]], c: [1, .62, .5], a: 0 }; st.decals.push(this.pool); this.red = st.light([CX, 1.9, -.7], [0, 0, 0], 7.5);
       this.beam = Array.from({ length: 12 }, (_, i) => { const t = (i + 1) / 12, z = Z0 + .3 + t * 4.4, w = OW * (1 + t * .5), h = 1 - t * .3; return { tex: this.pit.tex, q: [[CX - w, SILL + (top - SILL) * h, z], [CX + w, SILL + (top - SILL) * h, z], [CX + w, .05, z], [CX - w, .05, z]], c: [1, .7, .6], a: 0, k: .05 * (1 - t * .8), fl: 1 }; }); st.shafts.push(...this.beam); this.swing(0);

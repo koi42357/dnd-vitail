@@ -1,4 +1,4 @@
-/* 局外成長：玫瑰花窗、深淵刻度、每日試煉、誓言（成就）、圖鑑與存檔 */
+/* 局外成長：玫瑰花窗、異界刻度、每日試煉、誓言（成就）、圖鑑與存檔 */
 (function (G) {
   'use strict';
   const KEY = 'vitrail.meta', RUN = 'vitrail.run'; const mem = {};
@@ -32,11 +32,11 @@
     daily(day) { day = day || M.today(); const r = new G.RNG('daily:' + day), cl = G.all('class').map(c => c.id); return { day, seed: 'D' + day, party: M.order(r.sample(cl, 3)), muts: r.sample(G.all('node').filter(n => n.mut).map(n => n.id), 2) }; },
     order: L => L.slice().sort((a, b) => (G.get('class', b).front || 0) - (G.get('class', a).front || 0)),
     /* ---------- 結算 ---------- */
-    score(run, win) { const S = run.stats, L = []; const add = (n, v) => { v = Math.round(v); if (v) L.push([n, v]); }; add('走過的路', S.cells * .22); add('擊敗的怪物', S.kills * .9); add('菁英', S.elites * 6); add('首領', S.bosses * 16); add('寶箱與事件', S.chests * 1.2 + S.events * 1.2); add('完全探索', (S.full || 0) * 10); add('途中尋得的碎片', run.shards); if (win) add('聖窗重光', 45); const base = G.sum(L.map(x => x[1])); if (run.asc) add('深淵刻度 ' + run.asc, base * .08 * run.asc); if (M.has('r3_shard') && !run.daily) add('回收的邊角料', base * .2); return { list: L, total: G.sum(L.map(x => x[1])) }; },
+    score(run, win) { const S = run.stats, L = []; const add = (n, v) => { v = Math.round(v); if (v) L.push([n, v]); }; add('走過的路', S.cells * .22); add('擊敗的怪物', S.kills * .9); add('菁英', S.elites * 6); add('首領', S.bosses * 16); add('寶箱與事件', S.chests * 1.2 + S.events * 1.2); add('完全探索', (S.full || 0) * 10); add('途中尋得的碎片', run.shards); if (win) add('聖窗重光', 45); const base = G.sum(L.map(x => x[1])); if (run.asc) add('異界刻度 ' + run.asc, base * .08 * run.asc); if (M.has('r3_shard') && !run.daily) add('回收的邊角料', base * .2); return { list: L, total: G.sum(L.map(x => x[1])) }; },
     finish(run, win) {
       const D = M.d, res = M.score(run, win), first = !run.settled; if (!first) return run.settled; run.over = win ? 'win' : 'dead'; D.runs++; if (win) D.wins++; res.win = win; res.feats = []; res.unlock = []; const c = D.codex; const inc = (k, id, n) => { c[k][id] = (c[k][id] || 0) + (n || 1); };
       for (const h of run.party) { const q = D.classes[h.cls] = D.classes[h.cls] || { runs: 0, wins: 0, asc: -1, exp: 0 }; q.runs++; q.exp = (q.exp || 0) + S0(run); if (win) { q.wins++; q.asc = Math.max(q.asc, run.asc); } } for (const id of run.relics.map(r => r.id).concat(...run.party.map(h => h.items))) inc('relic', id); for (const d of run.dice) inc('die', d.type); for (const e of run.seen.evDone || []) inc('event', e);
-      if (run.flags.letter) D.letters = Math.max(D.letters, run.story || 0); if (win) { inc('ending', run.biome); if (!run.daily && run.asc >= D.asc && D.asc < 10) { D.asc = Math.min(10, run.asc + 1); res.unlock.push(['深淵刻度 ' + D.asc, G.ASC[D.asc]]); } } D.recent.unshift({ events: run.seen.events.slice(), groups: run.seen.groups.slice(), path: run.path.slice() }); D.recent.length = Math.min(3, D.recent.length);
+      if (run.flags.letter) D.letters = Math.max(D.letters, run.story || 0); if (win) { inc('ending', run.biome); if (!run.daily && run.asc >= D.asc && D.asc < 10) { D.asc = Math.min(10, run.asc + 1); res.unlock.push(['異界刻度 ' + D.asc, G.ASC[D.asc]]); } } D.recent.unshift({ events: run.seen.events.slice(), groups: run.seen.groups.slice(), path: run.path.slice() }); D.recent.length = Math.min(3, D.recent.length);
       if (run.daily) { const v = res.total * 10 + (win ? 500 : 0); const o = D.daily[run.daily]; if (!o || o < v) D.daily[run.daily] = v; res.daily = v; }
       for (const f of G.all('feat')) if (!D.feats[f.id] && f.at !== 'live' && M.safe(() => f.test(run, win, D))) M.feat(f.id, res); for (const id of run.feats || []) { const f = G.get('feat', id); res.feats.push(f); res.total += 0; }
       D.shards += res.total; D.total += res.total; D.last = { win, floor: run.floor, party: run.party.map(h => h.cls), path: run.path.slice(), by: run.killer || null }; run.settled = res; M.dropRun(); M.save(); return res;
@@ -49,7 +49,7 @@
     rank(cls) { const e = (M.d.classes[cls] || {}).exp || 0; let r = 0; for (const n of [4, 12, 26, 46]) if (e >= n) r++; return r; }, RANKS: ['初醒', '見習', '行者', '守窗', '聖像']
   };
   const S0 = run => run.stats.bosses * 3 + run.stats.elites + 1;
-  /* 深淵刻度：逐級疊加（實際效果散見各規則，以 run.asc 判斷） */
+  /* 異界刻度：逐級疊加（實際效果散見各規則，以 run.asc 判斷） */
   G.ASC = [null, '進入新樓層時，恢復的燈火減半。', '敵人生命 +16%。', '敵人傷害 +16%。', '起始靈感 -1，所有檢定難度 +1。', '敵人命中 +1，更常出現帶有詞綴的敵人。', '起始金幣減半，商店價格 +15%。', '敵人生命再 +14%。', '骰袋多一顆裂紋骰。', '敵人傷害再 +14%。', '營地恢復量減少；首領更快進入第二階段。'];
   G.PACKS = [{ id: 'dice1', name: '骰子包・窯變' }, { id: 'dice2', name: '骰子包・星落' }, { id: 'relic1', name: '聖物包・百獸遺產' }, { id: 'relic2', name: '聖物包・無光遺物' }, { id: 'ev1', name: '事件包・迴廊傳聞' }, { id: 'ev2', name: '事件包・窗影軼聞' }];
 })(globalThis.G);

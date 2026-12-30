@@ -9,7 +9,7 @@ import cdp
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'site'
 NAME, FULL = '萬獸聖窗', '萬獸聖窗 VITRAIL'
-DESC = '彩繪玻璃風格的迷宮探索 Roguelite RPG。帶領三位獸人英雄走進每次都不同的深淵，親手分配每一顆 d20，打倒首領，帶回碎片修復大教堂的玫瑰花窗。免安裝，打開網頁就能玩。'
+DESC = '彩繪玻璃風格的迷宮探索 Roguelite RPG。帶領三位獸人英雄走進每次都不同的聖窗異界，親手分配每一顆 d20，打倒首領，帶回碎片修復大教堂的玫瑰花窗。免安裝，打開網頁就能玩。'
 READY = 'await new Promise(r=>{const f=()=>window.G&&G.app&&G.app.ready?r():setTimeout(f,80);f()});'
 
 
