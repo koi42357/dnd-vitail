@@ -25,7 +25,7 @@
     p = { c: X.tex(c), d: X.tex(z.canvas, { pre: false }), b }; d.pics.set(f, p); return p;
   }
   class Reel {
-    constructor(a, d) { this.a = a; this.d = d; this.t = 0; const F = a.T.a.fig; this.u = ((F.gy || F.h) - (F.top || 60)) * PX / d.tall; a.reel = this; }
+    constructor(a, d) { this.a = a; this.d = d; this.t = 0; const F = a.T.a.fig; this.u = ((F.gy || F.h) - (F.top || 60)) * PX / d.tall; a.reel = this; a.sweep = 3; /* 出手時掃過身上的那道反光會把整件披風照成一片白，這幾秒不用 */ }
     get s() { return this.u * this.a.scale; }
     step(dt) { this.t += dt; if (this.t >= this.d.end + OUT) this.stop(); }
     stop() { if (this.a.reel === this) this.a.reel = null; }
