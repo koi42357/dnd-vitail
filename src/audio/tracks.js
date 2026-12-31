@@ -1,4 +1,4 @@
-/* 萬獸聖窗 — 十八首曲譜
+/* 萬獸聖窗 — 曲譜
    「聖窗動機」（上跳四度，再像碎片一樣級進飄落：5 1' | b7 b6 5 | 4 b6 | 5）貫穿全作：
    標題是小調原形；據點是大調；地窖拆成片段；溶洞換成全音階；熔窯是弗里吉亞低音銅管；冰霜是多利亞平行五度聖歌；
    聖堂放進管風琴踏板；花園是帶裝飾音的圓舞曲；戰鬥是濃縮一倍的四四拍；精英是 7/8；最終首領是黑暗的大調。
@@ -11,8 +11,11 @@
   /* 樂器名稱 x 開頭＝錄音（對照表 samples.js，沒載到時自動用合成的替身），其他是 dsp.js 合成的：合唱與碎玻璃沒有合適的錄音 */
   const FD = { D: ['xDum', 1], d: ['xDum', .62], T: ['xTak', .8], t: ['xTak', .42], K: ['xKah', .8], k: ['xKah', .42] };                   // 框鼓
   const TK = { O: ['xTai', 1], o: ['xTai', .62], u: ['xTai', .36], R: ['xStk', .7], r: ['xStk', .35] };                     // 大鼓
+  const BN = { R: ['xStk', .8], r: ['xStk', .4], W: ['xWood', .6, -5], w: ['xWood', .32, -5] };                             // 骨頭
   const SH = { x: ['xShk', .9], s: ['xShk', .42], T: ['xTam', .85], t: ['xTam', .42] };                                     // 沙鈴、鈴鼓
   const AN = { A: ['xAnv', .9], a: ['xAnv', .45], b: ['xAnv', .6, -5], c: ['xAnv', .4, 7], W: ['xWood', .9], w: ['xWood', .45] };        // 鐵砧、木魚
+  /* 哪個地方用哪一首戰鬥曲；沒列到的照樓層用 battle1～3 */
+  M.fight = { crypt: 'cryptBattle' };
   const solo = { viol: 'xVln', low: 'xVc', flute: 'xFl', glass: 'xGls' };   // 主旋律：小提琴低八度時換大提琴
   /* 鼓組：平常輪播 g，段落最後一小節用 f（過門） */
   const groove = (b, p, S, o) => b.hit(p, b.last && S.f ? b.pick('f' + p, S.f) : S.g[b.i % S.g.length], o);
@@ -362,6 +365,40 @@
       if (S.hit) for (const t of b.i % 2 ? [0, 2.5] : [0]) for (const k of [0, 1, 2]) b.note('chs', t, b.rung(b.ch[0].c, 55, k), .5, t ? .75 : .95);
       if (!S.q) { groove(b, 'tai', { g: ['O.....o...O.....', 'O.....o.o.O.....'], f: ['O...O...O.O.oooo'] }); const r = 36 + b.ch[0].c.b % 12, t = r < 38 ? r + 12 : r; b.note('timp', 0, t, 1, .9); b.note('timp', 2.5, t, 1, .5); if (b.last) for (let k = 0; k < 8; k++) b.note('timp', 2 + k * .25, 43, .2, .4 + k * .07); if (b.i % 2 === 0) for (const k of [0, 1, 2]) b.note('brs', 0, b.rung(b.ch[0].c, 48, k), .8, .8); }
       if (b.last && (S.q || b.pick('sh', [0, 1]))) b.rise('shim', .9); if (b.first) b.note('bell', 0, 48, 4, .85);
+    }
+  });
+
+  /* ==================== 沉眠地窖的戰鬥：搖籃曲。玻璃和鐵琴唱的那一段每次都差最後一個音沒唱完，低音弦樂就從空隙（hole）衝上來 ====================
+     鐵琴濾掉泛音、弦樂收掉高頻：原本的版本高音刺耳 */
+  D('cryptBattle', {
+    bpm: 160, m: 3, key: 60, sc: 'minor', gain: .64, fresh: 1,
+    parts: {
+      box: { i: 'xGlk', g: .7, wet: .5, pan: .2, pr: 2, ring: 1.6, lp: 1100 }, gls: { i: 'xGls', g: .62, dry: .7, wet: .8, pr: 2, pan: .1 }, viol: { i: 'xVln', g: .54, wet: .4, pr: 2, pan: -.12, lp: 2500 }, vc: { i: 'xVc', g: .34, wet: .36, pr: 2, pan: -.2 }, harp: { i: 'xHarp', g: .4, wet: .34, pan: -.35, ring: 1 },
+      run: { i: 'xOst', g: .52, wet: .15, pan: -.08, pr: 2 }, bass: { i: 'xBass', g: .56, wet: .1, lv: .24, damp: 1 }, dron: { i: 'xLow', g: .27, wet: .25, pr: 2, lp: 1100 }, trem: { i: 'xTrem', g: .3, wet: .38, lp: 2400, pr: 2 },
+      brs: { i: 'xBrs', g: .46, wet: .36, lv: .3 }, br: { i: 'xBra', g: .54, wet: .34, lv: .28, cut: [350, 1500, 650] }, timp: { i: 'xTimp', g: .6, wet: .26, pr: 2 }, tai: { i: 'xTai', g: .56, wet: .28, lv: .46, kit: TK }, bone: { i: 'xStk', g: .22, wet: .5, pan: .45, lv: .24, kit: BN },
+      bell: { i: 'xBell', g: .34, dry: .6, wet: .85, pr: 2 }, shim: { i: 'xRise', g: .16, wet: .6 }
+    },
+    sec: {
+      I: { n: 4, ch: 'Cm|Cm|Cm|Cm', dyn: [1.1, 1.1] },
+      A: { n: 16, ch: 'Cm|Cm|Cm|Cm|Fm|Fm|Cm|Cm|Ab|Ab|Fm|Fm|G|G|G7b9|G7b9', dyn: [.88, 1.02], hole: 13, tn: '5:3|5 8:2|7:3|6 5:2|4:3|4 6:2|5:3|_:3|3:3|3 6:2|4:3|3 2:2|L,:3|_:3|_:3|_:3' },
+      B: { n: 16, ch: 'Ab|Ab|Cm/G|Cm/G|Fm|Fm|Cm|Cm|Db|Db|Ab/C|Ab/C|G|G|G7b9|G7b9', dyn: [.92, 1.06], hole: 13, vl: 1, tn: '8:3|8 10:2|12:3|10 8:2|11:3|11 13:2|12:3|_:3|11:3|b9 11:2|10:3|8 6:2|9 L:2|_:3|_:3|_:3' },
+      C: { n: 16, ch: 'Cm|Cm|Bb|Bb|Ab|Ab|G|G|Cm|Cm|Db|Db|Fm|Fm|G|G', dyn: [.95, 1.1], hunt: 1, br: '1:3|1 5,:2|7,:3|7, 4,:2|6,:3|6, 3,:2|5,:3|_:3|1:3|3 1:2|b2:3|4 b2:2|4:3|6 4:2|5:3|_:3' },
+      V: { n: 8, bpm: 120, ch: 'Cm|Cm|Fm|Cm|Ab|Fm|G|G', dyn: [.72, .72], q: 1, tn: '5:2 8|7:1.5 6:.5 5|4:2 6|5:3|3:2 5|4:1.5 3:.5 2|L,:3|_:3' },
+      E: { n: 16, ch: 'Cm|Cm|Ab|Ab|Fm|Fm|Cm|Cm|Ab|Ab|Db|Db|G|G|G7b9|G7b9', dyn: [1, 1.12], hole: 13, vl: 2, tn: '5:3|5 8:2|10:3|9 8:2|11:3|11 13:2|12:3|_:3|10:3|12 10:2|11:3|b9 11:2|L:3|_:3|_:3|_:3', br: '1:3|5,:3|6,:3|1:3|4,:3|1:3|1:3|5,:3|6,:3|1:3|b2:3|4:3|5,:3|_:3|_:3|_:3' }
+    },
+    form: ['I A B C V E', 'I A C B V E', 'I B A C V E'],
+    bar(b) {
+      const S = b.S, c = b.ch[0].c, i = b.i, h = S.hole && i >= S.hole, root = 36 + (c.b % 12 < 5 ? c.b % 12 + 12 : c.b % 12);
+      if (S.tn) { b.mel('box', S.tn, { v: S.vl === 1 ? .6 : 1, leg: 1.6 }); if (S.vl) { b.mel('viol', S.tn, { orn: 0 }); b.mel('vc', S.tn, { o: -1 }); } if (S.vl !== 1) b.mel('gls', S.tn, { o: S.vl ? 0 : 1 }); }
+      if (S.q) { b.arp('harp', '0 3 4', { st: 1, bass: 48, v: .6, ln: 1.5 }); b.low('dron', { lo: 36, v: .6 }); if (b.first) b.note('bell', 0, 48, 6, .5); if (b.last) b.rise('shim', 1); return; }
+      if (S.name === 'I' && b.first) for (const q of [0, 1, 2]) b.note('brs', 0, b.rung(c, 43, q), .6, 1);
+      b.low('dron', { lo: 36, v: .9 }); if (!h && !S.hunt) b.arp('harp', b.pick('hp', ['. 3 4', '. 4 3']), { st: 1, bass: 48, v: .6, ln: 1 });
+      b.arp('run', h ? ['0 0 1 0 0 1', '0 1 2 0 1 2', '1 2 3 2 3 4'][i - S.hole] : S.hunt ? b.pick('r2', ['0 1 2 1 2 1', '0 2 1 0 2 1']) : b.pick('r1', ['0 0 0 0 1 0', '0 0 0 1 0 1', '0 . 0 0 0 1']), { st: .5, bass: h ? 43 : 36, ln: .28, v: h ? 1.15 : .85, acc: 6 }); if (S.hunt) b.arp('run', '3 4 5 4 5 4', { st: .5, bass: 48, ln: .28, v: .95, acc: 6 });
+      b.bass('bass', b.i % 2 ? 'r---r-' : 'r-----', { lo: 33, st: .5 }); b.note('timp', 0, root, 1, h ? 1.05 : i % 2 ? .55 : 1); if (h) for (let q = 1; q < 6; q++) b.note('timp', q * .5, root, .4, .35 + (i - S.hole) * .15 + q * .03);
+      if (h) { for (const m of [55, 56, 62 + (i - S.hole) * 3]) b.note('trem', 0, m, 3.05, .7 + (i - S.hole) * .22); for (const t of i % 2 ? [0] : [0, 1.5]) for (const q of [0, 1, 2]) b.note('brs', t, b.rung(c, 43, q), .5, 1); }
+      else if (S.hunt || S.vl) b.pad('trem', { n: 3, lo: 60, hi: 79, sw: 1, v: .55 }); if (S.br) b.mel('br', S.br, { o: -1, par: [12], dv: .6 });
+      b.hit('tai', h ? 'O...o.O...o.' : i % 2 ? '........o...' : 'O...........'); b.hit('bone', b.pick('bn', ['....r.......', '........r.r.', '......r...r.']));
+      if (b.first) b.note('bell', 0, 48, 6, .9); if (b.last) b.rise('shim', 1);
     }
   });
 
