@@ -57,7 +57,7 @@
 
     /* ---------- 行動 ---------- */
     const fight = (b, front) => { if (front) run.tasks.unshift({ t: 'battle', b }); A.save(run); return V.toBattle(b); };
-    V.toBattle = async b => { V.lock = 1; el.classList.add('inev'); held = null; if (b.boss) U.sfx('gate_open'); else U.voice(G.get('monster', b.group[0].id), { rate: b.ambush === 'foe' ? 1.1 : 1 }); await dg.lunge(); if (!V.dead) await A.go('battle', { run, b }, { by: 'shatter' }); };
+    V.toBattle = async b => { V.lock = 1; el.classList.add('inev'); held = null; if (b.boss) U.sfx('gate_' + run.biome); else U.voice(G.get('monster', b.group[0].id), { rate: b.ambush === 'foe' ? 1.1 : 1 }); await dg.lunge(); if (!V.dead) await A.go('battle', { run, b }, { by: 'shatter' }); };
     async function reveal(q) { if (q.k === 'trap') { dg.addEnt(q.e); U.sfx('secret', { vol: .6 }); U.toast(G.get('trap', q.e.kind).name, { title: '前方有陷阱', icon: 'trap', c: '#ff9a6a', t: 2400 }); return; } run.stats.secrets = (run.stats.secrets || 0) + 1; U.sfx('secret'); dg.st.addShake(.18); dg.rebuild(); map.draw(); U.toast('牆縫裡有風。一塊石磚往後退開，露出一條窄道。', { title: '發現密室', icon: 'secret', c: '#d8a8ff', big: 1, t: 3200 }); await U.wait(350); }
     async function meet(e) {
       U.hideTip(); U.clear(pr); if (e.k === 'mob') { const b = X.mobBattle(run, e, 'player', rng); e.done = e.gone = 1; await fight(b, 1); return; }
