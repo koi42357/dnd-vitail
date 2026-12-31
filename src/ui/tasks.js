@@ -12,7 +12,9 @@
   T.pick = function (o) {
     const row = h('div.prow.n' + o.cards.length), foot = h('div.pfoot'); let lock = 0, M; const go = i => { if (lock) return; lock = 1; U.sfx('card_pick'); U.hideTip(); [...row.children].forEach((e, k) => { if (k === i) e.classList.add('sel'); else U.burst(e, { n: 8, power: .8, t: 700 }); }); if (row.children.length > 1) setTimeout(() => U.sfx('glass_shatter', { vol: .45 }), 60); foot.style.opacity = 0; setTimeout(() => M.close(i), A.quiet() ? 120 : 620); };
     o.cards.forEach((c, i) => row.append(T.card(c, i, () => go(i)))); if (o.re) foot.append(U.btn(`重抽（剩 ${o.re} 次）`, () => { if (!lock) { lock = 1; M.close('re'); } }, { icon: 'refresh', cls: 'viol.sm' })); if (o.skip) foot.append(U.btn(o.skip, () => { if (!lock) { lock = 1; M.close(null); } }, { cls: 'ash.sm' })); if (o.party) foot.append(U.btn('查看隊伍', () => U.partyModal(o.party), { cls: 'ash.sm', icon: 'party' }));
-    M = U.modal({ cls: 'bare' + (o.cards.length > 3 ? '.four' : ''), x: false, body: [h('div.ptitle', o.icon ? U.icon(o.icon, o.ic) : null, h('h2', o.title)), row, foot], key: e => { const n = +e.key; if (n >= 1 && n <= o.cards.length) { go(n - 1); return true; } } }); return M.done;
+    M = U.modal({ cls: 'bare' + (o.cards.length > 3 ? '.four' : ''), x: false, body: [h('div.ptitle', o.icon ? U.icon(o.icon, o.ic) : null, h('h2', o.title)), row, foot], key: e => { const n = +e.key; if (n >= 1 && n <= o.cards.length) { go(n - 1); return true; } } });
+    /* 說明太長、整頁放不下時，窗一起縮小，每扇還是一樣高，按鈕才不會被推出畫面。電腦專用：手機的卡片自己會捲 */
+    const fit = () => { row.style.removeProperty('--pk'); if (U.narrow() || innerHeight <= 560) return; const t = row.previousSibling, z = Math.max(0, ...[...row.children].map(e => e.firstChild.offsetHeight)), over = foot.offsetTop + foot.offsetHeight - t.offsetTop - innerHeight * .955; if (z && over > 0) row.style.setProperty('--pk', Math.max(.5, 1 - over / z)); }, ob = new ResizeObserver(fit); ob.observe(row); ob.observe(document.documentElement); fit(); M.done.then(() => ob.disconnect()); return M.done;
   };
   const RC = r => U.RAR[r][1];
   T.info = function (run, c) {
