@@ -147,9 +147,19 @@
     skillP(s) { const L = s.def.lv || [{}]; return Object.assign({}, L[0], ...L.slice(1, s.lv)); }
     /* 花費與次數：lv 裡寫了同名欄位（acts、res、cd、uses、perTurn、hpCost）就以該級為準 */
     lf(s, k, z) { const v = this.skillP(s)[k]; return v != null ? v : s.def[k] != null ? s.def[k] : z; }
-    /* res2 是第二種資源；招式寫 all2 就是有幾點用幾點，沒有也能用 */
-    cost(h, s) { return this.fire('skillCost', { u: h, s, res: this.lf(s, 'res', 0), res2: s.def.all2 ? h.res2 : this.lf(s, 'res2', 0), acts: this.lf(s, 'acts', 1), hp: this.lf(s, 'hpCost', 0), dice: s.def.die == null ? 1 : s.def.die }); }
-    why(h, s) { if (h.down) return '倒下了'; if (h.st.stun) return '暈眩中'; for (const k in h.st) { const L = G.get('status', k).lock; if (L) return L; } const c = this.cost(h, s), d = s.def, us = this.lf(s, 'uses', 0), pt = this.lf(s, 'perTurn', 0); if (s.cd > 0) return '冷卻 ' + s.cd + ' 回合'; if (us && s.uses >= this.q(h, 'uses', us)) return '本場已用盡'; if (pt && s.turn >= this.q(h, 'perTurn_' + d.id, pt)) return '本回合已用過'; if (c.acts > h.acts) return '沒有行動點'; if (c.res > h.res) return h.def.res.name + '不足'; if (c.res2 > h.res2) return h.def.res2.name + '不足'; if (c.hp && h.hp <= c.hp) return '生命不足'; if (d.can && !d.can(this, h, s)) return d.canText || '條件不足'; if (h.st.silence && d.kind === 'spell') return '被沉默'; if ((d.die !== 0 || d.target === 'die') && !this.dice.some(x => this.dieOk(h, s, x))) return '沒有合適的骰子'; return null; }
+    /* res2 是第二種資源；應對（react）的 res2 是每次觸發花幾點 */
+    cost(h, s) { return this.fire('skillCost', { u: h, s, res: this.lf(s, 'res', 0), res2: this.lf(s, 'res2', 0), acts: this.lf(s, 'acts', 1), hp: this.lf(s, 'hpCost', 0), dice: s.def.die == null ? 1 : s.def.die }); }
+    /* 還有沒有招式能用。換應對不算，它隨時都能換 */
+    ready(h) { return h.skills.some(s => !s.def.react && !this.why(h, s)); }
+    /* 照敵人現在的預告，h 選了這種應對（id，不一定是現在選的）會怎麼樣：n 觸發幾次、by 每個敵人各幾次、inc 他大約會掉多少血（沒扣護盾）、left 不屈剩幾點、out 打出去或存起來的傷害。不動 rng */
+    reactInfo(h, id) {
+      const s = h.skills.find(k => k.id === id && k.def.react), r = { n: 0, by: {}, inc: 0, left: h.res2, out: 0 }, q = s && this.cost(h, s), p = s && this.skillP(s); let c = s ? q.res2 : 0;
+      for (const f of this.live()) { const m = f.intent && f.intent.m; if (!m || !m.d || f.st.stun || f.st.charm) continue; for (const t of this.intentInfo(f).tg) if (t.id === h.uid) for (let k = 0; k < t.hits; k++) { r.left = Math.min(h.resMax2, r.left + 1); let d = t.dmg; if (s && r.left >= c && (d > 0 || s.def.miss)) { r.left -= c; if (q.shell) c = this.lf(s, 'res2', 0); r.n++; r.by[f.uid] = (r.by[f.uid] || 0) + 1; r.out += s.def.worth(this, h, d, p); if (s.def.take) d *= s.def.take(p); } r.inc += d; } }
+      r.inc = Math.round(r.inc); return r;
+    }
+    /* 應對：點一下選好，再點一次取消，不花行動點也不用骰子。敵人打過來時由職業自己觸發。事件 stance { u, id }，id 空的就是取消 */
+    stance(h, s) { h.mem.rea = h.mem.rea === s.id ? '' : s.id; this.ev('stance', { u: h.uid, id: h.mem.rea }); return true; }
+    why(h, s) { if (h.down) return '倒下了'; if (s.def.react) return null; if (h.st.stun) return '暈眩中'; for (const k in h.st) { const L = G.get('status', k).lock; if (L) return L; } const c = this.cost(h, s), d = s.def, us = this.lf(s, 'uses', 0), pt = this.lf(s, 'perTurn', 0); if (s.cd > 0) return '冷卻 ' + s.cd + ' 回合'; if (us && s.uses >= this.q(h, 'uses', us)) return '本場已用盡'; if (pt && s.turn >= this.q(h, 'perTurn_' + d.id, pt)) return '本回合已用過'; if (c.acts > h.acts) return '沒有行動點'; if (c.res > h.res) return h.def.res.name + '不足'; if (c.res2 > h.res2) return h.def.res2.name + '不足'; if (c.hp && h.hp <= c.hp) return '生命不足'; if (d.can && !d.can(this, h, s)) return d.canText || '條件不足'; if (h.st.silence && d.kind === 'spell') return '被沉默'; if ((d.die !== 0 || d.target === 'die') && !this.dice.some(x => this.dieOk(h, s, x))) return '沒有合適的骰子'; return null; }
     dieOk(h, s, d) { if (!this.usable(d)) return false; const n = s.def.need, v = this.val(d, h); if (s.def.target === 'die' && d.st.frozen && s.def.changesDie) return false; if (n) { if (n.min && v < n.min) return false; if (n.max && d.face > n.max) return false; if (n.odd && !(d.face & 1)) return false; if (n.even && d.face & 1) return false; } return !(s.def.dieOk && !s.def.dieOk(this, h, d)); }
     targets(h, s) {
       const t = s.def.target || 'foe'; if (t === 'foe') { const L = this.live(); const front = L.some(f => f.row === 0 && !f.st.phased); const taunt = L.filter(f => f.st.taunt); let R = L.filter(f => !(this.melee(s) && f.row === 1 && front && !this.q(h, 'reach', 0))); const tt = R.filter(f => taunt.includes(f)); return tt.length ? tt : R; }
@@ -157,7 +167,7 @@
     }
     melee(s) { return s.def.reach === 'melee'; }
     act(h, si, dieId, tid, x) {
-      const s = h.skills[si], d = s.def; if (this.phase !== 'player' || this.why(h, s)) return false; const die = d.die === 0 && d.target !== 'die' ? null : this.dice.find(q => q.id === dieId); if (d.die !== 0 || d.target === 'die') { if (!die || !this.dieOk(h, s, die)) return false; }
+      const s = h.skills[si], d = s.def; if (this.phase !== 'player' || this.why(h, s)) return false; if (d.react) return this.stance(h, s); const die = d.die === 0 && d.target !== 'die' ? null : this.dice.find(q => q.id === dieId); if (d.die !== 0 || d.target === 'die') { if (!die || !this.dieOk(h, s, die)) return false; }
       let tg = null; if (d.target === 'foe' || d.target === 'ally' || d.target === 'other') { tg = this.get(tid); if (!tg || !this.targets(h, s).includes(tg)) return false; }
       const c = this.cost(h, s); h.acts -= c.acts; if (c.res) this.gain(h, -c.res); if (c.res2) this.gain(h, -c.res2, 2); const cd = this.lf(s, 'cd', 0); if (cd) s.cd = Math.max(0, this.q(h, 'cd', cd)) + 1; s.uses++; s.turn = (s.turn || 0) + 1; const p = this.skillP(s);
       const a = { src: h, u: h, s, skill: d, p, die, face: die ? die.face : 0, tgt: tg, x, cost: c, paid: c.res, paid2: c.res2 }; a.val = die ? this.val(die, h) : 0; if (die && d.invert) { a.face = 21 - die.face; a.val = a.face + die.plus + this.q(h, 'val', 0); }
