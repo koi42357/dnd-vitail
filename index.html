@@ -148,7 +148,7 @@ header.top{position:absolute;inset:0 0 auto 0;display:flex;align-items:center;ga
 @media (max-width:760px) and (max-aspect-ratio:13/10),(max-aspect-ratio:95/100){.beta{left:.8rem}.hub .beta{top:3.6rem}}
 /* 更新日誌：一個版本一扇窗，旁邊是這一版做的事 */
 .nwm .modal{width:min(54rem,95vw)}.nws{display:grid;gap:1.3rem;min-height:0;padding:.3rem .4rem .3rem .2rem}.nws section{display:grid;grid-template-columns:7.4rem 1fr;gap:1.5rem;align-items:start}.nws section+section{border-top:1px solid #c9a45a44;padding-top:1.3rem}
-.nwi{position:sticky;top:0;aspect-ratio:3/5;display:flex;flex-direction:column;justify-content:flex-end}.nwi.on{filter:drop-shadow(0 0 1rem color-mix(in srgb,var(--wc) 70%,#ffd98a))}.nwi>div{height:23.6%;display:grid;place-content:center;justify-items:center;text-shadow:var(--ol);line-height:1.2}.nwi b{font:900 1.25rem/1.15 var(--num);color:#fff0c8}.nwi small{font:700 .72rem/1.2 var(--num);color:#d8c8a8}
+.nwi{position:sticky;top:0;aspect-ratio:3/5;display:flex;flex-direction:column;justify-content:flex-end}.nwi.on{filter:drop-shadow(0 0 1rem color-mix(in srgb,var(--wc) 70%,#ffd98a))}.nwi>div{height:23.6%;display:grid;place-content:center;justify-items:center;text-shadow:var(--ol);line-height:1.2}.nwi b{font:900 1.25rem/1.15 var(--num);color:#fff0c8}.nwi small{font:700 .72rem/1.2 var(--num);color:#d8c8a8}.nwi i{font:900 .56em/1 var(--num);margin-right:.35em;color:#ffcf7a}
 .nws h3{font-size:1.4rem;line-height:1.3;color:var(--hd);margin:.2rem 0 .8rem}.nws ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.7rem 1.2rem}.nws li{display:grid;grid-template-columns:1.9rem 1fr;gap:.6rem;align-items:center;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;animation:side .45s calc(.12s + var(--i)*.05s) backwards}.nws li .ic{width:1.9rem;height:1.9rem}
 @media (max-width:760px) and (max-aspect-ratio:13/10),(max-aspect-ratio:95/100){.nws section{grid-template-columns:5.6rem 1fr;gap:1rem}.nwi b{font-size:1.05rem}.nwi small{font-size:.66rem}.nws h3{font-size:1.2rem}}
 @media (max-height:560px) and (min-aspect-ratio:13/10){.nws section{grid-template-columns:6.6rem 1fr;gap:1.1rem}.nwi b{font-size:1.1rem}.nwi small{font-size:.7rem}.nws h3{font-size:1.2rem;margin:0 0 .5rem}.nws ul{gap:.4rem 1rem}}
@@ -595,7 +595,7 @@ html{font-size:calc(clamp(11.5px,3.25vh,13px)*var(--ts))}
 (function (root) {
   'use strict';
   const G = root.G = root.G || {};
-  G.version = '1.20';
+  G.version = '1.20'; G.stage = 'Alpha'; /* 封測期間寫在版本號前面；存檔和更新日誌比對只看 version */
 
   /* ---------- 內容註冊表：G.def('monster','goblin',{...}) ---------- */
   const reg = G.reg = {};
@@ -19667,19 +19667,19 @@ G.reel('chop',{fig:'barbarian',skills:['b_smash'],hit:1.08,ground:1.3,home:1.55,
 
 </script>
 <script>/* ==== src/ui/news.js ==== */
-/* 測試版的小字與更新日誌。小字放在標題與聖堂的角落，整塊都能點，點了就打開日誌；日誌的內容在 src/content/news.js */
+/* 封測的小字（Alpha 加版本號）與更新日誌。小字放在標題與聖堂的角落，整塊都能點，點了就打開日誌；日誌的內容在 src/content/news.js */
 (function (G) {
   'use strict';
   const U = G.ui, h = U.h, M = G.Meta, Lit = G.lit;
 
   /* 玩過舊版（打完過，或有一趟還沒打完）、還沒看過這一版的人才有紅點 */
-  G.beta = () => { const b = h('button.beta' + ((M.d.runs || M.peekRun()) && M.d.news !== G.version ? '.new' : ''), { onclick: () => { G.audio.init(); b.classList.remove('new'); G.news(); } }, h('span', '目前還只是測試版'), h('b', '更新日誌'), h('span', '暫不提供登入　存檔可能會重置　請見諒')); return b; };
+  G.beta = () => { const b = h('button.beta' + ((M.d.runs || M.peekRun()) && M.d.news !== G.version ? '.new' : ''), { onclick: () => { G.audio.init(); b.classList.remove('new'); G.news(); } }, h('span', `${G.stage} ${G.version}　封測中`), h('b', '更新日誌'), h('span', '暫不提供登入　存檔可能會重置　請見諒')); return b; };
 
   /* 一個版本一扇窗：捲到哪一版，哪扇窗就亮起來 */
   G.news = function () {
     if (M.d.news !== G.version) { M.d.news = G.version; M.save(); }
     const box = h('div.nws.scroll', G.NEWS.map(n => h('section', { style: { '--wc': n.c } },
-      h('div.nwi.gw', Lit.pair(Lit.lancet('news' + n.v, { H: 500, cy: 200, z: 4.1, band: 118, c: n.c, icon: n.icon, ic: n.ic, art: Lit[n.art] })), h('div', h('b', n.v), h('small', n.d))),
+      h('div.nwi.gw', Lit.pair(Lit.lancet('news' + n.v, { H: 500, cy: 200, z: 4.1, band: 118, c: n.c, icon: n.icon, ic: n.ic, art: Lit[n.art] })), h('div', h('b', h('i', G.stage), n.v), h('small', n.d))),
       h('div', h('h3', n.t), h('ul', n.L.map(([icon, c, t], i) => h('li', { style: { '--i': i } }, U.icon(icon, c), t)))))));
     const eye = new IntersectionObserver(L => L.forEach(e => e.target.classList.toggle('on', e.isIntersecting)), { root: box, threshold: .4 }), MD = U.modal({ title: '更新日誌', icon: 'scroll', cls: 'nwm', body: box, buttons: [{ t: '知道了', cls: 'gold' }], onclose: () => eye.disconnect() }); U.$$('.nwi', box).forEach(e => eye.observe(e)); return MD;
   };
@@ -20272,7 +20272,7 @@ G.reel('chop',{fig:'barbarian',skills:['b_smash'],hit:1.08,ground:1.3,home:1.55,
     const sl = (name, icon, k) => { const v = h('b.num', Math.round(S[k] * 100) + ''), r = h('input', { type: 'range', min: 0, max: 100, step: 5, 'aria-label': name, oninput: e => { v.textContent = e.target.value; put(k, e.target.value / 100); }, onchange: () => U.sfx('click') }); r.value = Math.round(S[k] * 100); return h('div.srw', U.icon(icon, '#e8c47a'), h('span', name), r, v); };
     const seg = (name, icon, k, L, note) => { const box = h('div.seg'); L.forEach(([t, v]) => box.append(h('button' + (S[k] === v ? '.on' : ''), { onclick: e => { [...box.children].forEach(b => b.classList.toggle('on', b === e.currentTarget)); put(k, v); U.sfx('click'); if (k === 'quality') { A.scale = 1; A.resize(); } } }, t))); return h('div.srw', U.icon(icon, '#e8c47a'), h('span', name, note ? h('small', note) : null), box); };
     const quit = async () => { if (await U.confirm('放棄這趟冒險？', '英雄們會沿著原路回到聖堂' + (M.whole() ? '。' : '，並帶回途中累積的碎片。'), '放棄並結算', '繼續冒險')) { MD.close(); A.go('end', { run, win: false, quit: 1 }, { by: 'shatter' }); } };
-    MD = U.modal({ title: run ? '暫停' : '設定', icon: 'settings', body: h('div.sets.scroll', sl('音樂', 'music', 'music'), sl('音效', 'sound', 'sfx'), sl('環境音', 'bell', 'amb'), seg('畫面亮度', 'sun', 'bright', [['暗', .82], ['標準', 1], ['亮', 1.3], ['很亮', 1.7]]), seg('戰鬥速度', 'hourglass', 'speed', [['×1', 1], ['×1.5', 1.5], ['×2', 2]]), seg('畫面震動', 'bolt', 'shake', [['開', 1], ['關', 0]], A.quiet() ? '已隨系統關閉' : null), seg('夥伴閒聊', 'star', 'bark', [['多', 2], ['一般', 1], ['關', 0]]), seg('文字大小', 'book', 'text', [['小', .92], ['標準', 1], ['大', 1.12]]), seg('畫質', 'window', 'quality', [['自動', 'auto'], ['高', 'high'], ['省電', 'low']]), h('div.sbs', A.canFull() ? U.btn('全螢幕', () => A.full(), { cls: 'ash.sm', icon: 'fullscreen' }) : null, U.btn('遊戲說明', () => G.help(), { cls: 'ash.sm', icon: 'question' }), U.btn('重看教學', () => { M.d.tips = {}; M.save(); U.toast('下次進入戰鬥與探索時會再次說明'); }, { cls: 'ash.sm', icon: 'refresh' }), U.btn('存檔碼', saveCode, { cls: 'ash.sm', icon: 'save' }), run ? null : U.btn('清除所有進度', async () => { if (await U.confirm('清除所有進度？', `玫瑰花窗、圖鑑、誓言與進行中的冒險都會消失，${G.cloud.on() ? '雲端存檔也會一起清除，' : ''}而且無法復原。`, '全部清除', '保留')) { M.wipe(); M.load(); A.apply(); MD.close(); A.go('hub', {}, { by: 'shatter' }); } }, { cls: 'ash.sm', icon: 'trash' }), run ? null : h('small.dim', { style: { alignSelf: 'center' } }, `版本 ${G.version}・${G.build || '開發版'}`)), run ? h('small.dim', A.name === 'battle' ? '離開後再回來，會從這場戰鬥的開頭重新開始。' : `種子 ${run.seed}${run.asc ? '・刻度 ' + run.asc : ''}`) : null, G.cloud.label(), globalThis.claude ? h('div.clr', ['people', 'comment', 'share'].map(k => document.createElement('claude-' + k))) : null /* claude.ai 的分享與留言，遊戲畫面上方就不必多一條工具列 */), buttons: [run && { t: '放棄冒險', cls: 'ash.sm', icon: 'broken', go: () => { quit(); return false; } }, run && { t: '保存並回到聖堂', cls: 'sapph.sm', icon: 'save', go: () => { if (A.name === 'delve' || A.name === 'route') A.save(run); A.go('hub', {}, { by: 'dip' }); } }, { t: '返回遊戲', cls: 'gold' }].filter(Boolean) }); return MD;
+    MD = U.modal({ title: run ? '暫停' : '設定', icon: 'settings', body: h('div.sets.scroll', sl('音樂', 'music', 'music'), sl('音效', 'sound', 'sfx'), sl('環境音', 'bell', 'amb'), seg('畫面亮度', 'sun', 'bright', [['暗', .82], ['標準', 1], ['亮', 1.3], ['很亮', 1.7]]), seg('戰鬥速度', 'hourglass', 'speed', [['×1', 1], ['×1.5', 1.5], ['×2', 2]]), seg('畫面震動', 'bolt', 'shake', [['開', 1], ['關', 0]], A.quiet() ? '已隨系統關閉' : null), seg('夥伴閒聊', 'star', 'bark', [['多', 2], ['一般', 1], ['關', 0]]), seg('文字大小', 'book', 'text', [['小', .92], ['標準', 1], ['大', 1.12]]), seg('畫質', 'window', 'quality', [['自動', 'auto'], ['高', 'high'], ['省電', 'low']]), h('div.sbs', A.canFull() ? U.btn('全螢幕', () => A.full(), { cls: 'ash.sm', icon: 'fullscreen' }) : null, U.btn('遊戲說明', () => G.help(), { cls: 'ash.sm', icon: 'question' }), U.btn('重看教學', () => { M.d.tips = {}; M.save(); U.toast('下次進入戰鬥與探索時會再次說明'); }, { cls: 'ash.sm', icon: 'refresh' }), U.btn('存檔碼', saveCode, { cls: 'ash.sm', icon: 'save' }), run ? null : U.btn('清除所有進度', async () => { if (await U.confirm('清除所有進度？', `玫瑰花窗、圖鑑、誓言與進行中的冒險都會消失，${G.cloud.on() ? '雲端存檔也會一起清除，' : ''}而且無法復原。`, '全部清除', '保留')) { M.wipe(); M.load(); A.apply(); MD.close(); A.go('hub', {}, { by: 'shatter' }); } }, { cls: 'ash.sm', icon: 'trash' }), run ? null : h('small.dim', { style: { alignSelf: 'center' } }, `版本 ${G.stage} ${G.version}・${G.build || '開發版'}`)), run ? h('small.dim', A.name === 'battle' ? '離開後再回來，會從這場戰鬥的開頭重新開始。' : `種子 ${run.seed}${run.asc ? '・刻度 ' + run.asc : ''}`) : null, G.cloud.label(), globalThis.claude ? h('div.clr', ['people', 'comment', 'share'].map(k => document.createElement('claude-' + k))) : null /* claude.ai 的分享與留言，遊戲畫面上方就不必多一條工具列 */), buttons: [run && { t: '放棄冒險', cls: 'ash.sm', icon: 'broken', go: () => { quit(); return false; } }, run && { t: '保存並回到聖堂', cls: 'sapph.sm', icon: 'save', go: () => { if (A.name === 'delve' || A.name === 'route') A.save(run); A.go('hub', {}, { by: 'dip' }); } }, { t: '返回遊戲', cls: 'gold' }].filter(Boolean) }); return MD;
   };
 })(globalThis.G);
 
