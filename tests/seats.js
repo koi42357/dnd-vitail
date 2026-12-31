@@ -27,3 +27,13 @@ window.SEATS = async () => {
   }
   ck('沒有錯誤', !A.errs.length, A.errs); return out.join('\n');
 };
+/* 對調鈕和光球不壓到名字，應對的圖示不壓到隔壁的血條。大隻的怪物會讓鏡頭拉遠，大家站得更近 */
+window.SEATFIT = async size => {
+  const out = [], $$ = s => [...document.querySelectorAll(s)].filter(e => e.offsetWidth), hit = (a, b) => { const p = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return Math.min(p.right, q.right) - Math.max(p.left, q.left) > 1 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 1; };
+  for (const [n, o] of [['小怪', { biome: 'crypt' }], ['一群', { biome: 'crypt', g: 'c_pack' }], ['首領', { biome: 'crypt', boss: 1 }]]) for (const party of ['rogue,fighter,cleric', 'cleric,barbarian,fighter']) {
+    try { await T.battle(Object.assign({ party, seed: 's4', floor: 1, lvl: 5 }, o)); } catch (e) { if (o.g) continue; throw e; } const B = G.app.bt, f = B.C.heroes.find(h => h.cls === 'fighter'); await T.idle(); const bad = [];
+    for (const h of B.C.heroes) { B.setHero(h.uid); await T.wait(500); for (const s of $$('.swp.show')) { for (const u of $$('.uplate .unm span')) for (const p of [s, ...s.querySelectorAll('.pip')]) if (p.offsetWidth && hit(p, u)) bad.push(h.name + '的對調鈕壓到 ' + u.textContent); } }
+    for (const b of $$('.uplate .rbg')) for (const u of $$('.uplate')) if (!u.contains(b) && [...u.querySelectorAll('.unm span,.hp')].some(e => hit(b, e))) bad.push('應對的圖示壓到 ' + u.textContent.slice(0, 4)); out.push((bad.length ? 'NG ' : 'OK ') + `${size}・${n}・${party}：` + (bad.length ? [...new Set(bad)].join('、') : '沒有壓到'));
+  }
+  return out.join('\n');
+};
