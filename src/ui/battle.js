@@ -99,7 +99,7 @@
         if (!k) { for (const x of M) if (x.tw) { show(x, [0, 0]); sit(x.tx, x.ty + x.th / 2, x.tw, x.th); } return; }
         /* 首領的預告最重要，先放：在牠頭上、緊貼血條下面，右邊對齊血條 */
         if (B && B.tw) { { const r = (nar ? W : this.bossR || W) - B.tw - 4; B.tx = G.clamp(B.px - B.tw / 2, nar ? Math.min(mid - 1.5 * em, r) : mid - 1.5 * em, r) + B.tw / 2; } B.ty = Math.max(nar && this.law ? 0 : B.qy - .3 * em - B.th, (nar ? 5 : low ? 2.1 : 4.2) * em); show(B, [0, 0]); sit(B.tx, B.ty + B.th / 2, B.tw, B.th);
-          /* 狀態排在血條下面正中央，碰到預告就往左讓 */ if (force && this.bossSt) { const s = this.bossSt, z = s.lastChild; s.style.translate = ''; const r = z && !nar && !low ? z.getBoundingClientRect().right + .5 * em - B.tx + B.tw / 2 : 0; if (r > 0) s.style.translate = -r + 'px'; } }
+          /* 狀態排在血條下面正中央，碰到預告就往左讓 */ if (force && this.bossSt) { const s = this.bossSt, z = s.lastChild; s.style.translate = s.style.scale = ''; const r = z && !nar ? z.getBoundingClientRect().right + .5 * em - B.tx + B.tw / 2 : 0; if (r > 0 && !low) s.style.translate = -r + 'px'; else if (r > 0) /* 橫放的手機左邊沒有地方讓，整排縮小 */ { const x0 = s.firstChild.getBoundingClientRect().left, w = z.getBoundingClientRect().right - x0; s.style.transformOrigin = '0 0'; s.style.scale = Math.max(.6, (w - r) / w).toFixed(3); } } }
         const T = M.filter(x => x.tw); pack('td', T, FAR, x => [x.tx, x.ty + x.th / 2, x.tw, x.th, (u, v) => u - x.tw / 2 >= lo2 - 1 && u + x.tw / 2 <= hi + 1 && v - x.th / 2 >= x.tp - 1], 4); for (const x of T) show(x, x.td);
       });
       /* 命中預測：瞄準的先放在身體中間，其他的讓開 */
