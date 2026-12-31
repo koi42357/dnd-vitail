@@ -22,10 +22,11 @@ const files = {}, grab = window.fetch; window.fetch = (u, o) => grab.call(window
 const start = d => { if (now) return; now = d; Object.assign(files, d.files || {}); const s = document.createElement('script'); s.src = d.js ? '/_blob/' + d.js : 'game.js'; s.onerror = () => { if (d.js) { now = null; start({ v: HERE }); } }; document.body.append(s); };
 const CALM = /^(title|hub|select|codex|rose|end|ending)$/;
 const ask = () => { const on = next && next.v > now.v && window.G && G.app && G.app.ready && CALM.test(G.app.name), b = document.getElementById('fresh'); if (!on) return b && b.remove(); if (b) return; const n = document.createElement('button'); n.id = 'fresh'; n.textContent = '換成新版'; n.onclick = () => location.reload(); document.body.append(n); };
-const late = setTimeout(() => start({ v: HERE }), 6000);
-const hear = s => { const d = s.exists && s.data(); if (!d) { if (!s.metadata.fromCache) start({ v: HERE }); return; } if (!now) { if (s.metadata.fromCache) return; clearTimeout(late); start(d.v > HERE ? d : { v: HERE }); } next = d; };
-const none = () => start({ v: HERE });
-if (window.claude && claude.use) claude.use('db').then(db => { if (!db) return none(); db.doc('play/now').onSnapshot(hear, none); }).catch(none); else none();
+const late = setTimeout(() => none(), 6000);
+const hear = s => { const d = s.exists && s.data(); if (!d) { if (!s.metadata.fromCache) none(); return; } if (!now) { if (s.metadata.fromCache) return; clearTimeout(late); start(d.v > HERE ? d : { v: HERE }); } next = d; };
+/* 嵌在看板裡而資料庫拿不到時，看板會把最新的編號一起帶過來（rel） */
+const none = async () => { let d = null; try { const e = await claude.use('embed'), i = e && e.input && e.input(); d = i && i.rel; } catch (x) { /* 沒有嵌入 */ } start(d && d.v > HERE ? d : { v: HERE }); };
+if (window.claude && claude.use) claude.use('db').then(db => { if (!db) return none(); db.doc('play/now').onSnapshot(hear, none); }).catch(none); else start({ v: HERE });
 setInterval(() => { if (now) ask(); }, 1500);
 }</script>
 </body>

@@ -23,6 +23,6 @@ o = ROOT / 'out/playtest/萬獸聖窗-試玩版.html'; o.parent.mkdir(parents=Tr
 if (ROOT / 'audio').is_dir(): shutil.copytree(ROOT / 'audio', o.parent / 'audio')
 # 外殼和本體分開：本體把樣式、畫面骨架和全部程式照原本的順序放進一個檔案
 v = int(time.time()); head, body = s.split('<body>', 1); css = ''.join(re.findall(r'<style>.*?</style>', head, re.S)); bone = re.sub(r'<script>.*?</script>', '', body.split('</body>')[0], flags=re.S).strip()
-js = 'document.head.insertAdjacentHTML("beforeend", %s); document.body.innerHTML = %s;\n' % (json.dumps(css, ensure_ascii=False), json.dumps(bone, ensure_ascii=False)) + '\n;\n'.join(x.replace('<\\/script', '</script') for x in re.findall(r'<script>(.*?)</script>', s, re.S))
+js = 'document.head.insertAdjacentHTML("beforeend", %s); document.getElementById("wait").remove(); document.body.insertAdjacentHTML("afterbegin", %s);\n' % (json.dumps(css, ensure_ascii=False), json.dumps(bone, ensure_ascii=False)) + '\n;\n'.join(x.replace('<\\/script', '</script') for x in re.findall(r'<script>(.*?)</script>', s, re.S))
 (o.parent / 'game.js').write_text(js, encoding='utf-8'); (o.parent / 'index.html').write_text(rd(H / 'shell.html').replace('/*V*/0', str(v)), encoding='utf-8'); (o.parent / 'v.txt').write_text(str(v))
 print(o, f'{o.stat().st_size / 1e6:.2f} MB')
