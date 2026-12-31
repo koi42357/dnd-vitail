@@ -31,6 +31,12 @@
     fire(run, name, e) { e = e || {}; for (const [d, h, r] of R.sources(run)) if (d.on && d.on[name]) d.on[name](run, e, h, r); return e; },
     num(run, name, v) { return R.fire(run, name, { v }).v; },
     alive: run => run.party.filter(h => h.hp > 0), max: G.heroMaxHp,
+    /* 重排隊伍的前後位置（戰鬥外隨時可以，不花東西）。order 是新的順序，寫原本的編號，例如 [2, 0, 1] 是把第三位調到最前面。
+       升級時抽到的卡存著「給第幾位」，這裡一起改，才不會給錯人。改完要自己 A.save */
+    arrange(run, order) {
+      if (order.slice().sort().join() !== run.party.map((h, i) => i).join()) return false; const P = run.party; run.party = order.map(i => P[i]);
+      if (run.hand) for (const c of run.hand.L) if (typeof c.h === 'number') c.h = order.indexOf(c.h); return true;
+    },
     heal(run, h, n) { if (h.hp <= 0) return 0; n = Math.round(R.fire(run, 'fieldHeal', { h, n }).n); const m = G.heroMaxHp(run, h), o = h.hp; h.hp = Math.min(m, h.hp + n); return h.hp - o; },
     /* 替他們守夜：只管這一層 */
     vigil: run => !!(run.flags && run.flags.vigil && run.flags.vigil === run.floor),
