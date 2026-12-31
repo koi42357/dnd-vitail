@@ -47,7 +47,7 @@
 
 # 實錄音效
 
-打擊、受傷、叫聲、探索與環境聲的實錄，由 `tools/samples/foley.py` 從 [freesound.org](https://freesound.org) 的預覽檔做成：音效全部接在 `fx.mp3`，環境聲每個地點一個 `amb_<地點>.mp3`。每一個都在它的 freesound 頁面標示 CC0。介面、法術這類現實裡沒有的聲音，是幾段錄音疊起來的（`foley.py` 的 `MIX`），裡面的音符用上面的樂器錄音。介面、法術這類現實裡沒有的聲音，是幾段錄音疊起來的（`foley.py` 的 `MIX`），裡面的音符用上面的樂器錄音。介面、法術這類現實裡沒有的聲音，是幾段錄音疊起來的（`foley.py` 的 `MIX`），裡面的音符用上面的樂器錄音。介面、法術這類現實裡沒有的聲音，是幾段錄音疊起來的（`foley.py` 的 `MIX`），裡面的音符用上面的樂器錄音。
+打擊、受傷、叫聲、探索與環境聲的實錄，由 `tools/samples/foley.py` 從 [freesound.org](https://freesound.org) 的預覽檔做成：音效全部接在 `fx.mp3`，環境聲每個地點一個 `amb_<地點>.mp3`。每一個都在它的 freesound 頁面標示 CC0。介面、法術這類現實裡沒有的聲音，是幾段錄音疊起來的（`foley.py` 的 `MIX`），裡面的音符用上面的樂器錄音。介面、法術這類現實裡沒有的聲音，是幾段錄音疊起來的（`foley.py` 的 `MIX`），裡面的音符用上面的樂器錄音。介面、法術這類現實裡沒有的聲音，是幾段錄音疊起來的（`foley.py` 的 `MIX`），裡面的音符用上面的樂器錄音。介面、法術這類現實裡沒有的聲音，是幾段錄音疊起來的（`foley.py` 的 `MIX`），裡面的音符用上面的樂器錄音。介面、法術這類現實裡沒有的聲音，是幾段錄音疊起來的（`foley.py` 的 `MIX`），裡面的音符用上面的樂器錄音。
 
 | 來源 | 作者 | 原標題 | 用在 |
 |---|---|---|---|
@@ -250,5 +250,4 @@
 | <https://freesound.org/s/475965/> | borq1 | knuckles cracking | `hand_grab`、`rise_all` |
 | <https://freesound.org/s/217656/> | Reitanna | knuckles cracking.wav | `hand_grab`、`rise_all` |
 | <https://freesound.org/s/48980/> | Lunardrive | Metal Door Slam_SoundSmith.wav | `hand_break` |
-| <https://freesound.org/s/555417/> | tonsil5 | Zombie Growl 5.wav | `rise_all` |
 | <https://freesound.org/s/104347/> | RutgerMuller | Glass Windows Shaking.aif | `lamp_drain` |
