@@ -37,10 +37,12 @@
     /* 三個人分站兩邊，中間留給女王和出口 */
     stand(party, port) { const X = port ? [-1.9, -.75, 1.7] : [-2.95, -1.6, 2.35]; return party.map((x, i) => ({ id: x.cls, x: X[i], z: 6.4 - (i === 1 ? .5 : 0), flip: i > 1 ? -1 : 1 })); }
     cast(L) { super.cast(L); this.st.actors.push(...this.props); for (const a of this.who) a.alpha = this.seen; return this.who; }
-    /* 每一句字演一段。玩家點得快就接著演，不會跳掉 */
-    beat(i) {
+    /* 每一句字演一段，far 是最後的取景。玩家點得快就接著演，不會跳掉 */
+    beat(i, far) {
       const st = this.st, q = this.queen; for (let k = this.done + 1; k <= i; k++) {
-        if (k === 0) { this.tween(2.6, t => { this.seen = Math.max(0, t * 1.5 - .5); for (const a of this.who) a.alpha = this.seen; }, t => t); q.stance = { k: 0, p: G.art.figures.e_queen.poses.bow }; this.tween(3.2, t => { q.stance.k = t; }); this.tween(1.7, t => { if (t >= 1) q.mute.delete('lids'); }); this.fall = 1; }
+        if (k === 0) { q.stance = { k: 0, p: G.art.figures.e_queen.poses.bow }; this.tween(3.2, t => { q.stance.k = t; }); this.tween(1.7, t => { if (t >= 1) q.mute.delete('lids'); }); this.fall = 1; }
+        /* 鏡頭退開，三位英雄慢慢出現在前面。連續點過去就退快一點 */
+        if (k === 1) { this.to(far, i > 1 ? 2.2 : 5); this.tween(i > 1 ? 1 : 2.4, t => { this.seen = t; for (const a of this.who) a.alpha = t; }, t => t); }
         if (k === 2) { this.tween(6.5, t => { st.bleach[3] = t * 19; }, t => t * t * (1.6 - .6 * t)); this.tween(6, t => { this.mood = Math.max(this.mood, t); }); }
         if (k === 3) { q.flashC = [.9, .88, 1]; st.bleach[3] = Math.max(st.bleach[3], 8); this.tween(3.4, t => { q.dissolve = t * 1.05; if (t >= 1) q.hidden = true; }, t => t); this.fall = 3; const b = this.bed, r = this.rest; this.tween(3.2, t => { b.k[4] = 1 - .4 * t; b.dissolve = Math.max(0, t * 1.6 - .6) * 1.05; r.alpha = Math.min(1, t * 2.2); r.k[4] = 1.5 - .5 * t; if (t >= 1) b.hidden = true; }); this.veil.stance = { k: 0, p: G.art.figures.e_curtain.poses.open }; this.tween(4.2, t => { this.veil.stance.k = t; }); this.tween(4.8, t => { this.mood = 1 + t; }); }
         this.done = k;
