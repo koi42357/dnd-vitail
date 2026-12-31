@@ -7,7 +7,7 @@
   --jobs 1       一次只跑一項，電腦比較不會卡（預設 3）
   --timeout 240  單一項目最久等幾秒（預設 90；沒有顯示卡的環境請放寬）
 有失敗或逾時時，結束代碼是 1。"""
-import asyncio, json, pathlib, sys, time, urllib.request
+import asyncio, gzip, json, pathlib, sys, time, urllib.request
 HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parent; sys.path.insert(0, str(ROOT / 'tools')); import cdp
 
 SCREENS = [(844, 390, 1), (390, 844, 1), (750, 342, 1), (667, 375, 1), (360, 640, 1), (932, 430, 1), (1024, 768, 0), (1366, 768, 0)]   # 寬、高、是不是觸控手機
@@ -41,6 +41,8 @@ def jobs():
     go = "await T.rdy;G.Meta.d.tips={battle:1};await T.battle({party:'fighter,wizard,cleric',seed:'s3',lvl:3});await CALM(%d)"  # 系統開了「減少動態」時，數字與橫幅照樣看得到
     J['calm'] = [dict(page='tools/ui.html', js=rd('calm.js') + go % c, w=844, h=390, touch=True, calm=bool(c)) for c in (1, 0)]
     J['held'] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('held.js'))]   # 擲骰、抽卡後重新整理，不能免費再來一次
+    old = 'window.__old = ' + gzip.decompress((HERE / 'saves/1.1.0.json.gz').read_bytes()).decode() + ';\n' + rd('upgrade.js'); up = lambda *L: [dict(page='tools/ui.html?rs=a&draw=0', js=old)] + [dict(js=f'await UP.{x}') for x in L]
+    J['upgrade'] = up('open()', 'code()', 'cloud()'); J['upgrade-play'] = up("play('墓王戰，舊的沒有衛兵')", "play('最後首領')")   # 舊玩家更新：1.1.0 的存檔打得開、進度沒少、接得下去
     J['sim'] = [dict(page=f'tools/ui.html?rs={rs}&draw={d}', js=rd('sim.js') + f"await SIM('{t}')") for t, rs, d in (('clock', 'a', 0), ('one', 'a', 0), ('two', 'a', 0), ('draw', 'a', 1), ('other', 'b', 0))]   # 模擬工具：種子、時鐘、跳關、不畫圖
     return J
 
