@@ -28,6 +28,7 @@
 
     /* ---- 更新日誌：上線前忘了寫、寫錯版本、順序顛倒，都在這裡擋下來 ---- */
     const NW = G.NEWS || [], ord = v => String(v).split('.').reduce((a, x) => a * 1e3 + +x, 0); if (!NW.length || NW[0].v !== G.version) B('news', G.version, '更新日誌最上面那一筆不是現在的版本（src/content/news.js）');
+    for (const g of G.GLOSS) { const seen = new Set(); icon('gloss', g); for (const w of g.words) { icon('gloss', Object.assign({}, w, { id: w.w })); if (!w.w || !w.t || !/。$/.test(w.t)) B('gloss', w.w || g.id, '缺少詞、解釋或句號'); if (seen.has(w.w)) B('gloss', w.w, '同一組裡有重複的詞'); seen.add(w.w); } }
     NW.forEach((w, i) => { if (!w.t || !w.c || !w.L.length || !/^\d{4}\.\d{2}\.\d{2}$/.test(w.d)) B('news', w.v, '標題、顏色、內容或日期（2026.01.31）有缺漏'); if (!w.icon && !w.art) B('news', w.v, '窗上沒有圖樣'); for (const [k, c, t] of w.L.concat(w.icon ? [[w.icon, w.ic, w.t]] : [])) { icon('news', { id: w.v, icon: k }); if (!c || !t) B('news', w.v, '有一行缺少顏色或文字'); } const o = NW[i + 1]; if (o && (ord(o.v) >= ord(w.v) || o.d > w.d)) B('news', w.v, '順序不對，最新的要放最上面'); });
 
     /* ---- 怪物、編隊、生態域 ---- */
