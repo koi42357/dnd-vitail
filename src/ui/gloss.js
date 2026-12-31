@@ -1,5 +1,5 @@
 /* 新手圖鑑：書櫃裡和戰鬥右上角的問號開的是同一頁。詞和解釋在 content/glossary.js，這裡只管每個詞的小動畫。
-   一格一個詞，看得到的時候演一次，點一下再演一次（擲骰的會重擲）。
+   左邊一排詞，右邊一次只看一個：一張大圖、一句話，點圖再演一次。一打開只列新手一定會遇到的幾個（BASE），其他的打字找。
    加新詞：沒有替它寫動畫也沒關係，會用那個詞的圖示。
    說明文字裡的 1d8+4 和常用的詞，滑鼠停上去也讀這裡（U.glossTip） */
 (function (G) {
@@ -21,7 +21,7 @@
   const SHOW = {
     '1d8+4': () => { const v = R(1, 8); return row(die(8, v, { c: '#ff9c92' }), at(.85, num('+4')), eq(1), at(1.15, h('b.gn.gsum', String(v + 4)))); },
     '3d6': () => { const L = many(3, () => R(1, 6)); return row(L.map((v, i) => die(6, v, { c: '#ff9c92', wait: i * 110 })), eq(1.1), at(1.25, h('b.gn.gsum', String(sum(L))))); },
-    '命中': () => row(test(R(8, 19), 5, 13), aim('goblin', [13], 1.45, 1, 'slash', 10)),
+    '命中': () => row(test(R(9, 19), 5, 13), at(1.2, [num('＞', '#9a90a8'), guard(13)]), aim('goblin', null, 1.7, 1, 'slash', 10)),
     '擦傷': () => row(test(R(2, 7), 5, 13), aim('goblin', [13], 1.45, 0, 'slash', 10, 3)),
     '重擊': () => row(die(20, 20, { c: '#ffd35a' }), aim('goblin', [13], 1, 1, 'slash', 10, 20)),
     '失手': () => row(die(20, 1, { c: '#8a8496' }), aim('goblin', [13], 1, 0, 'slash', 10, 3)),
@@ -41,7 +41,7 @@
     '不屈': () => row(many(5, i => i < 2 ? at(.1 + i * .16, U.icon('grit', '#7cc4e8', 'gs')) : at(.1 + i * .16, on('dark', 1.3, U.icon('grit', '#7cc4e8', 'gs')))), at(1.6, h('span.gps', pip(1))), at(1.75, small('plain'))),
     '靈感': () => { const d = U.poly(20, { c: '#ffe08a', v: R(2, 5) }), v = R(12, 19); setTimeout(() => d.isConnected && d.roll(v), 750); return row(on('dark', .6, ic('refresh', '#ffd98a')), d); },
     '冷卻': () => row(on('cool', 1.8, ic('orb', '#9aa8ff')), over(at(.1, num('2'), .8), at(.9, num('1'), 1.6), at(1.8, ic('check', GO)))),
-    '敵人的預告': () => row(at(.5, face('rogue')), at(.75, dq(9, 'pierce')), foe('goblin')),
+    '敵人的預告': () => row(h('span.gbs.say', at(.5, [face('rogue'), dq(9, 'pierce')]), foe('goblin'))),
     '首領': () => row(h('span.gbs', on('morph', 1.2, foe('tombking')), h('span.gbar', { style: { '--c': '#ff5a5a' } }, h('i', { style: { '--k': .5 } }), h('u', { style: { left: '50%' } })))),
     '碎光共鳴': () => row(at(0, ic('hourglass', '#ffd35a')), [15, 30, 45].map((n, i) => at(.4 + i * .4, h('b.gn', { style: { color: NO, fontSize: 1.15 + i * .35 + 'rem' } }, '+' + n + '%')))),
     '逆勢': () => row(die(20, 1, { c: '#ff9a5a' }), on('fly', .9, ic('axe', '#ff9a7a')), at(1.25, h('b.gn.gsum', '20'))),
@@ -72,38 +72,40 @@
 
   /* 算式那一格放真的算式列 */
   const LED = { type: 'blunt', vs: 'ac', D: [1, 8, 0], roll: 7, stat: 'wis', mod: 3, base: [], add: [], mul: [], fin: [{ n: '弱點', v: 1.5, c: '#ffb04a' }], post: [], hit: [{ n: '感知', v: 3 }, { n: '熟練', v: 2 }], bon: 5, face: 12, val: 12, total: 17, def: 13, need: 8, crit: 20, res: 'hit', n: 15 };
-  const cell = (g, w, eye) => {
-    const st = h('div.gst'), led = w.w === '算式', roll = ROLLS.has(w.w), c = w.c || g.c; let t = 0;
-    const el = h(led ? 'div.gc.wide' : 'button.gc', { style: { '--c': c }, 'data-w': w.w }, st, h('b', w.w), h('p', w.t)); el.play = () => { t = performance.now(); if (led) U.fitLedger(st, room => U.ledger(LED, { live: 1, max: 60, room }), 7); else U.put(U.clear(st), scene(g, w)); };
-    if (!led) { el.addEventListener('click', () => { U.sfx(roll ? 'die_roll' : 'click', { vol: .6 }); el.play(); }); if (!roll) el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && performance.now() - t > 1800) el.play(); }); }
-    eye.observe(el); return el;
+  /* 一個詞一頁。圖照畫面大小放到最大 */
+  U.glossPage = function (g, w) {
+    const st = h('div.gst'), led = w.w === '算式', roll = ROLLS.has(w.w), el = h('button.gpg', { style: { '--c': w.c || g.c }, 'data-w': w.w }, st, h('b', w.n || w.w), h('p', w.s || w.t));
+    const fit = () => { const r = st.querySelector('.gr'); if (r && st.clientWidth) r.style.scale = Math.min(2.6, st.clientWidth * .8 / r.offsetWidth, st.clientHeight * .74 / r.offsetHeight); };
+    el.play = () => { if (led) return U.fitLedger(st, room => U.ledger(LED, { live: 1, max: 60, room }), 7); U.put(U.clear(st), scene(g, w)); fit(); };
+    el.addEventListener('click', () => { U.sfx(roll ? 'die_roll' : 'click', { vol: .6 }); el.play(); }); new ResizeObserver(fit).observe(st); return el;
   };
 
   /* ---- 操作：詞表沒有的，怎麼選骰子、怎麼走路和快捷鍵 ---- */
   const kb = s => s.split(' ').map(k => `<kbd>${k}</kbd>`).join(''), kg = L => `<div class="kgr">${L.map(([k, t]) => `<span>${/^[^a-zA-Z0-9←空]/.test(k) ? `<u>${k}</u>` : kb(k)}<em>${t}</em></span>`).join('')}</div>`, li = (i, c, t) => `<li>${U.iconHTML(i, c)}${t}</li>`;
   const keys = () => h('div.hlp', { html: `<ul>${li('dice20', '#ffe08a', '選技能，再點敵人出手。骰子會自動配好，想換就點另一顆。')}${li('up', '#ffe9c0', '在迷宮裡點畫面就會往前走，點小地圖會自動走過去。')}</ul><h5>戰鬥</h5>${kg([['Q E', '往左、往右換英雄'], ...(G.Combat.prototype.move ? [['Shift＋Q E', '英雄往左、往右走一格']] : []), ['1 ~ 7', '選技能，再按施放'], ['A D', '換骰子（或滾輪）'], ['滑鼠左鍵', '對敵人出手'], ['滑鼠右鍵', '取消選取'], ['空白', '結束回合'], ['R', '花靈感重擲'], ['F', '解開上鎖的骰子'], ['← →', '切換目標'], ['Enter', '出手'], ['Z ~ M', '選道具，再按使用']])}<h5>探索</h5>${kg([['W A S D', '移動'], ['Q E', '轉向'], ['Shift＋Q E', '換隊伍的前後位置'], ['空白', '互動'], ['M', '地圖'], ['P', '隊伍'], ['B', '行囊'], ['1 ~ 5', '使用道具']])}<h5>事件</h5>${kg([['1 ~ 4', '選一扇窗'], ['Q E', '換人'], ['Enter', '動手'], ['Esc', '離開']])}<h5>共通</h5>${kg([['1 ~ 9', '選卡片或選項'], ['Enter', '確認'], ['Esc', '取消、開啟設定']])}` });
 
+  const BASE = ['1d8+4', '命中', '重擊', '行動點', '靈感', '護盾', '敵人的預告', '換位置', '燈火'];
   U.gloss = function (first) {
-    const body = h('div.gbd.scroll'), tabs = h('nav.gtb'), q = h('input', { type: 'search', placeholder: '找一個詞', 'aria-label': '找一個詞', spellcheck: 'false' }), L = G.GLOSS, eye = new IntersectionObserver(E => E.forEach(e => { if (e.isIntersecting) { eye.unobserve(e.target); e.target.play(); } }), { root: body, threshold: .35 });
-    let cur = first; const put = f => { eye.disconnect(); U.put(U.clear(body), f()); body.scrollTop = 0; }, mark = k => U.$$('button', tabs).forEach(b => b.classList.toggle('on', b.dataset.k === k));
-    const show = k => { cur = k; q.value = ''; mark(k); const g = L.find(g => g.id === k); put(() => g ? h('div.ggr', g.words.map(w => cell(g, w, eye))) : keys()); };
-    const find = () => { const s = q.value.trim().toLowerCase(); if (!s) return show(cur); mark(''); const hit = L.flatMap(g => g.words.map(w => ({ g, w, k: w.w.toLowerCase().includes(s) ? 0 : w.t.toLowerCase().includes(s) ? 1 : 2 }))).filter(x => x.k < 2).sort((a, b) => a.k - b.k); put(() => hit.length ? h('div.ggr', hit.map(x => cell(x.g, x.w, eye))) : h('p.dim', '沒有這個詞。')); };
-    q.addEventListener('input', find); q.addEventListener('keydown', e => { if (e.key === 'Escape' && q.value) { e.stopPropagation(); show(cur); } });
-    for (const g of L.concat({ id: 'key', name: '操作', icon: 'gear' })) tabs.append(h('button.tab', { 'data-k': g.id, onclick: () => { U.sfx('page'); show(g.id); } }, U.icon(g.icon, g.c || '#e8c47a'), h('span', g.name)));
-    const el = h('div.gls', h('header', tabs, h('label', U.icon('eye', '#e8c47a'), q)), body); show(first && (first === 'key' || L.some(g => g.id === first)) ? first : 'hit'); return el;
+    const ALL = G.GLOSS.flatMap(g => g.words.map(w => ({ g, w }))), base = BASE.map(n => ALL.find(x => x.w.w === n)), KEY = { key: 1, g: { c: '#e8c47a' }, w: { w: '操作', icon: 'gear' } }, list = h('nav.gli.scroll'), view = h('div.gvw'), q = h('input', { type: 'search', placeholder: '找別的詞', 'aria-label': '找別的詞', spellcheck: 'false' });
+    const show = x => { U.$$('button', list).forEach(b => b.classList.toggle('on', b.x === x)); const p = x.key ? h('div.scroll', keys()) : U.glossPage(x.g, x.w); U.put(U.clear(view), p); if (p.play) p.play(); };
+    const put = L => U.put(U.clear(list), L.map(x => { const b = h('button.tab', { onclick: () => { U.sfx('page'); show(x); } }, U.icon(x.w.icon || x.g.icon, x.w.c || x.g.c), h('span', x.w.n || x.w.w)); b.x = x; return b; }));
+    const home = x => { put(base.concat(KEY)); show(x || base[0]); };
+    const find = () => { const s = q.value.trim().toLowerCase(); if (!s) return home(); const hit = ALL.map(x => ({ x, k: (x.w.w + (x.w.n || '')).toLowerCase().includes(s) ? 0 : x.w.t.toLowerCase().includes(s) ? 1 : 2 })).filter(o => o.k < 2).sort((a, b) => a.k - b.k).map(o => o.x); put(hit); if (hit.length) show(hit[0]); else U.put(U.clear(view), h('p.dim', '沒有這個詞。')); };
+    q.addEventListener('input', find); q.addEventListener('keydown', e => { if (e.key === 'Escape' && q.value) { e.stopPropagation(); q.value = ''; home(); } });
+    const el = h('div.gls', h('aside', h('label', U.icon('eye', '#e8c47a'), q), list), view); home(first === 'key' ? KEY : ALL.find(x => x.w.w === first)); requestAnimationFrame(() => { const p = view.firstChild; if (p && p.play) p.play(); }); return el;
   };
 
   /* ---- 說明文字裡的詞：底下有點線，停上去就看得到意思 ---- */
   const CN = ['零', '一', '兩', '三', '四', '五', '六', '七', '八', '九', '十'], SIDE = { 4: '四', 6: '六', 8: '八', 10: '十', 12: '十二', 20: '二十' };
   U.GWORDS = ['護盾', '行動點', '靈感', '命中', '擦傷', '重擊', '半傷', '弱點', '抗性', '逆勢', '翻面', '護甲', '強韌', '反射', '意志', '冷卻', '燈火', '傷痕', '素骰'];
-  /* 照著 1d8+4 真的擲一次 */
-  const NOTE = /^(\d+)d(\d+)([+-]\d+)?$/; U.rollRow = function (s) { const m = NOTE.exec(s); if (!m || !SIDE[m[2]]) return null; const n = +m[1], f = +m[2], b = +(m[3] || 0), k = Math.min(n, 4), V = many(k, () => R(1, f)); return row(V.map((v, i) => die(f, v, { c: '#ff9c92', wait: i * 90 })), n > k ? num('×' + n) : [b ? at(.85, num((b > 0 ? '+' : '−') + Math.abs(b))) : null, n > 1 || b ? [eq(1), at(1.1, h('b.gn.gsum', String(sum(V) + b)))] : null]); };
+  /* 只放一句話；會動的圖留在圖鑑裡，滑過去才不會一直擲骰子 */
+  const NOTE = /^(\d+)d(\d+)([+-]\d+)?$/;
   U.glossTip = function (s) {
     const m = NOTE.exec(s);
-    if (m && SIDE[m[2]]) { const n = +m[1], f = +m[2], b = +(m[3] || 0); return h('div.tt.gtp', U.rollRow(s), h('p', `擲${CN[n] || ' ' + n + ' '}顆${SIDE[f]}面骰${n > 1 ? '，把點數加起來' : ''}${b ? `再${b > 0 ? '加' : '減'} ${Math.abs(b)}` : ''}，所以會是 ${n + b} 到 ${n * f + b} 點。`)); }
-    for (const g of G.GLOSS) for (const w of g.words) if (w.w === s) return h('div.tt.gtp', scene(g, w), h('h4', { style: { color: w.c || g.c } }, w.w), h('p', w.t)); return null;
+    if (m && SIDE[m[2]]) { const n = +m[1], f = +m[2], b = +(m[3] || 0); return h('div.tt', h('p', `擲${CN[n] || ' ' + n + ' '}顆${SIDE[f]}面骰${n > 1 ? '，把點數加起來' : ''}${b ? `再${b > 0 ? '加' : '減'} ${Math.abs(b)}` : ''}，所以會是 ${n + b} 到 ${n * f + b} 點。`)); }
+    for (const g of G.GLOSS) for (const w of g.words) if (w.w === s) return h('div.tt', h('h4', { style: { color: w.c || g.c } }, w.n || w.w), h('p', w.s || w.t)); return null;
   };
 
-  const OLD = { goal: 'hit', battle: 'hit', dmg: 'hit', check: 'delve' };
-  G.help = tab => U.modal({ title: '新手圖鑑', icon: 'question', wide: 1, cls: 'glm', body: U.gloss(OLD[tab] || tab || (A.name === 'delve' ? 'delve' : 'hit')), buttons: [{ t: '知道了', cls: 'gold' }] });
+  const OLD = { check: '檢定' };
+  G.help = tab => U.modal({ title: '新手圖鑑', icon: 'question', wide: 1, cls: 'glm', body: U.gloss(OLD[tab] || tab || (A.name === 'delve' ? '燈火' : '1d8+4')), buttons: [{ t: '知道了', cls: 'gold' }] });
 })(globalThis.G);
