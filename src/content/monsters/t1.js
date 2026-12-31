@@ -28,7 +28,7 @@
   monster('wraith', {
     name: '泣聲怨靈', tier: 1, cr: 1.05, hp: 22, ac: 13, fort: 10, ref: 14, will: 12, atk: 5, row: 1, weak: ['holy'], resist: ['blunt', 'slash', 'pierce'], immune: ['bleed', 'poison', 'fear'], tags: ['undead', 'spirit'], voice: ['foe_shriek', .8],
     desc: '她在找一個名字，也會帶走你的。', trait: ['靈魂之火', '她點的火燒生命，也燒燈火。治療身上著火的人，火就會熄滅。物理傷害對她減半。'], tip: '多用法術與神聖攻擊；她的哀號對抗意志。',
-    moves: { drain: { name: '靈魂之火', w: 3, d: [1, 6], type: 'shadow', vs: 'will', ranged: 1, anim: 'cast', fx: 'souls', adds: { soulfire: 3 }, text: '命中時點燃靈魂之火 3 層：燒生命，也燒燈火' }, wail: { name: '哀號', w: 2, cd: 3, tg: 'all', kind: 'curse', vs: 'will', anim: 'cast', fx: 'sound', adds: { fear: 1 }, text: '意志不足者恐懼（骰值 -4）' }, phase: { name: '虛化', w: 1.2, cd: 3, tg: 'self', kind: 'buff', anim: 'buff', fx: 'dark', use(C, f) { C.stack(f, 'phased', 1); C.block(f, 4 + C.tier * 2); }, text: '獲得護盾，受到的傷害大減' } }
+    moves: { drain: { name: '靈魂之火', w: 3, d: [1, 6], type: 'shadow', vs: 'will', ranged: 1, anim: 'cast', fx: 'souls', adds: { soulfire: 3 }, text: '命中時點燃靈魂之火 3 層：燒生命，也燒燈火' }, wail: { name: '哀號', w: 2, cd: 3, tg: 'all', kind: 'curse', vs: 'will', anim: 'cast', fx: 'sound', adds: { fear: 1 }, text: '意志不足者恐懼（骰子 -4）' }, phase: { name: '虛化', w: 1.2, cd: 3, tg: 'self', kind: 'buff', anim: 'buff', fx: 'dark', use(C, f) { C.stack(f, 'phased', 1); C.block(f, 4 + C.tier * 2); }, text: '獲得護盾，受到的傷害大減' } }
   });
   monster('goblin', {
     name: '哥布林扒手', tier: 1, cr: .8, hp: 18, ac: 13, fort: 9, ref: 14, will: 9, atk: 5, tags: ['humanoid'], voice: ['foe_cackle', 1.1],

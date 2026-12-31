@@ -14,8 +14,8 @@
 
   /* ---------- 說明文字 ---------- */
   U.skillP = (s, lv) => { const L = s.lv || [{}]; return Object.assign({}, L[0], ...L.slice(1, lv)); };
-  U.skillDesc = function (run, hr, id, lv, C, u) { const d = G.get('skill', id), p = U.skillP(d, lv), st = d.stat || G.get('class', d.cls).main, m = d.noMod ? 0 : Math.max(0, C && u ? C.mod(u, st) : hr ? G.mod5e(hr.stats[st]) : 0); return d.desc ? d.desc(p, { d: G.dtext(p.d || d.d, m) }) : ''; };
-  U.needText = n => !n ? '' : n.max ? `骰面 ${n.max} 以下` : n.min ? `骰值 ${n.min} 以上` : n.odd ? '奇數骰' : n.even ? '偶數骰' : '';
+  U.skillDesc = function (run, hr, id, lv, C, u) { const d = G.get('skill', id), p = U.skillP(d, lv), st = d.stat || G.get('class', d.cls).main, mod = k => C && u ? C.mod(u, k) : hr ? G.mod5e(hr.stats[k]) : 0, m = d.noMod ? 0 : Math.max(0, mod(st)); return d.desc ? d.desc(p, { d: G.dtext(p.d || d.d, m), m: mod }) : ''; };
+  U.needText = n => !n ? '' : n.max ? `骰子 ${n.max} 以下` : n.min ? `骰子 ${n.min} 以上` : n.odd ? '奇數骰' : n.even ? '偶數骰' : '';
   /* 花費與次數：lv 裡寫了同名欄位就以該級為準；cost 是戰鬥中算上天賦與聖物後的實際花費 */
   /* 英雄的職業資源，一種或兩種（class 的 res、res2）。u 給戰鬥中的英雄就帶目前有多少，c 給招式的花費就帶要花多少 */
   U.pools = (def, u, c) => ['res', 'res2'].filter(k => def[k]).map((k, i) => Object.assign({ k, have: u ? u[k] || 0 : 0, top: u ? (i ? u.resMax2 : u.resMax) || 0 : def[k].max, use: c && c[k] || 0 }, { R: def[k] }));
