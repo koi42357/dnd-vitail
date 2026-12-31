@@ -5,6 +5,7 @@
   python tests/compare.py                 48 趟，約 660 場戰鬥
   --runs 144     跑多一點
   --jobs 1       一次只用一個分頁，電腦比較不會卡（預設 4）
+  --skip fighter 隊裡有這個職業的那幾趟不跑（改了某個英雄，確認其他人沒有跟著變）
   --base 名稱    和 tests/baseline/ 裡的哪一版比（預設 v1.0.1）
 有任何不同時，結束代碼是 1。"""
 import asyncio, json, pathlib, sys, time
@@ -28,10 +29,10 @@ async def tab(sem, page, js):
 
 
 async def main():
-    sys.stdout.reconfigure(encoding='utf-8'); a = sys.argv[1:]; n, jobs, base = int(cdp.opt(a, '--runs', '48')), int(cdp.opt(a, '--jobs', '4')), cdp.opt(a, '--base', 'v1.0.1')
+    sys.stdout.reconfigure(encoding='utf-8'); a = sys.argv[1:]; n, jobs, base, skip = int(cdp.opt(a, '--runs', '48')), int(cdp.opt(a, '--jobs', '4')), cdp.opt(a, '--base', 'v1.0.1'), cdp.opt(a, '--skip', '')
     if not (HERE / 'baseline' / base / 'src/manifest.js').exists(): raise SystemExit('沒有這個基準：tests/baseline/' + base)
     cdp.start(); t0 = time.time(); sem = asyncio.Semaphore(jobs); parts = max(1, (jobs + 1) // 2); roots = (f'baseline/{base}/', '../')
-    R = await asyncio.gather(*[tab(sem, 'tests/compare.html?root=' + r, f'await go({n},{k},{parts})') for r in roots for k in range(parts)])
+    R = await asyncio.gather(*[tab(sem, 'tests/compare.html?root=' + r, f'await go({n},{k},{parts},{json.dumps(skip)})') for r in roots for k in range(parts)])
     old, new = ({r[0]: r for part in R[i * parts:(i + 1) * parts] for r in part} for i in (0, 1)); fights = events = 0; bad = []
     for i in sorted(old):
         x, y = old[i], new[i]; events += sum(f[0] for f in x[3]); fights += len(x[3])

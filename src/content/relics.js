@@ -37,7 +37,7 @@
   R('viper_ring', 2, '毒師指環', 'ring', '#7ed04a', '施加的中毒 +2 層。', { hooks: { applyStatus(C, e) { if (e.id === 'poison' && e.t.side === 'foe') e.n += 2; } } });
   R('icicle', 2, '冰晶墜飾', 'snow', '#8fd8ff', '施加的冰寒 +1 層；敵人凍結時依樓層受到 15／25／35 點寒冰傷害。', { hooks: { applyStatus(C, e) { if (e.id === 'chill' && e.t.side === 'foe') e.n += 1; if (e.id === 'stun' && e.t.side === 'foe' && !e.u) C.damage(null, e.t, 5 + 10 * T(C), 'cold', { dot: 1 }); } } });
   R('briar_crown', 2, '荊棘冠', 'thorn', '#8ab85a', '站在最前面的英雄，戰鬥開始時依樓層獲得 4／6／8 層荊棘。', { hooks: { battleStart(C) { const h = C.up()[0]; if (h) C.stack(h, 'thorns', 2 + 2 * T(C)); } } });
-  R('shellecho', 2, '回音貝殼', 'spiral', '#b0c8ff', '每場戰鬥第一個需要資源的技能，不消耗資源。', { hooks: { skillCost(C, e) { if (e.res > 0 && !C.flags.shell) e.res = 0, e.shell = 1; }, afterAct(C, a) { if (a.cost.shell) C.flags.shell = 1; } } });
+  R('shellecho', 2, '回音貝殼', 'spiral', '#b0c8ff', '每場戰鬥第一個需要資源的技能，不消耗資源。', { hooks: { skillCost(C, e) { if ((e.res > 0 || e.res2 > 0 && !e.s.def.all2) && !C.flags.shell) { e.res = 0; if (!e.s.def.all2) e.res2 = 0; e.shell = 1; } }, afterAct(C, a) { if (a.cost.shell) C.flags.shell = 1; } } });
   R('thiefmask', 2, '竊骰者面具', 'mask', '#6aa090', '擊殺敵人時獲得 1 顆臨時骰。在敵方回合擊殺的話，下回合才拿到。', { hooks: { death(C, e) { if (e.t.side !== 'foe') return; if (C.phase === 'player') C.addDie({}); else (C.flags.nextDice = C.flags.nextDice || []).push({}); } } });
   R('overkill', 2, '連枷鎖鏈', 'chain', '#c0c0c8', '擊殺敵人時，依樓層對另一名敵人造成 10／16／22 點傷害。', { hooks: { death(C, e) { if (e.t.side !== 'foe') return; const L = C.live(); if (L.length) C.damage(e.u, C.rng.pick(L), 4 + 6 * T(C), 'blunt', { dot: 1 }); } } });
   R('banner', 2, '殘破戰旗', 'horn', '#e05a4a', '第三回合起，全隊傷害 +4。', { hooks: { dmg(C, e) { if (hero(e) && C.round >= 3 && !e.o.dot) e.add += 4; } } });
@@ -63,7 +63,7 @@
   R('b_crown', 4, '墓王之冠', 'crown', '#ffd35a', '每回合多抽 1 顆骰子。代價：紮營恢復量減半。', { hooks: { q_draw(C, e) { e.v += 1; } }, on: { rest(run, e) { e.v *= .5; } } });
   R('b_spore', 4, '聖母之夢', 'mushroom', '#8fe0a0', '每回合結束時，全隊恢復 6 點生命。代價：全隊意志防禦 -2。', { hooks: { roundEnd(C) { for (const h of C.up()) C.heal(h, 6); }, q_will(C, e) { if (hero(e)) e.v -= 2; } } });
   R('b_furnace', 4, '匠主之心', 'flame', '#ff7a2a', '全隊傷害 +5。代價：每回合開始時，隨機一位英雄受到 3 點火焰傷害。', { hooks: { dmg(C, e) { if (hero(e) && !e.o.dot) e.add += 5; }, roundStart(C) { const h = C.rng.pick(C.up()); if (h && h.hp > 4) C.damage(null, h, 3, 'fire', { dot: 1 }); } } });
-  R('b_book', 4, '院長的經書', 'book', '#9ad0ff', '戰鬥開始時，全隊職業資源全滿。代價：靈感上限 -2。', { gain(run) { run.inspMax = Math.max(1, run.inspMax - 2); run.insp = Math.min(run.insp, run.inspMax); }, hooks: { roundStart(C) { if (C.round === 1) for (const h of C.up()) h.res = h.resMax; } } });
+  R('b_book', 4, '院長的經書', 'book', '#9ad0ff', '戰鬥開始時，全隊職業資源全滿。代價：靈感上限 -2。', { gain(run) { run.inspMax = Math.max(1, run.inspMax - 2); run.insp = Math.min(run.insp, run.inspMax); }, hooks: { roundStart(C) { if (C.round === 1) for (const h of C.up()) { h.res = h.resMax; h.res2 = h.resMax2; } } } });
   R('b_cup', 4, '虛空骰盅', 'void', '#9a6ad0', '素骰最低為 9 點。代價：重擲多花 1 點靈感。', { icon: 'chalice', hooks: { dieRoll(C, e) { if (e.die.type === 'plain' && e.die.face < 9) e.die.face = 9; }, rerollCost(C, e) { if (e.n > 0) e.n += 1; } } });
   R('b_eye', 4, '玫瑰眼珠', 'eye', '#ff6a8a', '所有敵人骰值 -2。代價：商店價格 +35%。', { hooks: { q_die(C, e) { if (e.u && e.u.side === 'foe') e.v -= 2; } }, on: { price(run, e) { e.v *= 1.35; } } });
   R('b_wing', 4, '殘翼披風', 'wing', '#c8d8ff', '走動消耗的燈火減半，所有英雄反射防禦 +3。代價：獲得的金幣 -25%。', { on: { lightLoss(run, e) { if (e.step && run.steps % 2) e.v = 0; }, goldGain(run, e) { e.v *= .75; } }, hooks: { q_ref(C, e) { if (hero(e)) e.v += 3; } } });
@@ -78,7 +78,7 @@
   g('g_leech', 2, '血色匕首', 'dagger', '#d02040', '攻擊命中時，依樓層恢復 3／4／5 點生命，一招只算一次。', { hooks: { hit: mine((C, e, o) => { if (e.a.leeched) return; e.a.leeched = 1; C.heal(o, 2 + T(C), o); }) } });
   g('g_monocle', 2, '鷹眼單片鏡', 'target', '#f0d080', '重擊範圍 +1，重擊傷害 +20%。', { hooks: { q_crit: mine((C, e) => { e.v -= 1; }), q_critMul: mine((C, e) => { e.v += .4; }) } });
   g('g_boots', 2, '疾行靴', 'boot', '#8affe0', '第一回合多 1 個行動點。', { hooks: { q_acts: mine((C, e) => { if (C.round === 1) e.v += 1; }) } });
-  g('g_locket', 2, '共鳴墜盒', 'amulet', '#c0a0ff', '職業資源上限 +1，戰鬥開始時多 2 點。', { hooks: { q_resMax: mine((C, e) => { e.v += 1; }), q_resStart: mine((C, e) => { e.v += 2; }) } });
+  g('g_locket', 2, '共鳴墜盒', 'amulet', '#c0a0ff', '職業資源上限 +1，戰鬥開始時多 2 點。', { hooks: { q_resMax: mine((C, e) => { e.v += 1; }), q_resStart: mine((C, e) => { e.v += 2; }), q_res2Max: mine((C, e) => { e.v += 1; }), q_res2Start: mine((C, e) => { e.v += 2; }) } });
   g('g_badge', 2, '守護者徽章', 'shield', '#ffcf5a', '每場戰鬥第一次生命低於 35% 時，依樓層獲得 14／20／26 點護盾。', { hooks: { hurt(C, e, o) { if (e.t === o && !o.mem.badge && o.hp > 0 && o.hp < o.max * .35) { o.mem.badge = 1; C.block(o, 8 + 6 * T(C)); } } } });
   g('g_luckydie', 2, '私藏骰子', 'dice', '#ffd35a', '每回合這位英雄使用的第一顆骰子 +4。', { hooks: { dieUse: mine((C, e, o) => { if (o.usedTurn === 1) e.a.val += 4; }), attack: mine((C, e, o) => { if (e.pre && e.a.die && !o.usedTurn) e.plus += 4; }) } });
   g('g_fang', 2, '蛇牙耳環', 'fang', '#7ed04a', '武器每打中一下，附加 2 層中毒。', { hooks: { hit: mine((C, e, o) => { if (e.a.skill && e.a.skill.kind === 'attack') C.stack(e.t, 'poison', 2, o); }) } });

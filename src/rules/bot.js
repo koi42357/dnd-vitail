@@ -3,12 +3,12 @@
 (function (G) {
   'use strict';
   const FOE = { burn: n => n * .9, poison: n => Math.min(n * (n + 1) / 2, n * 3) * .55, bleed: n => n * .8, exposed: n => n * 1.5, weak: () => 1, stun: () => 3.5, fear: () => .6, chill: n => n * .7, charm: () => 7, silence: () => .5, hex: n => n * 2.2, marked: () => 3, sunder: n => n * 1.5, might: n => -n * 1.4, thorns: n => -n * .8, reflect: () => -2, evade: n => -n * 5, fortify: () => -4 };
-  const HERO = { regen: n => n * (n + 1) * .4, might: n => n * 2.6, haste: n => n * 5, hidden: () => 3, thorns: n => n * 1.1, evade: n => n * 4, riposte: () => 2.5, frenzy: n => n * 4.5, hymn: (n, h) => n * .55 * h.acts, spirits: (n, h, C) => n * 2.5 * C.live().length, bless: (n, h) => 1.2 * h.acts + (n - 1) * 3, ward: n => (n - 1) * 3, aura: n => (n - 1) * 2, taunt: () => .2, poison: n => -Math.min(n * (n + 1) / 2, n * 3), burn: n => -n * 1.7, soulfire: n => -n * (n + 1) / 2 * 1.4, bleed: n => -n * 1.3, numb: () => -6, silence: () => -4, stun: () => -12, jinx: n => -n * 2, engulf: () => -13, exposed: n => -n, weak: n => -n * 1.5, fear: n => -n * 2, chill: n => -n, marked: () => -3, doom: () => -6 };
+  const HERO = { regen: n => n * (n + 1) * .4, might: n => n * 2.6, haste: n => n * 5, hidden: () => 3, thorns: n => n * 1.1, evade: n => n * 4, riposte: (n, h, C) => C.live().reduce((s, f) => s + (f.intent && f.intent.m.d && !f.st.stun && f.intent.tg.includes(h.uid) ? (f.intent.m.hits || 1) * 5 : 0), 0), frenzy: n => n * 4.5, hymn: (n, h) => n * .55 * h.acts, spirits: (n, h, C) => n * 2.5 * C.live().length, bless: (n, h) => 1.2 * h.acts + (n - 1) * 3, ward: n => (n - 1) * 3, aura: n => (n - 1) * 2, taunt: () => .2, poison: n => -Math.min(n * (n + 1) / 2, n * 3), burn: n => -n * 1.7, soulfire: n => -n * (n + 1) / 2 * 1.4, bleed: n => -n * 1.3, numb: () => -6, silence: () => -4, stun: () => -12, jinx: n => -n * 2, engulf: () => -13, exposed: n => -n, weak: n => -n * 1.5, fear: n => -n * 2, chill: n => -n, marked: () => -3, doom: () => -6 };
   const B = G.Bot = {
     value(C) {
       if (C.phase === 'over') { let v = C.win ? 1000 : -1000; for (const h of C.heroes) v += h.down ? -45 : h.hp; return v; }
       let v = 0; const hp = {}, inc = {}; const k = .5 + .06 * C.tier;
-      for (const h of C.heroes) { if (h.down) { v -= 50; continue; } hp[h.uid] = h.hp; inc[h.uid] = 0; v += h.hp + h.res * .9 + Math.min(4, h.acts) * .15; for (const s in h.st) if (HERO[s]) v += HERO[s](h.st[s], h, C); }
+      for (const h of C.heroes) { if (h.down) { v -= 50; continue; } hp[h.uid] = h.hp; inc[h.uid] = 0; v += h.hp + (h.res + (h.res2 || 0)) * .9 + Math.min(4, h.acts) * .15; for (const s in h.st) if (HERO[s]) v += HERO[s](h.st[s], h, C); }
       /* 打進下一階段是進展：沒有這一項，只看眼前盤面的試算會因為「怕觸發第二階段」而停手 */
       for (const f of C.foes) if (f.boss) v += (f.dead ? 3 : f.phase || 0) * 70;
       for (const f of C.army()) {
