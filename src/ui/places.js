@@ -39,12 +39,35 @@
     const x = c.getContext('2d'); x.drawImage(s, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#06030c'; x.fillRect(0, 0, c.width, c.height);
     const g = win.getContext('2d'), k = W / 220; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); G.art.geo.flatten(G.art.lancetPts(220, 520, 20), true).forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0] * k, p[1] * k)); g.closePath(); g.clip(); g.globalAlpha = .9; g.shadowColor = '#06030c'; g.shadowBlur = W * .05; g.drawImage(c, (W - s.width) / 2, H * .86 - s.height); g.restore();
   };
+  /* 麻煩的插圖：一扇同色的窗，裡面站著那個麻煩。L＝[插圖, 中線 x, 腳底 y, 高, 選項]，窗是 220×520 */
+  P.woeArt = function (id, bio) {
+    const d = G.get('woe', id), dk = k => G.lit.mix(d.c, '#0c0818', k), win = U.copy(G.art.lancet('woe' + id, [dk(.86), dk(.72), dk(.6), dk(.45), dk(.92)], 'rays')), g = win.getContext('2d'), k = win.width / 220, foes = G.all('group').filter(q => q.biome === bio), fig = m => G.get('monster', m).art || m, el = fig((foes.find(q => q.elite) || foes[0]).m[0]), gd = [...new Set(foes.filter(q => !q.elite).map(q => fig(q.m[0])))];
+    const L = { moth: [['p_lamp', 110, 470, 300], ['p_moth', 60, 170, 74], ['p_moth', 164, 128, 92, { flip: 1 }], ['p_moth', 52, 296, 60, { flip: 1 }], ['p_moth', 172, 262, 66], ['p_moth', 108, 92, 52]],
+      briar: [['p_thorns', 110, 250, 150, { dim: .4, wide: 1.25 }], ['p_thorns', 104, 356, 170, { dim: .2, flip: 1, wide: 1.45 }], ['p_thorns', 112, 478, 220, { wide: 1.7 }]],
+      traps: [['p_trap_web', 110, 190, 120], ['p_trap_rune', 110, 322, 110], ['p_trap_spikes', 110, 462, 118]],
+      cold: [['p_camp', 104, 440, 330, { hide: ['fire', 'sparks'], cold: 1, wide: 1.6 }]],
+      mimic: [['mimic', 118, 236, 150, { dim: .35, flip: 1 }], ['mimic', 106, 462, 215]],
+      jail: [['p_merchant', 110, 446, 250], ['p_bars', 110, 474, 330]],
+      keeper: [['p_gate_' + bio, 110, 430, 330, { dim: .35 }], [el, 110, 482, 250]],
+      guards: [[gd[0], 70, 220, 140, { dim: .3 }], [gd[1 % gd.length], 154, 338, 150, { dim: .15, flip: 1 }], [gd[2 % gd.length], 92, 478, 175], ['p_shard', 70, 92, 46], ['p_shard', 154, 200, 46], ['p_shard', 176, 440, 56]],
+      order: [['p_shard', 110, 206, 128], ['p_shard', 110, 340, 128], ['p_shard', 110, 474, 128], ['p_no1', 60, 200, 66], ['p_no2', 60, 334, 66], ['p_no3', 60, 468, 66]] }[id] || [];
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); G.art.geo.flatten(G.art.lancetPts(220, 520, 20), true).forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0] * k, p[1] * k)); g.closePath(); g.clip();
+    for (const [f, x, y, H, o0] of L) { const o = o0 || {}, F = G.art.figures[f]; if (!F) continue; const s = Math.min(H / F.h, 214 / F.w * (o.wide || 1)) * k, a = G.art.still(f, Object.assign({ scale: s }, o.hide ? { hide: o.hide } : null)), c = U.copy(a), q = c.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-atop'; if (o.cold) { q.fillStyle = '#1c3258'; q.globalAlpha = .42; q.fillRect(0, 0, c.width, c.height); } if (o.dim) { q.fillStyle = '#08040f'; q.globalAlpha = o.dim; q.fillRect(0, 0, c.width, c.height); }
+      g.save(); g.shadowColor = '#000'; g.shadowBlur = k * 10; g.translate(x * k, y * k); if (o.flip) g.scale(-1, 1); g.drawImage(c, -c.width / 2, -(F.gy || F.h) * s); g.restore(); }
+    g.restore(); return win;
+  };
   A.scr.route = async function (o) {
     const run = o.run, el = h('div.route'), host = { dead: 0, toBattle: b => A.go('battle', { run, b }, { by: 'shatter' }) }; let off = () => { };
     const show = () => {
-      const B = X.nextBiomes(run); if (!B) { A.go('ending', { run }, { by: 'dip', d: .8 }); return; } const n = (run.floor || 0) + 1, last = M.recent().path || [], row = h('div.rts'); let lock = 0; const pick = async i => { if (lock) return; lock = 1; off(); U.sfx('stairs'); const C = [...row.children]; C[i].classList.add('sel'); C.forEach((c, k) => { if (k !== i) U.burst(c, { n: 12, t: 1000 }); }); U.sfx('glass_shatter', { vol: .6 }); await U.wait(850); D.enterFloor(run, B[i]); run.cleared = 0; A.save(run); await P.floor(run); };
+      const B = X.nextBiomes(run); if (!B) { A.go('ending', { run }, { by: 'dip', d: .8 }); return; } const n = (run.floor || 0) + 1, last = M.recent().path || [], row = h('div.rts'); let lock = 0; const pick = async i => { if (lock) return; lock = 1; off(); U.sfx('stairs'); const C = [...row.children]; C[i].classList.add('sel'); C.forEach((c, k) => { if (k !== i) U.burst(c, { n: 12, t: 1000 }); }); U.sfx('glass_shatter', { vol: .6 }); await U.wait(850); const go = async w => { D.enterFloor(run, B[i], w); run.cleared = 0; A.save(run); await P.floor(run); }, W = X.nextWoes(run); if (W && !host.dead) woes(B[i], W, go); else await go(); };
       B.forEach((b, i) => { const th = G.get('biome', b), win = U.copy(G.art.lancet(th.id, th.glass, th.win)), boss = G.get('monster', th.boss), met = M.d.codex.monster[th.boss]; win.className = 'lwin'; shadow(win, boss.art || th.boss); const foes = [...new Set(G.all('group').filter(g => g.biome === b).flatMap(g => g.m))].slice(0, 7); row.append(h('button.rt1', { style: { '--c': th.accent }, tip: `<div class="tt"><h4>${th.name}</h4><p>${th.hint}</p></div>`, onclick: () => pick(i), onpointerenter: () => U.sfx('hover', { vol: .5 }) }, h('div.rw', win), h('div.ri', h('b', th.name), h('div.rf', foes.map(f => { const k = M.d.codex.monster[f]; return h('span' + (k ? '' : '.un'), { tip: k ? `<div class="tt"><h4>${G.get('monster', f).name}</h4></div>` : '<div class="tt"><h4>尚未遇過</h4></div>' }, U.fig(G.get('monster', f).art || f, 150)); })), h('small.rb', U.icon('boss', '#ff8a78'), met ? `首領　${boss.name}` : '首領　？？？'), last[n - 1] === b ? h('em', '上次走過') : null))); });
       U.put(U.clear(el), [h('div.rh', h('h2', n === 1 ? '聖窗異界的入口' : '光之階梯往下延伸')), row, n === 1 ? h('div.rparty', run.party.map(x => { const t = x.trait && G.get('trait', x.trait); return h('span', { style: { '--hc': G.get('class', x.cls).color }, tip: t ? () => U.traitTip(x.trait) : null }, U.face(x.cls), h('b', x.name), t ? h('small', `這次的特質：${t.name}`) : null); })) : null]); off = U.keys(e => { const k = +e.key; if (k === 1 || k === 2) { pick(k - 1); return true; } });
+    };
+    /* 異界刻度 4 以上：選好路之後，再從兩種麻煩裡挑一種帶進去。還沒挑就離開的話，回來從選路線重來，兩條路和兩種麻煩都一樣 */
+    const woes = (bio, W, go) => {
+      const row = h('div.rts.woes'); let lock = 0; const pick = async i => { if (lock) return; lock = 1; off(); U.sfx('stairs'); const C = [...row.children]; C[i].classList.add('sel'); U.burst(C[1 - i], { n: 12, t: 1000 }); U.sfx('glass_shatter', { vol: .6 }); await U.wait(850); await go(W[i]); };
+      W.forEach((id, i) => { const d = G.get('woe', id), win = P.woeArt(id, bio); win.className = 'lwin'; row.append(h('button.rt1', { style: { '--c': d.c }, 'data-woe': id, onclick: () => pick(i), onpointerenter: () => U.sfx('hover', { vol: .5 }) }, h('div.rw', win), h('div.ri', h('p', d.line.match(/[^，]+，?/g).map(s => h('span', s)))))); });
+      U.put(U.clear(el), [h('div.rh', h('h2', '帶一種麻煩進去')), row]); off = U.keys(e => { const k = +e.key; if (k === 1 || k === 2) { pick(k - 1); return true; } });
     };
     A.mood(.45); A.music(run.floor ? 'camp' : 'sanctum', { after: 1 }); return { el, leave() { host.dead = 1; off(); }, async enter() { if (await G.tasks.drain(run, host)) show(); } };
   };

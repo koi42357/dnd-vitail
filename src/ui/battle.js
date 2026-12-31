@@ -303,11 +303,6 @@
     /* 熔渣魔像胸口的火星飛到骰子上 */
     /* 蓋著的骰子翻開：黑霧散掉，點數才浮出來 */
     async unveil(e, D) { D.hide = false; D.mode = 0; D.set(e.face); D.hop = 1; G.Dice.touch(); U.sfx('die_flip'); this.dfl(e.id, String(e.face), e.face >= 15 ? '#ffe08a' : e.face <= 5 ? '#ff9a80' : '#fff'); await this.w(520); }
-    /* 同伴倒下：牠的碎光飛到剩下的每一隻身上 */
-    async mourn(e) {
-      const p = this.b3.screenNow(e.u, .5); if (!p || A.quiet()) return; U.sfx('curse', { vol: .5 });
-      await Promise.all(e.tg.map(async (u, i) => { const q = this.b3.screenNow(u, .55); if (!q) return; const m = h('i.wisp', { style: { left: p[0] + 'px', top: p[1] + 'px' } }), x = q[0] - p[0], y = q[1] - p[1]; this.eOv.append(m); await m.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: `translate(${x * .15}px,${y * .15 - 60}px) scale(1.3)`, opacity: 1, offset: .35 }, { transform: `translate(${x}px,${y}px) scale(.7)`, opacity: 1 }], { duration: 620 / (this.b3.speed || 1), delay: i * 70, easing: 'ease-in', fill: 'backwards' }).finished.catch(() => { }); m.remove(); const n = this.b3.units.get(u); if (n) this.b3.st.fx.burst([n.a.x, n.a.height * .55, n.a.z + .2], ['#ff5a4a', '#ffb09a'], { n: 14 }); }));
-    }
     async ember(d) { const p = d && this.b3.screenNow(d.st.hot, .55), b = d && U.$(`[data-id="${d.id}"]`, this.eTray); if (!p || !b || A.quiet()) return; const q = b.getBoundingClientRect(), e = h('i.ember', { style: { left: p[0] + 'px', top: p[1] + 'px' } }); this.eOv.append(e); U.sfx('fire', { vol: .4 }); await e.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'translateY(-1.5rem) scale(1.3)', opacity: 1, offset: .25 }, { transform: `translate(${q.left + q.width / 2 - p[0]}px,${q.top + q.height / 2 - p[1]}px) scale(.8)`, opacity: 1 }], { duration: 640 / (this.b3.speed || 1), easing: 'ease-in' }).finished.catch(() => { }); e.remove(); }
     async pip(uid, id) { const t = this['tab_' + uid], b = U.$(`[data-id="${id}"]`, this.eTray); if (!t || !b || A.quiet()) return; const p = t.getBoundingClientRect(), q = b.getBoundingClientRect(), e = h('i.pip.on.fly', { style: { left: p.left + p.width / 2 + 'px', top: p.top + 'px' } }); this.eOv.append(e); void e.offsetWidth; e.style.transform = `translate(${q.left + q.width / 2 - p.left - p.width / 2}px,${q.top + q.height / 2 - p.top}px) rotate(405deg) scale(1.6)`; U.sfx('die_swap', { vol: .6 }); await this.w(330); e.remove(); }
     /* 不屈滿了：那半圈的碎片一顆顆飛進腳邊，聚成一顆行動點 */
@@ -358,7 +353,6 @@
         case 'hold': this.slots(); return;
         case 'item': { const d = G.get('item', e.id); this.banner(d.name, '', 'g'); this.line(`使用了 <b>${E(d.name)}</b>`); return; }
         case 'insp': this.ctl(); return; case 'gold': U.toast('金幣 ' + U.sign(e.n), { icon: 'coin', t: 1400 }); return; case 'light': return this.dim(e);
-        case 'mourn': this.line(`${this.nm(e.u)} 倒下，同伴被激怒了`); await this.mourn(e); return;
         case 'reform': { this.bar(e.u); const y = this.u.get(e.u); if (y) { y.off = 0; y.body.style.display = ''; y.plate.classList.remove('x'); } this.fl(e.u, '重組', 'tx', '#d8d0c0'); return; }
         case 'phase': { const u = C.get(e.u), pv = this.u.get(e.u); if (pv && e.hp != null) { pv.n.v.hp = e.hp; this.bar(e.u); } if (this.marks) this.marks.slice(0, e.n).forEach(m => m.classList.add('off')); const vg = u.def.say && u.def.say.vigil && G.Run.vigil(this.run); if (!vg) G.audio.turn(); /* 首領曲在下一個小節變身 */ G.say.boss(this, u, vg ? 'vigil' : 'phase', (u.phase || 1) - 1); this.mood(); this.banner('光芒暴漲', '', 'r'); await this.w(500); return; }
         case 'law': { const L = G.LAWS[e.id]; this.law = L; if (!L) { this.ctl(); this.slots(); return; } this.banner(L.name, L.text, 'lw'); U.sfx('bell'); await this.w(700); return; }
