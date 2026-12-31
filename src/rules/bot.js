@@ -2,7 +2,7 @@
    用途：1. 大量模擬以調整平衡  2. 遊戲內的「守窗人的建議」 3. 自動檢查新增內容會不會出錯 */
 (function (G) {
   'use strict';
-  const FOE = { burn: n => n * .9, poison: n => Math.min(n * (n + 1) / 2, n * 3) * .55, bleed: n => n * .8, exposed: n => n * 1.5, weak: () => 1, stun: () => 3.5, fear: () => .6, chill: n => n * .7, charm: () => 7, silence: () => .5, hex: n => n * 2.2, marked: () => 3, sunder: n => n * 1.5, might: n => -n * 1.4, grown: n => -n * 2.4, wrath: n => -n * 1.5, thorns: n => -n * .8, reflect: () => -2, evade: n => -n * 5, fortify: () => -4 };
+  const FOE = { burn: n => n * .9, poison: n => Math.min(n * (n + 1) / 2, n * 3) * .55, bleed: n => n * .8, exposed: n => n * 1.5, weak: () => 1, stun: () => 3.5, fear: () => .6, chill: n => n * .7, charm: () => 7, silence: () => .5, hex: n => n * 2.2, marked: () => 3, sunder: n => n * 1.5, might: n => -n * 1.4, grown: n => -n * 24 * G.BAL.reap, wrath: n => -n * 1.5, thorns: n => -n * .8, reflect: () => -2, evade: n => -n * 5, fortify: () => -4 };
   const HERO = { regen: n => n * (n + 1) * .4, might: n => n * 2.6, haste: n => n * 5, hidden: () => 3, thorns: n => n * 1.1, evade: n => n * 4, pent: n => n * .5, frenzy: n => n * 4.5, hymn: (n, h) => n * .55 * h.acts, spirits: (n, h, C) => n * 2.5 * C.live().length, bless: (n, h) => 1.2 * h.acts + (n - 1) * 3, ward: n => (n - 1) * 3, aura: n => (n - 1) * 2, taunt: () => .2, poison: n => -Math.min(n * (n + 1) / 2, n * 3), spore: n => -n * 2.4 - 2, burn: n => -n * 1.7, soulfire: n => -n * (n + 1) / 2 * 1.4, bleed: n => -n * 1.3, numb: () => -6, silence: () => -4, stun: () => -12, jinx: n => -n * 2, engulf: () => -13, exposed: n => -n, weak: n => -n * 1.5, fear: n => -n * 2, chill: n => -n, marked: () => -3, doom: () => -6 };
   const B = G.Bot = {
     W: { HERO, FOE },

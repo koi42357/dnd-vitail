@@ -39,7 +39,7 @@
   /* 菌靈：種孢子 → 拔菇 → 撞人，一直輪。同一回合只有一隻在拔；種不進去或拔過了就改撞人 */
   monster('myconid', {
     name: '菌靈', tier: 1, cr: 1.15, hp: 30, ac: 11, fort: 13, ref: 9, will: 12, atk: 4, row: 1, weak: ['fire', 'slash'], immune: ['poison', 'bleed'], tags: ['plant'], voice: ['foe_squish', 1.2], sower: 1,
-    desc: '牠替孢子聖母種菇，種在睡著的人身上。', trait: ['種菇', '打傷你就種下孢子，等菇長大再拔走。每拔走 1 層，牠的傷害 +25%，整場戰鬥都不會退。有護盾的人，牠拔不走。會種菇的怪物全倒下，菇就會枯掉。'], tip: '先打倒牠。來不及的話，牠要種和要拔的時候舉盾，或用月桂草把菇清掉。',
+    desc: '牠替孢子聖母種菇，種在睡著的人身上。', trait: ['種菇', '打傷你就種下孢子，等菇長大再拔走。每拔走 1 層，牠的傷害 +10%，整場戰鬥都不會退。有護盾的人，牠拔不走。會種菇的怪物全倒下，菇就會枯掉。'], tip: '先打倒牠。來不及的話，牠要種和要拔的時候舉盾，或用月桂草把菇清掉。',
     ai(C, f) { const ripe = C.ripe().length && !C.live().some(x => x !== f && x.intent && x.intent.m.tg === 'spored'); return f.last === 'reap' ? 'slam' : ripe ? 'reap' : f.last === 'sow' ? 'slam' : 'sow'; },
     moves: { sow: sow({ name: '種孢子', tg: 'two', d: [1, 4, 1] }), reap: reap({ name: '拔菇', d: [1, 6] }), slam: { name: '傘蓋衝撞', d: [1, 6, 1], type: 'blunt', fx: 'impact' } },
     hooks: farm
