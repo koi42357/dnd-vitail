@@ -11,7 +11,7 @@
     /* 給雲端存檔用：touch 在每次存檔後呼叫；raw／adopt 取出與換上整份存檔 */
     store: LS, touch() { }, raw: () => ({ m: JSON.stringify(M.d), r: LS.get(RUN) || '' }),
     adopt(m, r) { try { const o = JSON.parse(m); if (!o.nodes || !o.codex) return false; if (r) JSON.parse(r); M.d = o; LS.set(KEY, m); M.load(); if (r) LS.set(RUN, r); else LS.del(RUN); return true; } catch (e) { return false; } },
-    saveRun(run) { if (run) { LS.set(RUN, JSON.stringify(run)); M.touch(); } }, peekRun() { try { const s = LS.get(RUN), r = s && JSON.parse(s); return r && r.v === 2 && !r.over ? r : null; } catch (e) { return null; } }, loadRun() { const r = M.peekRun(); return r && !M.missing(r).length ? r : null; }, dropRun() { LS.del(RUN); M.touch(); },
+    saveRun(run) { if (run) { LS.set(RUN, JSON.stringify(run)); M.touch(); } }, peekRun() { try { const s = LS.get(RUN), r = s && JSON.parse(s); return r && r.v === 2 && !r.over ? r : null; } catch (e) { return null; } }, loadRun() { const r = M.peekRun(); if (!r || M.missing(r).length) return null; G.Run.clampHp(r); /* 生命上限可能在更新後變低 */ return r; }, dropRun() { LS.del(RUN); M.touch(); },
     /* 這趟冒險用到、目前卻沒有載入的內容（例如拿掉了擴充包、或改了編號）。空陣列才能繼續；存檔本身會留著，內容裝回來就能接著玩 */
     missing(run) {
       const bad = [], ck = (k, v) => { if (v && !G.has(k, v)) bad.push(k + ':' + v); }, all = (k, L) => (L || []).forEach(x => ck(k, x && typeof x === 'object' ? x.id || x.type : x)); const pack = s => { if (s) { all('relic', s.relics); all('die', s.dice); all('item', s.items); } };
@@ -50,6 +50,6 @@
   };
   const S0 = run => run.stats.bosses * 3 + run.stats.elites + 1;
   /* 異界刻度：逐級疊加（實際效果散見各規則，以 run.asc 判斷） */
-  G.ASC = [null, '進入新樓層時，恢復的燈火減半。', '敵人生命 +16%。', '敵人傷害 +16%。', '起始靈感 -1，所有檢定難度 +1。', '敵人命中 +1，更常出現帶有詞綴的敵人。', '起始金幣減半，商店價格 +15%。', '敵人生命再 +14%。', '骰袋多一顆裂紋骰。', '敵人傷害再 +14%。', '營地恢復量減少；首領更快進入第二階段。'];
+  G.ASC = [null, '進入新樓層時，恢復的燈火減半。', '敵人生命 +16%。', '敵人傷害 +16%。', '每層迷宮多一隻菁英，會一路追著你們，打贏的獎勵也更好。', '敵人命中 +1，更常出現帶有詞綴的敵人。', '起始金幣減半，商店價格 +15%。', '每回合有一顆骰子蓋著，用下去才知道點數。', '骰袋多一顆裂紋骰。', '有敵人倒下時，剩下的敵人傷害 +15%，可以一直疊上去。', '營地恢復量減少；首領更快進入第二階段。'];
   G.PACKS = [{ id: 'dice1', name: '骰子包・窯變' }, { id: 'dice2', name: '骰子包・星落' }, { id: 'relic1', name: '聖物包・百獸遺產' }, { id: 'relic2', name: '聖物包・無光遺物' }, { id: 'ev1', name: '事件包・迴廊傳聞' }, { id: 'ev2', name: '事件包・窗影軼聞' }];
 })(globalThis.G);

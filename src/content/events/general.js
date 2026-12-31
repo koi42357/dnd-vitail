@@ -22,9 +22,9 @@
     { t: '盜賊：換掉骰子', d: '趁他低頭數錢，換成妳袖子裡那顆。他也是老手。', req: { cls: 'rogue' }, check: { s: 'dex', dc: 0, tag: 'stealth' }, ok: E => { E.gold(70); E.die('lucky'); return '「七十年了！終於有人贏了我！」'; }, bad: E => { E.hurt(.15, E.hi); E.gold(-20); return '他用骰盅敲了妳的手。「手法不錯。罰金二十。」'; } },
     bye('婉拒', '「下次吧。你們會回來的。」')] });
 
-  V('lost_soldier', { name: '迷途亡魂', art: 'p_ghost', text: '穿著舊盔甲的士兵還守在這裡：「戰爭結束了嗎？沒有人來換班。」', ops: [
+  V('lost_soldier', { name: '迷途亡魂', art: 'p_lostguard', text: '穿著舊盔甲的士兵還守在這裡：「戰爭結束了嗎？沒有人來換班。」', ops: [
     { t: '告訴他結束了', d: '坐到他身邊，把後來的事慢慢說完。他未必肯信。', check: { s: 'cha', dc: -1, tag: 'insight' }, ok: E => { E.reveal(['seal', 'chest', 'camp']); E.xp(6); return '「這樣啊。」他指了路，像晨霧般散去。'; }, bad: E => { E.light(-6); return '「你在騙我。」空氣冷了一點。'; } },
-    { t: '替他站一班崗', d: '恢復少許生命，燈火 -12', go: E => { E.light(-12); E.heal(.18); E.insp(1); return '你替他站著，他和其他人靠著牆睡著了。'; } },
+    { t: '替他站一班崗', d: '恢復少許生命，燈火 -12', go: E => { E.light(-12); E.heal(.18); E.insp(1); return '你站完這一班，隊友也睡飽了。士兵已經走了，牆邊只剩幾副空盔甲。'; } },
     { t: '牧師：引渡亡魂', d: '舉起角上的燈，陪他走最後一段路。', req: { cls: 'cleric' }, check: { s: 'wis', dc: -2, tag: 'holy' }, ok: E => { E.relic(2); E.insp(1); return '士兵敬禮，留下一件東西。'; }, bad: E => { E.insp(1); return '他還沒準備好，但記住了那盞燈。'; } },
     { t: '搜他的遺物', d: '得到金幣，但會打起來', go: E => { E.gold(35); E.fight({ gid: null, note: '亡魂的怒火' }); return '「小偷！」整條走廊的盔甲都動了。'; } }] });
 
@@ -107,7 +107,7 @@
     { t: '敲下一角', d: '大量聖窗碎片，但燈火變暗', check: { s: 'str', dc: 0 }, ok: E => { E.shard(14); E.light(-10); return '守窗人會知道怎麼用它。'; }, bad: E => { E.hurt(.1, 'all'); E.shard(6); return '它裂得比預期更熱烈。'; } },
     { t: '把手疊上去', d: '恢復少許生命，靈感 +1', go: E => { E.heal(.2); E.insp(1); return '好像有人握了握你的手。'; } }] });
 
-  V('three_doors', { name: '三扇門', art: 'p_door', text: '左門環說：「右邊說謊。」中間的說：「我不想工作。」右邊的打了個呵欠。', ops: [
+  V('three_doors', { name: '三扇門', art: 'p_threedoors', text: '左門環說：「右邊說謊。」中間的說：「我不想工作。」右邊的打了個呵欠。', ops: [
     { t: '走左門', d: '它說右邊說謊。它看起來很誠懇。', go: E => { const r = E.rng.next(); if (r < .5) { E.gold(40); return '門後是小金庫。「看吧。」'; } E.fight({ note: '門後的客人' }); return '「我又沒說我不說謊。」門環小聲說。'; } },
     { t: '走中門', d: '它不想工作，大概也懶得害你。', go: E => { E.heal(.2); return '門後是一張床。「噓，別告訴主管。」'; } },
     { t: '走右門', d: '它什麼都沒說。這算好事還是壞事？', go: E => { const r = E.rng.next(); if (r < .5) { E.relic(2); return '「我從來沒說話，怎麼說謊？」'; } E.hurt(.12, 'all', 'trap'); return '門後的牆上滿是箭孔。'; } },

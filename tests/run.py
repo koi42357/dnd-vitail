@@ -7,7 +7,7 @@
   --jobs 1       一次只跑一項，電腦比較不會卡（預設 3）
   --timeout 240  單一項目最久等幾秒（預設 90；沒有顯示卡的環境請放寬）
 有失敗或逾時時，結束代碼是 1。"""
-import asyncio, json, pathlib, sys, time, urllib.request
+import asyncio, gzip, json, pathlib, sys, time, urllib.request
 HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parent; sys.path.insert(0, str(ROOT / 'tools')); import cdp
 
 SCREENS = [(844, 390, 1), (390, 844, 1), (750, 342, 1), (667, 375, 1), (360, 640, 1), (932, 430, 1), (1024, 768, 0), (1366, 768, 0)]   # 寬、高、是不是觸控手機
@@ -22,6 +22,7 @@ def jobs():
     J['cloud'] = one('window.__src = ' + json.dumps((ROOT / 'src/ui/cloud.js').read_text(encoding='utf-8')) + ';\n' + rd('cloud.js'))   # 用假的雲端測試存檔同步
     J['coach'] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('coach.js').replace('await T.rdy;', 'await T.rdy;WARP.play();', 1))]                                                                              # 新手教學的流程與按鍵攔截
     J['gains'] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('gains.js').replace('await T.rdy;', 'await T.rdy;WARP.play();', 1))]                                                                              # 治療與護盾的預覽和實際結果一樣
+    J['forecast'] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('forecast.js'))] + [dict(js=f'await FC.rules({k}, {k + 30})') for k in (0, 30, 60)] + [dict(js=f"await FC.dom('{p}', {f})") for p, f in (('fighter,wizard,cleric', "['ghoul','ghoul','skeleton']"), ('paladin,rogue,bard', "['golem','ghoul']"), ('monk,warlock,barbarian', "['myconid','raven']"))]   # 畫面上寫多少就打多少
     for f in ('coach-sizes', 'keys', 'keys-targets'): J[f] = json.loads(rd(f'ui/{f}.json'))                       # 手機上的教學；鍵盤、解骰、隊友技能
     for i, x in enumerate(('fighter,wizard,cleric', 'rogue,barbarian,monk', 'bard,paladin,warlock'), 1):         # 戰鬥版面：九個職業的全部技能 × 各種螢幕
         go = "await T.rdy;G.Meta.d.tips={battle:1};await T.battle({party:'%s',seed:'n1',lvl:5});'OK 進入戰鬥'" % x
@@ -32,6 +33,10 @@ def jobs():
     J['pick'] = [dict(page='tools/ui.html?go=hub', js=rd('pick.js') + 'await T.rdy;0', w=844, h=390, touch=True)] + [dict(js=f"await PICK('{w}x{h}')", w=w, h=h, touch=t) for w, h, t in SCREENS + [(740, 320, 1), (667, 331, 1)]]   # 選卡、選英雄；最後兩個是瀏覽器有網址列的橫拿高度
     for k in ('hub', 'title'): J[k] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('hub.js') + "await T.rdy;WARP.play();'OK 準備好了'", w=844, h=390, touch=True)] + [dict(js=f"await {k.upper()}('{w}x{h}')", w=w, h=h, touch=t) for w, h, t in SCREENS + [(740, 320, 1), (568, 320, 1), (320, 568, 1), (720, 405, 0), (768, 1024, 1), (1920, 1080, 0)]]   # 聖堂的上排、小字、對白和選單有沒有互相蓋到；標題的小字與更新日誌
     J['select'] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('select.js') + "await T.rdy;WARP.play();'OK 準備好了'", w=1280, h=720)] + [dict(js=f"await SELECT('{w}x{h}')", w=w, h=h, touch=t) for w, h, t in SCREENS + [(1280, 720, 0), (1280, 600, 0), (1920, 1080, 0), (1440, 900, 0), (1100, 900, 0), (900, 800, 0), (720, 520, 0), (2560, 1080, 0)]]   # 選角：角色不變形、規則、刻度、每日試煉都放得下
+    for k, V in {'gloss1': [(1280, 720, 0, ['hit', 'turn', 'dice', 'delve'])], 'gloss2': [(1280, 720, 0, ['grow', 'type', 'st']), (844, 390, 1, ['hit']), (390, 844, 1, ['hit', 'delve'])]}.items():   # 新手圖鑑：每個詞的圖和字都放得下
+        J[k] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('gloss.js') + "await T.rdy;WARP.play();'OK 準備好了'", w=1280, h=720)] + [dict(js=f"await GLOSS('{w}x{h}','{g}')", w=w, h=h, touch=t) for w, h, t, L in V for g in L]
+    J['glosstip'] = [dict(page='tools/ui.html?rs=a&draw=1', js=rd('gloss.js') + "await T.rdy;WARP.play();await GLOSSTIP()", w=1280, h=720)]   # 說明裡的 1d8+4 停上去跳得出意思，骰子每一面都不一樣
+    J['seats'] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('seats.js') + "await T.rdy;G.Meta.d.tips={battle:1,delve:1};WARP.play();await SEATS()", w=1280, h=720)] + [dict(js=f"await SEATFIT('{w}x{h}')", w=w, h=h) for w, h in [(1280, 720), (1366, 768), (1920, 1080), (1280, 600), (1100, 900), (2560, 1080)]]
     J['select-pane'] = [dict(page='tools/ui.html?rs=a&draw=1', js=rd('select.js') + "await T.rdy;WARP.play();'OK 準備好了'", w=1280, h=720)] + [dict(js=f"await PANE('{w}x{h}')", w=w, h=h, touch=t) for w, h, t in [(844, 390, 1), (390, 844, 1), (900, 800, 0), (1100, 900, 0), (1920, 1080, 0)]]   # 選角：九個角色都選中時，量真正畫出來的邊，不變形、不蓋到隔壁
     J['shop'] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('shop.js') + "await T.rdy;WARP.play();G.Meta.d.tips={battle:1,delve:1};'OK 準備好了'", w=844, h=390, touch=True)] + [dict(js=f"await SHOP('{w}x{h}')", w=w, h=h, touch=t) for w, h, t in SCREENS + [(740, 320, 1), (667, 331, 1)]]   # 商店的服務固定看得到
     more = SCREENS + [(740, 320, 1), (568, 320, 1), (768, 1024, 1), (800, 900, 0), (1920, 1080, 0)]; warp = "await T.rdy;WARP.play();G.Meta.d.tips={battle:1,delve:1};'OK 準備好了'"
@@ -41,6 +46,8 @@ def jobs():
     go = "await T.rdy;G.Meta.d.tips={battle:1};await T.battle({party:'fighter,wizard,cleric',seed:'s3',lvl:3});await CALM(%d)"  # 系統開了「減少動態」時，數字與橫幅照樣看得到
     J['calm'] = [dict(page='tools/ui.html', js=rd('calm.js') + go % c, w=844, h=390, touch=True, calm=bool(c)) for c in (1, 0)]
     J['held'] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('held.js'))]   # 擲骰、抽卡後重新整理，不能免費再來一次
+    old = 'window.__old = ' + gzip.decompress((HERE / 'saves/1.1.0.json.gz').read_bytes()).decode() + ';\n' + rd('upgrade.js'); up = lambda *L: [dict(page='tools/ui.html?rs=a&draw=0', js=old)] + [dict(js=f'await UP.{x}') for x in L]
+    J['upgrade'] = up('open()', 'code()', 'cloud()'); J['upgrade-play'] = up("play('墓王戰，舊的沒有衛兵')", "play('最後首領')")   # 舊玩家更新：1.1.0 的存檔打得開、進度沒少、接得下去
     J['sim'] = [dict(page=f'tools/ui.html?rs={rs}&draw={d}', js=rd('sim.js') + f"await SIM('{t}')") for t, rs, d in (('clock', 'a', 0), ('one', 'a', 0), ('two', 'a', 0), ('draw', 'a', 1), ('other', 'b', 0))]   # 模擬工具：種子、時鐘、跳關、不畫圖
     return J
 

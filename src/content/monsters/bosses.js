@@ -1,9 +1,10 @@
 /* 首領。每位首領都有階段變化與一個「骰子層面」的考驗 */
 (function (G) {
   'use strict';
+  const { sow, reap, farm } = G.M;
   const boss = (id, d) => G.def('monster', id, Object.assign({ tags: [], weak: [], resist: [], immune: [], row: 0, cr: 5, boss: 1, nospawn: 1, marks: [.5] }, d)); /* marks：血條上標示的變身門檻，要與下面 phase() 的 k 一致；招式加 big:1 會在出手時出現招式特寫，每位首領留給一招就好 */
   /* 生命首次低於 k 時進入下一階段。跨過門檻的那一擊會停在門檻上，所以再強的爆發也看得到第二階段 */
-  const phase = (k, n, fn) => function (C, e, o) { const line = o.max * (k + (C.run.asc >= 10 ? .15 : 0)); if (e.t !== o || o.phase >= n || o.hp > line) return; o.phase = n; o.hp = Math.max(1, Math.floor(line)); for (const s of ['stun', 'fear', 'weak', 'exposed', 'chill']) C.clear(o, s); C.ev('phase', { u: o.uid, n, hp: o.hp }); fn.call(this, C, o); };
+  const phase = (k, n, fn) => function (C, e, o) { const line = o.max * (k + (C.run.asc >= 10 ? .15 : 0)); if (e.t !== o || C.keep === o.uid || o.phase >= n || o.hp > line) return; o.phase = n; o.hp = Math.max(1, Math.floor(line)); for (const s of ['stun', 'fear', 'weak', 'exposed', 'chill']) C.clear(o, s); C.ev('phase', { u: o.uid, n, hp: o.hp }); fn.call(this, C, o); };
   /* 召喚有次數上限，避免隊伍火力不足時陷入打不完的循環 */
   const few = n => (C, f) => C.army().length < 3 && (f.mem.sum || 0) < n;
   const called = f => { f.mem.sum = (f.mem.sum || 0) + 1; };
@@ -41,18 +42,24 @@
     }
   });
 
+  /* 孢子聖母：打、種、收，一直輪。剩一半血時抱住沒有護盾的人種一輪，當場改成「收」，玩家手上剩下的骰子就是拿來舉盾和解毒的 */
   boss('sporemother', {
-    name: '孢子聖母', title: '萬蕈之夢', tier: 1, hp: 215, ac: 12, fort: 16, ref: 8, will: 14, atk: 6, weak: ['fire', 'slash'], resist: ['blunt', 'poison'], immune: ['poison', 'bleed', 'charm'], tags: ['plant'], voice: 'boss_mother',
-    desc: '她不覺得在吃人，只是把大家接回同一個夢。', trait: ['共生', '吸收英雄身上所有的中毒來治療自己。第二階段會用菌絲黏住骰子。'], tip: '淨化中毒，或在她「共生」前壓低血量。', say: { phase: ['「別哭，孩子。媽媽抱著你。」'], down: '「睡著了？真乖。」', win: '「都回家了。真好。」', death: '「天亮了嗎……原來是這個顏色。」' },
-    intro: '傘蓋下睜開一雙溫柔得過分的眼睛。',
-    moves: {
-      root: { name: '巨根鞭笞', w: 4, d: [2, 7, 1], type: 'blunt', fx: 'whip' },
-      bloom: { name: '萬孢綻放', big: 1, w: 3, cd: 2, tg: 'all', d: [1, 5], vs: 'fort', half: 1, type: 'poison', anim: 'cast', fx: 'poison', adds: { poison: 3 }, text: '附加中毒' },
-      feast: { name: '共生', w: 3, cd: 3, tg: 'self', kind: 'heal', anim: 'cast', fx: 'heal', when: C => C.up().some(h => h.st.poison), use(C, f) { let n = 0; for (const h of C.up()) { n += h.st.poison || 0; C.clear(h, 'poison'); } C.heal(f, Math.min(28, n * 2), f); C.block(f, 6); }, text: '吸收全隊中毒，每層恢復 2 點生命（最多 28），並獲得護盾' },
-      seed: { name: '播種', w: 4, cd: 5, tg: 'self', kind: 'summon', anim: 'cast', fx: 'summon', when: few(3), use(C, f) { called(f); C.summon(C.rng.pick(['myconid', 'moth']), { pow: .6 }); }, text: '召喚菌靈或食燈蛾' },
-      crush: { name: '傘蓋壓頂', w: 2, cd: 3, d: [2, 8, 2], vs: 'ref', half: 1, type: 'blunt', anim: 'heavy', fx: 'quake', tg: 'two' }
+    name: '孢子聖母', title: '萬蕈之夢', tier: 1, hp: 250, ac: 12, fort: 16, ref: 8, will: 14, atk: 6, weak: ['fire', 'slash'], resist: ['blunt', 'poison'], immune: ['poison', 'bleed', 'charm'], tags: ['plant'], voice: 'boss_mother', sower: 1,
+    desc: '整座洞的菇都是她種的，種在人身上。她叫每個人孩子。', trait: ['越收越大', '打傷人就種下孢子，下一回合把菇全部拔走。每拔走 1 層，她的傷害 +10%，整場戰鬥都不會退。有護盾的人，她拔不走。生命剩一半時，她會抱住沒有護盾的人種下孢子，馬上就要收。'], tip: '她要種和要收的時候舉盾，或先把孢子清掉。',
+    say: { phase: ['「別哭，孩子。媽媽抱著你。」'], lie: '「躺下。站著長不大。」', sow: '「別抓。等它長出來，就不癢了。」', ward: '「把盾放下，媽媽抱不到。」', reap: '「長得真好。媽媽收走了。」', cut: '「拔掉了？那再種一次。」', down: '「睡著了？真乖。」', win: '「都回家了。真好。」', death: '「天亮了嗎……原來是這個顏色。」' },
+    intro: '巨大的傘蓋抬起來，底下是一張臉。她把你們一個一個看過去。',
+    ai(C, f) {
+      const M = f.mem, ripe = C.ripe().length; if (ripe && (M.hug || f.last === 'sow' || !f.last)) { M.hug = 0; return 'reap'; }
+      if (M.hit) { M.hit = 0; return 'sow'; } M.hit = 1; if (few(2)(C, f) && C.round > 3) return 'seed'; return f.last && (M.n = (M.n || 0) + 1) % 2 ? 'crush' : 'root';
     },
-    hooks: { hurt: phase(.5, 1, (C, o) => { C.summon('myconid', { pow: .6 }); o.mem.silk = 1; }), roundStart(C, e, o) { if (o.mem.silk) C.hexDice(1, 'web'); } }
+    moves: {
+      root: { name: '巨根鞭笞', d: [2, 7, 1], type: 'blunt', fx: 'whip' },
+      crush: { name: '傘蓋壓頂', d: [2, 8, 2], vs: 'ref', half: 1, type: 'blunt', anim: 'heavy', fx: 'quake', tg: 'two' },
+      sow: sow({ name: '播種', tg: 'all', d: [1, 8] }),
+      reap: reap({ name: '收成', big: 1, d: [2, 4] }),
+      seed: { name: '叫菌靈來', tg: 'self', kind: 'summon', anim: 'cast', fx: 'summon', use(C, f) { called(f); C.summon('myconid', { pow: .6 }); }, text: '召喚一名菌靈' }
+    },
+    hooks: Object.assign({}, farm, { hurt: phase(.5, 1, (C, o) => { const L = C.up().filter(h => !h.block); /* 有護盾的人她抱不到 */ C.ev('hug', { u: o.uid, tg: L.map(h => h.uid) }); for (const h of L) C.stack(h, 'spore', 2, o); o.mem.hug = L.length ? 1 : 0; if (!L.length || C.phase !== 'player' || !o.intent || !C.ripe().length) return; o.mem.hug = 0; o.last = 'reap'; Object.assign(o.intent, { id: 'reap', m: o.def.moves.reap }); C.fixDmg(o.intent); C.aim(o); C.ev('intents', {}); }) })
   });
 
   boss('glasssmith', {
@@ -66,7 +73,7 @@
       furnace: { name: '爐門大開', big: 1, w: 3, cd: 2, tg: 'all', d: [2, 6, 2], vs: 'ref', half: 1, type: 'fire', anim: 'cast', fx: 'breath', adds: { burn: 3 }, text: '附加燃燒' },
       spark: { name: '飛濺', w: 3, cd: 5, tg: 'self', kind: 'summon', anim: 'cast', fx: 'summon', when: (C, f) => f.phase > 0 && few(2)(C, f), use(C, f) { called(f); C.summon('imp', { pow: .6 }); C.summon('imp', { pow: .6 }); }, text: '召喚爐火小鬼' }
     },
-    hooks: { hurt: phase(.5, 1, (C, o) => { C.stack(o, 'might', 2); o.mem.heat = 1; }), roundStart(C, e, o) { if (o.mem.pour) { C.hexDice(o.mem.pour, 'molten', (a, b) => b.face - a.face); o.mem.pour = 0; } }, roundEnd(C, e, o) { if (o.mem.heat) for (const h of C.up()) C.damage(null, h, 3, 'fire', { dot: 1 }); } }
+    hooks: { hurt: phase(.5, 1, (C, o) => { C.stack(o, 'might', 2); o.mem.heat = 1; }), roundStart(C, e, o) { if (o.mem.pour) { C.hexDice(o.mem.pour, 'molten', (a, b) => G.seen(b) - G.seen(a)); o.mem.pour = 0; } }, roundEnd(C, e, o) { if (o.mem.heat) for (const h of C.up()) C.damage(null, h, 3, 'fire', { dot: 1 }); } }
   });
 
   boss('abbot', {
@@ -98,6 +105,7 @@
   });
 
   /* 維特拉爾的「色之律法」：每回合一條，觸犯就受罰；整回合守住，龍就會露出破綻。ban 是手機橫拿時的短版 */
+  G.LAW_DMG = 6; /* 觸犯一次的傷害；折翼天使罰一半 */
   G.LAWS = {
     red: { name: '赤之律', c: '#ff5a4a', type: 'fire', ban: '8 點以下', text: '用 8 點以下的骰子，會受火焰傷害', bad: f => f <= 8 },
     azure: { name: '蒼之律', c: '#6ab8ff', type: 'cold', ban: '14 點以上', text: '用 14 點以上的骰子，會受寒冰傷害', bad: f => f >= 14 },
@@ -117,8 +125,8 @@
     },
     hooks: {
       hurt(C, e, o) { phase(.66, 1, (C, o) => { C.summon('mirror', { pow: .62 }); }).call(this, C, e, o); if (o.phase >= 1) phase(.33, 2, (C, o) => { C.stack(o, 'might', 4); o.mem.storm = 1; }).call(this, C, e, o); },
-      roundStart(C, e, o) { if (o.mem.refract) { o.mem.refract = 0; for (const d of C.dice) if (C.usable(d) && !G.get('die', d.type).solid) C.setFace(d, 21 - d.face); C.ev('text', { u: o.uid, s: '折射！', c: '#c8d8f0' }); } const ks = Object.keys(G.LAWS).filter(k => k !== C.flags.law); C.flags.law = C.rng.pick(ks); C.flags.broke = 0; C.ev('law', { id: C.flags.law }); },
-      dieUsed(C, e, o) { const L = G.LAWS[C.flags.law]; if (!L || e.u.down) return; if (L.bad(e.die.face)) { C.flags.broke++; C.damage(o, e.u, 6, L.type, { dot: 1, law: 1 }); } },
+      roundStart(C, e, o) { if (o.mem.refract) { o.mem.refract = 0; for (const d of C.dice) if (C.usable(d) && !G.get('die', d.type).solid) C.setFace(d, 21 - d.face, 1); C.ev('text', { u: o.uid, s: '折射！', c: '#c8d8f0' }); } const ks = Object.keys(G.LAWS).filter(k => k !== C.flags.law); C.flags.law = C.rng.pick(ks); C.flags.broke = 0; C.ev('law', { id: C.flags.law }); },
+      dieUsed(C, e, o) { const L = G.LAWS[C.flags.law]; if (!L || e.u.down) return; if (L.bad(e.die.face)) { C.flags.broke++; C.damage(o, e.u, G.LAW_DMG, L.type, { dot: 1, law: 1 }); } },
       turnEnd(C, e, o) { if (C.flags.law && !C.flags.broke && C.flags.used >= 3) o.mem.awe = 1; },
       roundEnd(C, e, o) { if (o.mem.storm) for (const h of C.up()) C.damage(o, h, 4, 'arcane', { dot: 1 }); if (o.mem.awe) { o.mem.awe = 0; o.mem.open = 1; } },
       foePlan(C, e, o) { if (e.u === o && o.mem.open) { o.mem.open = 0; C.stack(o, 'exposed', 1); C.foeDie(o, -4); C.ev('text', { u: o.uid, s: '龍鱗鬆動！', c: '#ffe9a0' }); } }

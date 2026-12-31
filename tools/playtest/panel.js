@@ -31,7 +31,10 @@
   const fb = [1, 2, 3].map(f => h('button', { className: f === 1 ? 'on' : '', onclick: () => { floor = f; fb.forEach((b, i) => b.classList.toggle('on', i + 1 === f)); } }, '第' + '一二三'[f - 1] + '層'));
   const PL = { 起點: 'start', 路線: 'route', 首領: 'boss', 菁英: 'elite', 聖印: 'seal', 怪物: 'mob', 寶箱: 'chest', 事件: 'event', 陷阱: 'trap', 商店: 'shop', 營火: 'camp', 燭火: 'candle' };
   const pb = Object.entries(PL).map(([t, k]) => h('button', { onclick: () => jump(k) }, t));
-  const jump = async (k, biome, o = {}) => { if (busy) return; busy = 1; pb.forEach(b => { b.disabled = true; }); wake(); if (!o.seed) fresh(); const b = bot; stop(); if (!WARP.rate) speed(1); say(''); try { while (A.going) await WARP.sleep(30); await T.jump({ at: floor + '-' + k, biome, seed: o.seed || seed.value, party: o.party || party() }); shake(); show(false); if (b) go(); } catch (e) { say(e.message); } pb.forEach(b => { b.disabled = false; }); busy = 0; };
+  const jump = async (k, biome, o = {}) => { if (busy) return; busy = 1; pb.forEach(b => { b.disabled = true; }); wake(); if (!o.seed) fresh(); const b = bot; stop(); if (!WARP.rate) speed(1); say(''); try { while (A.going) await WARP.sleep(30); await T.jump({ at: floor + '-' + k, biome, seed: o.seed || seed.value, party: o.party || party(), asc: o.asc || 0 }); shake(); show(false); if (b) go(); } catch (e) { say(e.message); } pb.forEach(b => { b.disabled = false; }); busy = 0; };
+
+  /* 試過的「靈感併進燈火」「行動點共用」都不採用；那時候存的冒險接著玩，靈感換回正常的數字 */
+  const lr = M.loadRun; M.loadRun = function (...a) { const r = lr.apply(this, a); if (r && r.try) { if (r.try.lamp) { r.inspMax = 5; r.insp = Math.min(r.insp, 3); } delete r.try; } return r; };
 
   const stop = () => { if (!bot) return; bot = 0; T.stop = 1; ab.classList.remove('on'); mark(); }, go = () => { wake(); const my = bot = {}; ab.classList.add('on'); if (!WARP.rate) speed(1); mark(); T.auto({ seed: seed.value, runs: 1, skip: 1, step: 350, reload: 0, tour: 0, coach: 0 }).then(o => { if (bot === my) stop(); const L = o.bad.filter(x => !/^(面板)?超出畫面/.test(x)); /* 滑入動畫途中量到的位置不算 */ if (L.length) { say(L.slice(-3).join('\n')); show(true); } }); };
   const ab = h('button', { onclick: () => { if (bot) stop(); else if (!busy) { go(); show(false); } } }, '自動玩');

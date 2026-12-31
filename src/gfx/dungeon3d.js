@@ -8,9 +8,11 @@
   /* 會說話的角色：有英雄上前時轉過去看他 */
   const TALK = new Set(['p_smith', 'p_gambler', 'p_keeper', 'p_merchant', 'p_ghost', 'p_widow', 'p_monk', 'p_masked']);
   const SCALE = { p_stairs: 1.5, p_chest: .92, p_chest_open: .92, p_chest_empty: .92, p_chest_gold: 1, p_chest_cursed: .95, p_lamp: .86, p_lamp_off: .86, p_shard: .8, p_door: 1.2, p_organ: 1.25, p_forge: 1.05, p_statue: 1.1, p_fountain: 1.1, p_tree: 1.1, p_pool: 1.15,
-    p_bigrose: 1.05, p_furball: 1.05, p_hedge: 1.08, p_snowmen: .95, p_guests: 1.02, p_chess: 1.05, p_headless: .98, p_banners: 1.05, p_widow: .92, p_monk: .92, p_masked: .92, p_teaparty: .92, p_feast: .95, p_stall: .95, p_stalactites: 1.18, p_puppets: .95, p_bigdie: 1.05, p_fluter: 1.05, p_taxtomb: .94 };
+    p_bigrose: 1.05, p_furball: 1.05, p_hedge: 1.08, p_snowmen: .95, p_guests: 1.02, p_chess: 1.05, p_headless: .98, p_banners: 1.05, p_widow: .92, p_monk: .92, p_masked: .92, p_teaparty: .92, p_feast: .95, p_stall: .95, p_stalactites: 1.18, p_puppets: .95, p_bigdie: 1.05, p_fluter: 1.05, p_taxtomb: .94, p_lostguard: .95, p_lostarmor: .95, p_iceorgan: 1.05, p_threedoors: .93 };
   const LIGHT = { p_camp: [2.6, 1.3, .5], p_lamp: [2.0, 1.45, .8], p_forge: [2.6, 1.1, .4], p_merchant: [1.5, 1.05, .6], p_stairs: [.7, .8, 2.2], p_shard: [1.5, 1.3, 1.9], p_altar: [1.6, 1.1, .5], p_fountain: [.4, 1.0, 1.5], p_chest_gold: [1.5, 1.1, .4], p_chest_cursed: [.9, .3, 1.4], p_ghost: [.4, .8, 1.3], p_pool: [.6, .5, 1.5], p_tree: [.5, 1.2, .8], p_lectern: [1.4, 1.1, .5], p_trap_rune: [1.7, .5, .2], p_trap_gas: [.4, 1.4, .3], p_trap_glass: [1.0, .5, 1.6], p_keeper: [1.5, 1.1, .6], p_smith: [1.5, .8, .3], p_gambler: [.6, 1.1, .7], p_mirror: [.5, .7, 1.2],
-    p_bigrose: [1.7, .5, .5], p_hedge: [1.5, 1.2, .5], p_blindangel: [1.0, 1.1, 1.4], p_guests: [1.3, 1.1, .5], p_chess: [.8, .7, 1.5], p_headless: [1.2, 1.1, .8], p_banners: [1.4, 1.2, .7], p_widow: [.7, .6, 1.3], p_monk: [.7, .9, 1.4], p_masked: [1.4, .5, .6], p_teaparty: [1.4, .9, 1.0], p_feast: [.8, 1.4, .5], p_stall: [1.5, 1.1, .5], p_stalactites: [.4, 1.2, 1.6], p_puppets: [1.8, 1.1, .4], p_bigdie: [1.6, .7, .5], p_furball: [1.3, .9, .5], p_snowmen: [.8, 1.0, 1.4], p_fluter: [.6, 1.3, 1.0], p_taxtomb: [1.5, 1.1, .5], p_vigil: [1.8, 1.15, .5] };
+    p_bigrose: [1.7, .5, .5], p_hedge: [1.5, 1.2, .5], p_blindangel: [1.0, 1.1, 1.4], p_guests: [1.3, 1.1, .5], p_chess: [.8, .7, 1.5], p_headless: [1.2, 1.1, .8], p_banners: [1.4, 1.2, .7], p_widow: [.7, .6, 1.3], p_monk: [.7, .9, 1.4], p_masked: [1.4, .5, .6], p_teaparty: [1.4, .9, 1.0], p_feast: [.8, 1.4, .5], p_stall: [1.5, 1.1, .5], p_stalactites: [.4, 1.2, 1.6], p_puppets: [1.8, 1.1, .4], p_bigdie: [1.6, .7, .5], p_furball: [1.3, .9, .5], p_snowmen: [.8, 1.0, 1.4], p_fluter: [.6, 1.3, 1.0], p_taxtomb: [1.5, 1.1, .5], p_vigil: [1.8, 1.15, .5], p_lostguard: [.5, .65, 1.1], p_threedoors: [.85, .68, .5], p_iceorgan: [.45, .65, 1.0], p_fourglass: [.9, .75, .6] };
+  /* 事情結束後換一張圖：士兵交班離開，空盔甲還靠在牆邊 */
+  const AFTER = { p_lostguard: 'p_lostarmor' };
   /* 首領之門：每個地方一扇（圖在 art/props/gates.js，光的顏色也在那裡）。聖印左、上、右三塊 */
   const GATE = 1.3, SEALS = ['#ff4f68', '#ffcf4a', '#4ab4ff'], snd = (n, o) => { if (G.ui && G.ui.sfx) G.ui.sfx(n, o); }, calm = () => !!(G.app && G.app.quiet && G.app.quiet());
   const DUST = { crypt: 'dust', fungal: 'spore', foundry: 'ember', frost: 'snow', cathedral: 'gold', garden: 'petal' };
@@ -29,7 +31,7 @@
     mirror: [['head', 274, 228, 18], ['head', 358, 230, 14], '#ff64cc'], gargoyle: [['head', 509, 253, 17], '#66fff0'], frostmonk: [['head', 345, 209, 15], ['head', 394, 207, 11], '#e8f8ff'], frostspirit: [['head', 320, 168, 12], ['head', 359, 167, 9], '#7df4ff'], chorister: [['jaw', 352, 242, 13], '#ff8a26'],
     goldknight: [['head', 403, 224, 13], ['head', 452, 220, 10], '#b878ff'], seraph: [['core', 399, 319, 17], '#ffc233'], roseeye: [['wheel', 385, 334, 20], '#ffb030'], raven: [['head', 536, 235, 18], '#ffb21e'], thorndancer: [['head', 367, 176, 11], ['head', 400, 175, 7], '#ff3b55'], maneater: [['tongue', 450, 388, 22], '#ffc23a'],
     medusa: [['head', 447, 267, 17], ['head', 488, 266, 11], '#d9ff4a'], mimic: [['core', 238, 292, 20], ['core', 306, 264, 13], ['core', 186, 318, 11], '#b6f02c'] };
-  const foeOf = e => e.k === 'mob' || e.k === 'elite' || (e.k === 'seal' && e.guard === 'fight'), boss = e => foeOf(e) && e.k !== 'mob', lin = h => G.art.color.hex2rgb(h).map(v => Math.pow(v, 1.6));
+  const foeOf = e => e.k === 'mob' || e.k === 'elite' || (e.k === 'seal' && e.guard === 'fight'), boss = e => foeOf(e) && (e.k !== 'mob' || !!e.hunter), lin = h => G.art.color.hex2rgb(h).map(v => Math.pow(v, 1.6));
 
   class Dungeon3D {
     constructor() {
@@ -75,12 +77,13 @@
     clothe(o) {
       const st = this.st, e = o.e; o.a.forEach(a => st.remove(a)); o.a = []; if (o.light) { st.lights = st.lights.filter(l => l !== o.light); o.light = o.gc = null; } o.shard = null;
       const foe = e.k === 'mob' || e.k === 'elite' || (e.k === 'seal' && e.guard === 'fight'); if (e.gone || (e.done && foe)) return; let F = this.figOf(e); if (!F.length) return;
-      if (e.done) { if (e.k === 'chest' && !e.left) F = [this.focused === o ? 'p_chest_open' : 'p_chest_empty']; /* 正在開的箱子金光滿溢，離開後就是空箱 */ if (e.k === 'candle') F = ['p_lamp']; if (e.k === 'gate') F = ['p_stairs']; if ((e.k === 'event' || e.k === 'seal') && LEAVE.has(F[0])) return; if (e.k === 'trap') return; }
+      if (e.done) { if (e.k === 'chest' && !e.left) F = [this.focused === o ? 'p_chest_open' : 'p_chest_empty']; /* 正在開的箱子金光滿溢，離開後就是空箱 */ if (e.k === 'candle') F = ['p_lamp']; if (e.k === 'gate') F = ['p_stairs']; if ((e.k === 'event' || e.k === 'seal') && LEAVE.has(F[0])) return; if (AFTER[F[0]]) F = [AFTER[F[0]]]; if (e.k === 'trap') return; }
       const side = ['chest', 'candle', 'camp', 'shop', 'secret'].includes(e.k) || (e.done && e.k !== 'gate') ? this.wallSide(e) : null; o.off = side ? side.map(v => v * 1.05) : e.done && e.k !== 'gate' ? [1.3, 1.3] : [0, 0]; o.wall = null; o.near = o.lean = 0;
       const el = e.k === 'elite'; const pos = foe ? [[0, 0], [-1.05, -.55], [1.05, -.6]] : [[0, 0]];
       F.forEach((f, i) => { if (!G.art.figures[f]) return; const a = new G.Actor(f, { bill: true, x: 0, z: 0, scale: (e.k === 'gate' && !e.done ? GATE : SCALE[f] || 1) * (i === 0 && boss(e) ? 1.28 : foe ? .95 : e.k === 'trap' ? 1.15 : 1), S: G.gfx.quality < .7 ? .6 : 1, flip: foe && i === 1 ? 1 : foe ? -1 : 1 }); a.px = pos[i][0] * (F.length === 2 ? .75 : 1); a.pz = pos[i][1]; if (e.ai === 'sleep' && e.k === 'mob') { a.idleAmp = .25; a.back = .55; } if (e.done && e.k !== 'gate' && e.k !== 'candle') { a.back = .42; a.idleAmp = .15; } o.a.push(a); st.actors.push(a); });
       if (el || (e.k === 'seal' && !e.done && F[0] !== 'p_shard')) { const h = Math.max(...o.a.map(a => a.height)); const s = new G.Actor('p_shard', { bill: true, scale: .34, S: .6 }); s.px = 0; s.pz = .1; s.py = Math.min(3.1, h + .18); s.noShadow = true; o.shard = s; o.a.push(s); st.actors.push(s); }
       if (this.plain && site(e)) this.lean(o);
+      if (o.shard && F[0] === 'p_fourglass') { /* 聖印在四塊玻璃後面，不浮在上面 */ const k = o.a[0].scale; o.shard.scale = .68 * k; o.shard.pz = -.12; o.shard.py = .86 * k; }
       const c = foe && this.plain ? null : el ? [1.7, .5, .9] : e.done && !['candle', 'gate'].includes(e.k) ? null : LIGHT[F[0]] || (e.k === 'gate' && G.HALLS.light[F[0]]) || (this.plain && site(e) && SITE); if (c) { o.light = st.light([0, 1.3, 0], c, el ? 5 : e.k === 'gate' ? 6 : 4.6); } this.put(o);
     }
     /* 事件靠牆：正對通道的牆貼得最近；側牆依寬度留一點，邊邊才不會插進牆裡。四面都通的地方靠角落的柱子 */

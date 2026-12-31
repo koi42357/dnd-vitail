@@ -59,14 +59,14 @@ window.LAY = async name => {
       const kb = [['招式', S.eSk.querySelectorAll('.skb>kbd')], ['道具', S.eIt.querySelectorAll('.itm>kbd')], ['重擲', S.el.querySelectorAll('.tls .tb>kbd')], ['結束回合', S.bEnd.querySelectorAll('kbd')], ['換骰子', S.el.querySelectorAll('.tw>kbd')], ['換人', S.eTabs.querySelectorAll(':scope>kbd')]];
       for (const [w, L] of kb) { const v = [...L].filter(seen); if (touch ? v.length : !L.length || v.length !== L.length) keys.push(`${w}：${L.length} 個裡看得到 ${v.length} 個`); for (const e of v) { const r = box(e); if (r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight + 1) keys.push(`${w}的「${e.textContent}」超出畫面`); } }
       /* 職業資源：上限加到最高（副職業＋聖物）、資源全滿，再加上最貴技能的花費預覽 */
-      const m0 = hr.resMax, r0 = hr.res; hr.resMax = hr.res = hr.def.res.max + 3; hr.skills = [...all].sort((a, b) => (b.res || 0) - (a.res || 0)).slice(0, 6).map(d => ({ id: d.id, def: d, lv: 1, cd: 0, uses: 0, turn: 0 })); draw();
+      const m0 = hr.resMax, r0 = hr.res, m2 = hr.resMax2, r2 = hr.res2; hr.resMax = hr.res = hr.def.res.max + 3; if (m2) hr.resMax2 = hr.res2 = hr.def.res2.max + 2; hr.skills = [...all].sort((a, b) => (b.res || 0) - (a.res || 0)).slice(0, 6).map(d => ({ id: d.id, def: d, lv: 1, cd: 0, uses: 0, turn: 0 })); draw();
       for (const look of [null, 0]) {
-        S.mine(hr, look); still(); const L = q$('.ht.on .hal>span, .ht.on .oap .pip, .ht:not(.on) .onm').filter(seen).map(shape), g = q$('.ht.on .hal>span').map(box).map(mid), Q = q$(side).filter(seen).map(shape), id = `${hr.name}（${hr.def.res.name} ${hr.resMax}${look === 0 ? '＋花費預覽' : ''}）`;
-        const far = Math.max(0, ...L.map(r => Math.max(-r.left, r.right - innerWidth, r.bottom - innerHeight))); if (g.length !== hr.resMax) row.push(`${id}畫了 ${g.length} 個`);
+        S.mine(hr, look); still(); const L = q$('.hal>span, .oap .pip, .ht:not(.on) .onm>b').filter(seen).map(shape), g = q$('.ht.on .hal>span').map(box).map(mid), Q = q$(side).filter(seen).map(shape), id = `${hr.name}（${hr.def.res.name} ${hr.resMax}${look === 0 ? '＋花費預覽' : ''}）`;
+        const far = Math.max(0, ...L.map(r => Math.max(-r.left, r.right - innerWidth, r.bottom - innerHeight))); if (g.length !== hr.resMax + hr.resMax2) row.push(`${id}畫了 ${g.length} 個`);
         if (far > 1) row.push(`${id}超出畫面 ${Math.round(far)} px`); else if (L.some(r => Q.some(q => over(r, q)))) row.push(`${id}蓋到旁邊的東西`);
         if (g.some((p, k) => k && Math.hypot(p[0] - g[k - 1][0], p[1] - g[k - 1][1]) < 7)) row.push(`${id}圖示擠到分不出幾點`); if (look === 0 && hr.skills[0].def.res && !q$('.ht.on .hal>.use').length) row.push(id + '沒有標出會花掉哪幾點');
       }
-      hr.resMax = m0; hr.res = r0;
+      hr.resMax2 = m2; hr.res2 = r2; hr.resMax = m0; hr.res = r0;
     }
     ck('技能名稱完整' + tag, cut); ck('骰值需求完整' + tag, need); ck('花費標籤沒有蓋到別的東西' + tag, cover); ck('血條沒有被介面蓋住' + tag, hud); ck('職業資源整圈看得到' + tag, row); ck('下緣的東西都在畫面裡' + tag, out2); ck('下緣的東西沒有疊在一起' + tag, mess); ck('每一樣都按得到' + tag, tap); ck((touch ? '沒有鍵盤就不寫快捷鍵' : '快捷鍵都看得到，也不擋字') + tag, keys);
   }

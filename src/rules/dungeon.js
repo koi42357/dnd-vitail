@@ -6,7 +6,7 @@
   const D = G.Dungeon = {
     DX, DY, at: (m, x, y) => x < 0 || y < 0 || x >= m.w || y >= m.h ? null : m.cells[y * m.w + x],
     open(m, x, y, d) { const c = D.at(m, x, y); return !!c && c.e[d] === 1; },
-    ent(m, x, y) { return m.ents.find(e => e.x === x && e.y === y && !e.gone); },
+    ent(m, x, y) { const L = m.ents.filter(e => e.x === x && e.y === y && !e.gone); return L.length < 2 ? L[0] : L.find(D.blocks) || L[0]; }, /* 怪物會走到開過的箱子、沒發現的陷阱上面：擋路的那個優先 */
     /* 需要互動才能通過的實體（完成後可以走過去） */
     blocks: e => e && !e.done && !(e.k === 'trap' && !e.seen),
     link(m, x, y, d, v) { const a = D.at(m, x, y), b = D.at(m, x + DX[d], y + DY[d]); if (a && b) { a.e[d] = v; b.e[opp(d)] = v; } },
@@ -77,6 +77,19 @@
         else if (e.k === 'seal') { if (e.guard === 'puzzle') { const L = G.all('event').filter(x => x.special === 'seal'); e.ev = (rng.weighted(L, x => (run.seen.events.includes(x.id) ? 1e-9 : 1) * (old[rec[x.id] || 0] || 1)) || {}).id; } if (e.ev) run.seen.events.push(e.ev); }
         if (e.k === 'mob' || e.k === 'elite' || (e.k === 'seal' && e.guard === 'fight')) { const g = G.Run.pickGroup(run, rng, { elite: e.k === 'elite' }); run.seen.groups.push(g.id); e.g = g.id; const lead = g.m[0]; e.fig = G.get('monster', lead).art || lead; if (e.ai === 'patrol') D.patrol(m, e, rng); }
       }
+      D.teach(run, m); D.hunter(run, m);
+    },
+    /* 異界刻度 4：每層多一隻菁英，一路追著玩家。位置一直標在地圖上（known），離起點至少 HUNT 步才放。用自己的亂數，其他內容的順序不變。 舊存檔走到一半的那一層不補，從下一層開始有 */
+    HUNT: 9,
+    hunter(run, m) {
+      if (!(run.asc >= 4)) return; const from = D.dist(m, m.start.x, m.start.y), rng = new G.RNG(run.seed + ':hunt' + run.floor), L = D.walk(m).filter(q => q.c.r !== 0 && q.c.r !== -2 && from[q.k] > 0 && !D.ent(m, q.x, q.y)), max = Math.max(...L.map(q => from[q.k])), F = L.filter(q => from[q.k] >= Math.min(max, Math.max(D.HUNT, max * .6))); if (!F.length) return;
+      const q = rng.pick(F), g = G.Run.pickGroup(run, rng, { elite: 1 }), e = { id: 'hunt', k: 'mob', ai: 'hunt', hunter: 1, known: 1, x: q.x, y: q.y, d: rng.int(0, 3), g: g.id, fig: G.get('monster', g.m[0]).art || g.m[0] }; run.seen.groups.push(g.id); m.ents.push(e);
+    },
+    /* 首領的招式先讓小怪教一次（biome 的 teach）。三塊聖印才開得了首領的門，所以守聖印的菁英和守衛一定會打到；兩組都沒有牠時，把守衛換成有牠的編隊。
+       用自己的亂數，其他內容的順序不變 */
+    teach(run, m) {
+      const id = G.get('biome', run.biome).teach, has = g => G.get('group', g).m.includes(id), L = m.ents.filter(e => e.k === 'elite' || (e.k === 'seal' && e.guard === 'fight')), e = L.find(e => e.k === 'seal'); if (!id || !e || L.some(e => has(e.g))) return;
+      const S = run.seen.groups, k = S.lastIndexOf(e.g); if (k >= 0) S.splice(k, 1); const g = G.Run.pickGroup(run, new G.RNG(run.seed + ':teach' + run.floor), { with: id }); S.push(g.id); e.g = g.id; e.fig = G.get('monster', g.m[0]).art || g.m[0];
     },
     /* 巡邏路線：從所在格往外走最多 4 格的來回路徑 */
     patrol(m, e, rng) { const P = [{ x: e.x, y: e.y }]; let x = e.x, y = e.y, ld = -1; for (let i = 0; i < 4; i++) { const ds = [0, 1, 2, 3].filter(d => D.open(m, x, y, d) && d !== opp(ld === -1 ? 9 : ld)).filter(d => { const nx = x + DX[d], ny = y + DY[d]; const t = D.ent(m, nx, ny); return (!t || t.k === 'trap' || t.k === 'candle') && !P.some(p => p.x === nx && p.y === ny) && D.at(m, nx, ny).r !== 0 && !(m.start.x === nx && m.start.y === ny); }); if (!ds.length) break; const d = rng.pick(ds); x += DX[d]; y += DY[d]; ld = d; P.push({ x, y }); } if (P.length < 2) e.ai = 'guard'; else { e.path = P; e.pi = 0; e.pd = 1; } },
@@ -93,12 +106,20 @@
     /* 怪物行動：巡邏、獵捕；撞上玩家就回傳該怪物 */
     tick(run, rng) {
       const m = run.map, p = run.pos; let hit = null; for (const e of m.ents) {
-        if (e.k !== 'mob' || e.done || hit) continue; const dist = Math.abs(e.x - p.x) + Math.abs(e.y - p.y); if (e.ai === 'sleep' || e.ai === 'guard') { if (e.ai === 'guard' && rng.chance(.2)) e.d = rng.int(0, 3); continue; } if (run.steps % 2 && !(e.ai === 'hunt' && e.alert)) continue;
+        if (e.k !== 'mob' || e.done || hit) continue; if (e.hunter) { if (D.stalk(run, e)) hit = e; continue; } const dist = Math.abs(e.x - p.x) + Math.abs(e.y - p.y); if (e.ai === 'sleep' || e.ai === 'guard') { if (e.ai === 'guard' && rng.chance(.2)) e.d = rng.int(0, 3); continue; } if (run.steps % 2 && !(e.ai === 'hunt' && e.alert)) continue;
         const go = (x, y) => { const d = [0, 1, 2, 3].find(q => e.x + DX[q] === x && e.y + DY[q] === y); e.d = d; if (x === p.x && y === p.y) { hit = e; return true; } const t = D.ent(m, x, y); if (t && t !== e && !t.done && !(t.k === 'trap')) return false; e.x = x; e.y = y; return true; };
         if (e.ai === 'hunt') { const R = D.dist(m, p.x, p.y), k = R[e.y * m.w + e.x]; if (k >= 0 && k <= (run.light > 60 ? 4 : 3)) e.alert = 1; if (!e.alert) continue; if (k > 7) { e.alert = 0; continue; } const ds = [0, 1, 2, 3].filter(d => D.open(m, e.x, e.y, d) && R[(e.y + DY[d]) * m.w + e.x + DX[d]] === k - 1); if (ds.length) go(e.x + DX[ds[0]], e.y + DY[ds[0]]); continue; }
         if (e.path) { let ni = e.pi + e.pd; if (ni < 0 || ni >= e.path.length) { e.pd *= -1; ni = e.pi + e.pd; } const t = e.path[ni]; if (t && go(t.x, t.y)) { if (!hit) e.pi = ni; } else e.pd *= -1; }
       } return hit;
     },
+    /* 追獵者：玩家走三步，牠走兩步。繞得過去就繞開還沒處理的東西；整條路被擋住時走到旁邊等。撞上玩家就回傳 true */
+    stalk(run, e) {
+      const m = run.map, p = run.pos; if (run.steps % 3 === 0) return false; const at = (R, x, y) => R[y * m.w + x], free = (x, y) => { const t = D.ent(m, x, y); return !t || t === e || t.done || t.k === 'trap'; };
+      const go = R => { const k = at(R, e.x, e.y); if (k < 1) return null; for (let d = 0; d < 4; d++) { const x = e.x + DX[d], y = e.y + DY[d]; if (D.open(m, e.x, e.y, d) && at(R, x, y) === k - 1) return { d, x, y, k }; } return null; };
+      const s = go(D.dist(m, p.x, p.y, free)) || go(D.dist(m, p.x, p.y)); if (!s) return false; e.d = s.d; if (s.x === p.x && s.y === p.y) return true; if (free(s.x, s.y)) { e.x = s.x; e.y = s.y; } return false;
+    },
+    /* 追獵者離玩家幾步；沒有就是 null */
+    hunting(run) { const e = run.map && run.map.ents.find(e => e.hunter && !e.done && !e.gone); if (!e) return null; const k = D.dist(run.map, run.pos.x, run.pos.y)[e.y * run.map.w + e.x]; return k < 0 ? null : { e, k }; },
     /* 遭遇方式：'hero' 我方突襲、'foe' 遭到伏擊、null 正面交鋒。pd=玩家面向，by='player'|'mob' */
     contact(run, e, by, rng) { const p = run.pos; let a = null; if (by === 'player') { if (e.ai === 'sleep') a = 'hero'; else { const dd = [0, 1, 2, 3].find(d => p.x + DX[d] === e.x && p.y + DY[d] === e.y); if (e.d === dd && e.ai !== 'hunt') a = 'hero'; } } else { const back = opp(p.d); const from = [0, 1, 2, 3].find(d => p.x + DX[d] === e.x && p.y + DY[d] === e.y); if (from === back) a = 'foe'; } if (!a && by === 'mob') { const v = G.Run.num(run, 'ambush', G.BAL.lamp.ambush[G.Run.dark(run)]); if (rng.chance(v)) a = 'foe'; } if (a === 'foe' && G.Run.num(run, 'ambush', 1) <= 0) a = null; return a; },
     progress(run) { const m = run.map, g = m.ents.find(e => e.k === 'gate'); let v = 0, n = 0; for (const q of D.walk(m)) if (q.c.r !== 0 && q.c.r !== -2 && !(q.x === g.x && q.y === g.y)) { n++; if (q.c.v) v++; } const L = m.ents.filter(e => e.k !== 'gate' && e.k !== 'secret' && !(e.k === 'trap' && !e.seen)); return { cells: v / n, ents: L.filter(e => e.done).length / L.length, all: v === n && L.every(e => e.done) }; },

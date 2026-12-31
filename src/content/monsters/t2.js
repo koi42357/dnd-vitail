@@ -10,11 +10,11 @@
   });
   monster('golem', {
     name: '熔渣魔像', tier: 2, cr: 1.5, hp: 64, ac: 13, fort: 17, ref: 8, will: 11, atk: 7, weak: ['cold', 'bolt'], resist: ['fire', 'slash', 'pierce'], immune: ['poison', 'bleed', 'fear', 'burn'], tags: ['construct'], voice: ['foe_rock', .72],
-    desc: '工匠倒廢玻璃的坑，幾百年後站了起來。', trait: ['過熱', '一回合蓄力、一回合重擊。蓄力時被寒冰傷害命中，重擊只剩四成力道；被暈眩則整個打斷。'], tip: '重擊前留好護盾，或用寒冰澆熄牠。',
+    desc: '工匠倒廢玻璃的坑，幾百年後站了起來。', trait: ['過熱', '一回合蓄力、一回合重擊。蓄力時會把你最高的骰子烤到發燙：點數 +2，但會燙到用的人。蓄力時被寒冰傷害命中，重擊只剩四成力道；被暈眩則整個打斷。兩種都會讓骰子涼掉。'], tip: '發燙的骰子給生命多的人用。重擊前留好護盾，或用寒冰澆熄牠。',
     ai: (C, f) => f.st.charge ? 'slam' : f.last === 'heat' ? 'fist' : 'heat', /* 蓄力被打斷時先揮一拳，下回合再重新蓄力 */
-    moves: { heat: { name: '過熱蓄力', tg: 'self', kind: 'charge', anim: 'buff', fx: 'fire', use(C, f) { C.stack(f, 'charge', 1); C.block(f, 6 + 3 * C.tier); }, text: '獲得護盾，下回合重擊' }, slam: { name: '熔岩重擊', d: [3, 8, 6], type: 'fire', vs: 'ac', anim: 'heavy', fx: 'quake', tg: 'one', use(C, f) { C.clear(f, 'charge'); }, text: '蓄力後的一擊' }, fist: { name: '渣塊揮擊', d: [1, 10, 2], type: 'blunt', fx: 'impact' } },
+    moves: { heat: { name: '過熱蓄力', tg: 'self', kind: 'charge', anim: 'buff', fx: 'fire', use(C, f) { C.stack(f, 'charge', 1); C.block(f, 6 + 3 * C.tier); f.mem.hot = 1; }, text: '獲得護盾，下回合重擊，並讓你最高的骰子發燙' }, slam: { name: '熔岩重擊', d: [3, 8, 6], type: 'fire', vs: 'ac', anim: 'heavy', fx: 'quake', tg: 'one', use(C, f) { C.clear(f, 'charge'); }, text: '蓄力後的一擊' }, fist: { name: '渣塊揮擊', d: [1, 10, 2], type: 'blunt', fx: 'impact' } },
     /* 蓄力被打斷後，重擊只剩四成力道（頭上的預告數字會跟著變小） */
-    hooks: { dmg(C, e, o) { if (e.u === o && !o.st.charge && e.o.move === o.def.moves.slam) e.mul *= .4; } }
+    hooks: { dmg(C, e, o) { if (e.u === o && !o.st.charge && e.o.move === o.def.moves.slam) e.mul *= .4; }, roundStart(C, e, o) { const on = o.mem.hot; o.mem.hot = 0; if (!on || !o.st.charge) return; const d = C.top(0, d => !G.dieHeat(d) && !G.get('die', d.type).solid); if (d) C.dieSt(d, 'hot', o.uid); } }
   });
   monster('hound', {
     name: '燼火獵犬', tier: 2, cr: 1.5, hp: 40, ac: 14, fort: 13, ref: 15, will: 10, atk: 8, weak: ['cold'], resist: ['fire'], immune: ['burn'], tags: ['beast'], voice: 'foe_bark',
@@ -49,6 +49,6 @@
     name: '鏡中客', tier: 2, cr: 1.35, hp: 42, ac: 14, fort: 12, ref: 14, will: 14, atk: 8, weak: ['blunt', 'bolt'], resist: ['arcane', 'holy', 'shadow'], immune: ['bleed', 'charm'], tags: ['construct', 'spirit'], voice: ['glass_crack', .8],
     desc: '牠和你一模一樣，只是笑得早一點。', trait: ['交換倒影', '每隔一回合，把自己的骰子和你最高的骰子對調。鏡面時反彈法術。'], tip: '壓低牠換到的骰子；鏡面時用武器打。',
     moves: { slash: { name: '倒影斬', w: 3, d: [1, 10, 2], type: 'slash', fx: 'slash' }, reflect: { name: '鏡面', w: 2, cd: 3, tg: 'self', kind: 'guard', anim: 'buff', fx: 'mirror', use(C, f) { C.stack(f, 'reflect', 1); C.block(f, 5 + 2 * C.tier); }, text: '獲得護盾，並反彈一半法術傷害' }, shards: { name: '碎鏡', w: 1.8, cd: 2, tg: 'all', d: [1, 6, 1], vs: 'ref', half: 1, type: 'pierce', anim: 'cast', fx: 'glass', adds: { bleed: 2 }, text: '附加流血' } },
-    hooks: { roundStart(C, e, o) { if (C.round % 2 === 0 && o.intent) { const d = C.top(); if (d && d.face > o.intent.face && !d.st.frozen && !G.get('die', d.type).solid) { const x = d.face; C.setFace(d, o.intent.face); o.intent.face = x; C.ev('text', { u: o.uid, s: '交換倒影', c: '#c8d8f0' }); } } } }
+    hooks: { roundStart(C, e, o) { if (C.round % 2 === 0 && o.intent) { const d = C.top(); if (d && G.seen(d) > o.intent.face && !d.st.frozen && !G.get('die', d.type).solid) { const x = d.face; C.setFace(d, o.intent.face); o.intent.face = x; C.ev('text', { u: o.uid, s: '交換倒影', c: '#c8d8f0' }); } } } }
   });
 })(globalThis.G);

@@ -1,7 +1,7 @@
 /* 戰場上半部的字會不會互相蓋到：血條、狀態、律法、攻擊預告、傷害數字、命中預測、算式、名牌。
    由 tests/run.py 的 boss、crowd、ledger 項目呼叫（用模擬時鐘，不畫圖），每換一個螢幕大小呼叫一次。
    BOSS(名稱)：每個首領帶著一排狀態、每一條律法（標準與大字、骰子很多）、小怪都在場、正在瞄準的時候。
-   CROWD(名稱)：每一組三隻敵人的編隊，再加上召喚到五隻、每隻都帶狀態的時候。
+   CROWD(名稱)：每一組三隻敵人的編隊、有折翼天使（律法）的編隊，再加上召喚到五隻、每隻都帶狀態的時候。
    LEDGER(名稱)：從最短到最長的算式，一般戰鬥與首領戰、標準與大字，裡面的字有沒有互相蓋到或超出去。 */
 (() => {
   const box = e => e.getBoundingClientRect(), seen = e => { const r = box(e), c = getComputedStyle(e); return r.width > 1 && r.height > 1 && c.visibility !== 'hidden' && +c.opacity > .05; };
@@ -69,8 +69,8 @@
     } return end(name, out);
   };
   window.CROWD = async name => {
-    const out = [], L = G.all('group').filter(g => g.m.length > 2); for (const [i, g] of L.entries()) {
-      const S = await start({ biome: g.biome, g: g.id }), C = S.C, bad = []; await look(S, bad, '三隻', C.live()[0].uid); caps(S, bad, '三隻'); if (i % 3 === 0) { await call(S, g.m.slice(0, 2)); for (const f of C.live()) curse(S, f, 2); await look(S, bad, '五隻', C.live()[1].uid, 1); } out.push(line(name, g.name, bad));
+    const out = [], L = G.all('group').filter(g => g.m.length > 2 || g.m.includes('seraph')); for (const [i, g] of L.entries()) {
+      const S = await start({ biome: g.biome, g: g.id }), C = S.C, bad = []; if (C.flags.law) for (const id of ['azure', 'gold']) { C.flags.law = id; await look(S, bad, G.LAWS[id].name, C.live()[0].uid); } else await look(S, bad, '三隻', C.live()[0].uid); if (g.m.length > 2) caps(S, bad, '三隻'); if (i % 3 === 0) { await call(S, g.m.slice(0, 2)); for (const f of C.live()) curse(S, f, 2); await look(S, bad, '五隻', C.live()[1].uid, 1); } out.push(line(name, g.name, bad));
     } return end(name, out);
   };
 })();

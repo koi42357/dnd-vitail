@@ -1,5 +1,5 @@
 /* 戰鬥的操作：選角、選技能、選骰、出手、解開被困的骰子，以及鍵盤、滾輪與右鍵。
-   鍵盤配置：Q／E 換左邊、右邊的人，1～6 技能，Z X C V… 道具，A／D 選骰，滑鼠放在敵人身上點一下（或再按一次同一個數字）出手。
+   鍵盤配置：Q／E 換左邊、右邊的人，數字鍵選技能（子職業的招式是第 7 個），Z X C V… 道具，A／D 選骰，滑鼠放在敵人身上點一下（或再按一次同一個數字）出手。
    規則：第一次按是「選取並預覽」，第二次才會真的花掉行動點，按再快也不會誤花。 */
 (function (G) {
   'use strict';
@@ -14,8 +14,8 @@
     /* 自動配的骰子會跟著瞄準的敵人換：永遠是「剛好打得中牠的最低點」 */
     repick() { const s = this.sel, hr = this.C.get(s.h), sk = s.s != null && hr ? hr.skills[s.s] : null; if (sk && s.auto && sk.def.die !== 0) s.d = this.pickDie(hr, sk); },
     pickDie(hr, sk) {
-      const C = this.C, d = sk.def, i = hr.skills.indexOf(sk), L = this.tray.map(q => this.die(q)).filter(x => x && C.dieOk(hr, sk, x)).sort((a, b) => a.face + a.plus - b.face - b.plus); if (!L.length) return null; if (!d.vs) return L[0].id; const T = C.targets(hr, sk), F = this.focus(T), one = (d.target || 'foe') === 'foe' && F ? [F] : T;
-      if (T.length && one.every(t => C.preview(hr, i, L[0], t).dodge)) return L[0].id; const see = L.filter(x => !x.st.veil), q = see.find(x => one.some(t => C.preview(hr, i, x, t).hit)) || (one.length < T.length ? null : see.find(x => T.some(t => C.preview(hr, i, x, t).hit))); return (q || (d.d || (d.lv && d.lv[0].d) ? see[0] : null) || L[L.length - 1]).id;
+      const C = this.C, d = sk.def, i = hr.skills.indexOf(sk), L = this.tray.map(q => this.die(q)).filter(x => x && C.dieOk(hr, sk, x)).sort((a, b) => G.seen(a) + a.plus - G.seen(b) - b.plus); if (!L.length) return null; if (!d.vs) return L[0].id; const T = C.targets(hr, sk), F = this.focus(T), one = (d.target || 'foe') === 'foe' && F ? [F] : T;
+      if (T.length && one.every(t => C.preview(hr, i, L[0], t, null, 1).dodge)) return L[0].id; const see = L.filter(x => !x.st.veil), q = see.find(x => one.some(t => C.preview(hr, i, x, t, null, 1).hit)) || (one.length < T.length ? null : see.find(x => T.some(t => C.preview(hr, i, x, t, null, 1).hit))); return (q || (d.d || (d.lv && d.lv[0].d) ? see[0] : null) || L[L.length - 1]).id;
     },
     /* ---------- 換人 ---------- */
     /* 往左（-1）或往右（1）輪一位，倒下的跳過 */
@@ -27,7 +27,7 @@
     tapSkill(i, kb) {
       if (this.busy) return; const C = this.C, s = this.sel, hr = C.get(s.h), sk = hr && hr.skills[i]; if (!sk) return; const el = this.eSk.children[i], d = sk.def, t = d.target || 'foe', free = t !== 'die' && !ONE.includes(t), noDie = d.die === 0 && t !== 'die';
       if (s.s === i && !this.ul) { if (now() - this.selT < 170) return; /* 手滑連點 */ if (kb || (free && (noDie || s.d))) return this.fire(); s.s = null; if (s.auto) s.d = null; U.sfx('back'); return this.refresh(); }
-      const why = C.why(hr, sk); if (why) { this.mine(hr, i); return this.no(why, el); } this.ul = null; s.rr = 0; s.item = null; this.cd = null; const keep = s.d && !s.auto && this.die(s.d) && C.dieOk(hr, sk, this.die(s.d)); s.s = i; this.selT = now(); this.live = null; U.sfx('die_pick', { vol: .7 });
+      const why = C.why(hr, sk); if (why) { this.mine(hr, i); return this.no(why, el); } if (d.react) { /* 應對：點一下就換，再點一次放下 */ this.reset(); if (!C.act(hr, i, null, null)) return this.no('現在不能換應對', el); return this.flow(); } this.ul = null; s.rr = 0; s.item = null; this.cd = null; const keep = s.d && !s.auto && this.die(s.d) && C.dieOk(hr, sk, this.die(s.d)); s.s = i; this.selT = now(); this.live = null; U.sfx('die_pick', { vol: .7 });
       if (t === 'die' || noDie) { s.d = null; s.auto = 0; } else if (!keep) { s.auto = 1; s.d = this.pickDie(hr, sk); } this.refresh();
     },
     /* ---------- 選道具 ---------- */
@@ -81,10 +81,10 @@
     /* ---------- 鍵盤 ---------- */
     key(e) {
       if (U.modals.length || e.ctrlKey || e.metaKey || e.altKey) return; const c = e.code || '', k = (e.key || '').toLowerCase(), D = /^(?:Digit|Numpad)(\d)$/.exec(c), n = D ? +D[1] : /^\d$/.test(k) ? +k : 0, l = /^Key[A-Z]$/.test(c) ? c[3].toLowerCase() : k; /* 看實體按鍵位置，開著注音輸入法也能用 */
-      if (this.busy) { if (k === ' ' || k === 'enter') { this.ff(); return true; } /* 演出還沒結束就先按好下一步：只記住「選取」，不會自動出手 */ if (!e.repeat && !this.foeTurn && (l === 'q' || l === 'e' || (n && n < 7))) { this.buf.push({ k: n || l, t: now() }); if (this.buf.length > 3) this.buf.shift(); return true; } return; }
-      if (n) { if (!e.repeat && n <= G.MAX_SKILLS) this.tapSkill(n - 1, 1); return true; } const it = l.length === 1 ? KEYS.indexOf(l) : -1; if (it >= 0 && it < this.run.itemMax) { if (!e.repeat) this.tapItem(it, 1); return true; }
+      if (this.busy) { if (k === ' ' || k === 'enter') { this.ff(); return true; } /* 演出還沒結束就先按好下一步：只記住「選取」，不會自動出手 */ if (!e.repeat && !this.foeTurn && ((l === 'q' || l === 'e') && !e.shiftKey || n)) { this.buf.push({ k: n || l, t: now() }); if (this.buf.length > 3) this.buf.shift(); return true; } return; }
+      if (n) { if (!e.repeat) this.tapSkill(n - 1, 1); return true; } const it = l.length === 1 ? KEYS.indexOf(l) : -1; if (it >= 0 && it < this.run.itemMax) { if (!e.repeat) this.tapItem(it, 1); return true; }
       switch (l) {
-        case 'q': case 'e': { const v = l === 'q' ? -1 : 1; this.ul ? this.payStep(v) : this.goHero(v); return true; }
+        case 'q': case 'e': { const v = l === 'q' ? -1 : 1; if (e.shiftKey) { if (!e.repeat) this.moveKey(v); return true; } this.ul ? this.payStep(v) : this.goHero(v); return true; }
         case 'a': this.stepDie(-1); return true; case 'd': this.stepDie(1); return true;
         case 'f': if (e.repeat) return true; if (this.ul) { if (now() - this.ul.t > 170) this.pay(this.ul.uid); } else { const L = this.tray.filter(i => this.C.locked(this.die(i))); if (L.length) this.unlock(L[0]); else this.no('沒有被困住的骰子'); } return true;
         case 'r': if (!e.repeat) this.reMode(); return true;
