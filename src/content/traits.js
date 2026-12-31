@@ -16,7 +16,7 @@
   T('listener', { name: '聽風者', desc: '隊伍不會遭到伏擊；感知檢定 +1。', check: { wis: 1 }, on: { ambush(run, e) { e.v = -9; } } });
   T('haggler', { name: '生意頭腦', desc: '商店價格 -8%；魅力檢定 +1。', check: { cha: 1 }, on: { price(run, e) { e.v *= .92; } } });
   T('bloodthirst', { name: '血性', desc: '親手擊殺敵人時，恢復 5 點生命。', hooks: { death(C, e, o) { if (e.u === o) C.heal(o, 5, o); } } });
-  T('eager', { name: '蓄勢', desc: '戰鬥開始時，職業資源多 1 點。', hooks: { q_resStart: mine((C, e) => { e.v += 1; }), q_res2Start: mine((C, e) => { e.v += 1; }) } });
+  T('eager', { name: '蓄勢', desc: '戰鬥開始時，職業資源多 1 點（莫倫是燈火 +1）。', hooks: { q_resStart: mine((C, e) => { e.v += 1; }), q_res2Start: mine((C, e) => { e.v += 1; }) } });
   T('odd', { name: '左撇子', desc: '使用奇數骰時，傷害 +2。', hooks: { dmg: mine((C, e) => { if (!e.o.dot && e.o.a && e.o.a.die && e.o.a.die.face & 1) e.add += 2; }) } });
   T('even', { name: '強迫症', desc: '使用偶數骰時，傷害 +2。', hooks: { dmg: mine((C, e) => { if (!e.o.dot && e.o.a && e.o.a.die && !(e.o.a.die.face & 1)) e.add += 2; }) } });
   T('giant', { name: '巨族血統', desc: '力量 +2、體質 +2、敏捷 -2。', stats: { str: 2, con: 2, dex: -2 } });
