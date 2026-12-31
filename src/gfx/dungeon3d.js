@@ -44,7 +44,7 @@
       const mem = g => G.get('group', g).m.slice(0, 3).map(id => G.get('monster', id).art || id);
       if (e.k === 'mob' || e.k === 'elite') return mem(e.g); if (e.k === 'seal') return e.guard === 'fight' ? mem(e.g) : [G.get('event', e.ev).art || 'p_altar'];
       if (e.k === 'chest') return [e.st === 'mimic' ? 'mimic' : G.CHEST.art(e.kind)]; if (e.k === 'event') { const d = G.get('event', e.ev), n = e.node && d.nodes && d.nodes[e.node]; return [(n && n.art) || d.art || 'p_statue']; } if (e.k === 'trap') return [G.get('trap', e.kind).art];
-      if (e.k === 'camp') return ['p_camp']; if (e.k === 'shop') return ['p_merchant']; if (e.k === 'candle') return ['p_lamp_off']; if (e.k === 'gate') return ['p_gate_' + (run || this.run).biome]; if (e.k === 'secret') return [G.SECRET[e.kind].art]; return [];
+      if (e.k === 'camp') return [e.cold ? 'p_camp_cold' : 'p_camp']; if (e.k === 'shop') return ['p_merchant']; if (e.k === 'candle') return ['p_lamp_off']; if (e.k === 'gate') return ['p_gate_' + (run || this.run).biome]; if (e.k === 'secret') return [G.SECRET[e.kind].art]; return [];
     }
     load(run) {
       const m = this.m = run.map, st = this.st, th = G.get('biome', run.biome); this.run = run; this.th = th; this.plain = PLAIN[run.biome]; this.tw = []; this.focused = null; this.busy = false;
@@ -90,7 +90,6 @@
       const el = e.k === 'elite'; const pos = foe ? [[0, 0], [-1.05, -.55], [1.05, -.6]] : [[0, 0]];
       F.forEach((f, i) => { if (!G.art.figures[f]) return; const a = new G.Actor(f, { bill: true, x: 0, z: 0, scale: (e.k === 'gate' && !e.done ? GATE : SCALE[f] || 1) * (i === 0 && boss(e) ? 1.28 : foe ? .95 : e.k === 'trap' ? 1.15 : 1), S: G.gfx.quality < .7 ? .6 : 1, flip: foe && i === 1 ? 1 : foe ? -1 : 1 }); a.px = pos[i][0] * (F.length === 2 ? .75 : 1); a.pz = pos[i][1]; if (e.ai === 'sleep' && e.k === 'mob') { a.idleAmp = .25; a.back = .55; } if (e.done && e.k !== 'gate' && e.k !== 'candle') { a.back = .42; a.idleAmp = .15; } o.a.push(a); st.actors.push(a); });
       if (el || (e.k === 'seal' && !e.done && F[0] !== 'p_shard')) { const h = Math.max(...o.a.map(a => a.height)); const s = new G.Actor(e.no ? 'p_no' + e.no : 'p_shard', { bill: true, scale: e.no ? .62 : .34, S: .6 }); s.px = 0; s.pz = .1; s.py = Math.min(3.1, h + .18); s.noShadow = true; o.shard = s; o.a.push(s); st.actors.push(s); }
-      if (e.k === 'camp' && e.cold) { const a = o.a[0]; a.mute = new Set(['fire', 'sparks']); a.em = .04; a.tint = [.42, .52, .72]; a.idleAmp = 0; }
       if (e.k === 'shop' && !e.done && D.ent(this.m, e.x, e.y) !== e) { const b = new G.Actor('p_bars', { bill: true, scale: 1.05, S: 1 }); b.px = 0; b.pz = .25; b.noShadow = true; o.a.push(b); st.actors.push(b); o.bars = 1; }
       if (this.plain && site(e)) this.lean(o);
       if (o.shard && F[0] === 'p_fourglass') { /* 聖印在四塊玻璃後面，不浮在上面 */ const k = o.a[0].scale; o.shard.scale = .68 * k; o.shard.pz = -.12; o.shard.py = .86 * k; }

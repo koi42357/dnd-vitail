@@ -45,14 +45,14 @@
     const L = { moth: [['p_lamp', 110, 470, 300], ['p_moth', 60, 170, 74], ['p_moth', 164, 128, 92, { flip: 1 }], ['p_moth', 52, 296, 60, { flip: 1 }], ['p_moth', 172, 262, 66], ['p_moth', 108, 92, 52]],
       briar: [['p_thorns', 110, 250, 150, { dim: .4, wide: 1.25 }], ['p_thorns', 104, 356, 170, { dim: .2, flip: 1, wide: 1.45 }], ['p_thorns', 112, 478, 220, { wide: 1.7 }]],
       traps: [['p_trap_web', 110, 190, 120], ['p_trap_rune', 110, 322, 110], ['p_trap_spikes', 110, 462, 118]],
-      cold: [['p_camp', 104, 440, 330, { hide: ['fire', 'sparks'], cold: 1, wide: 1.6 }]],
+      cold: [['p_camp_cold', 104, 440, 330, { wide: 1.6 }]],
       mimic: [['mimic', 118, 236, 150, { dim: .35, flip: 1 }], ['mimic', 106, 462, 215]],
-      jail: [['p_merchant', 110, 446, 250], ['p_bars', 110, 474, 330]],
+      jail: [['p_merchant', 110, 466, 330], ['p_bars', 110, 474, 330]],
       keeper: [['p_gate_' + bio, 110, 430, 330, { dim: .35 }], [el, 110, 482, 250]],
       guards: [[gd[0], 70, 220, 140, { dim: .3 }], [gd[1 % gd.length], 154, 338, 150, { dim: .15, flip: 1 }], [gd[2 % gd.length], 92, 478, 175], ['p_shard', 70, 92, 46], ['p_shard', 154, 200, 46], ['p_shard', 176, 440, 56]],
       order: [['p_shard', 110, 206, 128], ['p_shard', 110, 340, 128], ['p_shard', 110, 474, 128], ['p_no1', 60, 200, 66], ['p_no2', 60, 334, 66], ['p_no3', 60, 468, 66]] }[id] || [];
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); G.art.geo.flatten(G.art.lancetPts(220, 520, 20), true).forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0] * k, p[1] * k)); g.closePath(); g.clip();
-    for (const [f, x, y, H, o0] of L) { const o = o0 || {}, F = G.art.figures[f]; if (!F) continue; const s = Math.min(H / F.h, 214 / F.w * (o.wide || 1)) * k, a = G.art.still(f, Object.assign({ scale: s }, o.hide ? { hide: o.hide } : null)), c = U.copy(a), q = c.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-atop'; if (o.cold) { q.fillStyle = '#1c3258'; q.globalAlpha = .42; q.fillRect(0, 0, c.width, c.height); } if (o.dim) { q.fillStyle = '#08040f'; q.globalAlpha = o.dim; q.fillRect(0, 0, c.width, c.height); }
+    for (const [f, x, y, H, o0] of L) { const o = o0 || {}, F = G.art.figures[f]; if (!F) continue; const s = Math.min(H / F.h, 214 / F.w * (o.wide || 1)) * k, a = G.art.still(f, { scale: s }), c = U.copy(a), q = c.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-atop'; if (o.dim) { q.fillStyle = '#08040f'; q.globalAlpha = o.dim; q.fillRect(0, 0, c.width, c.height); }
       g.save(); g.shadowColor = '#000'; g.shadowBlur = k * 10; g.translate(x * k, y * k); if (o.flip) g.scale(-1, 1); g.drawImage(c, -c.width / 2, -(F.gy || F.h) * s); g.restore(); }
     g.restore(); return win;
   };
