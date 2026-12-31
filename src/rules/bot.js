@@ -8,15 +8,15 @@
     W: { HERO, FOE },
     value(C) {
       if (C.phase === 'over') { let v = C.win ? 1000 : -1000; for (const h of C.heroes) v += h.down ? -45 : h.hp; return v; }
-      let v = 0; const hp = {}, inc = {}; const k = .5 + .06 * C.tier;
+      let v = 0; const hp = {}, inc = {}, naive = B.naive; const k = .5 + .06 * C.tier;
       for (const h of C.heroes) { if (h.down) { v -= 50; continue; } hp[h.uid] = h.hp; inc[h.uid] = 0; v += h.hp + (h.res + (h.res2 || 0)) * .9 + Math.min(4, h.acts) * .15; for (const s in h.st) if (HERO[s]) v += HERO[s](h.st[s], h, C); }
       /* 打進下一階段是進展：沒有這一項，只看眼前盤面的試算會因為「怕觸發第二階段」而停手 */
       for (const f of C.foes) if (f.boss) v += (f.dead ? 3 : f.phase || 0) * 70;
       for (const f of C.army()) {
         if (f.st.doze) continue; /* 打瞌睡的不必理他 */
-        v -= f.hp * k + 5 + 3 * C.tier; for (const s in f.st) if (FOE[s]) v += FOE[s](f.st[s], f); v -= Math.min(f.block, 20) * .12; const I = C.intentInfo(f); if (!I || I.stunned) continue; if (f.st.charm) continue; const m = f.intent.m; if (m.dread) v -= m.dread(C, f, I); if (m.d) for (const t of I.tg) { if (t.dmg) inc[t.id] = (inc[t.id] || 0) + t.dmg; if (t.hit && !m.dread && (m.on || m.use || m.adds)) v -= 2 + C.tier; } else if (m.vs) { for (const t of I.tg) if (t.hit) v -= 3 + C.tier; } else v -= 1.5;
+        v -= f.hp * k + 5 + 3 * C.tier; for (const s in f.st) if (FOE[s]) v += FOE[s](f.st[s], f); v -= Math.min(f.block, 20) * .12; const I = naive ? null : C.intentInfo(f); if (!I || I.stunned) continue; if (f.st.charm) continue; const m = f.intent.m; if (m.dread) v -= m.dread(C, f, I); if (m.d) for (const t of I.tg) { if (t.dmg) inc[t.id] = (inc[t.id] || 0) + t.dmg; if (t.hit && !m.dread && (m.on || m.use || m.adds)) v -= 2 + C.tier; } else if (m.vs) { for (const t of I.tg) if (t.hit) v -= 3 + C.tier; } else v -= 1.5;
       }
-      for (const h of C.up()) { if (h.def.foresee) { const R = C.reactInfo(h, h.mem.rea); inc[h.uid] = R.inc; v += h.def.foresee(C, h, R); } const d = Math.max(0, (inc[h.uid] || 0) - h.block); v -= Math.min(d, h.hp); if (d >= h.hp) v -= 42; else if (d > h.hp * .7) v -= 6; v += Math.min(h.block, 6) * .08; }
+      for (const h of C.up()) { if (h.def.foresee && !naive) { const R = C.reactInfo(h, h.mem.rea); inc[h.uid] = R.inc; v += h.def.foresee(C, h, R); } const d = Math.max(0, (inc[h.uid] || 0) - h.block); v -= Math.min(d, h.hp); if (d >= h.hp) v -= 42; else if (d > h.hp * .7) v -= 6; v += Math.min(h.block, 6) * .08; }
       /* 被搶走的骰子還在別人手上：越大越想搶回來（打倒牠就會還）。骨手一碰就碎，換回來的骰子還來得及用時更值得 */
       if (C.phase === 'player') { const acts = C.up().reduce((n, h) => n + h.acts, 0), n = C.free().length; for (const d of C.dice) if (d.stolenBy && !d.used) v -= 1.5 + d.face * (acts > n && (C.get(d.stolenBy) || { def: {} }).def.prop ? .4 : .15); }
       v += (C.gold || 0) * .1; for (const d of C.dice) if (d.held) v += (d.face + d.plus - 10) * .5; for (const d of C.free()) if (d.temp) v += 1.5; v += C.run.insp * 2.2; return v;
@@ -38,7 +38,7 @@
       o = o || {}; C = B.blind(C); const opts = B.options(C); if (!opts.length) return null; const base = B.value(C), reps = o.reps || 1, was = new Set(C.dice.map(d => d.id)), plain = {}, later = []; let best = null, bv = base + (o.min == null ? .4 : o.min);
       const put = (x, v) => { if (x.t === 'item') v -= C.bt && (C.bt.boss || C.bt.elite) ? 3 : 9; if (o.noise) v += (Math.random() - .5) * o.noise; x.v = v - base; if (v > bv) { bv = v; best = x; } };   // 道具用掉就沒了，所以要多扣一點
       for (const x of opts) {
-        const id = B.dieOf(x), L = [], cov = !id && x.die && C.dice.find(q => q.id === x.die).st.veil ? B.FACES : [0]; let v = 0;
+        if (x.t === 'item' && o.items != null && Math.random() > o.items) continue; const id = B.dieOf(x), L = [], cov = !id && x.die && C.dice.find(q => q.id === x.die).st.veil ? B.FACES : [0]; let v = 0;
         for (let r = 0; r < reps * cov.length; r++) { const c = C.clone(), f = cov[r % cov.length]; c.rng.s = (c.rng.s + r * 7919) >>> 0; if (f) c.dice.find(q => q.id === x.die).face = f; if (!B.do(c, x)) break; L.push(c); v += B.value(c); }
         yield; if (L.length < reps * cov.length) continue; v /= L.length;
         const c = L[0], d = id && c.dice.find(q => q.id === id), more = c.phase === 'player' && (id ? d && !d.held && !d.used : c.dice.some(q => !was.has(q.id)));
@@ -67,7 +67,19 @@
       } return m;
     },
     best(C, o) { const g = B.think(C, o); let r; do r = g.next(); while (!r.done); return r.value; },
-    turn(C, o) { let n = 0; while (C.phase === 'player' && n++ < 40) { const x = B.best(C, o); if (!x) break; if (!B.do(C, x)) break; if (o && o.log) o.log.push(x.id); } if (C.phase === 'player') C.endTurn(); },
+    /* 靈感留著還能用在事件檢定，比多數的重擲值錢，所以重擲要多賺到這個分數才划算。照手上剩幾點定價：剩越少越貴，快滿了再省也沒用；首領戰不必省 */
+    RE: [24, 18, 12, 6, 3],
+    thrift(C, n, k) { const r = C.run, b = C.bt || {}, gap = Math.max(0, 5 - r.inspMax); let v = 0; for (let i = 0; i < n; i++) v += B.RE[G.clamp(r.insp - i - 1 + gap, 0, 4)]; return v * (k || 1) * (b.boss ? .6 : 1); },
+    /* 要不要先重擲再出手。x 是正打算做的那一步；沒事可做但還有行動點時，看最小的那顆。
+       這顆骰子可能擲出的點數分成六段，各想一次「擲到這裡的話最好能怎樣」，平均起來比現在好、又超過靈感的價值才擲。回傳要重擲的骰子 */
+    again(C, x, o) {
+      o = o || {}; if (C.phase !== 'player' || !(C.run.insp > 0) || x && (x.follow || !x.die)) return null; const d = x ? C.dice.find(q => q.id === x.die) : C.up().some(h => h.acts > 0) && C.free().filter(q => C.usable(q)).sort((a, b) => a.face + a.plus - b.face - b.plus)[0]; if (!d || !C.usable(d) || d.st.frozen || d.st.veil) return null;
+      const n = C.rerollCost(d, true); if (n > C.run.insp) return null; const run = g => { let r = g.next(); while (!r.done) r = g.next(); return r.value; }, c = C.clone(); if (!c.reroll(c.dice.find(q => q.id === d.id))) return null; c.rng.s = C.rng.s;
+      const t = C.clone(), F = []; t.rng.s = (t.rng.s ^ 0x2f6b) >>> 0; const td = t.dice.find(q => q.id === d.id); for (let i = 0; i < 60; i++) { t.tumble(td); t.fire('dieRoll', { die: td, re: true }); F.push(td.face); } F.sort((a, b) => a - b);
+      const floor = B.value(c) + 2.2 * n, was = run(B.next(C, [d.id])), cur = Math.max(B.value(C), was ? was.v : -1e9), price = n ? B.thrift(C, n, o.re) : 0, at = q => { const y = c.clone(); y.dice.find(k => k.id === d.id).face = F[q]; const m = run(B.next(y, [d.id])); return Math.max(floor, m ? m.v + 2.2 * n : -1e9); };
+      const top = at(58); if (top - cur < price) return null; let v = top * .05; for (const q of [5, 17, 28, 40, 51]) v += at(q) * .19; if (o.noise) v += (Math.random() - .5) * o.noise * .3; return v - cur > price ? d : null;
+    },
+    turn(C, o) { let n = 0; while (C.phase === 'player' && n++ < 40) { const x = B.best(C, o); if (o && o.re) { const d = o.whims ? o.whims(C, x) : B.again(C, x, o); if (d && C.reroll(d)) { if (o.log) o.log.push('重擲'); if (o.onRe) o.onRe(C, d); continue; } } if (!x) break; if (!B.do(C, x)) break; if (o && o.log) o.log.push(x.id); } if (C.phase === 'player') C.endTurn(); },
     battle(C, o) { let n = 0; while (C.phase !== 'over' && n++ < 40) B.turn(C, o); if (C.phase !== 'over') { C.win = false; C.phase = 'over'; } return C.win; }
   };
 })(globalThis.G);
