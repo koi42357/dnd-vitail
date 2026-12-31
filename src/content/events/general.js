@@ -24,7 +24,7 @@
 
   V('lost_soldier', { name: '迷途亡魂', art: 'p_ghost', text: '穿著舊盔甲的士兵還守在這裡：「戰爭結束了嗎？沒有人來換班。」', ops: [
     { t: '告訴他結束了', d: '坐到他身邊，把後來的事慢慢說完。他未必肯信。', check: { s: 'cha', dc: -1, tag: 'insight' }, ok: E => { E.reveal(['seal', 'chest', 'camp']); E.xp(6); return '「這樣啊。」他指了路，像晨霧般散去。'; }, bad: E => { E.light(-6); return '「你在騙我。」空氣冷了一點。'; } },
-    { t: '替他站一班崗', d: '恢復少許生命，燈火 -12', go: E => { E.light(-12); E.heal(.18); E.insp(1); return '你替他站著，他和其他人靠著牆睡著了。'; } },
+    { t: '替他站一班崗', d: '恢復少許生命，燈火 -12', go: E => { E.light(-12); E.heal(.18); E.insp(1); return '你站完這一班，隊友也睡飽了。士兵已經走了，牆邊只剩幾副空盔甲。'; } },
     { t: '牧師：引渡亡魂', d: '舉起角上的燈，陪他走最後一段路。', req: { cls: 'cleric' }, check: { s: 'wis', dc: -2, tag: 'holy' }, ok: E => { E.relic(2); E.insp(1); return '士兵敬禮，留下一件東西。'; }, bad: E => { E.insp(1); return '他還沒準備好，但記住了那盞燈。'; } },
     { t: '搜他的遺物', d: '得到金幣，但會打起來', go: E => { E.gold(35); E.fight({ gid: null, note: '亡魂的怒火' }); return '「小偷！」整條走廊的盔甲都動了。'; } }] });
 
