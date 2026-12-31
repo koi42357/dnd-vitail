@@ -20,8 +20,8 @@ window.FC = {
         for (let g = 0; g < 14 && C.phase === 'player'; g++) {
           const a = this.pick(R, C); if (!a) break; if (a.t !== 'act') { G.Bot.do(C, a); C.take(); continue; }
           const h = C.get(a.h), s = h.skills[a.si], d = C.dice.find(x => x.id === a.die), L = !(s.def.vs || s.def.auto) ? [] : s.def.target === 'foe' || !s.def.target ? [C.get(a.tid)] : s.def.target === 'foes' ? C.targets(h, s) : [], rs = C.rng.s, P = L.map(f => [f, C.preview(h, a.si, d, f)]); if (C.rng.s !== rs) over.push('預覽動到亂數 ' + s.id);
-          C.act(h, a.si, a.die, a.tid); const n = {}; for (const e of C.take()) if (e.t === 'dmg' && e.K && !e.K.foe) n[e.tg] = (n[e.tg] || 0) + e.n + (e.bl || 0);
-          for (const [f, p] of P) if (p.max != null) { const v = n[f.uid] || 0; acts++; used.add(s.id); if (v > p.max || (v < p.min && !f.dead)) over.push(`${s.def.name} 預覽 ${p.min}–${p.max} 實際 ${v}`); }
+          C.act(h, a.si, a.die, a.tid); const n = {}, E1 = C.take(), late = E1.some(e => e.t === 'summon'); /* 打到一半有新的敵人跑出來，後面幾下可能改打牠，下限就不算 */ for (const e of E1) if (e.t === 'dmg' && e.K && !e.K.foe) n[e.tg] = (n[e.tg] || 0) + e.n + (e.bl || 0);
+          for (const [f, p] of P) if (p.max != null) { const v = n[f.uid] || 0; acts++; used.add(s.id); if (v > p.max || (v < p.min && !f.dead && !late)) over.push(`${s.def.name} 預覽 ${p.min}–${p.max} 實際 ${v}`); }
         }
         if (C.phase !== 'player') break; const rs = C.rng.s, T = C.foresee(), want = {}, h0 = C.up().find(h => h.mem.rea), see = h0 && C.reactSee(h0, h0.mem.rea); for (const f of C.live()) { const I = C.intentInfo(f, T); if (I && f.intent.m.d && !I.idle) for (const t of I.tg) { foes++; seen.add(f.def.id); const q = want[f.uid] = want[f.uid] || {}; (q[t.id] = q[t.id] || []).push(...t.list); } } if (C.rng.s !== rs) bad.push('預告動到亂數');
         C.endTurn(); const E = C.take(), real = this.blows(E); if (h0) { const k = E.findIndex(e => e.t === 'round'), n = E.slice(0, k < 0 ? E.length : k).filter(e => e.t === 'react' && e.u === h0.uid).length; if (n !== see.n) rea.push(see.n + '→' + n); }
