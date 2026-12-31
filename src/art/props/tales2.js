@@ -1,7 +1,7 @@
 /* 事件圖（二）：蒙眼天使、無頭英雄像、空白的旗幟、守墓的寡婦、緘默修士、永恆的午茶 */
 (function (G) {
   'use strict';
-  const { rect, trap, arc, petal, wash, halo, tube, rose } = G.art.kit;
+  const { rect, trap, arc, petal, wash, halo, tube, rose, fade } = G.art.kit;
   /* 鬼魂的玻璃：袍子、頭紗、皮膚 */
   const GN = ['#6a70d8', '#5c62cc', '#7c82e4'], VL = ['#868cd0', '#7a80c6', '#949ada'], SK = ['#98a2d6', '#8e98ce'];
 
@@ -61,8 +61,6 @@
   });
 
   /* ================= 守墓的寡婦：半透明的鬼魂，一手扶著墓碑，一手提著熄滅的燈 ================= */
-  /* 往下淡掉：同一片玻璃疊很多層，每一層短一點。鉛條不會跟著變淡，所以裡面用 lead: 0，線條用 ink 畫 */
-  const fade = (g, y0, y1, fn, n = 14) => { const k = g.ops.length; fn(g); for (const o of g.ops.splice(k)) { g.ops.push(Object.assign({}, o, { a: 0 })) /* 有裁切的不算進部件大小，墊一片看不見的 */; for (let i = 0; i < n; i++) { const y = y0 + (y1 - y0) * i / (n - 1), c = [[-300, -300], [1000, -300]]; for (let x = 1000; x >= -300; x -= 20) c.push([x, y + Math.sin(x * .045) * 15 + Math.sin(x * .021 + 1) * 13]); g.ops.push(Object.assign({}, o, { a: 1 - Math.pow(1 - o.a, 1 / n), clip: c })); } } };
   G.figure('p_widow', {
     w: 720, h: 780, gy: 752, top: 40, rig: 'static', crop: [230, 60, 250, 250],
     pal: { st: '#7c84a0', st2: '#565c78', moss: '#5c7a4a', gold: '#c89a3a', glass: '#3a4664', line: '#1c1a50' },

@@ -74,7 +74,7 @@
     { t: '用光暖開它', d: '燈火 -30', req: { test: r => r.light >= 30, text: '燈火不足' }, go: E => { E.light(-30); E.relic(2); return '「是我放那個人進來的。」掉出一樣東西。'; } },
     { t: '說出自己的', d: '對著冰牆，說出一件你一直沒說的事。', check: { s: 'cha', dc: 0, tag: 'insight' }, ok: E => { E.scar(-1); E.insp(2); return `${E.name}說完，冰也化了。`; }, bad: E => { E.insp(1); return '你沒說出口。冰似乎也懂。'; } },
     { t: '整塊搬走', d: '抱住整塊冰往外拖。祕密比看起來重。', check: { s: 'str', dc: 1, tag: 'force' }, ok: E => { E.item('holywater'); E.item('elixir'); return '融成水，祕密都不剩。'; }, bad: E => { E.hurt(.12, E.hi); return '凍傷了。祕密果然很沉。'; } }] });
-  V('ice_organ', { name: '冰管風琴', art: 'p_organ', biome: ['frost'], text: '冰音管裡凍著唱詩班。琴鍵很乾淨，像在等人。', ops: [
+  V('ice_organ', { name: '冰管風琴', art: 'p_iceorgan', biome: ['frost'], text: '冰音管裡凍著唱詩班。琴鍵很乾淨，像在等人。', ops: [
     { t: '彈首溫暖的歌', d: '哈口氣暖手，彈一首大家小時候都聽過的歌。', check: { s: 'cha', dc: 1, tag: 'music' }, ok: E => { E.heal(.3); E.relic(1); return '冰化了，唱詩班跟著琴聲把整首歌唱完，在琴鍵上留下一樣東西。'; }, bad: E => { E.hurt(.1, 'all'); return '不協和音震出了冰刀。'; } },
     { t: '彈奏戰歌', d: '挑最響的鍵，彈一首出征的曲子。失敗：引來戰鬥', check: { s: 'cha', dc: -1, tag: 'music' }, ok: E => { E.next1('n_might'); return '步伐自己踏上了拍子。'; }, bad: E => { E.fight({ biome: 'frost', note: '被吵醒的聽眾' }); return '有聽眾了。牠們不喜歡。'; } },
     { t: '敲下音管', d: '骰子 3 選 1，燈火 -5', go: E => { E.dice(3); E.light(-5); return '音管斷了，凍在裡面的骰子滾了出來。'; } }] });
