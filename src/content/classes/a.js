@@ -6,7 +6,7 @@
   /* 赫崗的應對：自己的回合先選好（mem.rea），敵人打他的那一刻才觸發，才花不屈。
      招式寫 react: 1；on(C, o, W, p) 回傳這一下的數字（W 是正要受的傷害，沒打中就沒有），put 在事件之後做，after 在這一下打完之後做；miss: 1 是沒打中也觸發 */
   const respond = (C, o, f, W) => {
-    const s = o.skills.find(k => k.id === o.mem.rea); if (!s || !s.def.react || (W ? !(W.n > 0) : !s.def.miss)) return; const c = C.cost(o, s); if (c.res2 > o.res2) return;
+    const s = o.skills.find(k => k.id === o.mem.rea); if (!s || !s.def.react || (W ? !(W.n > 0) : !s.def.miss)) return; const c = C.cost(o, s); if (c.res2 > o.res2 || W && C.phase === 'enemy' && C.saves(o, s, c.res2, o.res2, W.n, C.blows(o, f))) return;
     if (c.res2) C.gain(o, -c.res2, 2); if (c.shell) C.flags.shell = 1; const p = C.skillP(s), n = s.def.on ? s.def.on(C, o, W, p) : 0; o.mem.re = { s, n }; C.ev('react', { u: o.uid, id: s.id, tg: f.uid, name: s.def.name, n, cost: c.res2 }); if (s.def.put) s.def.put(C, o, n); C.fire('react', { u: o, t: f, s, n });
   };
   /* 敵人打他一下，有沒有打中都算：記住是誰、得不屈，再看要不要應對 */
@@ -15,7 +15,7 @@
 
   /* ============ 戰士 STR ============ */
   G.def('class', 'fighter', {
-    name: '戰士', beast: '嶺虎', hero: '赫崗', main: 'str', role: '前排・穩定輸出', ac: 17, saves: ['fort'], stats: { str: 17, dex: 12, con: 15, int: 9, wis: 11, cha: 10 }, hp: 49, hpLv: 4.7, color: '#ea7f22',
+    name: '戰士', beast: '嶺虎', hero: '赫崗', main: 'str', role: '前排・穩定輸出', ac: 16, saves: ['fort'], stats: { str: 17, dex: 12, con: 15, int: 9, wis: 11, cha: 10 }, hp: 46, hpLv: 4.3, color: '#ea7f22',
     res: { name: '鬥志', max: 5, start: 1, icon: 'fist', c: '#ff9a5a' }, res2: { name: '不屈', max: 5, start: 1, icon: 'grit', c: '#7cc4e8' }, likes: '高點、低點都能發揮', expert: ['force', 'guard', 'smith'],
     blurb: '嶺虎一族世代鎮守山道。他相信勝利不靠運氣，靠的是把每一次揮劍都做對。', passive: ['有攻有守', '攻擊每打中一下，獲得 1 點鬥志，花鬥志的招式不算。攻擊沒命中時仍有 50% 傷害（其他人是 30%）。敵人每打他一下，獲得 1 點不屈，沒打中也算。回合開始時不屈滿了，就用掉 3 點，多 1 個行動點和 1 顆臨時骰。'], start: ['f_slash', 'f_wall', 'f_return', 'f_surge'],
     /* mem.by：上一個敵人回合打過他的敵人，斬擊砍他們會多得鬥志 */
@@ -35,7 +35,7 @@
   F('f_surge', { name: '一鼓作氣', icon: 'bolt', kind: 'trick', target: 'self', die: 0, acts: 0, res: 3, perTurn: 1, anim: 'buff', fx: 'buff', lv: [{ m: 1 }, { m: 8 }, { m: 12 }], desc: p => `多 1 個行動點和 1 顆臨時骰${p.m > 1 ? `，至少 ${p.m} 點` : ''}。`, use(C, a, p) { a.src.acts++; C.addDie({ face: Math.max(p.m, C.rng.die(20)) }); } });
   F('f_cleave', { name: '橫掃', icon: 'axe', kind: 'attack', target: 'foes', reach: 'melee', vs: 'ac', type: 'slash', fx: 'sweep', res: 2, rar: 1, lv: [{ d: [1, 10] }, { d: [2, 8] }, { d: [2, 10, 2] }], desc: (p, x) => `對前排所有敵人造成 ${x.d} 點斬擊傷害，命中的敵人虛弱。每打中一個敵人，拿回 1 點鬥志。`, use(C, a) { for (const t of C.targets(a.src, a.s)) if (C.strike(a, t).hit) { C.stack(t, 'weak', 1, a.src); C.gain(a.src, 1); } } });
   F('f_precise', { name: '精準打擊', icon: 'target', kind: 'trick', target: 'die', die: 0, acts: 0, res: 1, perTurn: 2, changesDie: 1, anim: 'buff', fx: 'dice', rar: 1, lv: [{ n: 5 }, { n: 7 }, { n: 9 }], desc: p => `一顆骰子 +${p.n}。`, use(C, a, p) { C.boost(a.die, p.n); } });
-  F('f_return', { name: '如數奉還', icon: 'repay', kind: 'support', target: 'self', die: 0, acts: 0, react: 1, anim: 'block', fx: 'guard', res2: 3, lv: [{ k: .5, b: 1 }, { b: 1.5 }, { b: 2 }], desc: p => `敵人打中你時，傷害只受一半，另一半${p.b > 1 ? `變成 ${p.b} 倍，` : ''}打回那個敵人身上。`, on(C, o, W, p) { const n = W.n * p.k; W.n -= n; return Math.max(1, Math.round(n * p.b)); }, after(C, o, f, p, n) { C.counter(o, f, [0, 0, n - Math.max(0, C.mod(o, 'str'))], 'blunt'); }, take: p => 1 - p.k, worth: (C, h, n, p) => n * p.k * p.b });
+  F('f_return', { name: '如數奉還', icon: 'repay', kind: 'support', target: 'self', die: 0, acts: 0, react: 1, anim: 'block', fx: 'guard', res2: 2, lv: [{ k: 1 / 3, b: 1 }, { b: 1.5 }, { b: 2 }], desc: p => `敵人打中你時，傷害減少三分之一，再把整下${p.b > 1 ? `變成 ${p.b} 倍` : ''}打回那個敵人身上。不屈不夠每一下都還，就留給比較重的那一下。`, on(C, o, W, p) { const n = W.n; W.n -= n * p.k; return Math.max(1, Math.round(n * p.b)); }, after(C, o, f, p, n) { C.counter(o, f, [0, 0, n - Math.max(0, C.mod(o, 'str'))], 'blunt'); }, heavy: 1, take: p => 1 - p.k, worth: (C, h, n, p) => n * p.b });
   F('f_riposte', { name: '反擊架勢', icon: 'riposte', kind: 'support', target: 'self', die: 0, acts: 0, react: 1, miss: 1, anim: 'block', fx: 'guard', res2: 1, rar: 1, lv: [{ r: [1, 10] }, { r: [2, 8] }, { r: [2, 10, 2] }], desc: p => `敵人每打你一下，你就反擊 ${G.dtext(p.r, 0)}＋力量，沒打中你也算。`, after(C, o, f, p) { C.counter(o, f, p.r, 'slash'); }, worth: (C, h, n, p) => C.avg(p.r) + C.mod(h, 'str') });
   F('f_execute', { name: '處決', icon: 'skull', kind: 'attack', reach: 'melee', vs: 'ac', type: 'slash', anim: 'heavy', fx: 'execute', res: 3, rar: 2, lv: [{ d: [2, 10] }, { d: [3, 10] }, { d: [4, 10] }], desc: (p, x) => `造成 ${x.d} 點斬擊傷害，目標生命低於一半時加倍。擊倒目標就多 1 個行動點和 1 顆臨時骰。`, pmul: (C, a, t) => t.hp / t.max < .5 ? 2 : 1, use(C, a) { C.strike(a, a.tgt); if (a.tgt.dead && C.army().length) { a.src.acts++; C.addDie({}); } } });
   F('f_rally', { name: '戰吼', icon: 'horn', kind: 'support', target: 'self', die: 0, acts: 0, react: 1, anim: 'buff', fx: 'roar', res2: 1, rar: 1, lv: [{ m: 1 }, { m: 1.5 }, { m: 2 }], desc: p => `敵人打中你時，把這一下的${p.m > 1 ? ` ${p.m} 倍` : ''}傷害存起來，被護盾擋掉的也算。下一次斬擊加上存起來的傷害。`, on: (C, o, W, p) => Math.max(1, Math.round(W.n * p.m)), put(C, o, n) { C.stack(o, 'pent', n, o); }, worth: (C, h, n, p) => n * p.m * .8 });
