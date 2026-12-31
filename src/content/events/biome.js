@@ -5,17 +5,17 @@
 
   /* ============ 沉眠地窖 ============ */
   V('knocking', { name: '敲擊聲', art: 'p_sarcophagus', biome: ['crypt'], text: '石棺裡傳來敲擊聲，正在等你回應。', ops: [
-    { t: '推開棺蓋', d: '用肩膀頂開石蓋。裡面的不一定友善', check: { s: 'str', dc: 0, tag: 'force' }, ok: E => { if (E.rng.chance(.65)) { E.relic(2); return '「終於有人了。這個拿去，幫我關上，外面好吵。」'; } E.fight({ biome: 'crypt', note: '棺中之物' }); return '裡面的東西鬆了口氣，撲了過來。'; }, bad: E => { E.hurt(.12, E.hi); return '石蓋滑回來，壓到你的手。縫裡伸出一根手指，搖了搖。'; } },
+    { t: '推開棺蓋', d: '用肩膀頂開石蓋。裡面的不一定友善', check: { s: 'str', dc: 0, tag: 'force' }, ok: E => { if (E.rng.chance(.65)) { E.relic(2); return '「終於有人了。這個拿去，幫我關上，外面好吵。」'; } E.fight({ gid: 'ev_coffin', note: '棺中之物' }); return '棺蓋從裡面被一把掀開。獅子騎士坐了起來：「敲了這麼久，連回都不回？」'; }, bad: E => { E.hurt(.12, E.hi); return '石蓋滑回來，壓到你的手。縫裡伸出一根手指，搖了搖。'; } },
     { t: '敲回去', d: '叩叩，叩。照它的節奏回一段。', check: { s: 'cha', dc: -1, tag: 'music' }, ok: E => { E.insp(2); E.xp(4); return '敲成了曲子，棺材裡有掌聲。'; }, bad: E => { E.light(-6); return '你好像敲了句失禮的話。'; } },
     { t: '壓上石頭', d: '找塊夠重的石頭放上去，當作沒聽見。', check: { s: 'str', dc: -2 }, ok: E => { E.xp(5); return '敲擊聲變成長長的嘆氣。'; }, bad: E => { E.hurt(.08, E.hi); return '砸到腳了。棺材「噗」了一聲。'; } }] });
   V('bone_flute', { name: '骨笛', art: 'p_fluter', biome: ['crypt'], text: '只有一隻手的骨骸在吹骨笛。曲子每次都停在同一個地方，因為後面的音要兩隻手才按得到。', ops: [
-    { t: '吹響骨笛', d: '接過笛子，擦一擦，湊到嘴邊。失敗：引來戰鬥', check: { s: 'cha', dc: 0, tag: 'music' }, ok: E => { E.next1('n_weakfoe'); E.insp(1); return '你用兩隻手，把整首曲子吹完了。骨骸拍著膝蓋打拍子，不想打架了。'; }, bad: E => { E.fight({ biome: 'crypt', note: '走音的代價' }); return '難聽到死人都受不了。'; } },
+    { t: '吹響骨笛', d: '接過笛子，擦一擦，湊到嘴邊。失敗：引來戰鬥', check: { s: 'cha', dc: 0, tag: 'music' }, ok: E => { E.next1('n_weakfoe'); E.insp(1); return '你用兩隻手，把整首曲子吹完了。骨骸拍著膝蓋打拍子，不想打架了。'; }, bad: E => { E.fight({ gid: 'ev_flute', note: '走音的代價' }); return '難聽到死人都受不了。骨骸把笛子搶回去：「我就這一隻手，只吹得出前半段，都比你好聽。」'; } },
     { t: '幫他按住笛孔', icon: 'note', d: '恢復少許生命，燈火 +8', go: E => { E.heal(.2); E.light(8); return '他吹，你幫他按住按不到的孔。原來是一首搖籃曲，整首吹完，大家都靠著牆睡著了。'; } },
     { t: '搶走笛子', icon: 'coin', d: '賣掉換金幣，但可能受詛咒「失語」', go: E => { E.gold(38); if (E.rng.chance(.4)) E.curse('hush'); return '你從他手裡一把抽走笛子，賣了好價錢。他的手指還在空中按著孔。'; } }] });
   V('tax_tomb', { name: '收稅官之墓', art: 'p_taxtomb', biome: ['crypt'], text: '墓碑上沒有名字，只寫著：「過路費：隨意，但我會記得。」碑前攤著一本帳冊。', ops: [
     { t: '繳 20 金幣', d: '有收據，還有贈品', req: { gold: 20 }, use: { gold: 20 }, go: E => { E.key(1); E.item(); E.reveal(['chest']); return '這筆帳總算收齊了。墓碑底下滑出鑰匙和贈品，還附收據。'; } },
     { t: '竄改帳冊', d: '趁沒人，替自己改幾筆。失敗：罰 25 金幣，反噬進下一戰', check: { s: 'int', dc: 1, tag: 'lie' }, ok: E => { E.gold(70); return `照${E.name}算，是他欠你們。`; }, bad: E => { E.gold(-25); E.next1('n_hex'); return '「逃漏稅，罰款加倍。」'; } },
-    { t: '踢開帳冊', d: '引來一場菁英戰', go: E => { E.fight({ biome: 'crypt', elite: 1, note: '稅務糾紛' }); return '收稅官從沒受過這種氣。'; } }] });
+    { t: '踢開帳冊', d: '引來一場菁英戰', go: E => { E.fight({ gid: 'ev_tax', elite: 1, note: '稅務糾紛' }); return '墓碑底下伸出一隻手，把帳冊撿回去，翻到新的一頁。「妨害公務，再加一筆。」'; } }] });
   V('widow', { name: '守墓的寡婦', art: 'p_widow', biome: ['crypt'], text: '半透明的鬼魂提著熄滅的燈，一塊一塊看墓碑：「你們有看見我先生的名字嗎？」', ops: [
     { t: '陪她找', d: '燈火 -30', go: E => { E.light(-30); E.relic(1, { min: 2 }); return '你們停在一座只寫著過路費、沒有名字的墓碑前，她笑了出來：「就是他。」她的燈自己亮了。她塞給你們一樣東西：「這個，我用不到了。」'; } },
     { t: '分她一點光', d: '燈火 -25', req: { test: r => r.light >= 25, text: '燈火不足' }, go: E => { E.light(-25); E.maxHp(5); return '光照過去，半透明的她有了顏色。她伸出手，替你們每個人把衣領拉好。'; } },
