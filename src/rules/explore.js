@@ -81,7 +81,7 @@
       /* 每個地方自己的選項。地窖：不睡、不回血，換這一層的骨兵躺好（墓王叫出來的也一樣） */
       if (run.biome === 'crypt') L.push({ id: 'vigil', t: '替他們守夜', icon: 'vigil', d: '不回血。燈火 +30，這層骨兵倒下不再站起來，得到道具', go: E => { run.flags.vigil = run.floor; E.light(30); E.out('skull_sleep', '這一層的骨兵不再重組', true); E.item(R.pickItem(run, E.rng, 1)); return '「你們去睡，這班我們來。」骨兵互相看了看，一個接一個躺了下來。天亮時，火邊擺著一樣東西，擦得很乾淨。'; } });
       /* 溶洞：血回得最多，但是醒來身上種著孢子，帶進下一場戰鬥 */
-      if (run.biome === 'fungal') L.push({ id: 'bed', t: '睡菌床', icon: 'sporebed', d: `全隊恢復 ${Math.round(Math.min(1, k * 2) * 100)}% 生命，燈火 +30，但每個人身上長著孢子進下一戰`, go: E => { E.heal(Math.min(1, k * 2)); E.light(30); E.next1('n_spore'); return '床又軟又暖，大家睡得很沉。醒來一看，每個人身上都長了一朵小菇。' + (run.party.some(h => h.cls === 'barbarian' && h.hp > 0) ? '布倫還躺著：「五分鐘，再五分鐘就好。」' : ''); } });
+      if (run.biome === 'fungal') L.push({ id: 'bed', t: '睡菌床', icon: 'sporebed', d: `全隊恢復 ${Math.round(Math.min(1, k * 2) * 100)}% 生命，燈火 +30，但每個人身上長著孢子進下一戰`, go: E => { run.flags.bed = run.floor; /* 給營火的場景看：這一層睡過菌床 */ E.heal(Math.min(1, k * 2)); E.light(30); E.next1('n_spore'); return '床又軟又暖，大家睡得很沉。醒來一看，每個人身上都長了一朵小菇。' + (run.party.some(h => h.cls === 'barbarian' && h.hp > 0) ? '布倫還躺著：「五分鐘，再五分鐘就好。」' : ''); } });
       return L;
     },
     extra: run => R.fire(run, 'campExtra', { v: 0 }).v

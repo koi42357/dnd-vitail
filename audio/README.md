@@ -41,7 +41,7 @@
 | `xTam` | 鈴鼓 | VCSL：Tambourine 1 |
 | `xCym` | 鈸 | VCSL：Clash Cymbals 1 |
 
-合唱（`choirA`、`choirO`）沒有找到授權清楚的錄音，仍是 `src/audio/dsp.js` 合成的；碎玻璃（`crash`）也是。
+曲子裡不用人聲（原本合成的合唱已換成 `xPad` 弦樂和 `xHn` 法國號）。碎玻璃（`crash`）沒有合適的錄音，仍是 `src/audio/dsp.js` 合成的。
 
 每一段用了哪個原始檔，寫在 `tools/samples/make.py` 的 `battle1()` 和 `others()`。
 

@@ -182,11 +182,12 @@
   }
 
   /* ---------- 播放器：作曲 → 事件佇列 → 依時間排進 AudioContext ---------- */
+  const TURN = .35;
   class Player {
     /* rig＝混音台；o: {seed, pass, intensity, sec 從第幾個段落開始} */
     constructor(rig, id, o = {}) {
       const def = this.def = M.tracks[id]; this.id = id; this.rig = rig; this.seed = o.seed || 0; this.pass = o.pass || 0; this.x = o.intensity == null ? .5 : o.intensity;
-      this.q = []; this.T = 0; this.t0 = null; this.vl = {}; this.lastSel = {}; this.done = false; this.end = Infinity; this.secI = o.sec || 0; this.barI = 0; this.bars = 0; this.log = o.log || null;
+      this.q = []; this.T = 0; this.t0 = null; this.vl = {}; this.lastSel = {}; this.done = false; this.end = Infinity; this.secI = o.sec || 0; this.barI = 0; this.bars = 0; this.log = o.log || null; this.grid = [];
       const c = rig.ctx, g = this.g = def.gain == null ? 1 : def.gain; this.dry = rig.gain(0); this.wet = rig.gain(0); this.dry.connect(rig.mus.dry); this.wet.connect(rig.mus.wet); this.level = g;
       if (def.echo) { // 每首曲子可有一組左右交替的回聲
         const [sec, fb, lp] = def.echo, i = this.eIn = rig.gain(1), a = c.createDelay(2), b = c.createDelay(2), f = rig.gain(fb), l = c.createBiquadFilter(), pa = rig.pan(-.6), pb = rig.pan(.6); a.delayTime.value = b.delayTime.value = sec; l.type = 'lowpass'; l.frequency.value = lp; i.connect(a); a.connect(l); l.connect(b); b.connect(f); f.connect(a); l.connect(pa); b.connect(pb); pa.connect(this.dry); pb.connect(this.dry); const w = rig.gain(.35); l.connect(w); w.connect(this.wet); this.eNodes = [i, a, b, f, l, pa, pb, w];
@@ -198,16 +199,25 @@
         s.connect(n.pan); n.pan.connect(dry); dry.connect(this.dry); n.pan.connect(n.wet); n.wet.connect(this.wet); n.dry = dry; if (p.echo && this.eIn) { n.e = rig.gain(p.echo * p.g); n.pan.connect(n.e); n.e.connect(this.eIn); }
         n.lv = this.layer(p, this.x); n.in.gain.value = n.lv;
       }
-      this.newPass(); this.compose(3);
+      this.newPass(); if (o.turned) this.enter(this.secs[0], 0); this.compose(3);
     }
     layer(p, x) { const s = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); }; let g = p.lv ? s(p.lv - .1, p.lv + .12, x) : 1; if (p.hi != null) g *= 1 - (1 - (p.lo || 0)) * s(p.hi - .1, p.hi + .15, x); return g * (.7 + .3 * x); }
     intensity(x, now) { this.x = x; for (const k in this.ch) { const n = this.ch[k], v = this.layer(n.p, x); if (Math.abs(v - n.lv) < .004) continue; n.lv = v; n.in.gain.setTargetAtTime(v, now, .55); } }
     newPass() {
       const d = this.def; this.r = new G.RNG(G.hash(this.id + ':' + this.seed + ':' + this.pass));
-      const f = d.form[this.pass % d.form.length]; this.form = typeof f === 'string' ? f.trim().split(/\s+/) : f; const n = {};
-      this.secs = this.form.map(k => { const b = d.sec[k.replace(/\*/g, '')]; if (!b) throw new Error('沒有段落 ' + k); n[k] = (n[k] || 0) + 1; return Object.assign({ name: k, n: 8, occ: n[k] - 1 }, b, { sel: null }); });
+      const F = this.turned ? d.turn.form : d.form, f = F[this.pass % F.length]; this.form = typeof f === 'string' ? f.trim().split(/\s+/) : f; this.secs = this.lay(this.form);
       if (this.secI >= this.secs.length) this.secI = 0;
     }
+    lay(form) { const d = this.def, n = {}; return form.map(k => { if (typeof k !== 'string') return Object.assign({ name: 'turn', n: 4, occ: 0 }, k, { sel: null }); const b = d.sec[k.replace(/\*/g, '')]; if (!b) throw new Error('沒有段落 ' + k); n[k] = (n[k] || 0) + 1; return Object.assign({ name: k, n: 8, occ: n[k] - 1 }, b, { sel: null }); }); }
+    /* 變身（首領剩一半血）：同一首歌換到另一半。等到下一個小節才接，過門沿用當時的調和速度，所以什麼時候喊都對得上拍。
+       曲譜寫 turn: { form 後半的曲式, enter(目前段落) → 過門與接著的段落, lift(b, 從第幾拍) 等小節線時先墊的滾奏 }；最慢 TURN 秒加一小節 */
+    turn(now) {
+      if (!this.def.turn || this.turned) return; this.ask = 1; if (this.t0 == null) return;                         // 還沒開播：開播後的第一格再接
+      const at = now - this.t0, g0 = () => this.grid.find(g => g.T >= at + TURN); while (!g0()) this.compose(1);
+      const g = g0(), p = this.grid[this.grid.indexOf(g) - 1] || g; this.q = this.q.filter(e => e.t < g.T); this.rig.unplay(this, this.t0 + g.T); this.enter(p.S, g.T);
+      if (this.def.turn.lift && p !== g) { const from = Math.max(0, Math.ceil((at + .08 - p.T) / p.spb * 2) / 2); if (from < p.m) this.def.turn.lift(new Bar(this, p.S, p.i, p.T, p.spb), from); this.q.sort((a, b) => a.t - b.t); }
+    }
+    enter(S, T) { this.turned = true; this.ask = 0; this.fin = false; this.T = T; this.secs = this.lay(this.def.turn.enter(S)); this.secI = this.barI = 0; this.grid.length = 0; }
     emit(e) { if (e.d <= 0 || e.v <= 0) return; e.p0 = this.def.parts[e.p]; e.i = e.i || e.p0.i; const S = G.audioSamples, b = this.rig.bank; if (S && S[e.i]) { if (b && b.record) b.record(e.i, this.def); if (!(this.use && this.use[e.i])) e.i = S[e.i].alt; } /* 錄音還沒到就用替身的合成音 */ if (e.p0.oct) e.m += 12 * e.p0.oct; this.q.push(e); this.dirty = true; if (this.rig.bank) this.rig.bank.want(e.i, e.m); if (this.log) this.log.push(e); }
     /* 往前作曲到至少 n 小節 */
     compose(n) {
@@ -215,7 +225,7 @@
         if (this.barI === 0 && this.rig.bank && this.rig.bank.loaded) this.use = this.rig.bank.loaded(this.def) || this.use;   // 錄音只在段落開頭換上，不在樂句中間換音色
         const S = this.secs[this.secI], bpm = (S.bpm || this.def.bpm), m = S.m || this.def.m, rit = S.rit ? 1 + S.rit * Math.pow(this.barI / Math.max(1, S.n - 1), 2) : 1, spb = 60 / bpm * rit, b = new Bar(this, S, this.barI, this.T, spb);
         if (this.barI === 0 && this.log) this.log.push({ sec: S.name, t: this.T, pass: this.pass });
-        this.def.bar(b); if (S.fn) S.fn(b);
+        this.grid.push({ T: this.T, S, i: this.barI, m, spb }); if (this.grid.length > 24) this.grid.shift(); this.def.bar(b); if (S.fn) S.fn(b);
         this.T += m * spb; this.bars++;
         if (++this.barI >= S.n) { this.barI = 0; if (++this.secI >= this.secs.length) { if (this.def.loop === false) { this.fin = true; this.end = this.T + (this.def.tail || 0); } else { this.secI = 0; this.pass++; this.newPass(); } } }
       }
@@ -226,7 +236,7 @@
     begin(t, fade = 0) { this.t0 = t; for (const n of [this.dry, this.wet]) { const g = n.gain; g.cancelScheduledValues(0); if (fade > .02) { g.setValueAtTime(0, t); g.linearRampToValueAtTime(this.level * .7, t + fade * .5); g.linearRampToValueAtTime(this.level, t + fade); } else g.setValueAtTime(this.level, t); } }
     /* 排程到 AudioContext 時間 to；now 為目前時間（離線渲染時給 0） */
     advance(now, to) {
-      if (this.t0 == null || this.done) return;
+      if (this.t0 == null || this.done) return; if (this.ask) this.turn(now);
       while (!this.fin && this.t0 + this.T < to + 6) this.compose(1);
       while (this.q.length && this.q[0].opt && this.t0 + this.q[0].t < now) this.q.shift();
       if (this.q.length) { const lag = now + .015 - (this.t0 + this.q[0].t); if (lag > .05) this.t0 += lag; }   // 主執行緒卡住過：整首往後挪，不讓音符擠成一團
