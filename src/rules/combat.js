@@ -308,7 +308,7 @@
   }
   G.Combat = Combat; G.statusHooks = {};
   /* 帳本上要寫的名字：職業寫被動的名稱、怪物寫特性的名稱，其餘寫自己的名稱 */
-  G.srcName = (s, e) => { const d = s.def, o = s.owner; if (d === G.diceRules) { const T = e.a && e.a.die && G.get('die', e.a.die.type); return { n: T ? T.name : '骰子', c: T && T.c }; } if (o && o.def === d) return o.side === 'hero' ? { n: d.passive[0], i: d.res.icon, c: d.res.c } : { n: d.trait ? d.trait[0] : d.name, i: 'skull', c: '#ff9a80' }; return { n: d.name || '其他', i: d.icon, c: d.c }; };
+  G.srcName = (s, e) => { const d = s.def, o = s.owner; if (d === G.baseRules && e.a && e.a.die && G.dieHeat(e.a.die)) { const S = G.DIE_ST[e.a.die.st.molten ? 'molten' : 'hot']; return { n: S[0], i: 'flame', c: S[1] }; } if (d === G.diceRules) { const T = e.a && e.a.die && G.get('die', e.a.die.type); return { n: T ? T.name : '骰子', c: T && T.c }; } if (o && o.def === d) return o.side === 'hero' ? { n: d.passive[0], i: d.res.icon, c: d.res.c } : { n: d.trait ? d.trait[0] : d.name, i: 'skull', c: '#ff9a80' }; return { n: d.name || '其他', i: d.icon, c: d.c }; };
   /* 每場戰鬥開始前會檢查狀態數量，新增狀態時不必自己呼叫 */
   G.indexStatuses = function () { G.statusHooks = {}; G.statusN = G.all('status').length; for (const s of G.all('status')) for (const k in s.hooks || {}) (G.statusHooks[k] = G.statusHooks[k] || []).push(s.id); };
 })(globalThis.G);

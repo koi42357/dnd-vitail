@@ -24,7 +24,7 @@
     layers: L({ pat: 'rough', a: '#5a5f7a', b: '#7a7391', joint: '#141226', grime: '#1f5a5c', gr: .8, bev: .07, warp: .16, seed: 13, bump: 1.4 }, { pat: 'rubble', a: '#4e5168', b: '#6a647c', joint: '#0f0e1c', grime: '#1d5a58', gr: .9, bev: .05, rough: .3, warp: .1, seed: 15 }, { pat: 'rough', a: '#474a63', b: '#5f5975', joint: '#100f1e', grime: '#3a2a66', gr: .6, bev: .08, warp: .2, seed: 17, bump: 1.4 }, { pat: 'rough', a: '#787a98', b: '#8f86a8', grime: '#27706c', gr: .7, bev: .09, warp: .2, seed: 19 }, { pat: 'rough', a: '#50617c', b: '#6f7f96', grime: '#2b8a80', gr: 1, bev: .07, warp: .16, seed: 14, bump: 1.4 }, { pat: 'rubble', a: '#42536a', b: '#5d6f80', grime: '#23807a', gr: 1, bev: .05, rough: .2, warp: .1, seed: 16 })
   });
   G.def('biome', 'foundry', {
-    name: '熔晶窯爐', en: 'The Ember Foundry', tier: 2, boss: 'glasssmith', step: 'step_metal',
+    name: '熔晶窯爐', en: 'The Ember Foundry', tier: 2, boss: 'glasssmith', teach: 'golem', step: 'step_metal',
     line: '很久沒人添柴了，爐火還在等誰回家。',
     hint: '爐火與玻璃傀儡。出手很重，但怕寒冰。',
     desc: '聖窗的玻璃在此誕生。爐火從未熄滅。',
@@ -42,7 +42,7 @@
     layers: L({ pat: 'ashlar', a: '#7c8ca0', b: '#9fb0c0', joint: '#1a2433', grime: '#cfe6f4', gr: .55, bev: .03, rough: .4, seed: 33 }, { pat: 'flag', a: '#7288a0', b: '#9ab4c8', joint: '#1c2b40', grime: '#d8f0fa', gr: .7, bev: .025, rough: .15, seed: 35 }, { pat: 'ashlar', a: '#66778e', b: '#8496aa', grime: '#c0dcf0', gr: .6, bev: .03, seed: 37 }, { pat: 'trim', a: '#a4b6c8', b: '#c0d0dc', grime: '#e4f6ff', gr: .6, rough: .3, seed: 39 }, { pat: 'rough', a: '#8cb0cc', b: '#b8d8ea', joint: '#2a4a70', grime: '#e4f8ff', gr: .6, bev: .08, rough: .1, seed: 34 }, { pat: 'tile', a: '#5f7690', b: '#a8c0d2', grime: '#d8f0fa', gr: .6, rough: .12, bev: .015, seed: 36 })
   });
   G.def('biome', 'cathedral', {
-    name: '無光聖堂', en: 'The Inverted Cathedral', tier: 3, boss: 'vitrail', step: 'step_marble',
+    name: '無光聖堂', en: 'The Inverted Cathedral', tier: 3, boss: 'vitrail', teach: 'seraph', step: 'step_marble',
     line: '曙光大教堂的倒影，連禱告都是反的。',
     hint: '倒懸的聖堂。碎光之龍每回合公布一條律法。',
     desc: '光往下照，祈禱往上墜落。',
