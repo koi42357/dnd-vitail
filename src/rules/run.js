@@ -40,6 +40,7 @@
     heal(run, h, n) { if (h.hp <= 0) return 0; n = Math.round(R.fire(run, 'fieldHeal', { h, n }).n); const m = G.heroMaxHp(run, h), o = h.hp; h.hp = Math.min(m, h.hp + n); return h.hp - o; },
     /* 替他們守夜：只管這一層 */
     vigil: run => !!(run.flags && run.flags.vigil && run.flags.vigil === run.floor),
+    bed: run => !!(run.flags && run.flags.bed && run.flags.bed === run.floor),
     intro: (run, m) => m.introVigil && R.vigil(run) ? m.introVigil : m.intro,
     healAll(run, k) { let n = 0; for (const h of run.party) n += R.heal(run, h, G.heroMaxHp(run, h) * k); return n; },
     /* 探索中受傷不會致死，最低剩 1（真正的死亡只發生在戰鬥中），但會累積「傷痕」 */
