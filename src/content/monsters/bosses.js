@@ -43,8 +43,8 @@
 
   boss('sporemother', {
     name: '孢子聖母', title: '萬蕈之夢', tier: 1, hp: 215, ac: 12, fort: 16, ref: 8, will: 14, atk: 6, weak: ['fire', 'slash'], resist: ['blunt', 'poison'], immune: ['poison', 'bleed', 'charm'], tags: ['plant'], voice: 'boss_mother',
-    desc: '她不覺得在吃人，只是把大家接回同一個夢。', trait: ['共生', '吸收英雄身上所有的中毒來治療自己。第二階段會用菌絲黏住骰子。'], tip: '淨化中毒，或在她「共生」前壓低血量。', say: { phase: ['「別哭，孩子。媽媽抱著你。」'], down: '「睡著了？真乖。」', win: '「都回家了。真好。」', death: '「天亮了嗎……原來是這個顏色。」' },
-    intro: '傘蓋下睜開一雙溫柔得過分的眼睛。',
+    desc: '整座洞的菇都是她種的，種在人身上。她叫每個人孩子。', trait: ['共生', '吸收英雄身上所有的中毒來治療自己。第二階段會用菌絲黏住骰子。'], tip: '淨化中毒，或在她「共生」前壓低血量。', say: { phase: ['「別哭，孩子。媽媽抱著你。」'], down: '「睡著了？真乖。」', win: '「都回家了。真好。」', death: '「天亮了嗎……原來是這個顏色。」' },
+    intro: '巨大的傘蓋抬起來，底下是一張臉。她把你們一個一個看過去。',
     moves: {
       root: { name: '巨根鞭笞', w: 4, d: [2, 7, 1], type: 'blunt', fx: 'whip' },
       bloom: { name: '萬孢綻放', big: 1, w: 3, cd: 2, tg: 'all', d: [1, 5], vs: 'fort', half: 1, type: 'poison', anim: 'cast', fx: 'poison', adds: { poison: 3 }, text: '附加中毒' },
