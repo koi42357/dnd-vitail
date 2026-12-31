@@ -74,13 +74,13 @@
       const r = c.a.reel, [T0, T1] = r.d.hop, d = c.d, tx = c.T.a.x - d * (r.reach - .12 - (c.big && c.T.u.boss ? c.T.w * .2 : 0)); let x1 = d > 0 ? Math.max(c.x0, tx) : Math.min(c.x0, tx);
       /* 前面有隊友：落在他們前方的空地上。先往目標多靠近一點，還不夠就請他們往他空出來的位子退，收招時再走回來 */
       const pals = B.living(c.s.side).filter(n => n !== c.s && (n.home[0] - c.s.home[0]) * d > 0), lead = pals.length ? Math.max(...pals.map(n => n.home[0] * d)) * d : null;
-      if (lead != null) { const lack = () => 1.96 - (x1 - lead) * d; /* 斧頭往後舉要這麼寬才不會掃到臉 */ x1 += d * clamp(lack(), 0, .4); const back = clamp(lack(), 0, 1.5); c.s.yield = pals; for (const n of pals) { const x = n.a.x, to = n.home[0] - d * back, z = n.a.z; if (back > .05) B.move(n.a, Math.max(.22, T1), t => { n.a.x = lerp(x, to, sm(t)); n.a.z = lerp(z, n.home[1], t); n.a.lift = Math.sin(t * PI) * (B.reduce ? 0 : .07); }); } }
-      const far = Math.min(1, Math.abs(x1 - c.x0) / 1.5), h = (B.reduce ? .1 : .5) * (.4 + .6 * far);
+      if (lead != null) { const lack = () => (r.d.room || 1.96) - (x1 - lead) * d; /* 斧頭往後舉要這麼寬才不會掃到臉 */ x1 += d * clamp(lack(), 0, .4); const back = clamp(lack(), 0, 1.5); c.s.yield = pals; for (const n of pals) { const x = n.a.x, to = n.home[0] - d * back, z = n.a.z; if (back > .05) B.move(n.a, Math.max(.22, T1), t => { n.a.x = lerp(x, to, sm(t)); n.a.z = lerp(z, n.home[1], t); n.a.lift = Math.sin(t * PI) * (B.reduce ? 0 : .07); }); } }
+      const far = Math.min(1, Math.abs(x1 - c.x0) / 1.5), h = (B.reduce ? .1 : .5) * (.4 + .6 * far) * (r.d.lift == null ? 1 : r.d.lift);
       c.tz = Math.max(c.tz, ...B.living(c.s.side).filter(n => n !== c.s && Math.abs(n.home[0] - x1) < 2.2).map(n => n.home[1] + .32));
       B.move(c.a, T1, t => { const s = t * T1, u = clamp((s - T0) / (T1 - T0), 0, 1); at(c, u, x1); c.a.lift = h * Math.sin(u * PI); });
       B.fx.after(T0, () => B.puff(c.x0, c.z0, 5)); B.fx.after(T1, () => { B.puff(x1, c.tz, 8); B.shake(.16); }); c.on = [-.09, .22]; c.ret = 'reel';
       /* 砍穿之後斧頭砸到地上，比命中輕一點 */
-      B.fx.after(r.d.ground, () => { if (c.a.reel !== r) return; const p = r.blade(r.t)[0]; B.puff(p[0], c.tz, 9, c.d * .6); B.shake(.3); });
+      if (r.d.ground) B.fx.after(r.d.ground, () => { if (c.a.reel !== r) return; const p = r.blade(r.t)[0]; B.puff(p[0], c.tz, 9, c.d * .6); B.shake(.3); });
     },
     /* 小跑上前（預設） */
     step: (B, c) => B.move(c.a, Math.max(.12, c.hit * .82), t => { at(c, inn(t)); c.a.lift = Math.sin(t * PI) * .12; }),
