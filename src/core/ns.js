@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
   const G = root.G = root.G || {};
-  G.version = '1.20';
+  G.version = '1.20'; G.stage = 'Alpha'; /* 封測期間寫在版本號前面；存檔和更新日誌比對只看 version */
 
   /* ---------- 內容註冊表：G.def('monster','goblin',{...}) ---------- */
   const reg = G.reg = {};
