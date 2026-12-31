@@ -57,8 +57,8 @@
       const mix = (k, out, d) => { const p = A0[1][k], q = B0[1][k]; if (!p && !q) return; for (let j = 0; j < 5; j++) { const v0 = p && p[j] != null ? p[j] : d[j], v1 = q && q[j] != null ? q[j] : d[j], v = v0 + (v1 - v0) * e; if (j < 3) out[j] += v; else out[j] *= v; } };
       for (const p of a.T.a.parts) mix(p.id, pose[p.id], DEF.part); mix('root', root, DEF.root); if (t >= 1 && !n.hold) a.anim = null;
     }
-    /* 一直維持的姿勢（hold 舉盾、grab 把搶來的骰子舉高）：往那個姿勢靠過去，出招時照樣疊得上別的部件 */
-    for (const H of [a.hold, a.grab]) if (H && H.k > .001) for (const p of a.T.a.parts) { const w = H.p[p.id], q = pose[p.id]; if (w) for (let j = 0; j < 5; j++) q[j] += ((w[j] == null ? DEF.part[j] : w[j]) - q[j]) * H.k * (p.id === H.part ? .9 : n ? .2 : .8); }
+    /* 一直維持的姿勢（stance 選好的應對、hold 舉盾、grab 把搶來的骰子舉高）：往那個姿勢靠過去，出招時照樣疊得上別的部件 */
+    for (const H of [a.stance, a.hold, a.grab]) if (H && H.k > .001) for (const p of a.T.a.parts) { const w = H.p[p.id], q = pose[p.id]; if (w) for (let j = 0; j < 5; j++) q[j] += ((w[j] == null ? DEF.part[j] : w[j]) - q[j]) * H.k * (p.id === H.part ? .9 : n ? .2 : .8); }
     /* 疊在待機和動作上面的變形（骨手的手指、裂縫的大小） */
     if (a.add) for (const id in a.add) { const q = pose[id], w = a.add[id]; if (q) { q[0] += w[0] || 0; q[1] += w[1] || 0; q[2] += w[2] || 0; if (w[3] != null) q[3] *= w[3]; if (w[4] != null) q[4] *= w[4]; } }
     a.root = root;
