@@ -9,7 +9,7 @@
     { t: '敲回去', d: '叩叩，叩。照它的節奏回一段。', check: { s: 'cha', dc: -1, tag: 'music' }, ok: E => { E.insp(2); E.xp(4); return '敲成了曲子，棺材裡有掌聲。'; }, bad: E => { E.light(-6); return '你好像敲了句失禮的話。'; } },
     { t: '壓上石頭', d: '找塊夠重的石頭放上去，當作沒聽見。', check: { s: 'str', dc: -2 }, ok: E => { E.xp(5); return '敲擊聲變成長長的嘆氣。'; }, bad: E => { E.hurt(.08, E.hi); return '砸到腳了。棺材「噗」了一聲。'; } }] });
   V('bone_flute', { name: '骨笛', art: 'p_fluter', biome: ['crypt'], text: '只有一隻手的骨骸在吹骨笛。曲子每次都停在同一個地方，因為後面的音要兩隻手才按得到。', ops: [
-    { t: '吹響骨笛', d: '接過笛子，擦一擦，湊到嘴邊。失敗：引來戰鬥', check: { s: 'cha', dc: 0, tag: 'music' }, ok: E => { E.next1('n_weakfoe'); E.insp(1); return '你用兩隻手，把整首曲子吹完了。骨骸拍著膝蓋打拍子，不想打架了。'; }, bad: E => { E.fight({ gid: 'ev_flute', note: '走音的代價' }); return '難聽到死人都受不了。骨骸把笛子搶回去：「我就這一隻手，只吹得出前半段，都比你好聽。」'; } },
+    { t: '吹響骨笛', d: '接過笛子，擦一擦，湊到嘴邊。失敗：引來戰鬥', check: { s: 'cha', dc: 0, tag: 'music' }, ok: E => { E.next1('n_weakfoe'); E.insp(1); return '你用兩隻手，把整首曲子吹完了。骨骸拍著膝蓋打拍子，不想打架了。'; }, bad: E => { E.fight({ gid: 'ev_flute', note: '走音的代價' }); return '難聽到死人都受不了。骨骸把笛子搶回去：「我就這一隻手，只吹得出前半段，都比你好聽。」旁邊的鏽骨衛兵也被吵醒了。'; } },
     { t: '幫他按住笛孔', icon: 'note', d: '恢復少許生命，燈火 +8', go: E => { E.heal(.2); E.light(8); return '他吹，你幫他按住按不到的孔。原來是一首搖籃曲，整首吹完，大家都靠著牆睡著了。'; } },
     { t: '搶走笛子', icon: 'coin', d: '賣掉換金幣，但可能受詛咒「失語」', go: E => { E.gold(38); if (E.rng.chance(.4)) E.curse('hush'); return '你從他手裡一把抽走笛子，賣了好價錢。他的手指還在空中按著孔。'; } }] });
   V('tax_tomb', { name: '收稅官之墓', art: 'p_taxtomb', biome: ['crypt'], text: '墓碑上沒有名字，只寫著：「過路費：隨意，但我會記得。」碑前攤著一本帳冊。', ops: [

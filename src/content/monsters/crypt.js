@@ -32,7 +32,7 @@
   /* 吹笛骨骸：前半段讓人犯睏，後半段按不到笛孔，那一回合特別好打 */
   monster('fluter', {
     name: '吹笛骨骸', nospawn: 1, tier: 1, cr: 1.1, hp: 34, ac: 12, fort: 10, ref: 12, will: 12, atk: 5, weak: ['blunt', 'holy'], resist: ['pierce', 'shadow'], immune: ['bleed', 'poison', 'fear'], tags: ['undead'], voice: ['foe_bone', 1.2],
-    desc: '他只剩一隻手。搖籃曲的前半段一隻手就能吹，後半段要兩隻手，所以他每次都停在同一個地方。', trait: ['只有半首', '這一回合吹前半段，聽到的人會犯睏。下一回合輪到後半段，他按不到笛孔，不出手，受到的傷害 +50%。'], tip: '大招留到他吹不下去的那一回合。',
+    desc: '他只剩一隻手。搖籃曲的前半段一隻手就能吹，後半段要兩隻手，所以他每次都停在同一個地方。', trait: ['只有半首', '這一回合吹前半段，命中的人會犯睏。下一回合輪到後半段，他按不到笛孔，不出手，受到的傷害 +50%。'], tip: '大招留到他吹不下去的那一回合。',
     say: { play: '「聽好了，這才叫吹笛子。」', stuck: '「噗。……後面的孔，按不到。」', down: '「總算睡著了一個。」' },
     ai(C, f) { const n = f.mem.n || 0; f.mem.n = (n + 1) % 2; return n ? 'stuck' : 'play'; },
     moves: {
@@ -63,8 +63,8 @@
 
   /* 事件引來的戰鬥，平常抽編隊不會抽到 */
   const ev = (id, name, m, text, elite) => G.def('group', id, { biome: 'crypt', name, m: m.split(' '), text, event: 1, elite });
-  ev('ev_coffin', '棺中之物', 'coffinknight', '「敲了這麼久，連回都不回？」');
-  ev('ev_flute', '走音的代價', 'fluter skeleton', '「我就這一隻手，只吹得出前半段，都比你好聽。」旁邊的骨兵也被你吵醒了。');
-  ev('ev_tax', '稅務糾紛', 'taxman', '「妨害公務，再加一筆。」', 1);
+  ev('ev_coffin', '棺中之物', 'coffinknight', '獅子騎士跨出棺材，把整片棺蓋扛到手上。');
+  ev('ev_flute', '走音的代價', 'fluter skeleton', '骨骸把笛子湊到嘴邊。旁邊的鏽骨衛兵也被吵醒了。');
+  ev('ev_tax', '稅務糾紛', 'taxman', '收稅官從墓碑後面走出來，手上拖著紅白柵欄。', 1);
   G.indexStatuses();
 })(globalThis.G);
