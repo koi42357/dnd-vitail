@@ -42,10 +42,10 @@
     }
   });
 
-  /* 孢子聖母：打、種、收，一直輪。剩一半血時抱住全隊種一輪，當場改成「收」，玩家手上剩下的骰子就是拿來舉盾和解毒的 */
+  /* 孢子聖母：打、種、收，一直輪。剩一半血時抱住沒有護盾的人種一輪，當場改成「收」，玩家手上剩下的骰子就是拿來舉盾和解毒的 */
   boss('sporemother', {
     name: '孢子聖母', title: '萬蕈之夢', tier: 1, hp: 250, ac: 12, fort: 16, ref: 8, will: 14, atk: 6, weak: ['fire', 'slash'], resist: ['blunt', 'poison'], immune: ['poison', 'bleed', 'charm'], tags: ['plant'], voice: 'boss_mother', sower: 1,
-    desc: '整座洞的菇都是她種的，種在人身上。她叫每個人孩子。', trait: ['越收越大', '打傷人就種下孢子，下一回合把菇全部拔走，接到自己身上。每拔走 1 層，她的傷害 +25%，整場戰鬥都不會退。拔的時候身上有護盾，她就拔不走。她的生命剩一半時，會抱住全隊種下孢子，馬上就要收。'], tip: '她要種和要收的時候舉盾，或先把孢子清掉。',
+    desc: '整座洞的菇都是她種的，種在人身上。她叫每個人孩子。', trait: ['越收越大', '打傷人就種下孢子，下一回合把菇全部拔走，接到自己身上。每拔走 1 層，她的傷害 +25%，整場戰鬥都不會退。拔的時候身上有護盾，她就拔不走。她的生命剩一半時，會抱住沒有護盾的人種下孢子，馬上就要收。'], tip: '她要種和要收的時候舉盾，或先把孢子清掉。',
     say: { phase: ['「別哭，孩子。媽媽抱著你。」'], lie: '「躺下。站著長不大。」', sow: '「別急著死。你身上的還沒長大呢。」', ward: '「把盾放下，媽媽抱不到。」', reap: '「長得真好。媽媽收走了。」', cut: '「拔掉了？那再種一次。」', down: '「睡著了？真乖。」', win: '「都回家了。真好。」', death: '「天亮了嗎……原來是這個顏色。」' },
     intro: '巨大的傘蓋抬起來，底下是一張臉。她把你們一個一個看過去。',
     ai(C, f) {
@@ -59,7 +59,7 @@
       reap: reap({ name: '收成', big: 1, d: [2, 4] }),
       seed: { name: '叫菌靈來', tg: 'self', kind: 'summon', anim: 'cast', fx: 'summon', use(C, f) { called(f); C.summon('myconid', { pow: .6 }); }, text: '召喚一名菌靈' }
     },
-    hooks: Object.assign({}, farm, { hurt: phase(.5, 1, (C, o) => { const L = C.up(); C.ev('hug', { u: o.uid, tg: L.map(h => h.uid) }); for (const h of L) C.stack(h, 'spore', 2, o); o.mem.hug = 1; if (C.phase !== 'player' || !o.intent || !C.ripe().length) return; o.mem.hug = 0; o.last = 'reap'; Object.assign(o.intent, { id: 'reap', m: o.def.moves.reap }); C.fixDmg(o.intent); C.aim(o); C.ev('intents', {}); }) })
+    hooks: Object.assign({}, farm, { hurt: phase(.5, 1, (C, o) => { const L = C.up().filter(h => !h.block); /* 有護盾的人她抱不到 */ C.ev('hug', { u: o.uid, tg: L.map(h => h.uid) }); for (const h of L) C.stack(h, 'spore', 2, o); o.mem.hug = L.length ? 1 : 0; if (!L.length || C.phase !== 'player' || !o.intent || !C.ripe().length) return; o.mem.hug = 0; o.last = 'reap'; Object.assign(o.intent, { id: 'reap', m: o.def.moves.reap }); C.fixDmg(o.intent); C.aim(o); C.ev('intents', {}); }) })
   });
 
   boss('glasssmith', {
