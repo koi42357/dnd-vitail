@@ -8,7 +8,6 @@
   S('lid', { name: '棺蓋擋著', icon: 'shield', c: '#8ab8a8', text: () => '整片棺蓋擋在身前，受到的傷害 -35%。舉起來的那一回合就沒有了。', hooks: { dmg(C, e, u) { if (e.t === u && !e.o.dot) e.mul *= .65; } } });
   S('bare', { name: '沒有防備', icon: 'broken', c: '#ffb04a', text: () => '這一回合受到的傷害 +50%。', hooks: { dmg(C, e, u) { if (e.t === u && !e.o.dot) e.mul *= 1.5; } } });
   S('drowsy', { name: '犯睏', icon: 'moon', c: '#c0a8ff', bad: 1, dur: 1, ai: 6, text: () => '下回合少 1 個行動點。被打到就會醒。', hooks: { q_acts(C, e, u) { if (e.u === u) e.v = Math.max(0, e.v - 1); }, hurt(C, e, u) { if (e.t === u && e.u && e.n > 0 && !e.o.dot) { C.clear(u, 'drowsy'); C.ev('text', { u: u.uid, s: '醒了！', c: '#ffe08a' }); } } } });
-  S('levy', { name: '下回合收稅', icon: 'coin', c: '#ffd35a', text: () => '下一回合，你們用掉的骰子每 3 點會變成他的 1 點傷害。' });
 
   /* 棺中騎士：敲一下、敲兩下、砸下來。舉著棺蓋的時候身前是空的，讓他暈眩或把他絆倒，棺蓋會砸到他自己 */
   monster('coffinknight', {
@@ -42,20 +41,20 @@
     hooks: { foePlan(C, e, o) { if (e.u !== o) return; const s = e.it.id === 'stuck'; set(C, o, 'bare', s); pose(C, o, s ? 'stuck' : ''); if (s) say(C, o, 'stuck'); }, foeAct(C, e, o) { if (e.u === o && e.a.move === 'play') say(C, o, 'play'); }, heroDown: down }
   });
 
-  /* 收稅官：每三回合收一次，傷害是你們這回合用掉的點數加起來除以三，打用掉最多點數的那個人。數字跟著玩家出手一直變 */
-  const dues = (C, o, quiet) => { const it = o.intent; if (!it || it.id !== 'tax') return; const n = Math.floor(G.sum(Object.values(o.mem.paid || {})) / 3); it.rolls = [[n / o.dk]]; C.aim(o); if (!quiet) C.ev('intents', {}); };
+  /* 收稅官：每三回合收一次，不先預告。傷害是 2d6（決定出招時就擲好）加上你們這回合用掉的點數除以三，打用掉最多點數的那個人。數字跟著玩家出手一直變 */
+  const dues = (C, o, quiet) => { const it = o.intent; if (!it || it.id !== 'tax') return; if (it.base == null) it.base = it.rolls[0][0]; const n = it.base + Math.floor(G.sum(Object.values(o.mem.paid || {})) / 3); it.rolls = [[n / o.dk]]; C.aim(o); if (!quiet) C.ev('intents', {}); };
   monster('taxman', {
     name: '收稅官', nospawn: 1, tier: 1, cr: 1.5, hp: 50, ac: 13, fort: 11, ref: 11, will: 14, atk: 5, weak: ['holy', 'blunt'], resist: ['shadow', 'pierce'], immune: ['bleed', 'poison', 'fear'], tags: ['undead'], voice: ['foe_bone', .9],
-    desc: '官服穿得整整齊齊，羽毛筆插在耳朵的位置。人死了，稅還是照收。', trait: ['抽三分之一', '每三回合收一次稅。那一回合你們用掉的骰子，每 3 點變成他的 1 點傷害，打在用掉最多點數的那個人身上。例如一共用掉 42 點，他就打 14 點。'], tip: '收稅那一回合少用幾顆骰子，或挑小的用。大的讓有護盾的人用。',
-    say: { bar: '「此路要收費。」', levy: '「下一回合，收稅時間。請各位先算清楚。」', rich: '「謝謝配合。」', poor: '「就這麼點？我會記得。」', down: '「人走了，帳還在。」' },
+    desc: '官服穿得整整齊齊，羽毛筆插在耳朵的位置。人死了，稅還是照收。', trait: ['抽三分之一', '每三回合收一次稅，傷害是 2d6 加上你們那一回合用掉的骰子點數除以三，打在用掉最多點數的那個人身上。例如他擲出 7，你們一共用掉 42 點，他就打 21 點。'], tip: '收稅那一回合少用幾顆骰子，或挑小的用。大的讓有護盾的人用。',
+    say: { bar: '「此路要收費。」', rich: '「謝謝配合。」', poor: '「就這麼點？我會記得。」', down: '「人走了，帳還在。」' },
     ai(C, f) { const n = f.mem.n || 0; f.mem.n = (n + 1) % 3; return n === 2 ? 'tax' : 'bar'; },
     moves: {
       bar: { name: '柵欄攔路', d: [1, 8], type: 'blunt', anim: 'attack', fx: 'impact', text: '拿紅白柵欄打一個人' },
-      tax: { name: '收稅時間', big: 1, tg: 'payer', sure: 1, ranged: 1, d: [1, 1], type: 'blunt', anim: 'tax', fx: 'coins', text: '你們這回合用掉的骰子，每 3 點變成 1 點傷害，打用掉最多點數的人',
+      tax: { name: '收稅時間', big: 1, tg: 'payer', sure: 1, ranged: 1, d: [2, 6], type: 'blunt', anim: 'tax', fx: 'coins', text: '2d6 再加上你們這回合用掉的骰子點數除以三，打用掉最多點數的人',
         aim(C, f) { const P = f.mem.paid || {}, L = C.up(); return L.length ? [L.reduce((a, b) => (P[b.uid] || 0) > (P[a.uid] || 0) ? b : a).uid] : []; } }
     },
     hooks: {
-      foePlan(C, e, o) { if (e.u !== o) return; o.mem.paid = {}; const tax = e.it.id === 'tax', next = o.mem.n === 2; set(C, o, 'levy', next); if (next) { say(C, o, 'levy'); C.ev('text', { u: o.uid, s: '下回合收稅', c: '#ffd35a' }); } pose(C, o, next || tax ? 'open' : ''); dues(C, o, 1); },
+      foePlan(C, e, o) { if (e.u !== o) return; o.mem.paid = {}; pose(C, o, e.it.id === 'tax' ? 'open' : ''); dues(C, o, 1); },
       dieUsed(C, e, o) { if (!o.mem.paid) o.mem.paid = {}; o.mem.paid[e.u.uid] = (o.mem.paid[e.u.uid] || 0) + Math.max(1, e.die.face + e.die.plus); dues(C, o); },
       foeAct(C, e, o) { if (e.u !== o) return; if (e.a.move === 'tax') { o.mem.pose = ''; say(C, o, G.sum(Object.values(o.mem.paid || {})) >= 30 ? 'rich' : 'poor'); } else if (!o.mem.said) { o.mem.said = 1; say(C, o, 'bar'); } }, heroDown: down
     }
