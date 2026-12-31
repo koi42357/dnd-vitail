@@ -586,7 +586,7 @@ html{font-size:calc(clamp(11.5px,3.25vh,13px)*var(--ts))}
 @media (max-width:760px) and (max-aspect-ratio:13/10),(max-aspect-ratio:95/100),(max-height:560px){.utop .rch.nr{display:none}}
 /* 兩個好處加一個壞處：跟三個好處一樣，數字放在圖示下面 */.bnd.fre.fre.fre.fre.fre:has(.ok .hn+.hn):has(.no .hn):not(:has(.csts)){gap:calc(.04*var(--w))!important;align-items:flex-start;height:auto;bottom:4%}.bnd.fre.fre.fre.fre.fre:has(.ok .hn+.hn):has(.no .hn):not(:has(.csts))>:is(.ok,.no){font-size:max(.082*var(--w),9px)!important;gap:calc(.04*var(--w))!important}.bnd.fre.fre.fre.fre.fre:has(.ok .hn+.hn):has(.no .hn):not(:has(.csts)) .hn{flex-direction:column;gap:0}.bnd.fre.fre.fre.fre.fre:has(.ok .hn+.hn):has(.no .hn):not(:has(.csts)) .hn .ic{font-size:calc(.155*var(--w))!important}
 /* 敵人頭上預告下一回合的事：一塊亮牌，掛在這回合的招式旁邊 */.utop:not(.big):has(.omen){text-align:center}.utop:not(.big):has(.omen)>.in{display:inline-block}.utop:has(.omen)>.id{width:max-content;margin:0 auto}.utop .in.omen{margin:0 .5rem .15rem 0;padding:0 .4rem;color:var(--c);background:#0b0811d9;border:1px solid var(--c);border-radius:.2rem}.utop.big .in.omen{margin:0;order:1}
-/* ===== 資源的兩種排法（試排中，網址加 ?hud=a 或 ?hud=b 才會出現） ===== */
+/* ===== 資源的兩種排法（試排中，網址加 ?hud=a、?hud=b 或 ?hud=c 才會出現） ===== */
 .kit{display:none}
 .hud .kit{display:block}
 .hud .kit .hal,.hud .kit .oap,.hud .kit .onm{pointer-events:none}
@@ -606,16 +606,16 @@ html{font-size:calc(clamp(11.5px,3.25vh,13px)*var(--ts))}
 .ha{--l:calc(9*var(--q))}
 .ha .bf{--l:calc(9*var(--q))}
 .ha .tray>.lgt{grid-column:1;grid-row:1;justify-self:start;margin-bottom:calc(.7*var(--q));margin-left:calc(-10*var(--q))}
-.ha .uplate.hero .hp{height:1.45rem}.ha .uplate.hero .hp .t{font-size:1.08rem}.ha .uplate.hero .hp.blk .bk{font-size:1.02rem;min-width:1.8rem}
-.ha .uplate.hero .unm{font-size:1rem}
+:is(.ha,.hc) .uplate.hero .hp{height:1.45rem}:is(.ha,.hc) .uplate.hero .hp .t{font-size:1.08rem}:is(.ha,.hc) .uplate.hero .hp.blk .bk{font-size:1.02rem;min-width:1.8rem}
+:is(.ha,.hc) .uplate.hero .unm{font-size:1rem}
 .ha .kit{padding-top:.1rem}
-.ha .uplate.hero .unm{justify-content:space-between;overflow:visible;padding:0 .1rem .15rem;line-height:1.35rem}.ha .oap{gap:.12rem;flex:none}.ha .oap .pip{width:1.35rem;height:1.35rem}.ha .oap:has(.pip:nth-child(4)) .pip{width:1rem;height:1rem}
+:is(.ha,.hc) .uplate.hero .unm{justify-content:space-between;overflow:visible;padding:0 .1rem .15rem;line-height:1.35rem}:is(.ha,.hc) .oap{gap:.12rem;flex:none}:is(.ha,.hc) .oap .pip{width:1.35rem;height:1.35rem}:is(.ha,.hc) .oap:has(.pip:nth-child(4)) .pip{width:1rem;height:1rem}
 .ha .hal{display:grid;grid-auto-flow:column;grid-auto-columns:min(1.36rem,var(--pw)/var(--c,5));justify-content:center;row-gap:.08rem;margin-top:.18rem}
 .ha .hal>span{font-size:min(1.36rem,var(--pw)/var(--c,5));line-height:0;opacity:.7}.ha .hal>span.on{opacity:1;filter:drop-shadow(0 0 .22rem var(--rc))}
 .ha .hal>span.use,.hud .oap .pip.use{animation:use .7s infinite}.ha .hal>span.lack{opacity:1;animation:lackp .5s infinite alternate}
 .ha .onm{display:none}
-.ha .uplate.hero:before{content:'';position:absolute;inset:-.1rem -.55rem -.35rem;z-index:-1;border-radius:.3rem;background:linear-gradient(#0a081200,#0a0812c4 22%,#0a0812d8)}
-.ha .uplate.hero.pk:before{background:linear-gradient(color-mix(in srgb,var(--hc) 0%,#0000),color-mix(in srgb,var(--hc) 34%,#0a0812e0) 45%,color-mix(in srgb,var(--hc) 22%,#0a0812e0));box-shadow:0 0 0 .1rem color-mix(in srgb,var(--hc) 70%,#fff2),0 0 1rem color-mix(in srgb,var(--hc) 55%,#0000)}
+:is(.ha,.hc) .uplate.hero:before{content:'';position:absolute;inset:-.1rem -.55rem -.35rem;z-index:-1;border-radius:.3rem;background:linear-gradient(#0a081200,#0a0812c4 22%,#0a0812d8)}
+:is(.ha,.hc) .uplate.hero.pk:before{background:linear-gradient(color-mix(in srgb,var(--hc) 0%,#0000),color-mix(in srgb,var(--hc) 34%,#0a0812e0) 45%,color-mix(in srgb,var(--hc) 22%,#0a0812e0));box-shadow:0 0 0 .1rem color-mix(in srgb,var(--hc) 70%,#fff2),0 0 1rem color-mix(in srgb,var(--hc) 55%,#0000)}
 .ha .hts>.kq,.ha .hts>.ke{left:0;right:auto;top:0;bottom:auto}
 
 .ha .rbg{bottom:auto;top:1.05rem;right:calc(100% - .3rem)}
@@ -644,12 +644,29 @@ html{font-size:calc(clamp(11.5px,3.25vh,13px)*var(--ts))}
 .hb .pty{position:absolute;right:calc(.9*var(--q));bottom:calc(10.7*var(--q));width:calc(7.5*var(--q));display:grid;gap:calc(.35*var(--q));pointer-events:auto}
 .hb .pty .insp{margin:0;padding:0;order:-1;display:grid;grid-template-columns:calc(3*var(--q)) auto;justify-content:start;align-items:center;gap:calc(.4*var(--q))}
 .hb .pty .insp .ic{font-size:calc(2.5*var(--q));width:1em;height:1em;justify-self:center;filter:drop-shadow(0 0 calc(.35*var(--q)) #b04aff)}
-.hb .pty .insp .num{font:900 calc(2*var(--q))/1 var(--num);color:#fff;text-shadow:var(--ol)}.hb .pty .lgt.blt{grid-template-columns:calc(3*var(--q)) calc(2.3*var(--q)) calc(1.7*var(--q));column-gap:calc(.25*var(--q));justify-content:start}.hb .pty .blt b.num{color:#fff}
+.hb .pty .insp .num{font:900 calc(2*var(--q))/1 var(--num);color:#fff;text-shadow:var(--ol)}:is(.hb,.hc) .pty .lgt.blt{grid-template-columns:calc(3*var(--q)) calc(2.3*var(--q)) calc(1.7*var(--q));column-gap:calc(.25*var(--q));justify-content:start}:is(.hb,.hc) .pty .blt b.num{color:#fff}
 .hb .pty>*{grid-column:1!important;grid-row:auto!important}
 .hb .tray{grid-template-columns:minmax(0,1fr) auto auto;gap:calc(.4*var(--q))}
 .hb .kit:has(.r2){flex-wrap:wrap}.hb .kit:has(.r2) .z{font-size:calc(1.75*var(--q))}.hb .kit:has(.r2) .onm>b{font-size:calc(1.6*var(--q))}.hb .hal>.z.r2{margin-left:calc(.2*var(--q))}
-.hb .pty .blt .ic{font-size:calc(2.7*var(--q));justify-self:center}
+:is(.hb,.hc) .pty .blt .ic{font-size:calc(2.7*var(--q));justify-self:center}
 .hb .kit{height:calc(4.9*var(--q));align-content:flex-start}.hb .oap{height:calc(1.75*var(--q));align-items:center}.hb .hal>.z,.hb .onm>b{height:calc(2.1*var(--q));display:flex!important;align-items:center}
+/* C：會被打的留在腳下，拿來花的在左下角三扇一樣大的小窗；骰子和招式在正中間 */
+.hc .crew{position:absolute;left:calc(1.9*var(--q));bottom:calc(.7*var(--q));display:flex;gap:calc(.35*var(--q));pointer-events:auto}
+.hc .cw{position:relative;width:calc(5.7*var(--q));height:calc(9.7*var(--q));cursor:pointer;border-radius:calc(2.85*var(--q)) calc(2.85*var(--q)) .25rem .25rem;background:linear-gradient(color-mix(in srgb,var(--hc) 30%,#0d0a16),#0b0912 66%);box-shadow:inset 0 0 0 .14rem #0a0810,inset 0 0 0 .24rem color-mix(in srgb,var(--hc) 38%,#2a2436),0 0 0 .1rem #0a0810}
+.hc .cw.pk{box-shadow:inset 0 0 0 .14rem #0a0810,inset 0 0 0 .32rem color-mix(in srgb,var(--hc) 70%,#fff),0 0 1.3rem color-mix(in srgb,var(--hc) 80%,#0000)}
+.hc .cwb{--hz:calc(4.6*var(--q));position:absolute;inset:.3rem .3rem 28%;overflow:hidden;border-radius:calc(2.7*var(--q)) calc(2.7*var(--q)) 0 0;filter:brightness(.6);-webkit-mask:linear-gradient(#000 74%,#0000);mask:linear-gradient(#000 74%,#0000)}.hc .cw.pk .cwb{filter:none}
+.hc .cwb canvas{position:absolute;max-width:none;max-height:none;height:auto;width:calc(var(--hz)*var(--bw))!important;left:calc(2.55*var(--q) - var(--hz)*var(--bx));top:calc(3.6*var(--q) - var(--hz)*var(--by))}
+.hc .kit{position:absolute;left:.3rem;right:.3rem;bottom:calc(.45*var(--q));height:calc(2.7*var(--q));display:flex;justify-content:center;align-items:center;column-gap:calc(.2*var(--q));z-index:2}
+.hc .kit .hal,.hc .kit .onm{display:contents}.hc .hal>span{display:none}
+.hc .hal>.z{display:block;font-size:calc(2.4*var(--q));line-height:0;order:1;filter:drop-shadow(0 0 calc(.3*var(--q)) var(--rc))}.hc .hal>.z:not(.on){opacity:.55;filter:none}
+.hc .onm>b{order:2;font:900 calc(2.3*var(--q))/1 var(--num);color:#fff;text-shadow:var(--ol)}.hc .hal>.z.r2{order:3}.hc .onm>b:nth-child(2){order:4}
+.hc .kit:has(.r2) .z{font-size:calc(1.35*var(--q))}.hc .kit:has(.r2) .onm>b{font-size:calc(1.45*var(--q))}.hc .kit:has(.r2){column-gap:calc(.08*var(--q))}
+.hc .onm>b:not([data-u=""]):after{content:'–' attr(data-u);position:absolute;right:.1rem;bottom:calc(100% - .1*var(--q));font-size:calc(1.35*var(--q));color:#ffd35a;animation:use .7s infinite}.hc .onm>b.lack:after{color:#ff7a6a}
+.hc .lmp .ic{font-size:calc(2.1*var(--q))}
+.hc .hts>kbd{z-index:3}.hc .hts>.kq,.hc .hts>.ke{bottom:calc(4.4*var(--q))}.hc .hts>.ke{left:calc(19.3*var(--q))}
+.hc .pty{position:absolute;right:calc(.8*var(--q));bottom:calc(11.3*var(--q));width:calc(7.6*var(--q));pointer-events:auto}
+/* 靈感：小小的紫色星芒，跟在重擲旁邊 */
+.hud.hc .tls .insp{position:absolute;margin:0;padding:0;left:calc(100% + .6*var(--q));top:0;bottom:0;width:max-content;translate:none;gap:.05rem;align-items:center}.hud.hc .insp .spk{font-size:calc(1.35*var(--q))}.hud.hc .insp:has(.spk:nth-child(6)){display:grid;grid-template-columns:repeat(5,auto);align-content:center;gap:0}.hud.hc .insp:has(.spk:nth-child(6)) .spk{font-size:calc(1.15*var(--q))}
 /* 燒燈火：會少掉的那一段先亮起來，數字先寫剩多少 */
 .blt.plan,.blt.own{opacity:1}.blt.plan .lo,.lmp.plan .lo{opacity:1;background:#fff2b0;box-shadow:0 0 .5rem #ffb04a;animation:use .7s infinite}.blt.plan b.num{color:#ff9a5a}.blt.plan:not(.dim):after{content:attr(data-n);font:900 1.1rem/1 var(--num);color:#ff9a5a;animation:use .7s infinite}
 .hud .blt.plan:not(.dim):after{grid-column:3;grid-row:1;align-self:end;white-space:nowrap;margin-left:0;font-size:calc(1.05*var(--q))}.hud .lgt.blt .lb{grid-column:2/4;width:100%}.hud .lgt.blt b.num{font-size:calc(1.45*var(--q))}
