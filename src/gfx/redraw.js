@@ -100,6 +100,8 @@
         for (let u = 1; u <= SUB; u++) {
           for (let i = 0; i < P.length; i++) { const q = P[i], g = root[q.i]; if (q.j < pin) { const a = W(q.r), b = V(q.r); q.p = [lerp(b[0], a[0], u / SUB), lerp(b[1], a[1], u / SUB)]; continue; } const k = (o.k || .02) * (o.soft === 0 ? 1 : lerp(1.6, .7, q.j / 6)), dr = o.d || .95; let vx = (q.p[0] - q.o[0]) * dr, vy = (q.p[1] - q.o[1]) * dr; const l = Math.hypot(vx, vy), m = l > 9 ? 9 / l : 1; q.o = q.p; q.p = [q.p[0] + vx * m + (T[i][0] - q.p[0]) * k + s.p.w[0] * .12 * (o.air || 1), q.p[1] + vy * m + (T[i][1] - q.p[1]) * k + s.p.w[1] * .12 * (o.air || 1)]; }
           for (let it = 0; it < 4; it++) for (const [a, b, L, k] of K) { const A = P[a], B = P[b], dx = B.p[0] - A.p[0], dy = B.p[1] - A.p[1], l = Math.hypot(dx, dy) || 1, e = (l - L) / l * k, fa = A.j < pin ? 0 : B.j < pin ? 1 : .5, fb = B.j < pin ? 0 : 1 - fa; A.p = [A.p[0] + dx * e * fa, A.p[1] + dy * e * fa]; B.p = [B.p[0] - dx * e * fb, B.p[1] - dy * e * fb]; }
+          /* 披風貼著背：往前甩也不會穿過身體跑到前面 */
+          if (o.wall) for (const q of P) { if (q.j < pin) continue; const g = root[q.i], up = g[0][0] - g[2][0], m = q.r[0] + o.wall + lerp(up, s.p.pel[0], Math.min(1, q.j / 4)); if (q.p[0] > m) q.p[0] = m; }
           if (!o.fly) for (const q of P) if (q.p[1] > low) q.p[1] = low;
         }
         s.soft[id] = P.map(q => [q.r[0], q.r[1], q.p[0], q.p[1]]);
@@ -116,7 +118,8 @@
   const scales = o => { const s = o.scale.s, R = new G.RNG(o.scale.seed), b = o.bb, w = s, h = s * .78, rows = [], L = []; for (let y = b[1] - h; y < b[3] + h * 2; y += h * .72) rows.push(y); if (!o.scale.dir) rows.reverse(); for (const y of rows) { const off = Math.round((y - b[1]) / (h * .72)) & 1 ? w / 2 : 0; for (let px = b[0] - w; px < b[2] + w; px += w) { const cx = px + off + w / 2, ny = (y - (b[1] + b[3]) / 2) / Math.max(8, (b[3] - b[1]) / 2), nx = (cx - (b[0] + b[2]) / 2) / Math.max(8, (b[2] - b[0]) / 2), t = clamp(o.scale.t + (-nx * .22 - ny * .3) * o.scale.vol + R.range(-.15, .15), .05, .95), q = [[cx - w / 2, y - h * .2], [cx + w / 2, y - h * .2], [cx + w * .43, y + h * .32], [cx + w * .24, y + h * .74], [cx, y + h], [cx - w * .24, y + h * .74], [cx - w * .43, y + h * .32]]; L.push({ q, t }); } } return L; };
   function source(d) {
     if (d.src) return d.src; const F = Art.figures[d.fig]; d.gy = F.gy || F.h;
-    return d.src = Art.record(F).slice().sort((a, b) => a.z - b.z).map(p => { const seen = new Map(), dn = q => { if (!seen.has(q)) seen.set(q, dense(q)); return seen.get(q); }; return { id: p.id, ops: p.ops.map(o => Object.assign({}, o, { poly: dn(o.poly), clip: o.clip && dn(o.clip), cells: o.cells && o.cells.map(c => Object.assign({}, c, { q: dense(c.q) })), scale: null, sc: o.scale && scales(o) })) }; });
+    /* 玻璃的起伏壓小一點：形狀每一格都在變，起伏太大反光會一直跳 */
+    return d.src = Art.record(F).slice().sort((a, b) => a.z - b.z).map(p => { const seen = new Map(), dn = q => { if (!seen.has(q)) seen.set(q, dense(q)); return seen.get(q); }; return { id: p.id, ops: p.ops.map(o => Object.assign({}, o, { poly: dn(o.poly), clip: o.clip && dn(o.clip), cells: o.cells && o.cells.map(c => Object.assign({}, c, { q: dense(c.q), nx: c.nx * .4, ny: c.ny * .4 })), scale: null, sc: o.scale && scales(o) })) }; });
   }
   const bb = Art.geo.bbox;
   /* 這一格的所有形狀 */
@@ -144,8 +147,21 @@
   /* 手上燒著的一團火：三層玻璃，每一格的火舌都不一樣。w 往後飄多少 */
   const FIRE = ['#e8431a', '#ff8a2a', '#ffe08a'];
   G.redrawFlame = (x, c, r, f, data, cols, w) => {
-    const L = cols || FIRE; if (r < 2) return; for (let k = 0; k < 3; k++) { const R = r * [1, .7, .38][k], p = [], n = 9; for (let i = 0; i <= n * 2; i++) { const u = i / (n * 2), a = (u - .5) * TAU * .98 - Math.PI / 2, up = Math.max(0, Math.cos((u - .5) * TAU)), tip = i % 2 ? 0 : 1, j = Math.sin(f * .55 + i * 2.3 + k * 1.7) * .16 + Math.sin(f * .31 + i * 4.1) * .1, l = R * (.78 + up * up * (.42 + tip * .75) + tip * .1 + j * (tip ? 1.3 : .5)); p.push([c[0] + Math.cos(a) * l * .86 - (w || 0) * up * up * R, c[1] + R * .12 + Math.sin(a) * l]); }
-      x.beginPath(); x.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i += 1) { const a = p[i - 1], b = p[i]; x.quadraticCurveTo((a[0] + b[0]) / 2 + (b[1] - a[1]) * .16, (a[1] + b[1]) / 2 - (b[0] - a[0]) * .16, b[0], b[1]); } x.closePath(); x.lineJoin = 'round'; if (data) { x.fillStyle = 'rgb(127,127,255)'; x.fill(); break; } x.lineWidth = k ? 2.4 : 5; x.strokeStyle = '#0a0910'; x.stroke(); const g = x.createLinearGradient(c[0] - R, c[1] - R * 1.6, c[0] + R, c[1] + R); g.addColorStop(0, css(ramp(L[k], .7))); g.addColorStop(1, css(ramp(L[k], .42))); x.fillStyle = g; x.fill(); }
+    /* 圓底、五條往上舔的火舌，每條各自搖；w 是被風帶歪多少 */
+    const L = cols || FIRE; if (r < 2) return;
+    for (let k = 0; k < 3; k++) {
+      const R = r * [1, .68, .38][k], oy = c[1] + r * [0, .1, .2][k], X = [-1, -.62, -.12, .36, .74, 1], H = [.75, 1.3, 2.1, 1.45, .85], V = [.1, .42, .72, .62, .38, .1];
+      const at = (u, h) => { const y = h * R, up = Math.max(0, h); return [c[0] + u * R * (1 - up * .12) - (w || 0) * up * up * R * .55 + Math.sin(f * .42 - up * 1.9 + k) * up * R * .1, oy - y]; };
+      x.beginPath(); let v = at(X[0], V[0]); x.moveTo(v[0], v[1]);
+      for (let i = 0; i < 5; i++) {
+        const h = H[i] * (1 + Math.sin(f * .5 + i * 2.1 + k * 1.3) * .14 + Math.sin(f * .27 + i * 3.7) * .1), m = (X[i] + X[i + 1]) / 2, t = at(m - .1, h), n = at(X[i + 1], V[i + 1]), A = at(X[i] - .1, V[i] + (h - V[i]) * .5), B = at(m + .02, V[i] + (h - V[i]) * .62), C = at(m + .16, h * .72), D = at(X[i + 1] + .04, V[i + 1] + (h - V[i + 1]) * .32);
+        x.bezierCurveTo(A[0], A[1], B[0], B[1], t[0], t[1]); x.bezierCurveTo(C[0], C[1], D[0], D[1], n[0], n[1]);
+      }
+      const z = at(0, -.8), g0 = at(-1, .1); x.bezierCurveTo(v[0] + (at(1, .1)[0] - g0[0]) * 1.03, oy + R * .42, z[0] + R * .58, z[1], z[0], z[1]); x.bezierCurveTo(z[0] - R * .58, z[1], g0[0] - R * .06, oy + R * .42, g0[0], g0[1]);
+      x.closePath(); x.lineJoin = 'round'; if (data) { x.fillStyle = 'rgb(127,127,255)'; x.fill(); break; }
+      x.lineWidth = k ? 2.2 : 5; x.strokeStyle = '#0a0910'; x.stroke();
+      const g = x.createLinearGradient(c[0] - R, oy - R * 1.8, c[0] + R, oy + R * .7); g.addColorStop(0, css(ramp(L[k], .7))); g.addColorStop(1, css(ramp(L[k], .42))); x.fillStyle = g; x.fill();
+    }
   };
   G.redraw = (id, d) => {
     const F = Art.figures[d.fig], at = curve(d.keys), Z = d.Z = d.Z || 1.15, gy = F.gy || F.h; d.gy = gy; d.o = [F.w / 2, gy]; const loc = q => [(q[0] - d.o[0]) * Z, (q[1] - gy) * Z], cache = new Map(), wrist = s => s.W[d.on || 'handF'];

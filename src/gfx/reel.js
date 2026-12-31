@@ -20,10 +20,10 @@
   const sheet = (c, w, h) => { c = c || document.createElement('canvas'); if (c.width < w) c.width = w; if (c.height < h) c.height = h; const x = c.getContext('2d', { willReadFrequently: c === tiny }); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, c.width, c.height); return x; };
   /* 畫一張：顏色一張；另外一張小的記玻璃的起伏和哪裡自己發光（戰紋、符文） */
   function pic(d, f) {
-    let p = d.pics.get(f); if (p) return p; if (d.prep) d.prep(); const q = X.quality < .5 ? .5 : X.quality < .7 ? .7 : 1, b = d.box(f), w = Math.ceil((b[2] - b[0]) * q), h = Math.ceil((b[3] - b[1]) * q), c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.setTransform(q, 0, 0, q, -b[0] * q, -b[1] * q); d.paint(x, f);
+    let p = d.pics.get(f); if (p) return p; if (d.prep) d.prep(); const q = Math.min(X.quality < .5 ? .5 : X.quality < .7 ? .7 : 1, d.data ? G.clamp(X.gl.canvas.height / 1500, .6, 1) : 1) /* 畫到比螢幕上看得到的再大一點就夠，省一半以上的顯示記憶體 */, b = d.box(f), w = Math.ceil((b[2] - b[0]) * q), h = Math.ceil((b[3] - b[1]) * q), c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.setTransform(q, 0, 0, q, -b[0] * q, -b[1] * q); d.paint(x, f);
     /* 手工玻璃的紋理，和其他角色同一張 */
     x.setTransform(1, 0, 0, 1, 0, 0); const y = sheet(big, w, h); big = y.canvas; y.drawImage(c, 0, 0); y.globalCompositeOperation = 'source-in'; const t = y.createPattern(G.art.glassTex(), 'repeat'); t.setTransform(new DOMMatrix().translate(-b[0] * q, -b[1] * q).scale(.8 * q)); y.fillStyle = t; y.fillRect(0, 0, w, h); x.globalAlpha = .34; x.globalCompositeOperation = 'overlay'; x.drawImage(big, 0, 0, w, h, 0, 0, w, h);
-    const m = 4, tw = Math.ceil(w / m), th = Math.ceil(h / m), z = sheet(null, tw, th); if (d.data) { z.setTransform(q / m, 0, 0, q / m, -b[0] * q / m, -b[1] * q / m); d.data(z, f); p = { c: X.tex(c), d: X.tex(z.canvas, { pre: false }), b }; d.pics.set(f, p); return p; } z.drawImage(c, 0, 0, tw, th); const I = z.getImageData(0, 0, tw, th), D = I.data; for (let i = 0; i < D.length; i += 4) { const r = D[i], g = D[i + 1], u = D[i + 2], o = D[i + 3] > 128 && u - r > 105 && g > 150, l = (r + g + u) / 3; const e = l >> 4; D[i] = 127 + (e * 5 % 7 - 3) * 8; D[i + 1] = 127 + (e * 3 % 7 - 3) * 8; D[i + 2] = o ? 215 : 0; D[i + 3] = 255; } z.putImageData(I, 0, 0);
+    const m = 4 * q, tw = Math.ceil(w / m), th = Math.ceil(h / m), z = sheet(null, tw, th); if (d.data) { z.setTransform(q / m, 0, 0, q / m, -b[0] * q / m, -b[1] * q / m); d.data(z, f); const v = sheet(null, tw, th); v.fillStyle = 'rgb(127,127,0)'; v.fillRect(0, 0, tw, th); v.filter = 'blur(1px)'; v.drawImage(z.canvas, 0, 0); /* 起伏暈開一點，玻璃片的交界才不會閃出一粒一粒的白點 */ p = { c: X.tex(c), d: X.tex(v.canvas, { pre: false }), b }; d.pics.set(f, p); return p; } z.drawImage(c, 0, 0, tw, th); const I = z.getImageData(0, 0, tw, th), D = I.data; for (let i = 0; i < D.length; i += 4) { const r = D[i], g = D[i + 1], u = D[i + 2], o = D[i + 3] > 128 && u - r > 105 && g > 150, l = (r + g + u) / 3; const e = l >> 4; D[i] = 127 + (e * 5 % 7 - 3) * 8; D[i + 1] = 127 + (e * 3 % 7 - 3) * 8; D[i + 2] = o ? 215 : 0; D[i + 3] = 255; } z.putImageData(I, 0, 0);
     p = { c: X.tex(c), d: X.tex(z.canvas, { pre: false }), b }; d.pics.set(f, p); return p;
   }
   class Reel {
@@ -38,6 +38,8 @@
     /* 插圖上的一點在世界的哪裡 */
     world(p) { const a = this.a, s = this.s; return [a.x + p[0] * s * a.flip, a.y + a.lift - p[1] * s, a.z + .34]; }
     blade(t) { return this.d.blade(at(this.d, t)).map(p => this.world(p)); }
+    /* 現在演到第幾格 */
+    get state() { return at(this.d, this.t); }
     /* 法術從手上飛出去的那一點 */
     get palm() { return this.world(this.d.hand(at(this.d, this.t))); }
     /* 命中那一格，武器尖端離他站的地方多遠 */
