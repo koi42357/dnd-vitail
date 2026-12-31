@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>萬獸聖窗・試玩版</title><meta name="robots" content="noindex">
+<meta name="claude:search" content="萬獸聖窗的試玩版：彩繪玻璃風格的迷宮探索 Roguelite RPG，附開發用控制面板。左邊的小箭頭打開面板，可以固定種子、調整時間、跳到指定關卡、自動玩、快速模擬。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+html{color-scheme:dark}body{margin:0;background:#08060c}
+#wait{position:fixed;inset:0;display:grid;place-content:center;color:#efe4cf;font:900 2.6rem "Noto Serif TC","PMingLiU",serif;letter-spacing:.3em}
+#fresh{position:fixed;z-index:120;left:50%;top:14px;transform:translateX(-50%);min-height:48px;padding:0 26px;border:0;border-radius:4px;background:#f3c14f;color:#17131f;font:900 18px "Noto Serif TC","PMingLiU",serif;cursor:pointer;box-shadow:0 4px 24px #000a}
+#fresh:focus-visible{outline:3px solid #fff}
+</style>
+</head>
+<body><div id="wait">萬獸聖窗</div>
+<script>{
+/* 外殼。claude.ai 的網頁一出新版，就會把開著的那一頁重新載入，玩到一半會跳掉。
+   所以這一頁不動，遊戲本體（game.js）另外上傳，再把編號寫進資料庫的 play/now：{ v, js, files }。
+   打開時拿最新的那一份；玩到一半有新的，只在標題、營地這些地方問一聲，按了才換。資料庫拿不到就用跟著這一頁的 game.js */
+const HERE = /*V*/0; let now = null, next = null;
+const files = {}, grab = window.fetch; window.fetch = (u, o) => grab.call(window, typeof u === 'string' && files[u] ? '/_blob/' + files[u] : u, o);   // 換過的音檔
+const start = d => { if (now) return; now = d; Object.assign(files, d.files || {}); const s = document.createElement('script'); s.src = d.js ? '/_blob/' + d.js : 'game.js'; s.onerror = () => { if (d.js) { now = null; start({ v: HERE }); } }; document.body.append(s); };
+const CALM = /^(title|hub|select|codex|rose|end|ending)$/;
+const ask = () => { const on = next && next.v > now.v && window.G && G.app && G.app.ready && CALM.test(G.app.name), b = document.getElementById('fresh'); if (!on) return b && b.remove(); if (b) return; const n = document.createElement('button'); n.id = 'fresh'; n.textContent = '換成新版'; n.onclick = () => location.reload(); document.body.append(n); };
+const late = setTimeout(() => none(), 6000);
+const hear = s => { const d = s.exists && s.data(); if (!d) { if (!s.metadata.fromCache) none(); return; } if (!now) { if (s.metadata.fromCache) return; clearTimeout(late); start(d.v > HERE ? d : { v: HERE }); } next = d; };
+/* 嵌在看板裡而資料庫拿不到時，看板會把最新的編號一起帶過來（rel） */
+const none = async () => { let d = null; try { const e = await claude.use('embed'), i = e && e.input && e.input(); d = i && i.rel; } catch (x) { /* 沒有嵌入 */ } start(d && d.v > HERE ? d : { v: HERE }); };
+if (window.claude && claude.use) claude.use('db').then(db => { if (!db) return none(); db.doc('play/now').onSnapshot(hear, none); }).catch(none); else start({ v: HERE });
+setInterval(() => { if (now) ask(); }, 1500);
+}</script>
+</body>
+</html>

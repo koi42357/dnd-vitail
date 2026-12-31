@@ -115,7 +115,10 @@
   B.e_light = async function (e) {
     const t = this.n(e.u), box = document.querySelector('.blt'), L = t && !t.gone && e.n < 0 && box && box.getBoundingClientRect();
     if (L && L.width) { /* 從畫面角落的燈籠抽走幾縷光，飛到燒著的人身上 */ const a = t.a, z = a.z + .4, o = this.st.project([a.x, 1, z]), x = this.st.project([a.x + 1, 1, z]), y = this.st.project([a.x, 2, z]), from = [a.x + (L.left + L.height / 2 - o[0]) / (x[0] - o[0]), 1 + (L.top + L.height / 2 - o[1]) / (y[1] - o[1]), z]; for (let i = 0; i < Math.min(5, 1 - e.n); i++) this.fx.after(i * .07, () => this.fx.shoot(from, G.fxAt(a, .35), { t: 'glow', s: .3, dur: .42, arc: -.5 + i * .3, c: i % 2 ? '#ffd890' : '#ffc46a', tc: i % 2 ? '#ffd890' : COLD, trail: 1 })); }
-    if (e.left != null) this.gloomW = gloom(e.left); if (e.dark != null) { const w = GLIM[e.dark] || 1; if (w < this.glimW) { /* 跨段：先整個暗掉再回到新的亮度 */ this.glimW = w * .45; this.fx.after(.45, () => { this.glimW = w; }); } } const r = this.on(e); if (r && r.then) await r; await this.wait(.08);
+    /* 收靈魂：從倒下的怪物身上飛進角落的燈籠，燈籠收到才變亮 */
+    const m = e.n > 0 && e.soul && this.n(e.soul), Q = m && box && box.getBoundingClientRect();
+    if (Q && Q.width) { const a = m.a, z = a.z + .4, o = this.st.project([a.x, 1, z]), x = this.st.project([a.x + 1, 1, z]), y = this.st.project([a.x, 2, z]), to = [a.x + (Q.left + Q.height / 2 - o[0]) / (x[0] - o[0]), 1 + (Q.top + Q.height / 2 - o[1]) / (y[1] - o[1]), z], N = Math.min(6, 2 + Math.round(e.n / 3)); for (let i = 0; i < N; i++) this.fx.after(i * .08, () => this.fx.shoot([a.x + rnd(-.4, .4), a.height * rnd(.3, .8), z], to, { t: i ? 'glow' : 'skull', s: i ? .3 : .42, dur: .62, arc: .5 + i * .22, c: '#d8a8ff', tc: '#ffd890', trail: 1 })); await this.wait(.6); }
+    if (e.left != null) this.gloomW = gloom(e.left); if (e.dark != null) { const w = GLIM[e.dark] || 1; if (w < this.glimW) { /* 跨段：先整個暗掉再回到新的亮度 */ this.glimW = w * .45; this.fx.after(.45, () => { this.glimW = w; }); } else if (e.n > 0) this.glimW = w; } const r = this.on(e); if (r && r.then) await r; await this.wait(.08);
   };
   B.setup = function (C, run, o) { const r = setup.call(this, C, run, o); this.glim = this.glimW = GLIM[C.dark || 0] || 1; this.gloom = this.gloomW = gloom(run && run.light != null ? run.light - (C.lightLoss || 0) : 100); return r; };
   /* 打瞌睡：站著，刀垂在身後，頭一點一點往下掉，掉到底又抬起來睜一下眼；頭上的魂火變小 */

@@ -30,7 +30,7 @@
   R('hourglass', 2, '倒轉沙漏', 'hourglass', '#ffd0a0', '每場戰鬥第一位受到致命傷的英雄，改為剩下 1 點生命。', { hooks: { lethal(C, e) { if (e.t.side === 'hero' && !C.flags.hg && !e.save) { C.flags.hg = 1; e.t.hp = 1; e.save = true; C.ev('text', { u: e.t.uid, s: '時光倒轉', c: '#ffd0a0' }); } } } });
   R('coin_even', 2, '雙生幣・偶', 'coin', '#8fb8ff', '每使用一顆偶數骰，使用者依樓層獲得 3／4／5 點護盾。', { hooks: { dieUsed(C, e) { if (!(e.die.face & 1)) C.block(e.u, 2 + T(C)); } } });
   R('coin_odd', 2, '雙生幣・奇', 'coin', '#ff8a6a', '每使用一顆奇數骰，依樓層對隨機敵人造成 4／6／8 點傷害。', { hooks: { dieUsed(C, e) { const L = C.live(); if (e.die.face & 1 && L.length) C.damage(e.u, C.rng.pick(L), 2 + 2 * T(C), 'pierce', { dot: 1 }); } } });
-  R('jesterboots', 2, '倒楣鬼的靴子', 'boot', '#b0a0c8', '使用 5 點以下的骰子時，使用者獲得 2 點職業資源。', { hooks: { dieUsed(C, e) { if (e.die.face <= 5) C.gain(e.u, 2); } } });
+  R('jesterboots', 2, '倒楣鬼的靴子', 'boot', '#b0a0c8', '使用 5 點以下的骰子時，使用者獲得 2 點職業資源（莫倫是燈火 +2）。', { hooks: { dieUsed(C, e) { if (e.die.face <= 5) C.gain(e.u, 2); } } });
   R('laurel', 2, '凱旋桂冠', 'leaf', '#a0e060', '任何英雄打出重擊時，全隊依樓層恢復 4／6／8 點生命。', { hooks: { crit(C, e) { if (hero(e)) for (const h of C.up()) C.heal(h, 2 + 2 * T(C)); } } });
   R('triangle', 2, '三角鐵', 'note', '#ffb0e0', '每回合使用的第三顆骰子，使該英雄多 1 個行動點。', { hooks: { dieUsed(C, e) { if (e.a.order === 3) e.u.acts++; } } });
   R('pentacle', 2, '五芒星墜', 'star', '#ffe95a', '每回合使用第五顆骰子時，依樓層對所有敵人造成 9／15／21 點奧術傷害。', { hooks: { dieUsed(C, e) { if (e.a.order === 5) for (const f of C.live()) C.damage(e.u, f, 3 + 6 * T(C), 'arcane', { dot: 1 }); } } });
@@ -63,7 +63,7 @@
   R('b_crown', 4, '墓王之冠', 'crown', '#ffd35a', '每回合多抽 1 顆骰子。代價：紮營恢復量減半。', { hooks: { q_draw(C, e) { e.v += 1; } }, on: { rest(run, e) { e.v *= .5; } } });
   R('b_spore', 4, '聖母之夢', 'mushroom', '#8fe0a0', '每回合結束時，全隊恢復 6 點生命。代價：全隊意志防禦 -2。', { hooks: { roundEnd(C) { for (const h of C.up()) C.heal(h, 6); }, q_will(C, e) { if (hero(e)) e.v -= 2; } } });
   R('b_furnace', 4, '匠主之心', 'flame', '#ff7a2a', '全隊傷害 +5。代價：每回合開始時，隨機一位英雄受到 3 點火焰傷害。', { hooks: { dmg(C, e) { if (hero(e) && !e.o.dot) e.add += 5; }, roundStart(C) { const h = C.rng.pick(C.up()); if (h && h.hp > 4) C.damage(null, h, 3, 'fire', { dot: 1 }); } } });
-  R('b_book', 4, '院長的經書', 'book', '#9ad0ff', '戰鬥開始時，全隊職業資源全滿。代價：靈感上限 -2。', { gain(run) { run.inspMax = Math.max(1, run.inspMax - 2); run.insp = Math.min(run.insp, run.inspMax); }, hooks: { roundStart(C) { if (C.round === 1) for (const h of C.up()) { h.res = h.resMax; h.res2 = h.resMax2; } } } });
+  R('b_book', 4, '院長的經書', 'book', '#9ad0ff', '戰鬥開始時，全隊職業資源全滿，莫倫的燈火除外。代價：靈感上限 -2。', { gain(run) { run.inspMax = Math.max(1, run.inspMax - 2); run.insp = Math.min(run.insp, run.inspMax); }, hooks: { roundStart(C) { if (C.round === 1) for (const h of C.up()) if (!C.lampy(h)) { h.res = h.resMax; h.res2 = h.resMax2; } } } });
   R('b_cup', 4, '虛空骰盅', 'void', '#9a6ad0', '素骰最低為 9 點。代價：重擲多花 1 點靈感。', { icon: 'chalice', hooks: { dieRoll(C, e) { if (e.die.type === 'plain' && e.die.face < 9) e.die.face = 9; }, rerollCost(C, e) { if (e.n > 0) e.n += 1; } } });
   R('b_eye', 4, '玫瑰眼珠', 'eye', '#ff6a8a', '所有敵人的骰子 -2，更難打中你們。代價：商店價格 +35%。', { hooks: { q_die(C, e) { if (e.u && e.u.side === 'foe') e.v -= 2; } }, on: { price(run, e) { e.v *= 1.35; } } });
   R('b_wing', 4, '殘翼披風', 'wing', '#c8d8ff', '走動消耗的燈火減半，所有英雄反射防禦 +3。代價：獲得的金幣 -25%。', { on: { lightLoss(run, e) { if (e.step && run.steps % 2) e.v = 0; }, goldGain(run, e) { e.v *= .75; } }, hooks: { q_ref(C, e) { if (hero(e)) e.v += 3; } } });
@@ -78,7 +78,7 @@
   g('g_leech', 2, '血色匕首', 'dagger', '#d02040', '攻擊命中時，依樓層恢復 3／4／5 點生命，一招只算一次。', { hooks: { hit: mine((C, e, o) => { if (e.a.leeched) return; e.a.leeched = 1; C.heal(o, 2 + T(C), o); }) } });
   g('g_monocle', 2, '鷹眼單片鏡', 'target', '#f0d080', '重擊範圍 +1，重擊傷害 +20%。', { hooks: { q_crit: mine((C, e) => { e.v -= 1; }), q_critMul: mine((C, e) => { e.v += .4; }) } });
   g('g_boots', 2, '疾行靴', 'boot', '#8affe0', '第一回合多 1 個行動點。', { hooks: { q_acts: mine((C, e) => { if (C.round === 1) e.v += 1; }) } });
-  g('g_locket', 2, '共鳴墜盒', 'amulet', '#c0a0ff', '職業資源上限 +1，戰鬥開始時多 2 點。', { hooks: { q_resMax: mine((C, e) => { e.v += 1; }), q_resStart: mine((C, e) => { e.v += 2; }), q_res2Max: mine((C, e) => { e.v += 1; }), q_res2Start: mine((C, e) => { e.v += 2; }) } });
+  g('g_locket', 2, '共鳴墜盒', 'amulet', '#c0a0ff', '職業資源上限 +1，戰鬥開始時多 2 點（莫倫只有燈火 +2）。', { hooks: { q_resMax: mine((C, e) => { e.v += 1; }), q_resStart: mine((C, e) => { e.v += 2; }), q_res2Max: mine((C, e) => { e.v += 1; }), q_res2Start: mine((C, e) => { e.v += 2; }) } });
   g('g_badge', 2, '守護者徽章', 'shield', '#ffcf5a', '每場戰鬥第一次生命低於 35% 時，依樓層獲得 14／20／26 點護盾。', { hooks: { hurt(C, e, o) { if (e.t === o && !o.mem.badge && o.hp > 0 && o.hp < o.max * .35) { o.mem.badge = 1; C.block(o, 8 + 6 * T(C)); } } } });
   g('g_luckydie', 2, '私藏骰子', 'dice', '#ffd35a', '每回合這位英雄使用的第一顆骰子 +4。', { hooks: { dieUse: mine((C, e, o) => { if (o.usedTurn === 1) e.a.val += 4; }), attack: mine((C, e, o) => { if (e.pre && e.a.die && !o.usedTurn) e.plus += 4; }) } });
   g('g_fang', 2, '蛇牙耳環', 'fang', '#7ed04a', '武器每打中一下，附加 2 層中毒。', { hooks: { hit: mine((C, e, o) => { if (e.a.skill && e.a.skill.kind === 'attack') C.stack(e.t, 'poison', 2, o); }) } });
