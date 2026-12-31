@@ -16,7 +16,7 @@
   });
   G.def('biome', 'fungal', {
     name: '螢光溶洞', en: 'The Lumen Grotto', tier: 1, boss: 'sporemother', step: 'step_dirt',
-    line: '孢子是光，光是夢，夢會長出牙齒。',
+    line: '花會滴蜜，果子垂到手邊，連床都鋪好了。',
     hint: '會發光的菇林。小心中毒，多用火焰。',
     desc: '巨菇吐著螢光，哥布林把它們當路燈。', rough: .34,
     fog: { c: [.034, .015, .026], d: .06 }, pane: .4, mid: .68, cast: 1.35, prop: 1.2, amb: { u: [.125, .070, .078], d: [.170, .092, .050] }, lamp: [2.4, 1.7, 1.1], back: [1.08, 1.06, 1.14], wet: 1.3, tintS: [1.06, .94, 1.04], tintH: [1.0, 1.0, 1.0],

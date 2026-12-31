@@ -38,7 +38,7 @@
   });
   monster('myconid', {
     name: '菌靈', tier: 1, cr: 1.15, hp: 26, ac: 11, fort: 13, ref: 9, will: 12, atk: 4, row: 1, weak: ['fire', 'slash'], immune: ['poison', 'bleed'], tags: ['plant'], voice: ['foe_squish', 1.2],
-    desc: '整座溶洞共用同一個夢。踩到牠，你也會加入。', trait: ['孢子之身', '死亡時噴出毒孢子，全隊中毒。會治療同伴。'], tip: '最先打牠，或留到最後。',
+    desc: '牠替孢子聖母種菇，種在睡著的人身上。', trait: ['孢子之身', '死亡時噴出毒孢子，全隊中毒。會治療同伴。'], tip: '最先打牠，或留到最後。',
     moves: { spore: { name: '毒孢子', w: 3, tg: 'two', kind: 'curse', vs: 'fort', anim: 'cast', fx: 'poison', d: [1, 4], type: 'poison', adds: { poison: t => 2 + t }, text: '附加中毒' }, mend: { name: '菌絲縫補', w: 4, cd: 2, tg: 'ally', kind: 'heal', anim: 'cast', fx: 'heal', when: (C, f) => !!hurtAlly(C, f), use(C, f) { const t = hurtAlly(C, f) || f; C.heal(t, t.max * .3, f); }, text: '治療受傷的同伴' }, slam: { name: '傘蓋衝撞', w: 1.5, d: [1, 6, 1], type: 'blunt', fx: 'impact' } },
     hooks: { whenDown: 1, death(C, e, o) { if (e.t === o) { C.ev('fx', { u: o.uid, fx: 'poison' }); for (const h of C.up()) C.stack(h, 'poison', 1 + C.tier); } } }
   });
@@ -50,7 +50,7 @@
   });
   monster('spider', {
     name: '織影蛛', tier: 1, cr: 1, hp: 27, ac: 13, fort: 11, ref: 13, will: 9, atk: 5, weak: ['fire', 'blunt'], tags: ['beast'], voice: 'foe_skitter',
-    desc: '牠專等猶豫的人，慢一步就在網子中央。', trait: ['縛命蛛絲', '黏住你下回合的骰子，要花 1 行動點扯開。毒牙使人中毒。'], tip: '黏住的是爛骰子，就別理它。',
+    desc: '牠把骰子黏在網子中間，自己縮在旁邊，等人伸手去拿。', trait: ['縛命蛛絲', '黏住你下回合的骰子，要花 1 行動點扯開。毒牙使人中毒。'], tip: '黏住的是爛骰子，就別理它。',
     moves: { bite: { name: '毒牙', w: 3, d: [1, 6], type: 'pierce', fx: 'bite', adds: { poison: t => 1 + t }, text: '附加中毒' }, web: { name: '蛛網噴吐', w: 2.6, cd: 2, tg: 'one', ranged: 1, kind: 'curse', anim: 'cast', fx: 'web', use(C, f) { f.mem.web = 2; }, text: '下回合黏住 2 顆骰子' }, pounce: { name: '撲殺', w: 1.4, cd: 2, tg: 'weak', d: [1, 10], type: 'pierce', fx: 'bite' } },
     hooks: { roundStart(C, e, o) { if (o.mem.web) { C.hexDice(o.mem.web, 'web'); o.mem.web = 0; } } }
   });
