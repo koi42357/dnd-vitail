@@ -16,6 +16,7 @@
   const AN = { A: ['xAnv', .9], a: ['xAnv', .45], b: ['xAnv', .6, -5], c: ['xAnv', .4, 7], W: ['xWood', .9], w: ['xWood', .45] };        // 鐵砧、木魚
   /* 哪個地方用哪一首戰鬥曲；沒列到的照樓層用 battle1～3 */
   M.fight = { crypt: 'cryptBattle', fungal: 'fungalBattle' };
+  M.lord = { sporemother: 'mother' };   // 有自己首領曲的首領；其他首領用 boss
   const solo = { viol: 'xVln', low: 'xVc', flute: 'xFl', glass: 'xGls' };   // 主旋律：小提琴低八度時換大提琴
   /* 鼓組：平常輪播 g，段落最後一小節用 f（過門） */
   const groove = (b, p, S, o) => b.hit(p, b.last && S.f ? b.pick('f' + p, S.f) : S.g[b.i % S.g.length], o);
@@ -434,6 +435,43 @@
         const sick = k > 3; b.arp('ost', sick ? '0 0 0 1 0 0 2 0' : '0 0 0 0 0 0 0 0', { st: .5, bass: 36, ln: .26, v: .85, acc: sick ? 3 : 4 }); for (const t of sick ? [0, 1.5, 3] : [0, 2]) b.note('timp', t, r, .8, t ? .72 : 1); if (k > 1) b.hit('tai', sick ? 'O.....O.....o...' : 'O.......o.......'); if (k > 2) for (const t of i % 2 ? [0, 1.5, 3] : [0]) stab(b, c, t, t ? .65 : .9);
         b.low('low', { lo: 34, v: .8 }); if (k > 4) b.pad('trem', { n: 3, lo: 55, hi: 74, sw: 1, v: .6 });
         if (b.first) { b.note('bell', 0, 36 + b.key % 12 + 12, 6, 1); stab(b, c, 0, 1); b.note('cym', 0, 0, 4, .7); } if (b.last) b.rise('shim', 1);
+      }
+    });
+
+    /* ==================== 孢子聖母「越收越大」：照她打、種、收的順序走 ====================
+       打三小節、種三小節、收兩小節；收的時候一路往上拔，敲一下，全空，下一輪整個高一階、多一層。
+       她喊「別哭，孩子」時變身（turn）：下一個小節線敲一下，其他樂器退開，底下的 3+3+2 不停，主旋律放慢一倍再唱一次，接著往上收並慢慢加快，落到高一階的後半 */
+    const UP = '4:.75 7:.75 6:.5 7:.75 8:.75 9:.5|10:1.5 9:1.5 8:1|4:.75 7:.75 6:.5 8:.75 9:.75 10:.5', UP2 = '7:.75 10:.75 9:.5 10:.75 11:.75 12:.5|13:1.5 12:1.5 10:1';
+    const W6 = ['C', 'D', 'E', 'F#', 'G#', 'Bb'], way = (k, L) => L.map(d => W6[(k + d + 6) % 6] + 'wt').join('|'), deg = (key, g) => key + (g - 1) * 2, low1 = b => 48 + b.key % 12;
+    const run = (b, c, k) => { b.arp('ost', k > 1 ? '0 0 0 1 0 0 2 0' : '0 . 0 0 . 0 0 .', { st: .5, bass: 36, ln: .26, v: .95, acc: 3 }); for (const t of [0, 1.5, 3]) b.note('timp', t, root(c), .8, t ? .7 : 1); b.hit('tai', k > 1 ? 'O.....O.....o.o.' : 'O.....o.....o...'); b.low('low', { lo: 34, v: .9 }); if (k > 2) b.arp('osh', '3 4 5 3 4 5 4 6', { st: .5, bass: 48, ln: .26, v: .85, acc: 3 }); };
+    const open = (b, v = 1) => { b.note('bell', 0, low1(b), 6, v); b.note('cym', 0, 0, 4, .7); };
+    const reap = (b, c, j, n, v) => {   // 收：第 j 小節，共 n 小節
+      const N = b.m * 2, T = N * n, end = j === n - 1;
+      for (let q = 0; q < (end ? N - 2 : N); q++) { const k = j * N + q, m = deg(b.key - 12, 1 + Math.round(k * 12 / (T - 1))), u = k / T; b.note('ost', q * .5, m - 12, .45, .8 + u * .35); b.note('viol', q * .5, m, .5, .7 + u * .5); b.note('br', q * .5, m - 12, .45, .7 + u * .4); b.note('piz', q * .5, m, .4, .9); if (u > .5) b.note('gls', q * .5, m + 12, .5, .7); }
+      for (let q = 0; q < b.m * 4 - (end ? 4 : 0); q++) b.note('timp', q * .25, root(c), .3, .2 + (j * b.m * 4 + q) / (n * b.m * 4) * .8); if (j === 0) b.rise('shim', 1);
+      if (end) { const t = b.m - 1; stab(b, c, t, v); b.note('timp', t, root(c), 1.5, v); b.note('tai', t, 0, 1, v, { i: 'xTai' }); b.note('cym', t, 0, 3, .8); b.note('bell', t, low1(b), 4, .9); }
+    };
+    const beat = (b, c, s, k) => { b.mel('br', s, { o: -1, par: [-12], dv: .75, leg: .85 }); b.mel('hn', s, { o: -1, v: 1.1, leg: .85 }); b.mel('vc', s, { o: -1, leg: .85 }); if (k > 0) b.mel('viol', s, { o: 0, leg: .85 }); if (k > 1) b.mel('kal', s, { o: 1, v: .7 }); b.mel('piz', s, { v: .8 }); for (const t of [0, 1.5, 3]) stab(b, c, t, t ? .65 : 1); run(b, c, Math.min(3, 1 + k)); };
+    const sow = (b, c, k) => { infect(b, 'kal', HOOK, 0, 1, .8); infect(b, 'piz', HOOK, .5, 0, .85); if (k > 0) infect(b, 'mar', HOOK, 1.25, 0, .85); if (k > 1) infect(b, 'harp', HOOK, 2, 0, .8); b.pad('trem', { n: 3, lo: 55, hi: 74, sw: 1, v: .7 }); };
+    const calm = k => ({ n: 8, k, key: 60 + k * 2, ch: way(k, [0, 0, 1, 0, -1, 2, 0, 0]), dyn: [1 + k * .03, 1.06 + k * .04] }), fast = k => ({ n: 8, k, bpm: 160, fast: 1, key: 60 + k * 2, ch: way(k, [0, 1, 0, 0, 2, 1, 0, 0]), dyn: [.94 + k * .02, 1.01 + k * .02] });
+    D('mother', {
+      bpm: 146, m: 4, key: 60, sc: 'whole', gain: .5, fresh: 1, parts: P,
+      sec: { I: { n: 1, k: 0, ch: 'Cwt', dyn: [1.1, 1.1], open: 1 }, A: calm(0), B: calm(1), C: calm(2), E: calm(3), a: fast(1), b: fast(2), c: fast(3), e: fast(4) },
+      form: ['I A B C E', 'I B A C E', 'I A C B E'],
+      turn: {
+        form: ['a b c e', 'b a c e', 'a c b e'],
+        enter: S => { const k = S.k, L = ['a', 'b', 'c', 'e']; return [{ n: 4, k, key: 60 + k * 2, ch: way(k, [0, 0, 0, 0]), dyn: [1, 1.02], hug: 1, rit: 146 / 160 - 1 }, ...L.slice(k), ...L.slice(0, k)]; },
+        lift(b, from) { const c = b.ch[0].c, n = (b.m - from) * 4; for (let q = 0; q < n; q++) b.note('timp', from + q * .25, root(c), .3, .35 + q / n * .6); for (const q of [0, 2]) b.note('trem', from, b.rung(c, 55, q), b.m - from, .8, { sw: 1 }); }
+      },
+      bar(b) {
+        const S = b.S, c = b.ch[0].c, i = b.i, k = S.k; if (S.open) return reap(b, c, 0, 1, 1.05);
+        if (S.hug) {
+          if (i > 1) return reap(b, c, i - 2, 2, 1.05); if (b.first) { stab(b, c, 0, 1); b.note('tai', 0, 0, 1, 1, { i: 'xTai' }); open(b); }
+          b.arp('ost', '0 0 0 1 0 0 2 0', { st: .5, bass: 36, ln: .26, v: i ? 1 : .9, acc: 3 }); for (const t of [0, 1.5, 3]) b.note('timp', t, root(c), .8, t ? .6 : .85); b.low('low', { lo: 34, v: .8 });
+          const s = '4:1.5 7:1.5 6:1|7:1.5 8:1.5 9:1'; b.mel('gls', s, { o: 1, v: 1.1, leg: 1 }); b.mel('vc', s, { v: 1.2, leg: 1 }); if (i) b.pad('trem', { n: 3, lo: 52, hi: 72, sw: 1, v: .8 }); return;
+        }
+        if (S.fast) { const j = i % 4; if (j > 1) return reap(b, c, j - 2, 2, 1.05); beat(b, c, i > 3 ? UP2 : UP, 3); if (j) sow(b, c, 0); else open(b, .9); return; }   // 後半一輪只剩四小節
+        if (i < 3) beat(b, c, UP, k); else if (i < 6) { sow(b, c, k); run(b, c, 1); } else return reap(b, c, i - 6, 2, 1.05); if (b.first) open(b);
       }
     });
   }
