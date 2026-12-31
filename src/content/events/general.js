@@ -8,35 +8,35 @@
     { t: '獻上鮮血', d: '一人失去 25% 生命，最大生命 +10', who: 1, go: E => { E.hurt(.25, E.hi); E.maxHp(10, E.hi); return `${E.name}的心跳更有力了。`; } },
     { t: '獻上金幣', d: '40 金幣換聖物', req: { gold: 40 }, use: { gold: 40 }, go: E => { E.relic(2); return '金幣融化，變成別的東西。'; } },
     { t: '誠心祈禱', d: '跪下來，把心裡的話說給碗底聽。也許有人在。', check: { s: 'wis', dc: 0, tag: 'holy' }, ok: E => { if (!E.uncurse()) E.insp(2); E.heal(.15); E.light(20); return '一隻手輕輕放在你頭上。'; }, bad: E => { E.light(-8); return '沒有回答，只有燈籠暗了一下。'; } },
-    { t: '搬走石壇', d: '紮穩馬步，整座抬走。很值錢，但會受詛咒', check: { s: 'str', dc: 2, tag: 'force' }, ok: E => { E.gold(75); E.curse(); return '純銀的。只是影子多了一隻手。'; }, bad: E => { E.hurt(.18, E.hi); return '石壇沒動，你的腰動了。'; } }] });
+    { t: '搬走石壇', d: '紮穩馬步，整座抬走。很值錢，但會受詛咒', check: { s: 'str', dc: 2, tag: 'force' }, ok: E => { E.gold(75); E.curse(); return '外層的石頭掉了，裡面是純銀的。只是你的影子多了一隻手。'; }, bad: E => { E.hurt(.18, E.hi); return '石壇沒動，你的腰動了。'; } }] });
 
   V('still_spring', { name: '倒映之泉', art: 'p_fountain', text: '倒影裡少了一個人。但數來數去，誰都在。', ops: [
     { t: '大口喝下', d: '捧起泉水喝個痛快，恢復生命。失敗：中毒進下一戰', check: { s: 'con', dc: -1, tag: 'endure' }, ok: E => { E.heal(.35); return '甘甜，力氣從腳底湧上來。'; }, bad: E => { E.heal(.15); E.next1('n_poison'); return '甘甜，還有點別的味道。'; } },
     { t: '裝滿空瓶', d: '得到治療藥水', go: E => { E.item('potion'); return '瓶裡映著別處的天空。'; } },
     { t: '投幣許願', d: '把錢彈進水裡。它偶爾會找零，偶爾會回應。', req: { gold: 12 }, use: { gold: 12 }, go: E => { const r = E.rng.next(); if (r < .3) { E.gold(45); return '泉水吐出找零。它數學很差。'; } if (r < .7) { E.insp(2); return '噗通。你忽然有了靈感。'; } E.next1('n_twenty'); return '噗通。正面朝上。'; } },
-    { t: '找出少了的人', d: '盯著倒影，一張臉一張臉對過去。失敗：留下傷痕', check: { s: 'wis', dc: 2, tag: 'insight' }, ok: E => { E.stat('wis', 3); E.insp(2); return `少的是「提燈的人」。${E.name}說了聲謝謝。`; }, bad: E => { E.scar(1); return `${E.name}差點變成倒影。`; } }] });
+    { t: '找出少了的人', d: '盯著倒影，一張臉一張臉對過去。失敗：留下傷痕', check: { s: 'wis', dc: 2, tag: 'insight' }, ok: E => { E.stat('wis', 3); E.insp(2); return `少的是提燈的人。${E.name}把燈舉高，水裡那個人也亮了起來。`; }, bad: E => { E.scar(1); return `${E.name}差點變成倒影。`; } }] });
 
   V('gambler', { name: '骰子賭徒', art: 'p_gambler', text: '「一局定勝負。」他笑著說，「我從不作弊──除非你也作弊。」', ops: [
     { t: '賭 30 金幣', d: '擲出 11 以上，贏得雙倍', req: { gold: 30 }, use: { gold: 30 }, check: { s: 'luck', dc: 0, flat: 11 }, ok: E => { E.gold(60, 1); return '「漂亮。」他把金幣推過來。'; }, bad: () => '「運氣而已。」他疊起你的金幣。' },
     { t: '賭一顆骰子', d: '擲出 11 以上：特殊骰 3 選 1；輸了失去一顆素骰', req: { test: r => r.dice.length > 4 && r.dice.some(d => d.type === 'plain'), text: '沒有多餘的素骰' }, check: { s: 'luck', dc: 0, flat: 11 }, ok: E => { E.dice(3, { luck: 2.5 }); return '「它們跟著贏家比較開心。」'; }, bad: E => { const i = E.run.dice.findIndex(d => d.type === 'plain'); if (i >= 0) { E.run.dice.splice(i, 1); E.out('dice', '失去一顆素骰', false); } return '「會好好待它的。」'; } },
-    { t: '盜賊：換掉骰子', d: '趁他低頭數錢，換成妳袖子裡那顆。他也是老手。', req: { cls: 'rogue' }, check: { s: 'dex', dc: 0, tag: 'stealth' }, ok: E => { E.gold(70); E.die('lucky'); return '「七十年了！終於有人贏了我！」'; }, bad: E => { E.hurt(.15, E.hi); E.gold(-20); return '「手法不錯。罰金二十。」'; } },
+    { t: '盜賊：換掉骰子', d: '趁他低頭數錢，換成妳袖子裡那顆。他也是老手。', req: { cls: 'rogue' }, check: { s: 'dex', dc: 0, tag: 'stealth' }, ok: E => { E.gold(70); E.die('lucky'); return '「七十年了！終於有人贏了我！」'; }, bad: E => { E.hurt(.15, E.hi); E.gold(-20); return '他用骰盅敲了妳的手。「手法不錯。罰金二十。」'; } },
     bye('婉拒', '「下次吧。你們會回來的。」')] });
 
   V('lost_soldier', { name: '迷途亡魂', art: 'p_ghost', text: '穿著舊盔甲的士兵還守在這裡：「戰爭結束了嗎？沒有人來換班。」', ops: [
     { t: '告訴他結束了', d: '坐到他身邊，把後來的事慢慢說完。他未必肯信。', check: { s: 'cha', dc: -1, tag: 'insight' }, ok: E => { E.reveal(['seal', 'chest', 'camp']); E.xp(6); return '「這樣啊。」他指了路，像晨霧般散去。'; }, bad: E => { E.light(-6); return '「你在騙我。」空氣冷了一點。'; } },
-    { t: '替他站一班崗', d: '恢復少許生命，燈火 -12', go: E => { E.light(-12); E.heal(.18); E.insp(1); return '他靠著牆，終於睡著了。'; } },
+    { t: '替他站一班崗', d: '恢復少許生命，燈火 -12', go: E => { E.light(-12); E.heal(.18); E.insp(1); return '你站著，其他人陪他靠著牆，全都睡著了。'; } },
     { t: '牧師：引渡亡魂', d: '舉起角上的燈，陪他走最後一段路。', req: { cls: 'cleric' }, check: { s: 'wis', dc: -2, tag: 'holy' }, ok: E => { E.relic(2); E.insp(1); return '士兵敬禮，留下一件東西。'; }, bad: E => { E.insp(1); return '他還沒準備好，但記住了那盞燈。'; } },
     { t: '搜他的遺物', d: '得到金幣，但會打起來', go: E => { E.gold(35); E.fight({ gid: null, note: '亡魂的怒火' }); return '「小偷！」整條走廊的盔甲都動了。'; } }] });
 
   V('silent_bell', { name: '沉默之鐘', art: 'p_bell', text: '沒有鐘舌的大鐘，上面刻滿了名字，最底下那行已經看不清楚了。', ops: [
     { t: '用力敲響', d: '掄起武器當鐘槌。照亮四周，但整層怪物會醒來', check: { s: 'str', dc: -1, tag: 'force' }, ok: E => { E.light(30); E.insp(2); for (const e of E.run.map ? E.run.map.ents : []) if (e.k === 'mob' && !e.done) { e.ai = 'hunt'; e.alert = 1; } E.out('horn', '怪物開始搜尋你們', false); return '噹──！光亮了，怪物也醒了。'; }, bad: E => { E.hurt(.12, E.hi); return '反震更大力。鐘依然沉默。'; } },
     { t: '貼上耳朵', d: '閉上眼，聽鐘裡還留著什麼。有些聲音不想被聽見。', check: { s: 'wis', dc: 0, tag: 'see' }, ok: E => { E.reveal(['mob', 'elite', 'trap']); E.xp(4); return `${E.name}聽見整層樓的呼吸。`; }, bad: E => { E.hurt(.08, E.hi); return '鐘裡傳來一聲尖叫。'; } },
-    { t: '吟遊詩人：替它唱', d: '它少了一個音。獅子清了清喉嚨。', req: { cls: 'bard' }, check: { s: 'cha', dc: -1, tag: 'music' }, ok: E => { E.heal(.25); E.insp(2); return '獅子補上那個音，裂縫合攏了。'; }, bad: E => { E.insp(1); return '差半個音。鐘沒有評論。'; } },
+    { t: '吟遊詩人：替它唱', d: '它少了一個音。獅子清了清喉嚨。', req: { cls: 'bard' }, check: { s: 'cha', dc: -1, tag: 'music' }, ok: E => { E.heal(.25); E.insp(2); return '獅子唱出那個音，整口鐘嗡嗡地應了他。'; }, bad: E => { E.insp(1); return '差半個音。鐘沒有評論。'; } },
     bye('不要吵醒任何東西')] });
 
   V('wet_library', { name: '受潮的藏書', art: 'p_lectern', text: '講臺上的書還乾著，因為有「人」一直在翻。', ops: [
     { t: '加入閱讀', d: '在那個「人」旁邊坐下，跟著一起讀。它翻頁很快。', check: { s: 'int', dc: 0, tag: 'lore' }, ok: E => { E.card('up'); return `書翻到${E.name}最需要的那章。`; }, bad: E => { E.xp(5); return '原來是食譜。還滿有意思的。'; } },
-    { t: '撕幾頁帶走', d: '兩件道具，但可能受詛咒', go: E => { E.item('scrollward'); E.item('incense'); if (E.rng.chance(.35)) E.curse('hush'); return '書小聲地「噓」了一下。'; } },
+    { t: '撕幾頁帶走', d: '兩件道具，但可能受詛咒', go: E => { E.item('scrollward'); E.item('incense'); if (E.rng.chance(.35)) E.curse('hush'); return '你撕下一張護符，書裡還夾著一支香。書小聲地「噓」了一下。'; } },
     { t: '拿來當柴燒', d: '圍著火堆取暖，燈火 +40', go: E => { E.light(40); return '知識就是熱量。別看標題。'; } },
     { t: '法師：和「人」討論', d: '對著空椅子攤開筆記。總算有誰能跟他聊了。', req: { cls: 'wizard' }, check: { s: 'int', dc: -2, tag: 'arcane' }, ok: E => { E.stat('int', 2); E.insp(1); return '銀狼對著空氣大笑。沒人敢問。'; }, bad: E => { E.xp(6); return '他們為了一個逗號吵起來。'; } }] });
 
@@ -54,12 +54,12 @@
   V('caged_light', { name: '籠中之光', art: 'p_cage', text: '籠裡毛茸茸的光「啾」了一聲。鎖上寫著：危險。', ops: [
     { t: '打開籠子', d: '拿細針探進鎖孔。裡面的光也湊過來看。', check: { s: 'dex', dc: 0, tag: 'lock' }, ok: E => { E.relicId('firefly'); return '它飛了三圈，在提燈裡住下了。'; }, bad: E => { E.light(25); return '鎖斷了。它蹭蹭你的燈，飛走了。'; } },
     { t: '用鑰匙', d: '一定能打開', req: { key: 1 }, use: { key: 1 }, go: E => { E.relicId('firefly'); return '喀嗒。它決定跟你們走。'; } },
-    { t: '拿食物交朋友', d: '掰一小塊，從欄杆的縫遞進去。', req: { item: 'ration', soft: 1 }, use: { item: 'ration' }, go: E => { E.relicId('firefly'); E.insp(1); return '它一口吃完，籠子開了。'; } },
+    { t: '拿食物交朋友', d: '掰一小塊，從欄杆的縫遞進去。', req: { item: 'ration', soft: 1 }, use: { item: 'ration' }, go: E => { E.relicId('firefly'); E.insp(1); return '它一口吃完，把自己擠得扁扁的，從欄杆縫裡鑽了出來。'; } },
     { t: '連籠子賣掉', d: '換金幣，但受到詛咒「渴光」', go: E => { E.gold(55); E.curse('thirst'); return '之後的路好像特別暗。'; } }] });
 
   V('wounded_trader', { name: '受傷的行商', art: 'p_merchant', text: '浣熊商人按著側腹：「別擔心，是別人的血……大部分是。」', ops: [
     { t: '分他藥水', d: '把瓶子塞進他手裡。他不喜歡欠人情。', req: { item: 'potion' }, use: { item: 'potion' }, go: E => { E.relic(3); E.run.flags.friend = 1; E.out('coin', '商店價格下降', true); return '「我不欠債，挑一件吧。以後一律八折。」'; } },
-    { t: '替他包紮', d: '按住傷口，一圈一圈纏上繃帶。他會假裝不痛。', check: { s: 'wis', dc: 0, tag: 'heal' }, ok: E => { E.item(); E.item(); E.run.flags.friend = 1; E.out('coin', '商店價格下降', true); return '「手真巧。以後打八折。」'; }, bad: E => { E.item(); return '你把他包成了粽子。'; } },
+    { t: '替他包紮', d: '按住傷口，一圈一圈纏上繃帶。他會假裝不痛。', check: { s: 'wis', dc: 0, tag: 'heal' }, ok: E => { E.item(); E.item(); E.run.flags.friend = 1; E.out('coin', '商店價格下降', true); return '「手真巧。以後打八折。」'; }, bad: E => { E.item(); return '你把他包成了粽子。他用露出來的那隻手，塞給你一樣謝禮。'; } },
     { t: '「撿」起貨物', d: '他追不上，但會受到詛咒「貪婪之眼」', go: E => { E.gold(30); E.relic(1); E.curse('greedeye'); return '他在地上畫了個小小的記號。'; } },
     { t: '聖騎士：護送他', d: '打一場，獲勝後他會答謝', req: { cls: 'paladin' }, go: E => { E.fight({ note: '護送行商', reward: 'escort' }); return '「牠們跟著我的血來的。」'; } }] });
 
@@ -88,10 +88,10 @@
   V('stranger_fire', { name: '營火旁的陌生人', art: 'p_camp', text: '鍋裡滾著湯，兜帽下的人說：「講個故事當飯錢。」', ops: [
     { t: '說段冒險故事', d: '挑一段最驚險的，加油添醋講給他聽。', check: { s: 'cha', dc: -1, tag: 'music' }, ok: E => { E.heal(.3); E.insp(1); return `陌生人給${E.name}續了三碗湯。`; }, bad: E => { E.heal(.15); return '他睡著了。湯還是熱的。'; } },
     { t: '安靜喝湯', d: '恢復少許生命，燈火 +10', go: E => { E.heal(.18); E.light(10); return '只有火堆劈啪作響。'; } },
-    { t: '問他是誰', d: '盯著兜帽底下看。他一直不讓火光碰到臉。', check: { s: 'wis', dc: 1, tag: 'insight' }, ok: E => { E.relic(2); E.shard(5); return '他拉下兜帽，笑了笑：「我也是來找彩窗的，只是走得比較慢。」'; }, bad: E => { E.light(-12); return '人和湯都不見了。只有碗是真的。'; } }] });
+    { t: '問他是誰', d: '盯著兜帽底下看。他一直不讓火光碰到臉。', check: { s: 'wis', dc: 1, tag: 'insight' }, ok: E => { E.relic(2); E.shard(5); return '他拉下兜帽，笑了笑：「我也是來找彩窗的，只是走得比較慢。這些你先帶去。」'; }, bad: E => { E.light(-12); return '人和湯都不見了。只有碗是真的。'; } }] });
 
   V('echo_well', { name: '回音井', art: 'p_pool', text: '你對井底喊「喂」。很久後，底下回了聲「來了」。', ops: [
-    { t: '垂繩下去', d: '綁緊繩結，一個人慢慢往下放。', req: { item: 'rope' }, use: { item: 'rope' }, go: E => { E.gold(12); E.relic(2); return '井底的鸚鵡說牠是館長。'; } },
+    { t: '垂繩下去', d: '綁緊繩結，一個人慢慢往下放。', req: { item: 'rope' }, use: { item: 'rope' }, go: E => { E.gold(12); E.relic(2); return '井底的鸚鵡說牠是館長，准你帶走一件館藏。'; } },
     { t: '直接跳', d: '反正底下都說「來了」。希望有水。', check: { s: 'dex', dc: 1 }, ok: E => { E.dice(3); E.gold(25); return `${E.name}帶回一個布包。`; }, bad: E => { E.hurt(.22, E.hi); E.gold(25); return '井很淺。是好消息，也是壞消息。'; } },
     { t: '丟顆玻璃炸彈', d: '丟下去，摀住耳朵，看什麼會飛上來。', req: { item: 'bomb', soft: 1 }, use: { item: 'bomb' }, go: E => { E.gold(30); E.item(); E.item(); return '井底飛上來不少東西。'; } },
     { t: '跟它聊天', d: '再喊一句，等它回。它好像很久沒人陪了。', check: { s: 'cha', dc: 0, tag: 'charm' }, ok: E => { E.insp(2); E.reveal(['chest', 'shop', 'camp']); return '它知道很多事，也很寂寞。'; }, bad: E => { E.xp(3); return '它每次都改一個字，越改越傷人。'; } }] });
@@ -100,7 +100,7 @@
     { t: '精鍊技藝', d: '35 金幣：強化一個技能', req: { gold: 35 }, use: { gold: 35 }, go: E => { E.card('up'); return '他敲的是你握武器的方法。'; } },
     { t: '重鑄骰子', d: '30 金幣：素骰變鎏金骰', req: { gold: 30, test: r => r.dice.some(d => d.type === 'plain'), text: '沒有素骰' }, use: { gold: 30 }, go: E => { E.run.dice.splice(E.run.dice.findIndex(d => d.type === 'plain'), 1); E.die('gilded'); return '骰子鑲上了一道金邊。'; } },
     { t: '戰士：比試鍛打', d: '捲起袖子，站到鐵砧另一邊。他從不誇人。', req: { cls: 'fighter' }, check: { s: 'str', dc: -1, tag: 'smith' }, ok: E => { E.relic(2, { slot: 'hero', luck: 1 }); return '他把成品遞給老虎。'; }, bad: E => { E.xp(5); return '「力氣有，耐心沒有。」'; } },
-    { t: '偷走鎚子', d: '等他背過身就下手。他的背後好像也長了眼睛。', check: { s: 'dex', dc: 2, tag: 'stealth' }, ok: E => { E.gold(60); return '鎚子歸你。他繼續敲著空氣。'; }, bad: E => { E.hurt(.2, E.hi); return '他一鎚敲在你的影子上。'; } }] });
+    { t: '偷走鎚子', d: '等他背過身就下手。他的背後好像也長了眼睛。', check: { s: 'dex', dc: 2, tag: 'stealth' }, ok: E => { E.gold(60); return '鎚子是銀的，很值錢。他繼續敲著空氣。'; }, bad: E => { E.hurt(.2, E.hi); return '他一鎚敲在你的影子上。'; } }] });
 
   V('window_vision', { name: '窗之殘片', art: 'p_shard', text: '窗片裡映著好多雙手，全都疊在一起。後來，有人先把手抽了回去。', ops: [
     { t: '看清楚是誰', d: '湊近玻璃，追著那隻抽回的手往上看。光很刺眼。', check: { s: 'wis', dc: 1, tag: 'see' }, ok: E => { E.shard(10); E.xp(6); return '抽手的人低著頭，看起來比誰都捨不得。'; }, bad: E => { E.shard(5); return '光太強，你什麼也沒看清。'; } },
