@@ -112,12 +112,26 @@
   /* ---------- 燈火 ---------- */
   /* 60 以上不變黑，60 到 10 一點一點加深 */ const gloom = v => G.clamp((60 - v) / 50, 0, 1);
   const GLIM = [1, .9, .74, .58];
+  /* 莫倫手上那把火現在在哪裡；其他人沒有，就用身體前面一點 */
+  const palmFire = a => { const q = a.T.a.parts.find(p => p.id === 'flame'), F = a.T.a.fig; if (!q || !q.pv) return G.fxAt(a, .35); const m = a.mats()('flame'), u = G.PX * a.scale, X = m[0] * q.pv[0] + m[2] * q.pv[1] + m[4], Y = m[1] * q.pv[0] + m[3] * q.pv[1] + m[5]; return [a.x + (X - F.w / 2) * u * a.flip, a.y + a.lift + ((F.gy || F.h) - Y) * u, a.z + .4]; };
   B.e_light = async function (e) {
-    const t = this.n(e.u), box = document.querySelector('.blt'), L = t && !t.gone && e.n < 0 && box && box.getBoundingClientRect();
-    if (L && L.width) { /* 從畫面角落的燈籠抽走幾縷光，飛到燒著的人身上 */ const a = t.a, z = a.z + .4, o = this.st.project([a.x, 1, z]), x = this.st.project([a.x + 1, 1, z]), y = this.st.project([a.x, 2, z]), from = [a.x + (L.left + L.height / 2 - o[0]) / (x[0] - o[0]), 1 + (L.top + L.height / 2 - o[1]) / (y[1] - o[1]), z]; for (let i = 0; i < Math.min(5, 1 - e.n); i++) this.fx.after(i * .07, () => this.fx.shoot(from, G.fxAt(a, .35), { t: 'glow', s: .3, dur: .42, arc: -.5 + i * .3, c: i % 2 ? '#ffd890' : '#ffc46a', tc: i % 2 ? '#ffd890' : COLD, trail: 1 })); }
-    /* 收靈魂：從倒下的怪物身上飛進角落的燈籠，燈籠收到才變亮 */
-    const m = e.n > 0 && e.soul && this.n(e.soul), Q = m && box && box.getBoundingClientRect();
-    if (Q && Q.width) { const a = m.a, z = a.z + .4, o = this.st.project([a.x, 1, z]), x = this.st.project([a.x + 1, 1, z]), y = this.st.project([a.x, 2, z]), to = [a.x + (Q.left + Q.height / 2 - o[0]) / (x[0] - o[0]), 1 + (Q.top + Q.height / 2 - o[1]) / (y[1] - o[1]), z], N = Math.min(6, 2 + Math.round(e.n / 3)); for (let i = 0; i < N; i++) this.fx.after(i * .08, () => this.fx.shoot([a.x + rnd(-.4, .4), a.height * rnd(.3, .8), z], to, { t: i ? 'glow' : 'skull', s: i ? .3 : .42, dur: .62, arc: .5 + i * .22, c: '#d8a8ff', tc: '#ffd890', trail: 1 })); await this.wait(.6); }
+    const box = document.querySelector('.blt'), Q = box && box.getBoundingClientRect(), fx = this.fx, seen = n => n && !n.gone && Q && Q.width;
+    /* 畫面角落那盞燈籠，換算成角色 a 那個深度的位置 */
+    const corner = (a, z) => { const o = this.st.project([a.x, 1, z]), x = this.st.project([a.x + 1, 1, z]), y = this.st.project([a.x, 2, z]); return [a.x + (Q.left + Q.height / 2 - o[0]) / (x[0] - o[0]), 1 + (Q.top + Q.height / 2 - o[1]) / (y[1] - o[1]), z]; };
+    const blink = k => { if (!this.reduce && box.animate) box.animate([{ filter: 'brightness(1)' }, { filter: `brightness(${k})`, offset: .25 }, { filter: 'brightness(1)' }], { duration: 520 }); };
+    const t = e.n < 0 && this.n(e.u);
+    if (seen(t)) { /* 燒燈：燈籠裡的火一團一團落進他手上那把火，火吃進去就竄高。落在手上、不碰身體，才不會看成他被打 */
+      const a = t.a, h = palmFire(a), from = corner(a, h[2]), N = Math.min(4, 1 + Math.round(-e.n / 4)); blink(.45); const follow = k => { const q = palmFire(a); h[0] = q[0]; h[1] = q[1]; h[2] = q[2]; if (k) fx.after(.03, () => follow(k - 1)); }; follow(26); /* 他正在舉手，落點跟著手走 */
+      for (let i = 0; i < N; i++) fx.after(i * .09, () => { fx.shoot(from, h, { t: 'flame', s: .62, dur: .4, arc: .35 + i * .12, c: '#ffc46a', tt: 'glow', tc: '#ffd890', trail: 3 }); fx.after(.4, () => { const q = palmFire(a); fx.add({ t: 'flame', p: q, v: [0, 1.1, 0], c: '#a45aff', s: .5 + i * .12, s1: .1, life: .4, a: 1 }); fx.add({ t: 'glow', p: q, c: '#c08aff', s: .5, s1: 1.3, life: .3, a: .55 }); }); });
+    }
+    /* 收靈魂：先從倒下的怪物身上浮起來，再飛進角落的燈籠，燈籠收到才變亮 */
+    const m = e.n > 0 && e.soul && this.n(e.soul);
+    if (m && Q && Q.width) {
+      const a = m.a, z = a.z + .4, y0 = Math.min(1.6, a.height * .5), up = [a.x, y0 + .75, z], to = corner(a, z), N = Math.min(6, 2 + Math.round(e.n / 3));
+      fx.add({ t: 'skull', p: [a.x, y0, z], v: [0, 3, 0], c: '#d8a8ff', s: .4, s1: 1, life: .25, hold: .95 }); fx.add({ t: 'glow', p: [a.x, y0 + .3, z], v: [0, 1.6, 0], c: '#9a5aff', s: .8, s1: 1.8, life: .4, a: .6 });
+      fx.after(.24, () => { fx.shoot(up, to, { t: 'skull', s: .95, dur: .5, arc: .5, c: '#d8a8ff', tc: '#ffd890', trail: 3 }); for (let i = 1; i < N; i++) fx.after(i * .05, () => fx.shoot([up[0] + rnd(-.4, .4), up[1] + rnd(-.5, .2), z], to, { t: 'glow', s: .34, dur: .5, arc: .4 + i * .2, c: '#d8a8ff', tc: '#ffd890', trail: 1 })); });
+      await this.wait(.74); blink(2.4); fx.add({ t: 'glow', p: to, c: '#ffd890', s: .7, s1: 2.4, life: .45, a: .9 }); fx.ring(to, '#ffe0a0', { s: .2, s1: 1.5, life: .45 });
+    }
     if (e.left != null) this.gloomW = gloom(e.left); if (e.dark != null) { const w = GLIM[e.dark] || 1; if (w < this.glimW) { /* 跨段：先整個暗掉再回到新的亮度 */ this.glimW = w * .45; this.fx.after(.45, () => { this.glimW = w; }); } else if (e.n > 0) this.glimW = w; } const r = this.on(e); if (r && r.then) await r; await this.wait(.08);
   };
   B.setup = function (C, run, o) { const r = setup.call(this, C, run, o); this.glim = this.glimW = GLIM[C.dark || 0] || 1; this.gloom = this.gloomW = gloom(run && run.light != null ? run.light - (C.lightLoss || 0) : 100); return r; };
