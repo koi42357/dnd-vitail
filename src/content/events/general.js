@@ -14,7 +14,7 @@
     { t: '大口喝下', d: '捧起泉水喝個痛快，恢復生命。失敗：中毒進下一戰', check: { s: 'con', dc: -1, tag: 'endure' }, ok: E => { E.heal(.35); return '甘甜，力氣從腳底湧上來。'; }, bad: E => { E.heal(.15); E.next1('n_poison'); return '甘甜，還有點別的味道。'; } },
     { t: '裝滿空瓶', d: '得到治療藥水', go: E => { E.item('potion'); return '瓶裡映著別處的天空。'; } },
     { t: '投幣許願', d: '把錢彈進水裡。它偶爾會找零，偶爾會回應。', req: { gold: 12 }, use: { gold: 12 }, go: E => { const r = E.rng.next(); if (r < .3) { E.gold(45); return '泉水吐出找零。它數學很差。'; } if (r < .7) { E.insp(2); return '噗通。你忽然有了靈感。'; } E.next1('n_twenty'); return '噗通。正面朝上。'; } },
-    { t: '找出少了的人', d: '盯著倒影，一張臉一張臉對過去。失敗：留下傷痕', check: { s: 'wis', dc: 2, tag: 'insight' }, ok: E => { E.stat('wis', 3); E.insp(2); return `少的是提燈的人。${E.name}把燈舉高，水裡那個人也亮了起來。`; }, bad: E => { E.scar(1); return `${E.name}差點變成倒影。`; } }] });
+    { t: '找出少了的人', d: '盯著倒影，一張臉一張臉對過去。失敗：留下傷痕', check: { s: 'wis', dc: 2, tag: 'insight' }, ok: E => { E.stat('wis', 3); E.insp(2); return `少的是提燈的人。${E.name}把燈舉高，水裡的人數就對了。`; }, bad: E => { E.scar(1); return `${E.name}差點變成倒影。`; } }] });
 
   V('gambler', { name: '骰子賭徒', art: 'p_gambler', text: '「一局定勝負。」他笑著說，「我從不作弊──除非你也作弊。」', ops: [
     { t: '賭 30 金幣', d: '擲出 11 以上，贏得雙倍', req: { gold: 30 }, use: { gold: 30 }, check: { s: 'luck', dc: 0, flat: 11 }, ok: E => { E.gold(60, 1); return '「漂亮。」他把金幣推過來。'; }, bad: () => '「運氣而已。」他疊起你的金幣。' },
@@ -24,19 +24,19 @@
 
   V('lost_soldier', { name: '迷途亡魂', art: 'p_ghost', text: '穿著舊盔甲的士兵還守在這裡：「戰爭結束了嗎？沒有人來換班。」', ops: [
     { t: '告訴他結束了', d: '坐到他身邊，把後來的事慢慢說完。他未必肯信。', check: { s: 'cha', dc: -1, tag: 'insight' }, ok: E => { E.reveal(['seal', 'chest', 'camp']); E.xp(6); return '「這樣啊。」他指了路，像晨霧般散去。'; }, bad: E => { E.light(-6); return '「你在騙我。」空氣冷了一點。'; } },
-    { t: '替他站一班崗', d: '恢復少許生命，燈火 -12', go: E => { E.light(-12); E.heal(.18); E.insp(1); return '你站著，其他人陪他靠著牆，全都睡著了。'; } },
+    { t: '替他站一班崗', d: '恢復少許生命，燈火 -12', go: E => { E.light(-12); E.heal(.18); E.insp(1); return '你替他站著，他和其他人靠著牆睡著了。'; } },
     { t: '牧師：引渡亡魂', d: '舉起角上的燈，陪他走最後一段路。', req: { cls: 'cleric' }, check: { s: 'wis', dc: -2, tag: 'holy' }, ok: E => { E.relic(2); E.insp(1); return '士兵敬禮，留下一件東西。'; }, bad: E => { E.insp(1); return '他還沒準備好，但記住了那盞燈。'; } },
     { t: '搜他的遺物', d: '得到金幣，但會打起來', go: E => { E.gold(35); E.fight({ gid: null, note: '亡魂的怒火' }); return '「小偷！」整條走廊的盔甲都動了。'; } }] });
 
   V('silent_bell', { name: '沉默之鐘', art: 'p_bell', text: '沒有鐘舌的大鐘，上面刻滿了名字，最底下那行已經看不清楚了。', ops: [
     { t: '用力敲響', d: '掄起武器當鐘槌。照亮四周，但整層怪物會醒來', check: { s: 'str', dc: -1, tag: 'force' }, ok: E => { E.light(30); E.insp(2); for (const e of E.run.map ? E.run.map.ents : []) if (e.k === 'mob' && !e.done) { e.ai = 'hunt'; e.alert = 1; } E.out('horn', '怪物開始搜尋你們', false); return '噹──！光亮了，怪物也醒了。'; }, bad: E => { E.hurt(.12, E.hi); return '反震更大力。鐘依然沉默。'; } },
     { t: '貼上耳朵', d: '閉上眼，聽鐘裡還留著什麼。有些聲音不想被聽見。', check: { s: 'wis', dc: 0, tag: 'see' }, ok: E => { E.reveal(['mob', 'elite', 'trap']); E.xp(4); return `${E.name}聽見整層樓的呼吸。`; }, bad: E => { E.hurt(.08, E.hi); return '鐘裡傳來一聲尖叫。'; } },
-    { t: '吟遊詩人：替它唱', d: '它少了一個音。獅子清了清喉嚨。', req: { cls: 'bard' }, check: { s: 'cha', dc: -1, tag: 'music' }, ok: E => { E.heal(.25); E.insp(2); return '獅子唱出那個音，整口鐘嗡嗡地應了他。'; }, bad: E => { E.insp(1); return '差半個音。鐘沒有評論。'; } },
+    { t: '吟遊詩人：替它唱', d: '它少了一個音。獅子清了清喉嚨。', req: { cls: 'bard' }, check: { s: 'cha', dc: -1, tag: 'music' }, ok: E => { E.heal(.25); E.insp(2); return '獅子唱出那個音，整口鐘嗡嗡響了起來。'; }, bad: E => { E.insp(1); return '差半個音。鐘沒有評論。'; } },
     bye('不要吵醒任何東西')] });
 
   V('wet_library', { name: '受潮的藏書', art: 'p_lectern', text: '講臺上的書還乾著，因為有「人」一直在翻。', ops: [
     { t: '加入閱讀', d: '在那個「人」旁邊坐下，跟著一起讀。它翻頁很快。', check: { s: 'int', dc: 0, tag: 'lore' }, ok: E => { E.card('up'); return `書翻到${E.name}最需要的那章。`; }, bad: E => { E.xp(5); return '原來是食譜。還滿有意思的。'; } },
-    { t: '撕幾頁帶走', d: '兩件道具，但可能受詛咒', go: E => { E.item('scrollward'); E.item('incense'); if (E.rng.chance(.35)) E.curse('hush'); return '你撕下一張護符，書裡還夾著一支香。書小聲地「噓」了一下。'; } },
+    { t: '撕幾頁帶走', d: '兩件道具，但可能受詛咒', go: E => { E.item('scrollward'); E.item('incense'); if (E.rng.chance(.35)) E.curse('hush'); return '你撕下幾頁護身的咒文，書裡還夾著一支香。書小聲地「噓」了一下。'; } },
     { t: '拿來當柴燒', d: '圍著火堆取暖，燈火 +40', go: E => { E.light(40); return '知識就是熱量。別看標題。'; } },
     { t: '法師：和「人」討論', d: '對著空椅子攤開筆記。總算有誰能跟他聊了。', req: { cls: 'wizard' }, check: { s: 'int', dc: -2, tag: 'arcane' }, ok: E => { E.stat('int', 2); E.insp(1); return '銀狼對著空氣大笑。沒人敢問。'; }, bad: E => { E.xp(6); return '他們為了一個逗號吵起來。'; } }] });
 
@@ -88,10 +88,10 @@
   V('stranger_fire', { name: '營火旁的陌生人', art: 'p_camp', text: '鍋裡滾著湯，兜帽下的人說：「講個故事當飯錢。」', ops: [
     { t: '說段冒險故事', d: '挑一段最驚險的，加油添醋講給他聽。', check: { s: 'cha', dc: -1, tag: 'music' }, ok: E => { E.heal(.3); E.insp(1); return `陌生人給${E.name}續了三碗湯。`; }, bad: E => { E.heal(.15); return '他睡著了。湯還是熱的。'; } },
     { t: '安靜喝湯', d: '恢復少許生命，燈火 +10', go: E => { E.heal(.18); E.light(10); return '只有火堆劈啪作響。'; } },
-    { t: '問他是誰', d: '盯著兜帽底下看。他一直不讓火光碰到臉。', check: { s: 'wis', dc: 1, tag: 'insight' }, ok: E => { E.relic(2); E.shard(5); return '他拉下兜帽，笑了笑：「我也是來找彩窗的，只是走得比較慢。這些你先帶去。」'; }, bad: E => { E.light(-12); return '人和湯都不見了。只有碗是真的。'; } }] });
+    { t: '問他是誰', d: '盯著兜帽底下看。他一直不讓火光碰到臉。', check: { s: 'wis', dc: 1, tag: 'insight' }, ok: E => { E.relic(2); E.shard(5); return '他拉下兜帽，笑了笑：「我也是來找彩窗的，只是走得比較慢。這些東西給你們先用。」'; }, bad: E => { E.light(-12); return '人和湯都不見了。只有碗是真的。'; } }] });
 
   V('echo_well', { name: '回音井', art: 'p_pool', text: '你對井底喊「喂」。很久後，底下回了聲「來了」。', ops: [
-    { t: '垂繩下去', d: '綁緊繩結，一個人慢慢往下放。', req: { item: 'rope' }, use: { item: 'rope' }, go: E => { E.gold(12); E.relic(2); return '井底的鸚鵡說牠是館長，准你帶走一件館藏。'; } },
+    { t: '垂繩下去', d: '綁緊繩結，一個人慢慢往下放。', req: { item: 'rope' }, use: { item: 'rope' }, go: E => { E.gold(12); E.relic(2); return '井底有隻鸚鵡，說這裡是牠的收藏室，准你帶走一件。'; } },
     { t: '直接跳', d: '反正底下都說「來了」。希望有水。', check: { s: 'dex', dc: 1 }, ok: E => { E.dice(3); E.gold(25); return `${E.name}帶回一個布包。`; }, bad: E => { E.hurt(.22, E.hi); E.gold(25); return '井很淺。是好消息，也是壞消息。'; } },
     { t: '丟顆玻璃炸彈', d: '丟下去，摀住耳朵，看什麼會飛上來。', req: { item: 'bomb', soft: 1 }, use: { item: 'bomb' }, go: E => { E.gold(30); E.item(); E.item(); return '井底飛上來不少東西。'; } },
     { t: '跟它聊天', d: '再喊一句，等它回。它好像很久沒人陪了。', check: { s: 'cha', dc: 0, tag: 'charm' }, ok: E => { E.insp(2); E.reveal(['chest', 'shop', 'camp']); return '它知道很多事，也很寂寞。'; }, bad: E => { E.xp(3); return '它每次都改一個字，越改越傷人。'; } }] });

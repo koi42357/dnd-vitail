@@ -8,7 +8,7 @@
     { t: '跟眼球互瞪', d: '湊到籠子前，比誰先眨眼。失敗：反噬進下一戰', check: { s: 'cha', dc: 1, tag: 'charm' }, ok: E => { E.relic(2, { min: 2 }); return '它先眨了。圍裙拿出獎品。'; }, bad: E => { E.next1('n_hex'); return '它贏了，而且會記得你。'; } },
     { t: '打開所有籠子', d: '牠們可能報答你，也可能很餓', go: E => { if (E.rng.chance(.5)) { E.insp(2); E.reveal(['chest', 'seal', 'secret']); return '影子回來，畫了張地圖給你。'; } E.fight({ note: '重獲自由的寵物' }); return '自由讓牠們很餓。'; } }] });
   V('lost_luggage', 'ev1', { name: '遺失行李招領處', art: 'p_barrels', text: '有只行李箱寫著你的名字。可是你從來沒寄放過。', ops: [
-    { t: '打開自己那只', d: '可能是裝備、骰子或詛咒', go: E => { const r = E.rng.next(); if (r < .4) { E.relic(2, { slot: 'hero' }); return '附紙條：「下次別忘了。──你」'; } if (r < .75) { E.dice(3); return '骰子是新的，你卻認得每道刮痕。'; } E.curse(); E.gold(50); return '裡面是一袋金幣和一面鏡子。鏡子裡的你鬆了一口氣。'; } },
+    { t: '打開自己那只', d: '可能是裝備、骰子或詛咒', go: E => { const r = E.rng.next(); if (r < .4) { E.relic(2, { slot: 'hero' }); return '附紙條：「下次別忘了。──你」'; } if (r < .75) { E.dice(3); return '骰子是新的，你卻認得每道刮痕。'; } E.curse(); E.gold(50); return '裡面是一袋金幣和一面鏡子。鏡子裡的你在笑，可是你沒有笑。'; } },
     { t: '打開最貴的', d: '挑鑲金的那只撬開。有錢人通常都很小心。', check: { s: 'dex', dc: 1, tag: 'lock' }, ok: E => { E.gold(65); return '裡面全是假髮和真金幣。'; }, bad: E => { E.hurt(.14, E.hi, 'trap'); return '裡面還有貴族的捕獸夾。'; } },
     { t: '寄放東西', d: '一顆骰子換三件道具', req: { test: r => r.dice.length > 4, text: '骰子太少' }, go: E => { E.cut(); E.item(); E.item(); E.item(); return '一隻手伸出來蓋章，推來補給包。'; } }] });
   V('puppet_show', 'ev1', { name: '沒有觀眾的木偶戲', art: 'p_puppets', text: '三個木偶在演一場冒險。越看越不對勁：那就是你們。', ops: [
