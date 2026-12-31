@@ -27,7 +27,7 @@
     tapSkill(i, kb) {
       if (this.busy) return; const C = this.C, s = this.sel, hr = C.get(s.h), sk = hr && hr.skills[i]; if (!sk) return; const el = this.eSk.children[i], d = sk.def, t = d.target || 'foe', free = t !== 'die' && !ONE.includes(t), noDie = d.die === 0 && t !== 'die';
       if (s.s === i && !this.ul) { if (now() - this.selT < 170) return; /* 手滑連點 */ if (kb || (free && (noDie || s.d))) return this.fire(); s.s = null; if (s.auto) s.d = null; U.sfx('back'); return this.refresh(); }
-      const why = C.why(hr, sk); if (why) { this.mine(hr, i); return this.no(why, el); } this.ul = null; s.rr = 0; s.item = null; this.cd = null; const keep = s.d && !s.auto && this.die(s.d) && C.dieOk(hr, sk, this.die(s.d)); s.s = i; this.selT = now(); this.live = null; U.sfx('die_pick', { vol: .7 });
+      const why = C.why(hr, sk); if (why) { this.mine(hr, i); return this.no(why, el); } if (d.react) { /* 應對：點一下就換，再點一次放下 */ this.reset(); if (!C.act(hr, i, null, null)) return this.no('現在不能換應對', el); return this.flow(); } this.ul = null; s.rr = 0; s.item = null; this.cd = null; const keep = s.d && !s.auto && this.die(s.d) && C.dieOk(hr, sk, this.die(s.d)); s.s = i; this.selT = now(); this.live = null; U.sfx('die_pick', { vol: .7 });
       if (t === 'die' || noDie) { s.d = null; s.auto = 0; } else if (!keep) { s.auto = 1; s.d = this.pickDie(hr, sk); } this.refresh();
     },
     /* ---------- 選道具 ---------- */

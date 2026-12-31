@@ -537,3 +537,14 @@ html{font-size:calc(clamp(11.5px,3.25vh,13px)*var(--ts))}
 .led.br.open,.led.br.meas{width:100%;padding:calc(.2*var(--q)) calc(1*var(--q))}
 /* 書櫃的聖物：大圖示加名字，底色跟著稀有度 */
 .cgrid{padding:0 .15rem}.cgrid.rg{grid-template-columns:repeat(auto-fill,minmax(7.4rem,1fr))}.rg .cfoe{height:auto;min-height:7.6rem;justify-content:center;gap:.5rem;padding:.4rem .2rem;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--rc) 34%,#241c34),#15101d 72%);outline-color:color-mix(in srgb,var(--rc) 45%,#0000)}.rg .cfoe .ic{font-size:3.5rem;filter:drop-shadow(0 .2rem .3rem #000)}.rg .cfoe i:not(.ic){font:900 2.6rem/3.5rem var(--num);opacity:.4}.rg .cfoe.un{opacity:.55;pointer-events:none}
+/* 應對：藍玻璃的窗，擺出來的那一扇一直亮著，頭上那把光照到上面。右下的數字是遇到眼前的敵人會觸發幾次 */
+.skb.rea{--k:#2f7fc0;--sg:var(--gl-viol)}.skb.rea:not(.held):not(:hover){filter:brightness(.84) saturate(.9)}
+.skb.gw.held{translate:0 calc(-.5*var(--q));filter:brightness(1.18) drop-shadow(0 0 calc(.35*var(--q)) #cfeaff) drop-shadow(0 0 calc(1.1*var(--q)) #4aa8f0)}
+.skb .tri{position:absolute;right:9%;bottom:23%;z-index:2;font:900 max(2*var(--t),1.1rem)/1 var(--num);color:#d8f0ff;text-shadow:var(--ol),0 0 .5em #2a8ae0;pointer-events:none}.skb .tri.z{color:#8a94a8;text-shadow:var(--ol)}
+.rb{display:inline-flex;margin-left:-.1rem;font-size:1.4rem;line-height:1;filter:drop-shadow(0 0 .25rem #3a9cf0)}.rb .ic{width:1.4rem;height:1.4rem}
+.rbg{position:absolute;right:calc(100% - .55rem);top:auto;bottom:-.5rem;width:2.3rem;height:2.3rem;display:grid;place-items:center;border-radius:50%;background:radial-gradient(closest-side,#0a1a30f2 62%,#4aa8f0 66% 74%,#0a0a14 78% 96%,#0000);filter:drop-shadow(0 0 .35rem #4aa8f0b0);cursor:help;z-index:2;pointer-events:auto}.rbg .ic{width:1.45rem;height:1.45rem}
+.rbg.go{animation:rbg .6s cubic-bezier(.1,.8,.3,1)}@keyframes rbg{0%{transform:scale(1);filter:brightness(1)}22%{transform:scale(2.1);filter:brightness(2.4) drop-shadow(0 0 1rem #9fdcff)}100%{transform:scale(1);filter:drop-shadow(0 0 .35rem #4aa8f0b0)}}
+.fl.rea{font-size:1.5rem;color:#dff2ff}.fl.rea .ic{width:1.5em;height:1.5em}
+.spl{position:absolute;aspect-ratio:1;pointer-events:none;z-index:40}.spl .ic{width:100%;height:100%;filter:brightness(1.6) drop-shadow(0 0 .4rem #7cc4e8)}
+.oap.pop{animation:oapp .5s cubic-bezier(.1,.8,.3,1)}@keyframes oapp{25%{transform:scale(1.6);filter:brightness(2.2) drop-shadow(0 0 .8rem #ffe08a)}}
+.skb.held .wb{opacity:1;clip-path:circle(75% at 50% 42%)}.skb .tri.pt{right:4%;display:flex;align-items:center;color:#ffd9a0;text-shadow:var(--ol),0 0 .5em #ff7a1a}.skb .tri.pt .ic{width:1.1em;height:1.1em}
