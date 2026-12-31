@@ -256,7 +256,7 @@
   const preload = (id, pri = 2) => { if (!T()[id]) return; getBank().load(T()[id]); const m = mem[id]; new G.audioMusic.Player(dry(getBank(), pri), id, { seed, pass: m ? m.pass : 0, sec: m ? m.sec : 0 }); };
 
   /* 遊戲還沒呼叫過 intensity() 之前，各曲先用自己的建議強度 */
-  const X0 = { title: .6, battle1: .6, battle2: .65, battle3: .7, elite: .75, boss: .8, finalboss: .9, victory: .7 }, level = id => X == null ? X0[id] || .45 : X;
+  const X0 = { title: .6, battle1: .6, battle2: .65, battle3: .7, cryptBattle: .6, elite: .75, boss: .8, finalboss: .9, victory: .7 }, level = id => X == null ? X0[id] || .45 : X;
   function startTrack(id, fade) {
     const D = T()[id], m = mem[id], o = { seed, intensity: level(id), pass: 0, sec: 0 };
     if (m && D.loop !== false) { if (D.fresh) o.pass = m.pass + 1; else { o.pass = m.pass; o.sec = m.sec; } }                       // 戰鬥曲每次換一種編曲；探索曲從上次的段落接續
@@ -264,7 +264,7 @@
     if (NEXT[id] && RAM > 4) setTimeout(() => { if (cur && cur.id === p.id) preload(NEXT[id]); }, 5000);
   }
   /* 接下來多半會用到的曲子：播放中先在背景把樂器算好，切換時就不必等 */
-  const NEXT = { title: 'sanctum', crypt: 'battle1', fungal: 'battle1', foundry: 'battle2', frost: 'battle2', cathedral: 'battle3', garden: 'battle3', battle1: 'victory', battle2: 'victory', battle3: 'victory', elite: 'victory', boss: 'victory', finalboss: 'victory' };
+  const NEXT = { title: 'sanctum', crypt: 'cryptBattle', fungal: 'battle1', foundry: 'battle2', frost: 'battle2', cathedral: 'battle3', garden: 'battle3', battle1: 'victory', battle2: 'victory', battle3: 'victory', cryptBattle: 'victory', elite: 'victory', boss: 'victory', finalboss: 'victory' };
   /* 換曲時舊曲會先撐著，等新曲的樂器備妥（最多 1.5 秒）才開始交叉淡化，中間不會空掉 */
   const letGo = fade => { for (const p of old) if (p.out == null) p.fadeOut(now(), fade || p.fd); };
   function tick() {

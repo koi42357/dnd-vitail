@@ -19,7 +19,7 @@ window.SELECT = async name => {
     by('.srow .btn', '自訂規則').click(); await T.wait(200); $$('.ilist .iline').forEach((b, i) => { if (b.classList.contains('on') !== i < n) b.click(); }); by('.modal .btn', '套用').click(); await T.wait(400);
     look(bad, n + ' 條規則'); if ($$('.mch').length !== n) lost.push(`${n} 條只看到 ${$$('.mch').length} 條`);
   }
-  ck('頭像是正方形', $$('.spt .face').filter(e => Math.abs(box(e).width - box(e).height) > 2).map(e => `${Math.round(box(e).width)}×${Math.round(box(e).height)}`)); ck('自訂規則放得下', bad); ck('每一條規則都看得到', lost);
+  ck('站成一排的三個人不變形、不超出畫面', $$('.spt .fig').filter(e => Math.abs(box(e).width / box(e).height - e.width / e.height) > .02 || box(e).bottom > innerHeight).map(e => `${Math.round(box(e).width)}×${Math.round(box(e).height)}`)); ck('自訂規則放得下', bad); ck('每一條規則都看得到', lost);
   $$('.mch')[0].click(); await T.wait(300); ck('點規則回去改', G.ui.modals.length ? [] : ['沒有打開']); G.ui.modals.slice().forEach(x => x.close(null)); await T.wait(300);
   const day = []; await A.go('select', { daily: 1 }, { cut: 1 }); await T.wait(300); look(day, '每日試煉'); ck('每日試煉放得下', day); return out.join('\n');
 };
