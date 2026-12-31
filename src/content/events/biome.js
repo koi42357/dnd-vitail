@@ -5,23 +5,23 @@
 
   /* ============ 沉眠地窖 ============ */
   V('knocking', { name: '敲擊聲', art: 'p_sarcophagus', biome: ['crypt'], text: '石棺裡傳來敲擊聲，正在等你回應。', ops: [
-    { t: '推開棺蓋', d: '用肩膀頂開石蓋。裡面的不一定友善', check: { s: 'str', dc: 0, tag: 'force' }, ok: E => { if (E.rng.chance(.65)) { E.relic(2); return '「終於有人了。幫我關上，外面好吵。」'; } E.fight({ biome: 'crypt', note: '棺中之物' }); return '裡面的東西鬆了口氣，撲了過來。'; }, bad: E => { E.hurt(.12, E.hi); return '一根手指伸出來，搖了搖。'; } },
+    { t: '推開棺蓋', d: '用肩膀頂開石蓋。裡面的不一定友善', check: { s: 'str', dc: 0, tag: 'force' }, ok: E => { if (E.rng.chance(.65)) { E.relic(2); return '「終於有人了。這個拿去，幫我關上，外面好吵。」'; } E.fight({ biome: 'crypt', note: '棺中之物' }); return '裡面的東西鬆了口氣，撲了過來。'; }, bad: E => { E.hurt(.12, E.hi); return '石蓋滑回來，壓到你的手。縫裡伸出一根手指，搖了搖。'; } },
     { t: '敲回去', d: '叩叩，叩。照它的節奏回一段。', check: { s: 'cha', dc: -1, tag: 'music' }, ok: E => { E.insp(2); E.xp(4); return '敲成了曲子，棺材裡有掌聲。'; }, bad: E => { E.light(-6); return '你好像敲了句失禮的話。'; } },
     { t: '壓上石頭', d: '找塊夠重的石頭放上去，當作沒聽見。', check: { s: 'str', dc: -2 }, ok: E => { E.xp(5); return '敲擊聲變成長長的嘆氣。'; }, bad: E => { E.hurt(.08, E.hi); return '砸到腳了。棺材「噗」了一聲。'; } }] });
-  V('bone_flute', { name: '骨笛', art: 'p_fluter', biome: ['crypt'], text: '骨骸只剩一隻手，捧著自己另一隻手臂的骨頭做成的笛子，像是想請你替他吹。', ops: [
-    { t: '吹響骨笛', d: '接過笛子，擦一擦，湊到嘴邊。失敗：引來戰鬥', check: { s: 'cha', dc: 0, tag: 'music' }, ok: E => { E.next1('n_weakfoe'); E.insp(1); return '你替他把曲子吹完了。骸骨打著拍子，不想打架了。'; }, bad: E => { E.fight({ biome: 'crypt', note: '走音的代價' }); return '難聽到死人都受不了。'; } },
-    { t: '把笛子還他', d: '恢復少許生命，燈火 +8', go: E => { E.heal(.2); E.light(8); return '風吹過笛子，替他把搖籃曲吹完了。'; } },
-    { t: '拿去賣', d: '換金幣，但可能受詛咒「失語」', go: E => { E.gold(38); if (E.rng.chance(.4)) E.curse('hush'); return '笛子偶爾會自己嗚一聲。'; } }] });
-  V('tax_tomb', { name: '收稅官之墓', art: 'p_taxtomb', biome: ['crypt'], text: '墓碑上沒有名字，只寫著：「過路費：隨意，但我會記得。」', ops: [
+  V('bone_flute', { name: '骨笛', art: 'p_fluter', biome: ['crypt'], text: '骨骸用自己的手臂骨做了一支笛子。他吹了半句就斷了：只剩一隻手，下面的孔按不到。', ops: [
+    { t: '吹響骨笛', d: '接過笛子，擦一擦，湊到嘴邊。失敗：引來戰鬥', check: { s: 'cha', dc: 0, tag: 'music' }, ok: E => { E.next1('n_weakfoe'); E.insp(1); return '你替他把後半句吹完了。骨骸拍著膝蓋打拍子，不想打架了。'; }, bad: E => { E.fight({ biome: 'crypt', note: '走音的代價' }); return '難聽到死人都受不了。'; } },
+    { t: '幫他按住笛孔', icon: 'note', d: '恢復少許生命，燈火 +8', go: E => { E.heal(.2); E.light(8); return '他吹，你按下面那幾個孔。是一首搖籃曲，吹到最後一個音，大家都靠著牆睡著了。'; } },
+    { t: '拿去賣', d: '換金幣，但可能受詛咒「失語」', go: E => { E.gold(38); if (E.rng.chance(.4)) E.curse('hush'); return '他伸著手要討回去。你走遠了，還聽見他在哼那半句。'; } }] });
+  V('tax_tomb', { name: '收稅官之墓', art: 'p_taxtomb', biome: ['crypt'], text: '墓碑上沒有名字，只寫著：「過路費：隨意，但我會記得。」碑前攤著一本帳冊。', ops: [
     { t: '繳 20 金幣', d: '有收據，還有贈品', req: { gold: 20 }, use: { gold: 20 }, go: E => { E.key(1); E.item(); E.reveal(['chest']); return '這筆帳總算收齊了。墓碑底下滑出鑰匙和贈品，還附收據。'; } },
     { t: '竄改帳冊', d: '趁沒人，替自己改幾筆。失敗：罰 25 金幣，反噬進下一戰', check: { s: 'int', dc: 1, tag: 'lie' }, ok: E => { E.gold(70); return `照${E.name}算，是他欠你們。`; }, bad: E => { E.gold(-25); E.next1('n_hex'); return '「逃漏稅，罰款加倍。」'; } },
     { t: '踢開帳冊', d: '引來一場菁英戰', go: E => { E.fight({ biome: 'crypt', elite: 1, note: '稅務糾紛' }); return '收稅官從沒受過這種氣。'; } }] });
   V('widow', { name: '守墓的寡婦', art: 'p_widow', biome: ['crypt'], text: '她提著熄滅的燈：「你們有看見我先生的名字嗎？」', ops: [
     { t: '陪她找', d: '燈火 -30', go: E => { E.light(-30); E.relic(1, { min: 2 }); return '你們停在一座只寫著過路費、沒有名字的墓碑前，她笑了出來：「就是他。」她的燈自己亮了。「這個，我用不到了。」'; } },
-    { t: '分她一點光', d: '燈火 -25', req: { test: r => r.light >= 25, text: '燈火不足' }, go: E => { E.light(-25); E.maxHp(5); return '她的臉清楚了，原來很年輕。'; } },
+    { t: '分她一點光', d: '燈火 -25', req: { test: r => r.light >= 25, text: '燈火不足' }, go: E => { E.light(-25); E.maxHp(5); return '她的臉清楚了，原來很年輕。她替你們每個人把衣領拉好。'; } },
     { t: '隨便指一座', d: '隨手指一塊墓碑，說得很肯定。失敗：受到詛咒', check: { s: 'cha', dc: 0, tag: 'lie' }, ok: E => { E.gold(30); return '她忘了錢包。你今晚會睡不著。'; }, bad: E => { E.curse(); return '她轉過頭：「這是別人的先生。」'; } }] });
   V('grave_robbers', { name: '盜墓者的洞', art: 'p_barrels', biome: ['crypt'], text: '新挖的洞邊放著三個飯盒，飯還熱著，一口都沒動。盒蓋上歪歪扭扭刻著：「再挖一下就吃。」同一句刻了十幾遍。', ops: [
-    { t: '搜刮補給', d: '三件道具，但主人可能回來', go: E => { E.item(); E.item(); E.item('ration'); if (E.rng.chance(.4)) E.fight({ gid: 'crypt_g3', note: '主人回來了' }); return '吃到最後一口，你聽見腳步聲。'; } },
+    { t: '搜刮補給', d: '三件道具，但主人可能回來', go: E => { E.item(); E.item(); E.item('ration'); if (E.rng.chance(.4)) { E.fight({ gid: 'crypt_g3', note: '主人回來了' }); return '最後一個飯盒剛塞進背包，洞裡就傳來腳步聲。'; } return '飯盒塞進背包了。洞裡還在挖，沒有人抬頭。'; } },
     { t: '鑽進洞裡', d: '吸口氣，縮起肩膀往裡爬。頭上的土還很鬆。', check: { s: 'dex', dc: 0 }, ok: E => { E.relic(1, { min: 2 }); return '裡面是間沒人知道的墓室。'; }, bad: E => { E.hurt(.12, 'all'); return '洞塌了一半。幸好是後面那半。'; } },
     { t: '布置陷阱', d: '用牠們的工具準備一個驚喜。別自己踩到。', check: { s: 'dex', dc: 0, tag: 'trap' }, ok: E => { E.gold(50); E.xp(5); return '慘叫聲後，你們從容撿起贓物。'; }, bad: E => { E.hurt(.1, E.hi, 'trap'); return '你示範了陷阱要怎麼踩。'; } }] });
 
@@ -58,8 +58,8 @@
     { t: '砸了它', d: '舉起武器往中間砸。做得這麼好，有點可惜。', check: { s: 'str', dc: 0, tag: 'force' }, ok: E => { E.gold(45); E.light(-5); return '掉出金線和一聲嘆息。'; }, bad: E => { E.hurt(.1, E.hi); return '它很結實，畢竟是用來做盔甲的。'; } }] });
   V('bellows', { name: '失控的風箱', art: 'p_forge', biome: ['foundry'], text: '風箱失控，熱風一陣陣掃過。再不停，玻璃都會熔掉。', ops: [
     { t: '抓準間隔衝', d: '數著熱風的空檔，喊一聲就一起衝。別停下來。', check: { s: 'dex', dc: 0 }, ok: E => { E.xp(5); return '空檔有三秒，你們只用了兩秒半。'; }, bad: E => { E.hurt(.12, 'all'); return '有人打滑，全隊燙到尾巴。'; } },
-    { t: '修好它', d: '鑽到皮囊後面，找出卡住的零件。風還在噴。', check: { s: 'int', dc: 0, tag: 'smith' }, ok: E => { E.light(30); E.gold(25); return `${E.name}修好了，風箱吐出金幣。`; }, bad: E => { E.hurt(.1, E.hi); E.light(10); return '修好了，只是更大聲。'; } },
-    { t: '趁熱打鐵', d: '把鐵塊推進熱風裡敲，看能不能敲出裝備。', check: { s: 'str', dc: 1, tag: 'smith' }, ok: E => { E.relic(2, { slot: 'hero' }); return '成品還冒著煙。'; }, bad: E => { E.hurt(.12, E.hi); return '你打出很有個性的廢鐵。'; } }] });
+    { t: '修好它', d: '鑽到皮囊後面，找出卡住的零件。風還在噴。', check: { s: 'int', dc: 0, tag: 'smith' }, ok: E => { E.light(30); E.gold(25); return `${E.name}修好了，風箱吐出金幣。`; }, bad: E => { E.hurt(.1, E.hi); E.light(10); return '熱風噴了你一臉。修好了，只是更大聲。'; } },
+    { t: '趁熱打鐵', d: '把鐵塊推進熱風裡敲，看能不能敲出裝備。', check: { s: 'str', dc: 1, tag: 'smith' }, ok: E => { E.relic(2, { slot: 'hero' }); return '成品還冒著煙。'; }, bad: E => { E.hurt(.12, E.hi); return '火星濺了你一身，打出來的是很有個性的廢鐵。'; } }] });
   V('apprentice', { name: '學徒的遺作', art: 'p_smith', biome: ['foundry'], text: '沒做完的玻璃小鳥，附紙條：「師父，翅膀我怎麼都做不好。」', ops: [
     { t: '替他完成', d: '照他畫的草圖，把翅膀一點一點拉出來。', check: { s: 'dex', dc: 1, tag: 'smith' }, ok: E => { E.relicId('glassbird'); return '小鳥飛了一圈，停在你肩上。'; }, bad: E => { E.insp(1); return '翅膀一大一小，牠還是飛走了。'; } },
     { t: '寫張回覆', d: '在紙條背面寫幾句，就當師父終於看到了。', check: { s: 'cha', dc: -1, tag: 'insight' }, ok: E => { E.insp(2); E.xp(5); return '紙條浮現小小的「謝謝」。'; }, bad: E => { E.insp(1); return '你畫了一隻很醜的鳥。'; } },
@@ -75,9 +75,9 @@
     { t: '說出自己的', d: '對著冰牆，說出一件你一直沒說的事。', check: { s: 'cha', dc: 0, tag: 'insight' }, ok: E => { E.scar(-1); E.insp(2); return `${E.name}說完，冰也化了。`; }, bad: E => { E.insp(1); return '你沒說出口。冰似乎也懂。'; } },
     { t: '整塊搬走', d: '抱住整塊冰往外拖。祕密比看起來重。', check: { s: 'str', dc: 1, tag: 'force' }, ok: E => { E.item('holywater'); E.item('elixir'); return '融成水，祕密都不剩。'; }, bad: E => { E.hurt(.12, E.hi); return '凍傷了。祕密果然很沉。'; } }] });
   V('ice_organ', { name: '冰管風琴', art: 'p_organ', biome: ['frost'], text: '冰音管裡凍著唱詩班。琴鍵很乾淨，像在等人。', ops: [
-    { t: '彈首溫暖的歌', d: '哈口氣暖手，彈一首大家小時候都聽過的歌。', check: { s: 'cha', dc: 1, tag: 'music' }, ok: E => { E.heal(.3); E.relic(1); return '唱詩班把那個音唱完，安心睡著了。'; }, bad: E => { E.hurt(.1, 'all'); return '不協和音震出了冰刀。'; } },
+    { t: '彈首溫暖的歌', d: '哈口氣暖手，彈一首大家小時候都聽過的歌。', check: { s: 'cha', dc: 1, tag: 'music' }, ok: E => { E.heal(.3); E.relic(1); return '冰化了一角，唱詩班跟著你唱完，在琴鍵上留了一樣東西。'; }, bad: E => { E.hurt(.1, 'all'); return '不協和音震出了冰刀。'; } },
     { t: '彈奏戰歌', d: '挑最響的鍵，彈一首出征的曲子。失敗：引來戰鬥', check: { s: 'cha', dc: -1, tag: 'music' }, ok: E => { E.next1('n_might'); return '步伐自己踏上了拍子。'; }, bad: E => { E.fight({ biome: 'frost', note: '被吵醒的聽眾' }); return '有聽眾了。牠們不喜歡。'; } },
-    { t: '敲下音管', d: '骰子 3 選 1，燈火 -5', go: E => { E.dice(3); E.light(-5); return '冰裡的歌手點點頭，遞出口袋裡的東西。'; } }] });
+    { t: '敲下音管', d: '骰子 3 選 1，燈火 -5', go: E => { E.dice(3); E.light(-5); return '音管斷了，凍在裡面的骰子滾了出來。'; } }] });
   V('vow_brother', { name: '緘默修士', art: 'p_monk', biome: ['frost'], text: '修士舉著木牌：「我發誓不再說話。」背面：「好啦，可以問一個。」', ops: [
     { t: '怎麼離開？', d: '標示聖印、菁英、營火與首領之門', go: E => { E.reveal(['seal', 'gate', 'elite', 'camp']); return '他畫了地圖，首領還有小鬍子。'; } },
     { t: '怎麼變強？', d: '幾項成長中選 1 項', go: E => { E.card('level'); return '只有一個動作，但你們懂了。'; } },
@@ -95,7 +95,7 @@
   V('dark_mass', { name: '無光彌撒', art: 'p_organ', biome: ['cathedral'], text: '講壇無人，佈道卻沒停。滿座的影子替你挪出空位。', ops: [
     { t: '坐下來聽', d: '坐進影子中間，聽到最後。成功得兩項成長，失敗受詛咒', check: { s: 'wis', dc: 1, tag: 'holy' }, ok: E => { E.card('talent'); E.card('up'); return '你不記得內容，心裡卻很清楚。'; }, bad: E => { E.curse(); return '你也沒有影子了。'; } },
     { t: '走上講壇', d: '走上空著的講壇，替他們說說光。失敗：引來戰鬥', check: { s: 'cha', dc: 1, tag: 'charm' }, ok: E => { E.insp(3); E.next1('n_bless'); return `${E.name}說起光，影子們開始鼓掌。`; }, bad: E => { E.fight({ biome: 'cathedral', note: '不滿的會眾' }); return '會眾覺得內容太空泛。'; } },
-    { t: '把光分給影子們', d: '燈火 -40', req: { test: r => r.light >= 40, text: '燈火不足' }, go: E => { E.light(-40); E.relic(2, { min: 2 }); E.shard(5); return '影子們點了點頭，消失了。'; } }] });
+    { t: '把光分給影子們', d: '燈火 -40', req: { test: r => r.light >= 40, text: '燈火不足' }, go: E => { E.light(-40); E.relic(2, { min: 2 }); E.shard(5); return '影子們點了點頭，一個一個走了，把奉獻的東西留在座位上。'; } }] });
   V('reliquary', { name: '聖物櫃', art: 'p_chest_gold', biome: ['cathedral'], text: '規則寫著：「取一件者受祝福。取兩件者受審判。取三件者──」後面被血蓋住了。', ops: [
     { t: '取一件', d: '聖物三選一，恢復少許生命', go: E => { E.relic(3); E.heal(.12); return '櫃門像在說：做得好。'; } },
     { t: '取兩件', d: '兩件聖物。失敗也拿得到，但受到兩個詛咒', check: { s: 'dex', dc: 2, tag: 'stealth' }, ok: E => { E.relic(2); E.relic(1); return '櫃門沒有發現。'; }, bad: E => { E.relic(2); E.relic(1); E.curse(); E.curse(); return '兩件聖物，兩個詛咒。很公平。'; } },
@@ -123,7 +123,7 @@
     { t: '指出茶有毒', d: '放下杯子，客氣地請她們先喝。', check: { s: 'wis', dc: 1, tag: 'insight' }, ok: E => { E.relic(2, { min: 2 }); return '「終於！我們都快無聊死了。」'; }, bad: E => { E.insp(1); return '「當然有毒，不然怎麼會好喝？」'; } },
     { t: '掀桌', d: '雙手抓住桌沿，數到三。失敗：引來戰鬥', check: { s: 'str', dc: -1 }, ok: E => { E.gold(55); E.next1('n_dice'); return '你們邊跑邊撿銀器，心情很好。'; }, bad: E => { E.fight({ biome: 'garden', note: '沒有禮貌的客人' }); return '桌子是釘死的。她們站了起來。'; } }] });
   V('stone_guests', { name: '石像賓客', art: 'p_guests', biome: ['garden'], text: '石像都舉著酒杯。有一尊表情驚恐，戒指還在發光。', ops: [
-    { t: '取下戒指', d: '握住石手，把戒指一點一點轉出來。他好像在看你。', check: { s: 'dex', dc: 0, tag: 'lock' }, ok: E => { E.relic(2, { slot: 'hero' }); return '石手指自己鬆了一點。'; }, bad: E => { E.gold(25); E.hurt(.08, E.hi); return '手指斷了。你默默擺回去。'; } },
+    { t: '取下戒指', d: '握住石手，把戒指一點一點轉出來。他好像在看你。', check: { s: 'dex', dc: 0, tag: 'lock' }, ok: E => { E.relic(2, { slot: 'hero' }); return '轉到第七圈，戒指出來了。石手指還彎著。'; }, bad: E => { E.gold(25); E.hurt(.08, E.hi); return '石手指斷了，割傷你的手，戒指也裂成幾塊金子。你把手指擺回去。'; } },
     { t: '解除石化', d: '摸摸石頭底下還有沒有脈搏，再慢慢喚醒他。', check: { s: 'wis', dc: 1, tag: 'heal' }, ok: E => { E.stat(G.get('class', E.h.cls).main, 2); E.insp(1); return '老騎士臨走前教了你們一招。'; }, bad: E => { E.xp(5); return '石頭只流下一滴眼淚。'; } },
     { t: '乾一杯', d: '全隊恢復 15% 生命，燈火 -5', go: E => { E.heal(.15); E.light(-5); return '石像似乎笑了。'; } }] });
   V('hedge_maze', { name: '會移動的樹籬', art: 'p_hedge', biome: ['garden'], text: '樹籬在背後合上，又在面前打開。', ops: [
@@ -133,7 +133,7 @@
   V('last_waltz', { name: '最後的圓舞曲', art: 'p_masked', biome: ['garden'], text: '面具紳士伸出手。他胸口插著玫瑰，根從背後穿出。', ops: [
     { t: '與他共舞', d: '握住他的手，跟上那個沒人聽見的拍子。', check: { s: 'dex', dc: 0, tag: 'music' }, ok: E => { E.stat('dex', 1); E.next1('n_twenty'); return `他向${E.name}鞠躬，化成滿地花瓣。`; }, bad: E => { E.hurt(.12, E.hi); E.insp(1); return '你踩到他的腳，腳掉了。'; } },
     { t: '拔出玫瑰', d: '抓住花莖，一口氣往外拔。根扎得很深。', check: { s: 'str', dc: 1, tag: 'heal' }, ok: E => { E.relic(2); E.heal(.1); return '「啊，原來這就是不痛的感覺。」'; }, bad: E => { E.hurt(.18, E.hi); return '根比花長，而且不想出來。'; } },
-    { t: '替他們伴奏', d: '撿起地上的琴，替這支舞補上音樂。', check: { s: 'cha', dc: 0, tag: 'music' }, ok: E => { E.insp(2); E.gold(40); return '整座花園都在跳舞，小費亂飛。'; }, bad: E => { E.insp(1); return '你搶拍了。樂隊都轉頭看你。'; } }] });
+    { t: '替他伴奏', d: '撿起地上的琴，替這支舞補上音樂。', check: { s: 'cha', dc: 0, tag: 'music' }, ok: E => { E.insp(2); E.gold(40); return '整座花園都在跳舞，小費亂飛。'; }, bad: E => { E.insp(1); return '你搶拍了。他轉得太快，面具都歪了。'; } }] });
   G.def('relic', 'firefly', { name: '小光團・啾', icon: 'lantern', c: '#ffe9a0', rar: 2, nodrop: 1, desc: '每走 4 步，有 1 步不耗燈火；戰鬥開始時，隨機一顆骰子 +5。', on: { lightLoss(run, e) { if (e.step && run.steps % 4 === 0) e.v = 0; } }, hooks: { roundStart(C) { if (C.round === 1) { const L = C.dice.filter(d => C.usable(d)); if (L.length) C.boost(C.rng.pick(L), 5); } } } });
   G.def('relic', 'glassbird', { name: '歪翅膀的玻璃鳥', icon: 'feather', c: '#a0e0ff', rar: 2, nodrop: 1, desc: '每場戰鬥第一顆擲出 1 點的骰子，換成 15 點。', hooks: { roundStart(C) { if (C.flags.bird) return; const d = C.dice.find(x => x.face === 1 && C.usable(x)); if (d) { C.flags.bird = 1; C.setFace(d, 15); } } } });
 })(globalThis.G);

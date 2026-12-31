@@ -64,8 +64,8 @@ SFX = {
     'trap_spikes': (-17.15, [('443/443806_5701973', 0, 0.23), ('766/766480_11227086', 0.08, 0.6)]),
     'page': (-20.0, [('397/397548_6142149', 0.04, 0.42), ('346/346835_2816123', 0.06, 0.35)]),
 }
-def L(n, a, b, at=0, db=0, rate=1):   # 素材的一段：起秒、迄秒、幾秒後進來、音量 dB、播放速度（負的＝倒放）
-    return (n, a, b, at, db, rate)
+def L(n, a, b, at=0, db=0, rate=1, lp=0, flutter=0, hp=0):   # 素材的一段：起秒、迄秒、幾秒後進來、音量 dB、播放速度（負的＝倒放）、低通 Hz、抖幾下／秒（邊抖邊縮小）、高通 Hz（拿掉手機放不出來的悶響）
+    return (n, a, b, at, db, rate, lp, flutter, hp)
 
 
 def N(inst, midi, at=0, db=0, dur=.9):   # audio/ 裡的樂器錄音彈一個音（和曲子用的是同一套）
@@ -204,14 +204,15 @@ SRC = {
     'rattleb': '202/202102_3756348',
     'fallb': '202/202091_3756348',
     'crackb': '215/215140_2734595',
-    'snapb': '578/578874_7061575',
-    'candle': '826/826338_189858',
-    'ignite': '386/386385_1655965',
-    'rumble': '51/51097_179538',
     'grunt': '344/344004_950925',
     'slam': '504/504626_4437257',
     'axechop': '452/452554_612689',
     'crash': '332/332058_71257',
+    'knk1': '475/475965_10146737',
+    'knk2': '217/217656_950925',
+    'zgrowl': '555/555417_8247784',
+    'winglass': '104/104347_179538',
+    'mslam': '48/48980_120830',
 }
 # 疊出來的音效：id → (原本合成音的音量 dB, [第一段, (第二段)])，每段是幾層聲音疊在一起
 MIX = {
@@ -371,15 +372,15 @@ MIX = {
     'boss_phase': (-17.28, [[L('heart2', 0.2, 1), L('heart2', 0.2, 1, at=0.42), L('cym', 1.16, 2.28, db=-6, rate=-1), L('boom', 0.95, 2.35, at=0.84), L('gbig', 0, 1.6, at=0.84, db=-5), L('choir', 0.06, 1.8, at=0.84, db=-8, rate=0.8)]]),
     'boss_die': (-16.58, [[L('gbig', 0, 2.6), L('gfall', 0, 2, at=0.15, db=-3), L('boom', 0.95, 3.45, db=-2), L('boom2', 0.04, 0.88, at=0.5, db=-5, rate=0.7), L('cbell', 0.12, 2.36, at=0.9, db=-10, rate=0.75), L('choir', 0.06, 4.2, at=1, db=-9)]]),
     'hand_rise': (-17.19, [[L('rocks', 0, 0.8, db=-4), L('grind', 0.1, 0.6, db=-5, rate=0.8), L('crackb', 0.2, 0.52, at=0.05, db=-3), L('rattleb', 2.38, 2.98, at=0.18)]]),
-    'hand_grab': (-16.45, [[L('rattleb', 0.88, 1.1, db=-3), L('wblock', 0, 0.12, at=0.07), L('crackb', 2.18, 2.3, at=0.09, db=-2)]]),
-    'hand_break': (-17.01, [[L('crackb', 0.2, 0.52), L('fallb', 0.74, 1.6, at=0.03)], [L('crackb', 0.68, 0.86), L('fallb', 1.24, 2.22, at=0.02)]]),
+    'hand_grab': (-16.65, [[L('dice2', 0.168, 0.25, db=-4, lp=4000), L('knk1', 0.355, 0.66, at=0.01, lp=4200), L('knk2', 0.37, 0.45, at=0.37, rate=0.7, lp=4000), L('knk2', 0.172, 0.32, at=0.39, db=-4, rate=0.65, lp=3500)]]),
+    'hand_break': (-16.33, [[L('mslam', 0.04, 0.6, lp=2500), L('boom2', 0.04, 0.6, db=-4, lp=600), L('crackb', 0.32, 0.52, at=0.015, rate=0.68, lp=4200), L('fallb', 0.74, 1.6, at=0.09, db=-3, rate=0.82, lp=4200), L('rocks', 0, 0.7, at=0.1, db=-11, lp=2200)], [L('body', 0.2, 0.66, lp=2500), L('boom2', 0.04, 0.6, db=-3, lp=600), L('crackb', 1.06, 1.2, at=0.015, rate=0.62, lp=4200), L('fallb', 1.77, 2.4, at=0.09, db=-3, rate=0.8, lp=4200), L('rocks', 0.5, 1.2, at=0.1, db=-11, lp=2200)]]),
     'hand_open': (-21.54, [[L('rattleb', 1.12, 2.22, rate=0.85), L('sand', 0.3, 1.1, at=0.5, db=-7)]]),
-    'rise_all': (-15.87, [[L('rattleb', 3.14, 4.9), L('fallb', 0.74, 2.22, at=0.1, db=-2, rate=-1), L('rumble', 0, 1.8, db=-6), L('crackb', 2.18, 2.3, at=1.5), L('choir', 0.06, 1.2, at=1.4, db=-10, rate=0.75)]]),
+    'rise_all': (-16.66, [[L('zgrowl', 0.1, 1.7, rate=0.68, lp=700, db=-2), L('slide', 0.06, 0.82, at=0.05, lp=2600, rate=0.6), L('rocks', 0, 1.3, at=0.12, db=-5, rate=0.85, lp=2200), L('rattleb', 3.15, 4.45, at=0.15, db=-4, rate=0.8, lp=3800), L('knk2', 0.17, 0.25, at=0.45, rate=0.7, lp=3800), L('crackb', 0.68, 0.8, at=0.62, rate=0.8, lp=3800, db=-2), L('knk1', 0.43, 0.52, at=0.8, rate=0.7, lp=3800), L('knk2', 0.37, 0.45, at=0.97, rate=0.62, lp=3500), L('crackb', 0.32, 0.5, at=1.22, rate=0.72, lp=3500, db=1)]]),
     'rise_laid': (-20.84, [[L('fallb', 0.74, 1.6, db=-3, rate=-1), L('exhale', 0.22, 0.78, at=0.85, db=-8, rate=0.85), L('fallb', 1.24, 2.22, at=1.45, db=-5, rate=0.9)]]),
-    'soul_light': (-19.70, [[L('ignite', 0, 0.5, rate=1.25), L('fwhoosh', 0.06, 0.7, db=-6, rate=1.5), L('bowl2', 0.02, 1.1, db=-7, rate=1.6)]]),
-    'soul_burn': (-22.21, [[L('candle', 0.36, 0.78, rate=1.25), L('chill', 0, 0.22, db=-7)]]),
-    'soul_out': (-21.62, [[L('blow', 0.26, 0.42), L('sizzle', 0, 0.36, at=0.05, db=-6, rate=1.2), L('sparkle2', 0, 0.5, at=0.1, db=-13)]]),
-    'lamp_drain': (-20.71, [[L('candle', 0.36, 1.1, rate=-1), L('gtap', 0, 0.16, at=0.55, db=-9, rate=0.6)]]),
+    'soul_light': (-19.9, [[L('fwhoosh', 0.06, 0.95, rate=0.62, lp=1600, hp=170), L('fburst', 0, 0.4, rate=0.55, lp=900, db=-5, hp=150), L('exhale', 0.22, 0.8, at=0.08, db=-6, rate=0.8, lp=1800, hp=200)]]),
+    'soul_burn': (-21.22, [[L('fwhoosh2', 0.12, 0.6, rate=0.72, lp=1500, hp=220), L('sizzle', 0, 0.3, db=-11, rate=0.6, lp=1700, hp=250)]]),
+    'soul_out': (-20.35, [[L('sizzle', 0, 0.24, lp=3800), L('cloth', 0, 0.12, db=-12, lp=1500)]]),
+    'lamp_drain': (-21.69, [[L('fwhoosh2', 0.35, 1.15, rate=0.75, lp=2000, flutter=11, hp=180), L('winglass', 0.5, 1.15, db=-6, lp=3200, flutter=9, hp=200)]]),
     'chop_leap': (-17.5, [[L('grunt', 0.04, 0.46, db=-2, rate=0.8), L('kick', 0, 0.2, db=-4, rate=0.8), L('cloth2', 0.12, 0.6, at=0.04, db=-5)]]),
     'chop_raise': (-21, [[L('lowsw', 0.12, 0.5, rate=0.6), L('chain', 0.86, 1.4, db=-7, rate=0.8), L('unsheath', 0, 0.4, at=0.05, db=-10, rate=0.6)]]),
     'chop_swing': (-15.5, [[L('lowsw', 0.12, 0.45, rate=0.85), L('wwhoosh', 0.08, 0.46, at=0.04, db=-4)]]),
@@ -444,13 +445,17 @@ def speed(x, rate):   # 變速（音高跟著變）；負的＝倒放
     return x if rate == 1 else np.interp(np.arange(0, len(x) - 1, rate), np.arange(len(x)), x)
 
 
-def layer(n, a, b, at, db, rate):
+def layer(n, a, b, at, db, rate, lp=0, flutter=0, hp=0):
     if n.startswith('x'):
         x = note(n, a, b); fo = int(len(x) * .5)
     else:
         x = speed(sosfilt(butter(2, 50, 'hp', fs=SR, output='sos'), load(SRC[n])[int(a * SR):int(b * SR)]), rate)
         if rate > 0: x = x[max(0, int(np.argmax(np.abs(x) > np.abs(x).max() * .1)) - int(.004 * SR)):]   # 裁掉開頭的空白，才對得上畫面
         fo = min(int(.08 * SR), len(x) // 3)
+        if lp: x = sosfilt(butter(4, lp, 'lp', fs=SR, output='sos'), x)
+        if hp: x = sosfilt(butter(4, hp, 'hp', fs=SR, output='sos'), x)
+        if flutter:
+            t = np.arange(len(x)) / SR; x = x * (.35 + .65 * np.abs(np.sin(np.pi * flutter * t + 1.7 * np.sin(2 * np.pi * 2.3 * t)))) * np.linspace(1, .12, len(x))
     x = x.copy(); fi = min(int(.002 * SR), len(x)); x[:fi] *= np.linspace(0, 1, fi); x[-fo:] *= np.linspace(1, 0, fo) ** 2
     return int(at * SR), x * (10 ** (db / 20) * .1 / loud(x))   # 每一層先拉到一樣響，db 才是彼此的比例
 
