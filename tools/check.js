@@ -10,7 +10,7 @@
     const fx = (k, id, f) => { if (f && !G.FXT[f]) B(k, id, `找不到特效「${f}」（請在 src/gfx/battlefx.js 新增）`); if (f && SFX.size && !SFX.has('fx_' + f) && !SFX.has(f)) B(k, id, `沒有音效「fx_${f}」（會改用預設音效）`); };
     const dtype = (k, id, t) => { if (t && !G.DTYPES[t]) B(k, id, `不認識的傷害類型「${t}」`); }, vs = (k, id, v) => { if (v && !G.DEFS[v]) B(k, id, `不認識的防禦「${v}」`); };
     const ANIM = 'attack stab heavy shoot kick cast buff block'.split(' '), anim = (k, id, a) => { if (a && !ANIM.includes(a)) B(k, id, `不認識的動作「${a}」（可用：${ANIM.join('、')}）`); };
-    const text = (k, id, f, a) => { try { const s = typeof f === 'function' ? f(a, { d: '1d6' }) : f; if (!s || /undefined|NaN|\[object/.test(s)) B(k, id, '說明文字有缺漏：' + s); } catch (e) { B(k, id, '說明文字出錯：' + e.message); } };
+    const text = (k, id, f, a) => { try { const s = typeof f === 'function' ? f(a, { d: '1d6', m: () => 3 }) : f; if (!s || /undefined|NaN|\[object/.test(s)) B(k, id, '說明文字有缺漏：' + s); } catch (e) { B(k, id, '說明文字出錯：' + e.message); } };
     for (const k in G.reg) n[k] = G.all(k).length;
 
     /* ---- 職業與技能 ---- */
