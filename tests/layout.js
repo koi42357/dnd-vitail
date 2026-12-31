@@ -61,7 +61,7 @@ window.LAY = async name => {
       /* 職業資源：上限加到最高（副職業＋聖物）、資源全滿，再加上最貴技能的花費預覽 */
       const m0 = hr.resMax, r0 = hr.res, m2 = hr.resMax2, r2 = hr.res2; hr.resMax = hr.res = hr.def.res.max + 3; if (m2) hr.resMax2 = hr.res2 = hr.def.res2.max + 2; hr.skills = [...all].sort((a, b) => (b.res || 0) - (a.res || 0)).slice(0, 6).map(d => ({ id: d.id, def: d, lv: 1, cd: 0, uses: 0, turn: 0 })); draw();
       for (const look of [null, 0]) {
-        S.mine(hr, look); still(); const L = q$('.ht.on .hal>span, .ht.on .oap .pip, .ht:not(.on) .onm').filter(seen).map(shape), g = q$('.ht.on .hal>span').map(box).map(mid), Q = q$(side).filter(seen).map(shape), id = `${hr.name}（${hr.def.res.name} ${hr.resMax}${look === 0 ? '＋花費預覽' : ''}）`;
+        S.mine(hr, look); still(); const L = q$('.hal>span, .oap .pip, .ht:not(.on) .onm>b').filter(seen).map(shape), g = q$('.ht.on .hal>span').map(box).map(mid), Q = q$(side).filter(seen).map(shape), id = `${hr.name}（${hr.def.res.name} ${hr.resMax}${look === 0 ? '＋花費預覽' : ''}）`;
         const far = Math.max(0, ...L.map(r => Math.max(-r.left, r.right - innerWidth, r.bottom - innerHeight))); if (g.length !== hr.resMax + hr.resMax2) row.push(`${id}畫了 ${g.length} 個`);
         if (far > 1) row.push(`${id}超出畫面 ${Math.round(far)} px`); else if (L.some(r => Q.some(q => over(r, q)))) row.push(`${id}蓋到旁邊的東西`);
         if (g.some((p, k) => k && Math.hypot(p[0] - g[k - 1][0], p[1] - g[k - 1][1]) < 7)) row.push(`${id}圖示擠到分不出幾點`); if (look === 0 && hr.skills[0].def.res && !q$('.ht.on .hal>.use').length) row.push(id + '沒有標出會花掉哪幾點');
