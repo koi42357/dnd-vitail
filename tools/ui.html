@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../css/style.css"></head><body><canvas id="gl"></canvas><div id="ui"></div><div id="boot"></div>
-<script>window.errs=[];</script><script src="steady.js"></script><script src="clock.js"></script><script src="../src/manifest.js"></script><script>
+<script>window.errs=[];</script><script src="steady.js"></script><script src="clock.js"></script><script src="../src/manifest.js"></script><script src="playtest/try.js"></script><script>
 /* 介面測試頁：載入整個遊戲但不讀寫玩家的存檔；window.T 提供常用捷徑，時鐘與亂數的控制在 clock.js */
 onerror=(m,u,l)=>{errs.push(m+' @'+u+':'+l)};onunhandledrejection=e=>errs.push(String(e.reason&&e.reason.stack||e.reason));
 const LS={};try{Object.defineProperty(window,'localStorage',{value:{getItem:k=>k in LS?LS[k]:null,setItem:(k,v)=>{LS[k]=String(v)},removeItem:k=>{delete LS[k]},clear(){for(const k in LS)delete LS[k]}}})}catch(e){}
@@ -12,13 +12,14 @@ ent(k){return T.r.map.ents.find(e=>typeof k==='function'?k(e):e.k===k)},near(e){
 async free(){for(let i=0;i<300;i++){if(G.app.dv&&!G.app.dv.lock||U_()||document.querySelector('.evp'))return;await T.wait(40)}errs.push('free timeout')},
 async idle(){for(let i=0;i<400;i++){if(G.app.bt&&(!G.app.bt.busy||G.app.bt.fin))return;await T.wait(40)}errs.push('idle timeout')},
 /* 跳關：at 寫「樓層」或「樓層-地點」。先用規則模擬從第一層真的打到那裡，所以等級、裝備、傷勢都合理；同一個種子每次都一樣
+   try 寫試玩用的規則開關：lamp、pool、pool3，可以一起開，例如 'lamp,pool3'；'' 是全部關掉（playtest/try.js）
    地點：start（預設）、route（選路線）、boss（首領戰）、battle:編隊、gate、elite、seal、mob、shop、camp、chest、candle、trap、event；mob、elite、event、trap 可以加「:編號」指定是哪一個 */
 async jump(o){o=typeof o==='object'?o:{at:o};await T.rdy;const m=/^([1-3])(?:-([a-z]+)(?::(\w+))?)?$/.exec(o.at);if(!m)throw Error('看不懂的地點 '+o.at);const f=+m[1],k=m[2]||'start',id=m[3],X=G.Explore,A=G.app;
 for(const s of ['sim.js','walk.js'])if(!window.Sim||!Sim.reach)await new Promise((r,j)=>{const e=document.createElement('script');e.src=s;e.onload=r;e.onerror=j;document.head.append(e)});
-const past=k==='route',run=T.r=Sim.reach((o.party||'fighter,wizard,cleric').split(','),o.seed||'a',{floor:past?f-1:f,when:past||k==='boss'||k==='gate'?'boss':'start',biome:o.biome,asc:o.asc});G.Meta.d.tips={battle:1,delve:1};if(o.set)o.set(run);
+if(o.try!=null&&window.TRY)TRY.set(o.try);const past=k==='route',run=T.r=(window.TRY?TRY.bind:x=>x)(Sim.reach((o.party||'fighter,wizard,cleric').split(','),o.seed||'a',{floor:past?f-1:f,when:past||k==='boss'||k==='gate'?'boss':'start',biome:o.biome,asc:o.asc}));G.Meta.d.tips={battle:1,delve:1};if(o.set)o.set(run);
 const live=WARP.live,fight=async b=>{run.tasks=[{t:'battle',b}];A.save(run);await A.go('battle',{run,b},{cut:1});await T.idle()};if(WARP.fixed&&!live)WARP.play();const rng=A.rng(run);
 if(past){if(run.floor){X.afterBoss(run);run.cleared=run.floor}A.save(run);await A.go('route',{run},{cut:1})}else if(k==='boss')await fight(X.battleFor(run,{boss:X.BOSS[run.biome]},rng));else if(k==='battle')await fight(X.battleFor(run,id?{gid:id}:{},rng));
 else{if(k!=='start'){const L=run.map.ents.filter(e=>e.k===k&&!e.done&&!e.gone),has=e=>[e.ev,e.g,e.kind].includes(id);if(!L.length)throw Error('這張地圖沒有 '+k);L.sort((a,b)=>has(b)-has(a));let e=L.find(T.near);if(!e){/* 四周都被別的東西擋住：清掉擋路的 */e=L[0];for(const q of run.map.ents)if(q!==e&&Math.abs(q.x-e.x)+Math.abs(q.y-e.y)===1)q.done=q.gone=1;if(!T.near(e))e=null}if(!e)throw Error(k+' 旁邊沒有可以站的位置');if(id&&!has(e)){if(k==='event')e.ev=G.get('event',id)&&id;else if(k==='trap')e.kind=G.get('trap',id)&&id;else if(e.g){const g=G.get('group',id);e.g=id;e.fig=G.get('monster',g.m[0]).art||g.m[0]}}}A.save(run);await A.go('delve',{run},{cut:1});await T.free()}
 if(WARP.fixed&&!live)WARP.pause();return run}};
-vitrailLoad(['core','rules','content','art','gfx','audio','ui'],'../',()=>{WARP.gate();WARP.fixed?WARP.boot():G.app.boot()});
+vitrailLoad(['core','rules','content','art','gfx','audio','ui'],'../',()=>{TRY.install();WARP.gate();WARP.fixed?WARP.boot():G.app.boot()});
 </script><script src="auto.js"></script></body></html>
