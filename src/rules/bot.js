@@ -27,8 +27,8 @@
       const O = []; for (const h of C.up()) h.skills.forEach((s, si) => { if (C.why(h, s)) return; const d = s.def, t = d.target || 'foe'; const DL = d.die === 0 && t !== 'die' ? [null] : B.dice(C, h, s); const TL = ['foe', 'ally', 'other'].includes(t) ? C.targets(h, s) : [null]; for (const x of DL) for (const y of TL) O.push({ t: 'act', h: h.uid, si, die: x && x.id, tid: y && y.uid, id: d.id }); });
       C.run.items.forEach((id, i) => { if (C.run.items.indexOf(id) !== i || C.itemWhy(id)) return; const d = G.get('item', id); const TL = ['foe', 'ally', 'down', 'die'].includes(d.target) ? C.itemTargets(id) : [null]; for (const y of TL.slice(0, 5)) O.push({ t: 'item', i, tid: y && (y.uid || y.id), id }); }); if (B.moves) for (const h of C.up()) for (let to = 0; to < C.heroes.length; to++) if (!C.moveWhy(h, to)) O.push({ t: 'move', h: h.uid, to, id: 'move' }); return O;
     },
-    /* 會不會換位置。畫面還不能換之前先關著，模擬時用 G.Bot.moves = 1 打開 */
-    moves: 0,
+    /* 會不會換位置。G.Bot.moves = 0 可以關掉，用來比較差別 */
+    moves: 1,
     do(C, o) { return o.t === 'move' ? C.move(C.get(o.h), o.to) :  o.t === 'act' ? C.act(C.get(o.h), o.si, o.die, o.tid) : C.useItem(o.i, o.tid); },
     /* 選出最好的一步。遇到改骰子、生出新骰子的招式與道具，會多想一步：改完接著出手能多拿多少分，
        再扣掉這顆骰子不改也能拿到的分數。改骰子本身不加分，只看一步的話永遠不會用千術、導氣。

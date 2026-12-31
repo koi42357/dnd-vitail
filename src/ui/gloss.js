@@ -33,6 +33,8 @@
     '弱點': () => row(aim('wraith', null, .35, 1, 'holy', 10, 15)), '抗性': () => row(aim('wraith', null, .35, 0, 'slash', 10, 5)),
     '近戰': () => line(0), '遠程': () => line(1),
     '行動點': () => row(face('fighter'), h('span.gps', pip(1), over(pip(0), on('off', .8, pip(1)))), on('fly', .8, ic('sword', '#ff9a7a'))),
+    '換位置': () => row(face('cleric'), on('swr', .6, face('rogue')), on('swl', .6, face('fighter')), at(.6, h('span.gps', pip(1)), 1.3)),
+    '瞄準位置': () => row(on('swr', .7, face('rogue')), h('span.gaim', h('span.gring'), on('swl', .7, face('fighter'))), foe('goblin')),
     '護盾': () => row(face('cleric'), over(at(0, guard(6, 'shield', '#8fe0a8'), 1.05), at(1.15, ic('broken', '#5f9a78'))), on('ram', .55, dq(10, 'blunt')), at(1.35, [ic('heart', '#ff6a7a'), num('−4', NO)])),
     '職業資源': () => row(face('fighter'), on('stab', .2, ic('sword', '#ff9a7a')), many(5, i => at(.45 + i * .22, U.icon('fist', '#ff9a5a', 'gs')))),
     '應對': () => row(face('fighter'), on('clang', .6, ic('riposte', '#8fb8ff')), h('span.gaim', on('hurt', 1.05, foe('goblin')), h('span.gdm', at(1.2, dq(8, 'slash'))))),

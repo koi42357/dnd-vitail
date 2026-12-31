@@ -38,6 +38,7 @@
     end: { stuck: 1, when: bt => !bt.left(), el: bt => bt.bEnd, t: '結束回合', d: '行動完就換敵人動。' },
     led: { when: bt => bt.sel.s != null && bt.el.querySelector('.hint .led'), el: bt => bt.el.querySelector('.hint .led'), t: '這一擊怎麼算', d: () => (touch() ? '點一下' : '滑過去') + '就看得到整條算式。' },
     foe: { when: () => 1, el: bt => { const x = [...bt.u.values()].find(x => !x.hero && !x.off && x.top.firstChild); return x && x.top; }, t: '敵人也攤牌了', d: '頭上是牠要做的事。先處理最痛的。' },
+    seat: { when: bt => { const C = bt.C, x = C.get(bt.sel.h), T = C.up().length > 2 && x && bt.steps(x.uid).length ? C.live().map(f => f.intent && C.intentInfo(f)).filter(I => I && I.near && !I.chase && I.tg.length) : []; return T.length; }, el: bt => bt.el.querySelector('.swp.show') || bt.el.querySelector('.ht.on'), t: '站位可以換', d: '把英雄拖到隊友那裡就能對調，花 1 個行動點。近戰的敵人打不到站最後面的人。' },
     dice: { when: bt => bt.C.dice.some(d => !d.used && !d.stolenBy && !d.st.veil && (d.face === 20 || d.face === 1)), el: bt => bt.el.querySelector('.slots'), t: '命運攤在桌上', d: '20 必定重擊，1 必定失手。' }
   };
   C.later = function (bt, first) {

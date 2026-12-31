@@ -23,7 +23,17 @@ window.SEATS = async () => {
     const f = H('fighter'), r = H('rogue'), a = f.acts, tg = () => C.live().map(q => q.intent && q.intent.tg.join()).join('|'), t0 = tg(), top = () => $$('.utop .id').map(e => e.innerHTML.length).join(); ck('戰鬥：第一位站最右邊', row() === 'cleric,rogue,fighter', row());
     const back = await drag(body('fighter'), X('rogue'), 0); ck('戰鬥：拖著的時候先預告，還沒真的換', B.swC && row() === 'cleric,rogue,fighter' && f.acts === a && tg() === t0, [row(), f.acts]); back(); await T.wait(300); ck('戰鬥：拖回來就取消', !B.swC, 1); ptr(window, 'pointerup', 0, 0); await T.wait(500); ck('戰鬥：取消不花行動點', row() === 'cleric,rogue,fighter' && f.acts === a, [row(), f.acts]);
     await drag(body('fighter'), X('rogue')); await T.idle(); ck('戰鬥：放手才走過去，花 1 個行動點', row() === 'cleric,fighter,rogue' && f.acts === a - 1, [row(), f.acts]); key('KeyE', { shiftKey: true }); await T.wait(300); await T.idle(); ck('戰鬥：馬上走回來，行動點還給他', row() === 'cleric,rogue,fighter' && f.acts === a, [row(), f.acts]);
-    B.setHero(r.uid); await T.wait(400); const n = $$('.swp.show').length, b = r.acts; await drag(body('cleric'), X('fighter')); await T.idle(); ck('戰鬥：身手普通的最多走一格', row() === 'rogue,cleric,fighter', row()); await drag(body('cleric'), X('rogue')); await T.idle(); await drag(body('rogue'), X('fighter')); await T.idle(); ck('戰鬥：身手好的一次走得到旁邊', r.acts === b - 1, [row(), r.acts]); ck('戰鬥：走得到的地方才有鈕', n === 2, n);
+    B.setHero(r.uid); await T.wait(400); const n = $$('.swp.show').length, b = r.acts; const c = H('cleric'), c0 = c.acts; await drag(body('cleric'), X('fighter')); await T.idle(); ck('戰鬥：身手普通的走兩格要花兩點', row() === 'rogue,fighter,cleric' && c.acts === c0 - 2, [row(), c.acts]); ck('戰鬥：點數用完還是選著他，可以反悔', B.sel.h === c.uid && $$('.swp.show.free').length > 0, B.sel.h); await drag(body('rogue'), X('cleric')); await T.idle(); ck('戰鬥：身手好的走兩格只花一點', row() === 'fighter,cleric,rogue' && r.acts === b - 1, [row(), r.acts]); ck('戰鬥：走得到的地方才有鈕', n === 2, n);
   }
   ck('沒有錯誤', !A.errs.length, A.errs); return out.join('\n');
+};
+/* 對調鈕和光球不壓到名字，應對的圖示不壓到隔壁的血條。大隻的怪物會讓鏡頭拉遠，大家站得更近 */
+window.SEATFIT = async size => {
+  const out = [], $$ = s => [...document.querySelectorAll(s)].filter(e => e.offsetWidth), hit = (a, b) => { const p = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return Math.min(p.right, q.right) - Math.max(p.left, q.left) > 1 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 1; };
+  for (const [n, o] of [['小怪', { biome: 'crypt' }], ['一群', { biome: 'crypt', g: 'c_pack' }], ['首領', { biome: 'crypt', boss: 1 }]]) for (const party of ['rogue,fighter,cleric', 'cleric,barbarian,fighter']) {
+    try { await T.battle(Object.assign({ party, seed: 's4', floor: 1, lvl: 5 }, o)); } catch (e) { if (o.g) continue; throw e; } const B = G.app.bt, f = B.C.heroes.find(h => h.cls === 'fighter'); await T.idle(); const bad = [];
+    for (const h of B.C.heroes) { B.setHero(h.uid); await T.wait(500); for (const s of $$('.swp.show')) { for (const u of $$('.uplate .unm span')) for (const p of [s, ...s.querySelectorAll('.pip')]) if (p.offsetWidth && hit(p, u)) bad.push(h.name + '的對調鈕壓到 ' + u.textContent); } }
+    for (const b of $$('.uplate .rbg')) for (const u of $$('.uplate')) if (!u.contains(b) && [...u.querySelectorAll('.unm span,.hp')].some(e => hit(b, e))) bad.push('應對的圖示壓到 ' + u.textContent.slice(0, 4)); out.push((bad.length ? 'NG ' : 'OK ') + `${size}・${n}・${party}：` + (bad.length ? [...new Set(bad)].join('、') : '沒有壓到'));
+  }
+  return out.join('\n');
 };
