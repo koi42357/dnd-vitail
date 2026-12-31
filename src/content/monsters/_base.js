@@ -5,7 +5,9 @@
   /* 讓 n 顆骰子陷入異常；一定會留下至少兩顆能用的骰子，不會把玩家鎖死 */
   P.hexDice = function (n, id, sort, v) { let L = this.dice.filter(d => this.usable(d) && !d.st[id] && !G.get('die', d.type).solid); if (id === 'web' || id === 'stone') n = Math.min(n, this.dice.filter(d => this.usable(d)).length - 2); L = sort ? L.slice().sort(sort) : this.rng.shuffle(L); let k = 0; for (const d of L) { if (k >= n) break; if (this.dieSt(d, id, v)) k++; } return k; };
   /* grab：要拿來偷的，剛搶回來的那顆不算 */
-  P.top = function (grab, ok) { return this.dice.filter(d => this.usable(d) && !(grab && this.fresh(d)) && (!ok || ok(d))).sort((a, b) => b.face - a.face)[0]; };
+  P.top = function (grab, ok) { return this.dice.filter(d => this.usable(d) && !(grab && this.fresh(d)) && (!ok || ok(d))).sort((a, b) => G.seen(b) - G.seen(a))[0]; };
+  /* 排骰子的大小一律用這個：蓋著的當作 10.5 點，免得從排的位置、被誰挑中看出它的點數 */
+  G.seen = d => d.st.veil ? 10.5 : d.face;
   /* 扯開蛛網／敲碎石殼：花 1 個行動點。uid 指定由誰支付；沒指定就由剩餘行動點最多的英雄支付 */
   P.locked = d => !!d && !d.used && !d.stolenBy && !!(d.st.web || d.st.stone);
   P.freeDie = function (id, uid) { const d = this.dice.find(x => x.id === id); if (this.phase !== 'player' || !this.locked(d)) return false; const L = this.up().filter(x => x.acts > 0), h = uid ? L.find(x => x.uid === uid) : L.sort((a, b) => b.acts - a.acts)[0]; if (!h) return false; h.acts--; const st = d.st.stone ? 'stone' : 'web', by = this.get(d.st.web); delete d.st.web; delete d.st.stone; this.ev('dieFree', { id, u: h.uid, st, acts: h.acts }); if (by) this.lure(by, h, id); return true; };
@@ -21,7 +23,7 @@
   /* 沒有人顧，菇就枯了；在菌床上睡過一晚的（mem.deep）種得比較深，要到打完才掉 */
   P.wither = function () { if (this.live().some(f => f.def.sower)) return; const L = this.ripe().filter(h => !h.mem.deep); if (!L.length) return; this.ev('wither', { tg: L.map(h => h.uid) }); for (const h of L) this.unspore(h); };
   P.flee = function (f) { if (f.dead) return; f.dead = true; f.fled = true; for (const d of this.dice) if (d.stolenBy === f.uid) d.stolenBy = null; this.ev('flee', { u: f.uid }); this.src = this.src.filter(s => s.owner !== f); this.idx = null; };
-  G.DIE_ST = { web: ['蛛網', '#d8e0e8', '不能用。選一位英雄花 1 行動點扯開。', '扯開蛛網'], stone: ['石化', '#c8bca0', '不能用。選一位英雄花 1 行動點敲開。', '敲開石殼'], frozen: ['凍結', '#8fd8ff', '點數無法改變；使用者受到 3 點寒冰傷害。'], veil: ['遮蔽', '#8a80a0', '使用時才看得到點數。'], molten: ['熔融', '#ff7a2a', '點數 +4，但使用者受到 5 點火焰傷害。'], hot: ['發燙', '#ff9a4a', '點數 +2，但使用者受到 2 點火焰傷害。'] };
+  G.DIE_ST = { web: ['蛛網', '#d8e0e8', '不能用。選一位英雄花 1 行動點扯開。', '扯開蛛網'], stone: ['石化', '#c8bca0', '不能用。選一位英雄花 1 行動點敲開。', '敲開石殼'], frozen: ['凍結', '#8fd8ff', '點數無法改變；使用者受到 3 點寒冰傷害。'], veil: ['遮蔽', '#8a80a0', '用下去才知道點數。挑點數的招式不能用它。'], molten: ['熔融', '#ff7a2a', '點數 +4，但使用者受到 5 點火焰傷害。'], hot: ['發燙', '#ff9a4a', '點數 +2，但使用者受到 2 點火焰傷害。'] };
   /* 燒熱的骰子多幾點：熔融 4、發燙 2。發燙是熔渣魔像先教一次的輕量版 */
   G.dieHeat = d => d.st.molten ? 4 : d.st.hot ? 2 : 0;
   G.baseRules = { name: '燈火', icon: 'lantern', c: '#ffc46a', hooks: {
@@ -33,6 +35,13 @@
     dmg(C, e) { if (e.u && !e.o.dot && !(e.u.side === 'hero' && C.dark > 1 && C.nodim)) e.mul *= G.BAL.lamp[e.u.side === 'foe' ? 'foe' : 'hero'][C.dark]; }
   } };
   const S = (id, d) => G.def('status', id, d);
+  /* 異界刻度帶進戰鬥的規則。7：每回合蓋住一顆骰子，玩家已經看過點數的（保留、搶回來的）不蓋。
+     9：有敵人倒下，剩下的每次傷害 +15%。召喚出來的、骨手這類東西倒下不算，同一隻也只算一次。事件 mourn { u 倒下的, tg 變強的 } */
+  G.ascRules = { name: '異界刻度', icon: 'eye', c: '#b46bff', hooks: {
+    roundStart(C) { if (C.run.asc < 7 || C.dice.some(d => d.st.veil && !d.used)) return; for (const d of C.rng.shuffle(C.dice.filter(d => C.usable(d) && !d.wasHeld && !C.fresh(d)))) if (C.dieSt(d, 'veil')) return; },
+    death(C, e) { const t = e.t, m = t.mem; if (C.run.asc < 9 || t.side !== 'foe' || t.summoned || t.def.prop || m.wept) return; m.wept = 1; const L = C.army().filter(f => f !== t); if (!L.length) return; C.ev('mourn', { u: t.uid, tg: L.map(f => f.uid) }); for (const f of L) C.stack(f, 'wrath', 1); C.ev('intents', {}); }
+  } };
+  S('wrath', { name: '同仇', icon: 'skull', c: '#ff8a70', show: n => `傷害 +${n * 15}%`, text: n => `同伴倒下了，傷害 +${n * 15}%，整場戰鬥都不會退。`, hooks: { dmg(C, e, u, n) { if (e.u === u && !e.o.dot) e.mul *= 1 + n * .15; } } });
   /* 蓄力被打斷：烤熱的骰子跟著涼掉。事件 dieSt 帶 off: 1 */
   const cool = (C, u) => { C.clear(u, 'charge'); for (const d of C.dice) if (d.st.hot === u.uid && !d.used) { delete d.st.hot; C.ev('dieSt', { id: d.id, st: 'hot', off: 1 }); } };
   S('numb', { name: '麻痺', icon: 'spiral', c: '#c8c060', bad: 1, dur: 1, ai: 6, text: () => '下回合少 1 個行動點。', hooks: { q_acts(C, e, u) { if (e.u === u) e.v = Math.max(0, e.v - 1); } } });
