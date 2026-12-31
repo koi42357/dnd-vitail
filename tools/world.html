@@ -38,7 +38,7 @@ section{display:grid;grid-template-columns:minmax(324px,22vw) minmax(0,1fr);gap:
 h2+section{margin-top:14px}
 .say{position:sticky;top:92px;align-self:start}
 h3{font:900 22px/1.6 var(--serif);margin:0;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
-.new h3,.shown h3,.try h3{font-size:19px;line-height:1.75;font-weight:700;word-break:normal}
+.new h3,.shown h3,.try h3,h3.long{font-size:19px;line-height:1.75;font-weight:700;word-break:normal}
 .void h3{color:var(--dim);text-decoration:line-through;text-decoration-color:#a596f0b0;text-decoration-thickness:2px}
 .none h3{color:var(--none)}
 .chips{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:18px}
@@ -135,7 +135,7 @@ function rowOf(r, v) {
   const T = new Map(); const hit = (t, k, n) => { if (t && k) { const o = T.get(t) || { k, n: 0 }; o.n += n; T.set(t, o); } };
   r.bars.forEach(b => hit(b.tag, b.kind, 1)); r.uses.forEach(u => u.L.forEach(l => hit(l[3], l[4], 1))); if (r.wall?.tag) hit(r.wall.tag, 'clash', r.wall.L.filter(x => !x[1]).length); if (r.lamp) hit(r.lamp.tag, 'clash', r.lamp.L.filter(x => !x[1]).length);
   const chips = [...T].filter(x => S.kind === 'clash' || S.kind === 'old' ? x[1].k === S.kind : 1).sort((a, b) => (a[1].k === 'old') - (b[1].k === 'old') || b[1].n - a[1].n), max = Math.max(1, ...r.bars.map(b => Math.abs(b.n))), rank = u => u.L.some(l => l[4] === 'clash') ? 0 : u.L.every(l => l[4] === 'old') ? 2 : 1;
-  return `<section id="r-${r.id}" class="${r.g}"><div class="say"><h3>${esc(r.t)}</h3>${chips.length ? `<div class="chips">${chips.map(([t, o]) => `<button class="${o.k}" data-tag="${esc(r.id + '|' + t)}" aria-pressed="${S.tag === r.id + '|' + t}">${esc(t)}<u>${o.n}</u></button>`).join('')}</div>` : ''}</div><div>${v.lamp ? wallOf(v.lamp, 1) : ''}${v.bars.length ? `<div class="bars">${v.bars.map(b => barOf(b, max)).join('')}</div>` : ''}<div class="cards">${v.uses.slice().sort((a, b) => rank(a) - rank(b)).map(u => cardOf(r, u)).join('')}</div>${v.wall ? wallOf(v.wall) : ''}</div></section>`;
+  return `<section id="r-${r.id}" class="${r.g}"><div class="say"><h3${r.t.length > 45 ? ' class="long"' : ''}>${esc(r.t)}</h3>${chips.length ? `<div class="chips">${chips.map(([t, o]) => `<button class="${o.k}" data-tag="${esc(r.id + '|' + t)}" aria-pressed="${S.tag === r.id + '|' + t}">${esc(t)}<u>${o.n}</u></button>`).join('')}</div>` : ''}</div><div>${v.lamp ? wallOf(v.lamp, 1) : ''}${v.bars.length ? `<div class="bars">${v.bars.map(b => barOf(b, max)).join('')}</div>` : ''}<div class="cards">${v.uses.slice().sort((a, b) => rank(a) - rank(b)).map(u => cardOf(r, u)).join('')}</div>${v.wall ? wallOf(v.wall) : ''}</div></section>`;
 }
 function draw() {
   const seg = (id, key, L) => { $(id).innerHTML = L.filter(x => x[2] !== 0).map(([v, t, n]) => `<button data-k="${key}" data-v="${v}" aria-pressed="${S[key] === v}">${t}${n ? `<u>${n}</u>` : ''}</button>`).join(''); }, sum = k => D.rows.reduce((a, r) => a + r.c[k], 0);
