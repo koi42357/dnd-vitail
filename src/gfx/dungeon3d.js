@@ -31,7 +31,7 @@
     mirror: [['head', 274, 228, 18], ['head', 358, 230, 14], '#ff64cc'], gargoyle: [['head', 509, 253, 17], '#66fff0'], frostmonk: [['head', 345, 209, 15], ['head', 394, 207, 11], '#e8f8ff'], frostspirit: [['head', 320, 168, 12], ['head', 359, 167, 9], '#7df4ff'], chorister: [['jaw', 352, 242, 13], '#ff8a26'],
     goldknight: [['head', 403, 224, 13], ['head', 452, 220, 10], '#b878ff'], seraph: [['core', 399, 319, 17], '#ffc233'], roseeye: [['wheel', 385, 334, 20], '#ffb030'], raven: [['head', 536, 235, 18], '#ffb21e'], thorndancer: [['head', 367, 176, 11], ['head', 400, 175, 7], '#ff3b55'], maneater: [['tongue', 450, 388, 22], '#ffc23a'],
     medusa: [['head', 447, 267, 17], ['head', 488, 266, 11], '#d9ff4a'], mimic: [['core', 238, 292, 20], ['core', 306, 264, 13], ['core', 186, 318, 11], '#b6f02c'] };
-  const foeOf = e => e.k === 'mob' || e.k === 'elite' || (e.k === 'seal' && e.guard === 'fight'), boss = e => foeOf(e) && e.k !== 'mob', lin = h => G.art.color.hex2rgb(h).map(v => Math.pow(v, 1.6));
+  const foeOf = e => e.k === 'mob' || e.k === 'elite' || (e.k === 'seal' && e.guard === 'fight'), boss = e => foeOf(e) && (e.k !== 'mob' || !!e.hunter), lin = h => G.art.color.hex2rgb(h).map(v => Math.pow(v, 1.6));
 
   class Dungeon3D {
     constructor() {

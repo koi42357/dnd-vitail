@@ -45,10 +45,10 @@
       let b; if (t.boss) b = R.makeBattle(run, rng, { boss: t.boss }); else if (t.mimic) { b = R.makeBattle(run, rng, { g: { id: 'mimic', m: ['mimic'], name: '寶箱怪', text: '箱子舔了舔嘴唇。' } }); b.pow = 1.35 * (1 + .62 * ((run.floor || 1) - 1)); } else if (t.gid) b = R.makeBattle(run, rng, { g: G.get('group', t.gid) }); else b = R.makeBattle(run, rng, { elite: !!t.elite, biome: t.biome });
       if (t.elite && !b.elite) { b.elite = 1; b.pow *= 1.1; } b.ambush = t.ambush || null; b.then = t.then || null; b.reward = t.reward || null; if (t.note) b.name = t.note; return b; /* note：事件引發的戰鬥用自己的標題 */
     },
-    mobBattle(run, e, by, rng) { const b = X.battleFor(run, { gid: e.g }, rng); b.ambush = G.Dungeon.contact(run, e, by, rng); b.mob = e.id; return b; },
+    mobBattle(run, e, by, rng) { const b = X.battleFor(run, { gid: e.g, reward: e.hunter ? 'hunter' : null }, rng); b.ambush = G.Dungeon.contact(run, e, by, rng); b.mob = e.id; return b; },
     /* 勝利後的戰利品與後續；回傳 {loot, after} */
     settle(run, b, rng) {
-      const L = R.loot(run, rng, { boss: b.boss, elite: b.elite }), after = []; const E = X.ev(run, null, rng); if (b.then === 'seal') E.seal(); if (b.then === 'mimic') G.CHEST.loot.mimic(E); if (b.reward === 'escort') { E.relic(2, { luck: 1 }); run.flags.friend = 1; E.out('coin', '商店價格下降', true); } return { loot: L, log: E.log, after: E.after };
+      const L = R.loot(run, rng, { boss: b.boss, elite: b.elite, hunter: b.reward === 'hunter' }), after = []; const E = X.ev(run, null, rng); if (b.then === 'seal') E.seal(); if (b.then === 'mimic') G.CHEST.loot.mimic(E); if (b.reward === 'escort') { E.relic(2, { luck: 1 }); run.flags.friend = 1; E.out('coin', '商店價格下降', true); } return { loot: L, log: E.log, after: E.after };
     },
     /* 100% 探索獎勵 */
     fullOps: run => [{ t: '聖物', d: '罕見以上的聖物 3 選 1', go: E => { E.relic(3, { min: 2 }); return '三隻石獸同時睜開眼睛。'; } }, { t: '骰子', d: '特殊骰 3 選 1', go: E => { E.dice(3, { luck: 2 }); return '石獸吐出三顆骰子。'; } }, { t: '恢復', d: '全隊恢復 45% 生命、燈火 +40', go: E => { E.heal(.45); E.light(40); return '石獸低下頭，暖光流過每個人。'; } }],
@@ -81,7 +81,7 @@
       /* 每個地方自己的選項。地窖：不睡、不回血，換這一層的骨兵躺好（墓王叫出來的也一樣） */
       if (run.biome === 'crypt') L.push({ id: 'vigil', t: '替他們守夜', icon: 'vigil', d: '不回血。燈火 +30，這層骨兵倒下不再站起來，得到道具', go: E => { run.flags.vigil = run.floor; E.light(30); E.out('skull_sleep', '這一層的骨兵不再重組', true); E.item(R.pickItem(run, E.rng, 1)); return '「你們去睡，這班我們來。」骨兵互相看了看，一個接一個躺了下來。天亮時，火邊擺著一樣東西，擦得很乾淨。'; } });
       /* 溶洞：血回得最多，但是醒來身上種著孢子，帶進下一場戰鬥 */
-      if (run.biome === 'fungal') L.push({ id: 'bed', t: '睡菌床', icon: 'mushroom', d: `全隊恢復 ${Math.round(Math.min(1, k * 2) * 100)}% 生命，燈火 +30，但每個人身上長著孢子進下一戰`, go: E => { E.heal(Math.min(1, k * 2)); E.light(30); E.next1('n_spore'); return '床又軟又暖，大家睡得很沉。醒來一看，每個人身上都長了一朵小菇。' + (run.party.some(h => h.cls === 'barbarian' && h.hp > 0) ? '布倫還躺著：「五分鐘，再五分鐘就好。」' : ''); } });
+      if (run.biome === 'fungal') L.push({ id: 'bed', t: '睡菌床', icon: 'sporebed', d: `全隊恢復 ${Math.round(Math.min(1, k * 2) * 100)}% 生命，燈火 +30，但每個人身上長著孢子進下一戰`, go: E => { E.heal(Math.min(1, k * 2)); E.light(30); E.next1('n_spore'); return '床又軟又暖，大家睡得很沉。醒來一看，每個人身上都長了一朵小菇。' + (run.party.some(h => h.cls === 'barbarian' && h.hp > 0) ? '布倫還躺著：「五分鐘，再五分鐘就好。」' : ''); } });
       return L;
     },
     extra: run => R.fire(run, 'campExtra', { v: 0 }).v

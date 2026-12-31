@@ -19,7 +19,7 @@
     const seed = o.seed || String(Math.floor(Math.random() * 1e9)), rng = new G.RNG(seed + ':run');
     const run = { v: 2, seed, asc: o.asc || 0, daily: o.daily || null, lvl: 1, xp: 0, gold: 40, light: 100, insp: 3, inspMax: 5, floor: 0, biome: null, path: [], fights: 0, steps: 0, turns: 0, party: [], dice: Array.from({ length: 5 }, () => ({ type: 'plain' })), relics: [], items: ['potion', 'oil'], itemMax: 5, curses: [], mods: [], keys: 0, shards: 0, map: null, pos: null, pending: [], tasks: [], packs: o.packs || [], flags: {}, seen: { events: [], groups: [], relics: [], evDone: [] }, stats: { kills: 0, elites: 0, bosses: 0, chests: 0, traps: 0, events: 0, nat20: 0, nat1: 0, dealt: 0, taken: 0, healed: 0, gold: 0, cells: 0, best: 0, falls: 0 }, log: [], started: 0, over: null };
     run.party = o.party.map((c, i) => G.newHero(c, rng, { trait: o.traits && o.traits[i] })); for (const id of o.meta || []) if (G.has('node', id)) { const n = G.get('node', id); if (n.apply) n.apply(run, rng); if (n.hooks || n.on || n.check) run.mods.push(id); }
-    if (run.asc >= 4) run.insp = Math.max(1, run.insp - 1); if (run.asc >= 6) run.gold = Math.round(run.gold / 2); if (run.asc >= 8) run.dice.push({ type: 'cracked' }); for (const h of run.party) h.hp = G.heroMaxHp(run, h); return run;
+    if (run.asc >= 6) run.gold = Math.round(run.gold / 2); if (run.asc >= 8) run.dice.push({ type: 'cracked' }); for (const h of run.party) h.hp = G.heroMaxHp(run, h); return run;
   };
   /* 局外加成也能帶 hooks（戰鬥引擎從 run.mods 讀 'mod' 類別） */
   G.defNode = (id, d) => { G.def('node', id, d); if (d.hooks) G.def('mod', id, { name: d.name, hooks: d.hooks }); return d; };
@@ -31,6 +31,12 @@
     fire(run, name, e) { e = e || {}; for (const [d, h, r] of R.sources(run)) if (d.on && d.on[name]) d.on[name](run, e, h, r); return e; },
     num(run, name, v) { return R.fire(run, name, { v }).v; },
     alive: run => run.party.filter(h => h.hp > 0), max: G.heroMaxHp,
+    /* 重排隊伍的前後位置（戰鬥外隨時可以，不花東西）。order 是新的順序，寫原本的編號，例如 [2, 0, 1] 是把第三位調到最前面。
+       升級時抽到的卡存著「給第幾位」，這裡一起改，才不會給錯人。改完要自己 A.save */
+    arrange(run, order) {
+      if (order.slice().sort().join() !== run.party.map((h, i) => i).join()) return false; const P = run.party; run.party = order.map(i => P[i]);
+      if (run.hand) for (const c of run.hand.L) if (typeof c.h === 'number') c.h = order.indexOf(c.h); return true;
+    },
     heal(run, h, n) { if (h.hp <= 0) return 0; n = Math.round(R.fire(run, 'fieldHeal', { h, n }).n); const m = G.heroMaxHp(run, h), o = h.hp; h.hp = Math.min(m, h.hp + n); return h.hp - o; },
     /* 替他們守夜：只管這一層 */
     vigil: run => !!(run.flags && run.flags.vigil && run.flags.vigil === run.floor),
@@ -77,13 +83,13 @@
     /* max：最高到哪個稀有度，1 就是只要常見的 */
     pickItem(run, rng, max) { return rng.weighted(G.all('item').filter(d => d.rar > 0 && d.rar <= (max || 9) && !d.nodrop), d => [0, 5, 2.2, .8][d.rar]).id; },
     /* 戰鬥戰利品 */
-    loot(run, rng, o) { const k = R.lootMul(run), t = Math.min(3, run.floor || 1), L = { gold: 0, xp: 0, items: [], dice: null, relics: null }; L.gold = Math.round((o.boss ? 45 : o.elite ? 42 : 16) * (1 + .3 * (t - 1)) * k * rng.range(.85, 1.2)); L.xp = Math.round((o.boss ? 26 : o.elite ? 28 : 12.5) * (1 + .22 * (t - 1))); if (o.boss) { L.relics = R.pickRelics(run, rng, 3, { boss: 1 }); if (L.relics.length < 3) L.relics = L.relics.concat(R.pickRelics(run, rng, 3 - L.relics.length, { min: 3 })); } else if (o.elite) { L.relics = R.pickRelics(run, rng, run.flags.elite3 ? 3 : 2, { luck: k - .75 }); L.dice = R.pickDice(run, rng, 3, { luck: k - .75 }); } else { if (rng.chance(.6 * k)) L.dice = R.pickDice(run, rng, 3, { luck: k - 1 }); if (rng.chance(.4 * k)) L.items.push(R.pickItem(run, rng)); } return L; },
+    loot(run, rng, o) { const k = R.lootMul(run), t = Math.min(3, run.floor || 1), L = { gold: 0, xp: 0, items: [], dice: null, relics: null }; L.gold = Math.round((o.boss ? 45 : o.hunter ? 60 : o.elite ? 42 : 16) * (1 + .3 * (t - 1)) * k * rng.range(.85, 1.2)); L.xp = Math.round((o.boss ? 26 : o.elite ? 28 : 12.5) * (1 + .22 * (t - 1))); if (o.boss) { L.relics = R.pickRelics(run, rng, 3, { boss: 1 }); if (L.relics.length < 3) L.relics = L.relics.concat(R.pickRelics(run, rng, 3 - L.relics.length, { min: 3 })); } else if (o.elite) { L.relics = R.pickRelics(run, rng, (run.flags.elite3 ? 3 : 2) + (o.hunter ? 1 : 0), { luck: k - .75 + (o.hunter ? 1 : 0) }); L.dice = R.pickDice(run, rng, 3, { luck: k - .75 }); } else { if (rng.chance(.6 * k)) L.dice = R.pickDice(run, rng, 3, { luck: k - 1 }); if (rng.chance(.4 * k)) L.items.push(R.pickItem(run, rng)); } return L; },
     /* ---------- 戰鬥前後 ---------- */
     /* 難度曲線：隨樓層與該層第幾場戰鬥提高 */
     /* 走進新格子消耗的燈火 */
     STEP: 2,
     budget(run, o) { const f = run.floor || 1, k = run.floorFights || 0; return (o && o.boss ? 1 : G.bal('budget', f) * (1 + Math.min(G.BAL.rampMax, k) * G.BAL.ramp)) * (run.flags.easy ? .85 : 1); },
-    pickGroup(run, rng, o) { o = o || {}; const L = G.all('group').filter(g => g.biome === (o.biome || run.biome) && !!g.elite === !!o.elite && (!o.with || g.m.includes(o.with))); const rec = run.recent && run.recent.groups || {}, old = [1, 1e-4, 1e-3, .5]; return rng.weighted(L, g => (g.w || 1) * (run.seen.groups.includes(g.id) ? 1e-6 : 1) * (old[rec[g.id] || 0] || 1) * ((run.floorFights || 0) < 2 && g.m.length > 2 ? .5 : 1)); },
+    pickGroup(run, rng, o) { o = o || {}; const L = G.all('group').filter(g => !g.event && g.biome === (o.biome || run.biome) && !!g.elite === !!o.elite && (!o.with || g.m.includes(o.with))); const rec = run.recent && run.recent.groups || {}, old = [1, 1e-4, 1e-3, .5]; return rng.weighted(L, g => (g.w || 1) * (run.seen.groups.includes(g.id) ? 1e-6 : 1) * (old[rec[g.id] || 0] || 1) * ((run.floorFights || 0) < 2 && g.m.length > 2 ? .5 : 1)); },
     makeBattle(run, rng, o) {
       o = o || {}; const t = run.floor || 1; if (o.boss) return { group: [{ id: o.boss }].concat((G.get('monster', o.boss).court || []).map(x => Object.assign({}, x))), tier: t, pow: 1, name: G.get('monster', o.boss).name, text: R.intro(run, G.get('monster', o.boss)), boss: 1 }; const g = o.g || R.pickGroup(run, rng, o); run.seen.groups.push(g.id); const cr = G.sum(g.m.map((id, i) => G.get('monster', id).cr * (g.elite && i === 0 ? 1.7 : 1))); const pow = G.clamp(R.budget(run) * (g.elite ? G.bal('elite', t) : 1) / cr, .7, 2.4); const grp = g.m.map(id => ({ id }));
       if (g.elite) { grp[0].elite = 1; const af = G.all('affix').filter(a => a.id !== 'commander' || g.m.length > 1); grp[0].affix = rng.pick(af).id; } else if (run.floor >= 2 && rng.chance(.12 + .1 * Math.max(0, R.dark(run) - 1) + (run.asc >= 5 ? .1 : 0))) grp[rng.int(0, grp.length - 1)].affix = rng.pick(G.all('affix').filter(a => a.id !== 'commander')).id; return { group: grp, tier: t, pow, name: g.name, text: g.text, gid: g.id, elite: g.elite ? 1 : 0 };

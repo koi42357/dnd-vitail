@@ -61,6 +61,7 @@
     for (const H of [a.stance, a.hold, a.grab]) if (H && H.k > .001) for (const p of a.T.a.parts) { const w = H.p[p.id], q = pose[p.id]; if (w) for (let j = 0; j < 5; j++) q[j] += ((w[j] == null ? DEF.part[j] : w[j]) - q[j]) * H.k * (p.id === H.part ? .9 : n ? .2 : .8); }
     /* 疊在待機和動作上面的變形（骨手的手指、裂縫的大小） */
     if (a.add) for (const id in a.add) { const q = pose[id], w = a.add[id]; if (q) { q[0] += w[0] || 0; q[1] += w[1] || 0; q[2] += w[2] || 0; if (w[3] != null) q[3] *= w[3]; if (w[4] != null) q[4] *= w[4]; } }
+    /* 整個人變大或壓低（收了菇的怪物、縮著等人的蜘蛛） */ if (a.grow) { root[3] *= a.grow[0]; root[4] *= a.grow[1]; }
     a.root = root;
   };
 })(globalThis.G);

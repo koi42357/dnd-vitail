@@ -8,7 +8,7 @@
   G.TAGS = { force: '蠻力', guard: '護衛', smith: '鍛造', lock: '開鎖', trap: '機關', stealth: '潛行', endure: '耐力', wild: '野性', arcane: '奧術', lore: '學識', puzzle: '解謎', holy: '神聖', heal: '醫療', insight: '洞察', charm: '交涉', music: '音律', lie: '欺瞞', occult: '祕儀', curse: '咒術', see: '觀察' };
   const C = G.Check = {
     /* flat：固定難度（賭局用），不受樓層與異界刻度影響 */
-    dc: (run, c) => c.flat || [0, 11, 13, 15][Math.min(3, run.floor || 1)] + (c.dc || 0) + (run.asc >= 4 ? 1 : 0),
+    dc: (run, c) => c.flat || [0, 11, 13, 15][Math.min(3, run.floor || 1)] + (c.dc || 0),
     mods(run, hi, c) {
       const h = run.party[hi], d = G.get('class', h.cls), L = G.STATS[c.s] ? [{ n: G.STATS[c.s], v: G.mod5e(h.stats[c.s]) }] : []; /* s:'luck' 是純運氣，不看屬性 */ if (d.main === c.s || (c.tag && (d.expert || []).includes(c.tag))) L.push({ n: '熟練', v: G.prof(run.lvl) }); const add = (def, n) => { const k = def.check; if (!k) return; let v = (k.all || 0) + (k[c.s] || 0) + (k.tag && c.tag && k.tag[c.tag] || 0); if (v) L.push({ n: n || def.name, v }); };
       for (const t of h.talents) add(G.get('talent', t)); if (h.trait && G.has('trait', h.trait)) add(G.get('trait', h.trait)); for (const i of h.items) add(G.get('relic', i)); for (const r of run.relics) add(G.get('relic', r.id)); for (const m of run.mods) if (G.has('node', m)) add(G.get('node', m)); run.party.forEach((o, i) => { if (i !== hi && o.hp > 0 && o.talents.includes('td_jack')) L.push({ n: '萬事通', v: 1 }); }); if (c.tag === 'see' && run.light < 30) L.push({ n: '昏暗', v: -2 }); return L.filter(x => x.v);
