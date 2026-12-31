@@ -15,7 +15,7 @@
     repick() { const s = this.sel, hr = this.C.get(s.h), sk = s.s != null && hr ? hr.skills[s.s] : null; if (sk && s.auto && sk.def.die !== 0) s.d = this.pickDie(hr, sk); },
     pickDie(hr, sk) {
       const C = this.C, d = sk.def, i = hr.skills.indexOf(sk), L = this.tray.map(q => this.die(q)).filter(x => x && C.dieOk(hr, sk, x)).sort((a, b) => a.face + a.plus - b.face - b.plus); if (!L.length) return null; if (!d.vs) return L[0].id; const T = C.targets(hr, sk), F = this.focus(T), one = (d.target || 'foe') === 'foe' && F ? [F] : T;
-      if (T.length && one.every(t => C.preview(hr, i, L[0], t).dodge)) return L[0].id; const see = L.filter(x => !x.st.veil), q = see.find(x => one.some(t => C.preview(hr, i, x, t).hit)) || (one.length < T.length ? null : see.find(x => T.some(t => C.preview(hr, i, x, t).hit))); return (q || (d.d || (d.lv && d.lv[0].d) ? see[0] : null) || L[L.length - 1]).id;
+      if (T.length && one.every(t => C.preview(hr, i, L[0], t, null, 1).dodge)) return L[0].id; const see = L.filter(x => !x.st.veil), q = see.find(x => one.some(t => C.preview(hr, i, x, t, null, 1).hit)) || (one.length < T.length ? null : see.find(x => T.some(t => C.preview(hr, i, x, t, null, 1).hit))); return (q || (d.d || (d.lv && d.lv[0].d) ? see[0] : null) || L[L.length - 1]).id;
     },
     /* ---------- 換人 ---------- */
     /* 往左（-1）或往右（1）輪一位，倒下的跳過 */

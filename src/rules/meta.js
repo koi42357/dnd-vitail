@@ -11,7 +11,7 @@
     /* 給雲端存檔用：touch 在每次存檔後呼叫；raw／adopt 取出與換上整份存檔 */
     store: LS, touch() { }, raw: () => ({ m: JSON.stringify(M.d), r: LS.get(RUN) || '' }),
     adopt(m, r) { try { const o = JSON.parse(m); if (!o.nodes || !o.codex) return false; if (r) JSON.parse(r); M.d = o; LS.set(KEY, m); M.load(); if (r) LS.set(RUN, r); else LS.del(RUN); return true; } catch (e) { return false; } },
-    saveRun(run) { if (run) { LS.set(RUN, JSON.stringify(run)); M.touch(); } }, peekRun() { try { const s = LS.get(RUN), r = s && JSON.parse(s); return r && r.v === 2 && !r.over ? r : null; } catch (e) { return null; } }, loadRun() { const r = M.peekRun(); return r && !M.missing(r).length ? r : null; }, dropRun() { LS.del(RUN); M.touch(); },
+    saveRun(run) { if (run) { LS.set(RUN, JSON.stringify(run)); M.touch(); } }, peekRun() { try { const s = LS.get(RUN), r = s && JSON.parse(s); return r && r.v === 2 && !r.over ? r : null; } catch (e) { return null; } }, loadRun() { const r = M.peekRun(); if (!r || M.missing(r).length) return null; G.Run.clampHp(r); /* 生命上限可能在更新後變低 */ return r; }, dropRun() { LS.del(RUN); M.touch(); },
     /* 這趟冒險用到、目前卻沒有載入的內容（例如拿掉了擴充包、或改了編號）。空陣列才能繼續；存檔本身會留著，內容裝回來就能接著玩 */
     missing(run) {
       const bad = [], ck = (k, v) => { if (v && !G.has(k, v)) bad.push(k + ':' + v); }, all = (k, L) => (L || []).forEach(x => ck(k, x && typeof x === 'object' ? x.id || x.type : x)); const pack = s => { if (s) { all('relic', s.relics); all('die', s.dice); all('item', s.items); } };

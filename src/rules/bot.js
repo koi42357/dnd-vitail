@@ -14,7 +14,7 @@
       for (const f of C.foes) if (f.boss) v += (f.dead ? 3 : f.phase || 0) * 70;
       for (const f of C.army()) {
         if (f.st.doze) continue; /* 打瞌睡的不必理他 */
-        v -= f.hp * k + 5 + 3 * C.tier; for (const s in f.st) if (FOE[s]) v += FOE[s](f.st[s], f); v -= Math.min(f.block, 20) * .12; const I = C.intentInfo(f); if (!I || I.stunned) continue; if (f.st.charm) continue; const m = f.intent.m; if (m.dread) v -= m.dread(C, f, I); if (m.d) for (const t of I.tg) { if (t.dmg) inc[t.id] = (inc[t.id] || 0) + t.dmg * t.hits; if (t.hit && !m.dread && (m.on || m.use || m.adds)) v -= 2 + C.tier; } else if (m.vs) { for (const t of I.tg) if (t.hit) v -= 3 + C.tier; } else v -= 1.5;
+        v -= f.hp * k + 5 + 3 * C.tier; for (const s in f.st) if (FOE[s]) v += FOE[s](f.st[s], f); v -= Math.min(f.block, 20) * .12; const I = C.intentInfo(f); if (!I || I.stunned) continue; if (f.st.charm) continue; const m = f.intent.m; if (m.dread) v -= m.dread(C, f, I); if (m.d) for (const t of I.tg) { if (t.dmg) inc[t.id] = (inc[t.id] || 0) + t.dmg; if (t.hit && !m.dread && (m.on || m.use || m.adds)) v -= 2 + C.tier; } else if (m.vs) { for (const t of I.tg) if (t.hit) v -= 3 + C.tier; } else v -= 1.5;
       }
       for (const h of C.up()) { if (h.def.foresee) { const R = C.reactInfo(h, h.mem.rea); inc[h.uid] = R.inc; v += h.def.foresee(C, h, R); } const d = Math.max(0, (inc[h.uid] || 0) - h.block); v -= Math.min(d, h.hp); if (d >= h.hp) v -= 42; else if (d > h.hp * .7) v -= 6; v += Math.min(h.block, 6) * .08; }
       /* 被搶走的骰子還在別人手上：越大越想搶回來（打倒牠就會還）。骨手一碰就碎，換回來的骰子還來得及用時更值得 */

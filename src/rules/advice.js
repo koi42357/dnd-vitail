@@ -1,12 +1,12 @@
 /* 守窗人的理由：把機器人選好的步驟，說成玩家看得懂的一句話。
-   數字一律取自 C.preview 與 C.intentInfo，也就是玩家在畫面上看到的同一份結果；說不準的（要擲骰才知道）就不寫數字。
+   數字一律取自 C.preview 與 C.foresee，也就是玩家在畫面上看到的同一份結果；說不準的（要擲骰才知道）就不寫數字。
    改骰子的招式帶著 follow（改完要接的那一步）。畫面不在這裡處理 */
 (function (G) {
   'use strict';
   const B = G.Bot, skill = (C, o) => C.get(o.h).skills[o.si], die = (C, id) => C.dice.find(d => d.id === id);
   const look = (C, o) => { const t = o.tid && C.get(o.tid); return t && t.side === 'foe' && !t.dead ? C.preview(C.get(o.h), o.si, die(C, o.die), t) : null; };
   /* 照現在的預告：敵人打得中幾下、這回合總共會失去多少生命、誰會倒下 */
-  const threat = C => { const sum = {}, r = { hits: 0, loss: 0, down: [] }; if (C.phase === 'over') return r; for (const f of C.live()) { const I = C.intentInfo(f); if (!I || I.stunned || f.st.charm) continue; for (const t of I.tg) { if (t.hit) r.hits++; sum[t.id] = (sum[t.id] || 0) + t.dmg * (t.hits || 1); } } for (const h of C.up()) { const n = Math.max(0, (sum[h.uid] || 0) - h.block); r.loss += Math.min(n, h.hp); if (n >= h.hp) r.down.push(h.uid); } return r; };
+  const threat = C => { const sum = {}, r = { hits: 0, loss: 0, down: [] }; if (C.phase === 'over') return r; for (const x of C.foresee() || []) { if (x.hit) r.hits++; sum[x.id] = (sum[x.id] || 0) + x.n; } for (const h of C.up()) { const n = Math.max(0, (sum[h.uid] || 0) - h.block); r.loss += Math.min(n, h.hp); if (n >= h.hp) r.down.push(h.uid); } return r; };
   /* 做完這一步的戰局。擲兩次：兩次一樣的才能當成確定的事說出來 */
   const after = (C, o, r) => { const c = C.clone(); c.rng.s = (c.rng.s + r * 7919) >>> 0; return B.do(c, o) ? c : null; };
   const both = (L, fn) => L.every(Boolean) && L.every(fn);

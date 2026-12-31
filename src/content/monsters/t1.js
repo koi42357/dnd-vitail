@@ -28,7 +28,7 @@
   monster('wraith', {
     name: '泣聲怨靈', tier: 1, cr: 1.05, hp: 22, ac: 13, fort: 10, ref: 14, will: 12, atk: 5, row: 1, weak: ['holy'], resist: ['blunt', 'slash', 'pierce'], immune: ['bleed', 'poison', 'fear'], tags: ['undead', 'spirit'], voice: ['foe_shriek', .8],
     desc: '她在找一個名字，也會帶走你的。', trait: ['靈魂之火', '她點的火燒生命，也燒燈火。治療身上著火的人，火就會熄滅。物理傷害對她減半。'], tip: '多用法術與神聖攻擊；她的哀號對抗意志。',
-    moves: { drain: { name: '靈魂之火', w: 3, d: [1, 6], type: 'shadow', vs: 'will', ranged: 1, anim: 'cast', fx: 'souls', adds: { soulfire: 3 }, text: '命中時點燃靈魂之火 3 層：燒生命，也燒燈火' }, wail: { name: '哀號', w: 2, cd: 3, tg: 'all', kind: 'curse', vs: 'will', anim: 'cast', fx: 'sound', adds: { fear: 1 }, text: '意志不足者恐懼（骰值 -4）' }, phase: { name: '虛化', w: 1.2, cd: 3, tg: 'self', kind: 'buff', anim: 'buff', fx: 'dark', use(C, f) { C.stack(f, 'phased', 1); C.block(f, 4 + C.tier * 2); }, text: '獲得護盾，受到的傷害大減' } }
+    moves: { drain: { name: '靈魂之火', w: 3, d: [1, 6], type: 'shadow', vs: 'will', ranged: 1, anim: 'cast', fx: 'souls', adds: { soulfire: 3 }, text: '命中時點燃靈魂之火 3 層：燒生命，也燒燈火' }, wail: { name: '哀號', w: 2, cd: 3, tg: 'all', kind: 'curse', vs: 'will', anim: 'cast', fx: 'sound', adds: { fear: 1 }, text: '意志不足者恐懼（骰子 -4）' }, phase: { name: '虛化', w: 1.2, cd: 3, tg: 'self', kind: 'buff', anim: 'buff', fx: 'dark', use(C, f) { C.stack(f, 'phased', 1); C.block(f, 4 + C.tier * 2); }, text: '獲得護盾，受到的傷害大減' } }
   });
   monster('goblin', {
     name: '哥布林扒手', tier: 1, cr: .8, hp: 18, ac: 13, fort: 9, ref: 14, will: 9, atk: 5, tags: ['humanoid'], voice: ['foe_cackle', 1.1],
@@ -38,10 +38,10 @@
   });
   /* 菌靈：種孢子 → 拔菇 → 撞人，一直輪。同一回合只有一隻在拔；種不進去或拔過了就改撞人 */
   monster('myconid', {
-    name: '菌靈', tier: 1, cr: 1.15, hp: 26, ac: 11, fort: 13, ref: 9, will: 12, atk: 4, row: 1, weak: ['fire', 'slash'], immune: ['poison', 'bleed'], tags: ['plant'], voice: ['foe_squish', 1.2], sower: 1,
-    desc: '牠替孢子聖母種菇，種在睡著的人身上。', trait: ['種菇', '在你身上種孢子，等菇長大再拔走，接到自己身上。每拔走 1 層，牠的傷害 +15%，整場戰鬥都不會退。身上有護盾的人，牠種不進去，也拔不走。會種菇的怪物全倒下，菇就會枯掉。'], tip: '先打倒牠。來不及的話，牠要種和要拔的時候舉盾，或用月桂草把菇清掉。',
+    name: '菌靈', tier: 1, cr: 1.15, hp: 30, ac: 11, fort: 13, ref: 9, will: 12, atk: 4, row: 1, weak: ['fire', 'slash'], immune: ['poison', 'bleed'], tags: ['plant'], voice: ['foe_squish', 1.2], sower: 1,
+    desc: '牠替孢子聖母種菇，種在睡著的人身上。', trait: ['種菇', '打傷你就種下孢子，等菇長大再拔走，接到自己身上。每拔走 1 層，牠的傷害 +25%，整場戰鬥都不會退。拔的時候身上有護盾，牠就拔不走。會種菇的怪物全倒下，菇就會枯掉。'], tip: '先打倒牠。來不及的話，牠要種和要拔的時候舉盾，或用月桂草把菇清掉。',
     ai(C, f) { const ripe = C.ripe().length && !C.live().some(x => x !== f && x.intent && x.intent.m.tg === 'spored'); return f.last === 'reap' ? 'slam' : ripe ? 'reap' : f.last === 'sow' ? 'slam' : 'sow'; },
-    moves: { sow: sow({ name: '種孢子', d: [1, 4, 1] }), reap: reap({ name: '拔菇', d: [1, 6] }), slam: { name: '傘蓋衝撞', d: [1, 6, 1], type: 'blunt', fx: 'impact' } },
+    moves: { sow: sow({ name: '種孢子', tg: 'two', d: [1, 4, 1] }), reap: reap({ name: '拔菇', d: [1, 6] }), slam: { name: '傘蓋衝撞', d: [1, 6, 1], type: 'blunt', fx: 'impact' } },
     hooks: farm
   });
   monster('moth', {
