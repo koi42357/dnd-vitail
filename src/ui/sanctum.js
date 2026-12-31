@@ -67,8 +67,12 @@
     /* 移動鏡頭。新的運鏡會取消還沒走完的上一段，否則快速跳過結局時，舊的運鏡會把鏡頭拉回去 */
     to(v, d) { const i = this.tw.indexOf(this.vt); if (i >= 0) { this.tw.splice(i, 1); this.vt.r(); } this.vt = null; const s = Object.assign({}, this.view); if (!d) { Object.assign(this.view, v); return Promise.resolve(); } const p = this.tween(d, k => { for (const q in v) this.view[q] = G.lerp(s[q], v[q], k); }); this.vt = this.tw[this.tw.length - 1]; return p; }
     frame() { if (this.onframe) this.onframe(); }
+    /* 時間、補間、鏡頭。白玫瑰花園（whitegarden.js）也用這一段 */
+    drive(dt) {
+      this.t += dt; const st = this.st; for (const w of this.tw.slice()) { if (!this.tw.includes(w)) continue; w.t += dt; const k = Math.min(1, w.t / w.d); w.fn(w.e(k)); if (k >= 1) { this.tw.splice(this.tw.indexOf(w), 1); w.r(); } } const v = this.view, c = st.cam; c.p = [v.x + Math.sin(this.t * .23) * .09, v.y + Math.sin(this.t * .31) * .04, v.z]; c.yaw = v.yaw + Math.sin(this.t * .19) * .004; c.pitch = v.pitch; c.fov = v.fov * Math.PI / 180; c.sx = v.sx; c.sy = v.sy;
+    }
     tick(dt) {
-      this.t += dt; const st = this.st; for (const w of this.tw.slice()) { if (!this.tw.includes(w)) continue; w.t += dt; const k = Math.min(1, w.t / w.d); w.fn(w.e(k)); if (k >= 1) { this.tw.splice(this.tw.indexOf(w), 1); w.r(); } } const v = this.view, c = st.cam; c.p = [v.x + Math.sin(this.t * .23) * .09, v.y + Math.sin(this.t * .31) * .04, v.z]; c.yaw = v.yaw + Math.sin(this.t * .19) * .004; c.pitch = v.pitch; c.fov = v.fov * Math.PI / 180; c.sx = v.sx; c.sy = v.sy; st.lamp = { p: [CX, 3.0, Math.min(v.z - 2.6, 8.5)], c: TH.lamp.map(q => q * .9), r: 11 }; const k = this.k, p = .92 + .08 * Math.sin(this.t * .9); this.glow.c = [1.9, 1.6, 2.0].map(q => q * k * p); this.glow2.c = [1.0, .85, 1.1].map(q => q * k * p); for (const s of this.sh) s.c = [p, p, p].map(q => q * (.2 + .8 * k)); st.fx.ambient(st, 'gold', [CX - 4, .2, 0, CX + 4, 6, Math.min(13, v.z - 1)], .5);
+      this.drive(dt); const st = this.st, v = this.view; st.lamp = { p: [CX, 3.0, Math.min(v.z - 2.6, 8.5)], c: TH.lamp.map(q => q * .9), r: 11 }; const k = this.k, p = .92 + .08 * Math.sin(this.t * .9); this.glow.c = [1.9, 1.6, 2.0].map(q => q * k * p); this.glow2.c = [1.0, .85, 1.1].map(q => q * k * p); for (const s of this.sh) s.c = [p, p, p].map(q => q * (.2 + .8 * k)); st.fx.ambient(st, 'gold', [CX - 4, .2, 0, CX + 4, 6, Math.min(13, v.z - 1)], .5);
     }
     update(dt) { this.st.update(dt); } render() { this.st.render(); }
   }

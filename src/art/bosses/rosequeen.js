@@ -88,6 +88,8 @@
   G.figure('rosequeen', {
     w: 1130, h: 1040, gy: 1010, top: 16, rig: 'float', crop: [462, 60, 276, 276],
     idle: { root: { dy: 3, sp: 1 }, body: { r: .5, sx: .006, sy: .008, sp: 1 }, roseA: { r: 1.1, sx: .008, sy: .01, sp: 1, ph: .7 }, roseB: { r: -1.8, sx: .012, sy: .014, sp: 1, ph: 1.4 }, roseC: { r: 2.6, sx: .02, sy: .022, sp: 1, ph: 2.1 }, torso: { r: .9, sp: 1, ph: .5 }, head: { r: 1.4, sp: 1, ph: 1.2 }, collar: { r: .7, sx: .01, sy: .012, sp: 1, ph: .9 }, armF: { r: 1.8, sp: 1, ph: .4 }, armB: { r: 1.6, sp: 1, ph: 1.3 }, vineF: { r: 4, sx: .02, sp: 1.1, ph: 1.6 }, vineB: { r: -4, sx: .02, sp: 1.1, ph: 2.1 }, core: { dy: 5, sx: .06, sy: .06, sp: 2.6 }, cape: { r: .8, sp: .8 }, drift: { r: 1.6, dy: 14, sp: .6 } },
+    /* 結局：低下頭，手放下來，像一朵開完的花 */
+    poses: { bow: { torso: [9, 6, 10], head: [27, 10, 22], collar: [-6, 0, 26, .96, .9], crown: [6, 4, 2], armF: [-34, 6, 14], vineF: [20], armB: [48, -6, 16], vineB: [-26], core: [0, 0, 20, .8, .8], mantle: [0, 0, 8], cape: [0, 0, 0, 1, .96] } },
     acts: {
       /* 近側手臂越過頭頂，把藤鞭甩向前方 */
       attack: { hit: .5, dur: 1.05, keys: [[0, {}], [.34, { root: [-20, 0, -2], torso: [-7], head: [6], armF: [-18, 0, -8], vineF: [-40], armB: [8], vineB: [12], roseA: [-5], roseB: [-7], roseC: [-10] }], [.5, { root: [84, 0, 4], torso: [10], head: [-8], armF: [-14, 40, 2, -1, 1], vineF: [-42, 0, 0, 1.9, 1.25], armB: [18, -16, 14], vineB: [-10], collar: [-5], roseA: [7], roseB: [10], roseC: [14] }], [.68, { root: [78, 0, 4], torso: [9], head: [-6], armF: [-6, 36, 6, -1, 1], vineF: [-30, 0, 0, 1.6, 1.15], armB: [14, -12, 10], vineB: [-6], roseA: [4], roseB: [6], roseC: [8] }], [1, {}]] },
