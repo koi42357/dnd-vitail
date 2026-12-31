@@ -27,13 +27,19 @@
     for (const a of L) if (a.left < -1 || a.right > innerWidth + 1 || a.top < -1) bad.push(`${tag}：${a.k} 超出畫面`);
     for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j]; if (a.k === b.k || (/^算式/.test(a.k) && /^算式/.test(b.k))) continue; const c = soft ? cross(a.ink, b, 3) || cross(a, b.ink, 3) : cross(a, b, 2.5); if (c) bad.push(`${tag}：${a.k} 和 ${b.k} 疊了 ${c[0]}×${c[1]}`); }
   };
+  /* 大招的名字：不能蓋到任何人的頭、首領的血條和右上角的按鈕，也不能超出畫面 */
+  const caps = (S, bad, tag) => {
+    const U = [...S.u.values()].filter(x => !x.off && x.bw), W = [S.bossHp, ...S.el.querySelectorAll('.br .ib')].filter(e => e && seen(e)); for (const x of U) { S.eF.querySelectorAll('.cap').forEach(e => e.remove()); S.cap(x.uid, '死者敕令', '#ff5a4a', 1); const e = S.eF.querySelector('.cap.big'); if (!e) { bad.push(tag + '：沒有大招的名字'); continue; } const a = { left: parseFloat(e.style.left) - e.offsetWidth / 2, top: parseFloat(e.style.top) - e.offsetHeight }; a.right = a.left + e.offsetWidth; a.bottom = a.top + e.offsetHeight; const n = x.n.u.name;
+      if (a.left < 0 || a.right > innerWidth || a.top < 0) bad.push(`${tag}：${n} 的大招名字超出畫面`); for (const w of W) if (cross(a, box(w), 2)) bad.push(`${tag}：${n} 的大招名字蓋到上面那一排`);
+      for (const y of U) { const k = y.bw * .2, c = cross(a, { left: y.px - k, right: y.px + k, top: y.qy, bottom: y.qy + y.bh * .8 }, 3); if (c) bad.push(`${tag}：${n} 的大招名字蓋到 ${y.n.u.name} ${c[0]}×${c[1]}`); } } S.eF.querySelectorAll('.cap').forEach(e => e.remove());
+  };
   const line = (name, who, bad) => `${bad.length ? 'NG' : 'OK'} ${name} ${who}${bad.length ? `：${bad.length} 處，例如 ${[...new Set(bad)].slice(0, 6).join('、')}` : ''}`, end = (name, out) => { if (errs.length) out.push('NG ' + name + ' 錯誤 ' + errs[0]); return out.join('\n'); };
 
   window.BOSS = async name => {
     const out = []; for (const B of G.all('biome')) {
       const S = await start({ biome: B.id, boss: 1 }), C = S.C, boss = C.foes.find(f => f.boss), bad = []; curse(S, boss, 5);
       if (C.flags.law) { while (C.dice.length < 9) C.addDie(); await S.flow(C.take()); for (const big of [1, 0]) { G.Meta.d.set.text = big ? 1.12 : 1; G.app.apply(); for (const id of Object.keys(G.LAWS)) { C.flags.law = id; await look(S, bad, G.LAWS[id].name + (big ? '（大字）' : ''), boss.uid); } } } else await look(S, bad, '開場', boss.uid);
-      if (C.flags.law) C.flags.law = 'azure'; /* 最長的那一條 */ await call(S, [0, 1].map(() => C.rng.pick(['skeleton', 'myconid', 'imp', 'mirror']))); await look(S, bad, '有小怪', boss.uid); await look(S, bad, '打小怪', C.live().find(f => !f.boss).uid);
+      if (C.flags.law) C.flags.law = 'azure'; /* 最長的那一條 */ await call(S, [0, 1].map(() => C.rng.pick(['skeleton', 'myconid', 'imp', 'mirror']))); await look(S, bad, '有小怪', boss.uid); caps(S, bad, '有小怪'); await look(S, bad, '打小怪', C.live().find(f => !f.boss).uid);
       /* 台詞：正在瞄準的時候開口，不能蓋到命中那一欄、骰子和血條。電腦上兩個在同一個位置，輪流出現 */
       if (innerWidth > 760 && innerHeight > 560 && innerWidth / innerHeight > .95) { const say = boss.def.say, L = Object.values(say).flat().sort((a, b) => b.length - a.length), key = Object.keys(say).find(k => [].concat(say[k]).includes(L[0])), vis = e => e && e.offsetWidth && +getComputedStyle(e.closest('.hint') || e).opacity > .3, box = e => { const r = document.createRange(); r.selectNodeContents(e); return e.matches('.bsay p, .bsay b') ? r.getBoundingClientRect() : e.getBoundingClientRect(); };
         S.ctl(); if (!document.querySelector('.hint .led')) bad.push('命中那一欄沒有出現，量不到'); G.say.boss(S, boss, key, 9); await T.wait(700); const Q = [...document.querySelectorAll('.bsay p, .bsay b')]; if (!Q.length) bad.push('沒有台詞'); if (vis(document.querySelector('.hint .led'))) bad.push('台詞和命中那一欄同時出現'); for (const e of document.querySelectorAll('.slot, .uplate .hp, .uplate .unm')) if (vis(e)) for (const q of Q) { const a = box(q), b = box(e), i = Math.min(a.right, b.right) - Math.max(a.left, b.left), j = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (i > 1 && j > 1) bad.push(`台詞和 ${e.className} 疊了 ${Math.round(i)}×${Math.round(j)}`); } document.querySelectorAll('.bsay').forEach(e => e.remove()); }
@@ -64,7 +70,7 @@
   };
   window.CROWD = async name => {
     const out = [], L = G.all('group').filter(g => g.m.length > 2); for (const [i, g] of L.entries()) {
-      const S = await start({ biome: g.biome, g: g.id }), C = S.C, bad = []; await look(S, bad, '三隻', C.live()[0].uid); if (i % 3 === 0) { await call(S, g.m.slice(0, 2)); for (const f of C.live()) curse(S, f, 2); await look(S, bad, '五隻', C.live()[1].uid, 1); } out.push(line(name, g.name, bad));
+      const S = await start({ biome: g.biome, g: g.id }), C = S.C, bad = []; await look(S, bad, '三隻', C.live()[0].uid); caps(S, bad, '三隻'); if (i % 3 === 0) { await call(S, g.m.slice(0, 2)); for (const f of C.live()) curse(S, f, 2); await look(S, bad, '五隻', C.live()[1].uid, 1); } out.push(line(name, g.name, bad));
     } return end(name, out);
   };
 })();
