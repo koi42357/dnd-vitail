@@ -45,12 +45,12 @@
   const dues = (C, o, quiet) => { const it = o.intent; if (!it || it.id !== 'tax') return; if (it.base == null) it.base = it.rolls[0][0]; const n = it.base + Math.floor(G.sum(Object.values(o.mem.paid || {})) / 3); it.rolls = [[n / o.dk]]; C.aim(o); if (!quiet) C.ev('intents', {}); };
   monster('taxman', {
     name: '收稅官', nospawn: 1, tier: 1, cr: 1.5, hp: 50, ac: 13, fort: 11, ref: 11, will: 14, atk: 5, weak: ['holy', 'blunt'], resist: ['shadow', 'pierce'], immune: ['bleed', 'poison', 'fear'], tags: ['undead'], voice: ['foe_bone', .9],
-    desc: '官服穿得整整齊齊，羽毛筆插在耳朵的位置。人死了，稅還是照收。', trait: ['抽三分之一', '每三回合收一次稅，傷害是 2d6 加上你們那一回合用掉的骰子點數除以三，打在用掉最多點數的那個人身上。例如他擲出 7，你們一共用掉 42 點，他就打 21 點。'], tip: '收稅那一回合少用幾顆骰子，或挑小的用。大的讓有護盾的人用。',
+    desc: '官服穿得整整齊齊，羽毛筆插在耳朵的位置。人死了，稅還是照收。', trait: ['抽三分之一', '每三回合收一次稅，傷害是 2d6，再加上你們那一回合用掉的骰子點數的三分之一，打在用掉最多點數的那個人身上。例如他擲出 7，你們一共用掉 42 點，他就打 21 點。'], tip: '收稅那一回合少用幾顆骰子，或挑小的用。大的讓有護盾的人用。',
     say: { bar: '「此路要收費。」', rich: '「謝謝配合。」', poor: '「就這麼點？我會記得。」', down: '「人走了，帳還在。」' },
     ai(C, f) { const n = f.mem.n || 0; f.mem.n = (n + 1) % 3; return n === 2 ? 'tax' : 'bar'; },
     moves: {
       bar: { name: '柵欄攔路', d: [1, 8], type: 'blunt', anim: 'attack', fx: 'impact', text: '拿紅白柵欄打一個人' },
-      tax: { name: '收稅時間', big: 1, tg: 'payer', sure: 1, ranged: 1, d: [2, 6], type: 'blunt', anim: 'tax', fx: 'coins', text: '2d6 再加上你們這回合用掉的骰子點數除以三，打用掉最多點數的人',
+      tax: { name: '收稅時間', big: 1, tg: 'payer', sure: 1, ranged: 1, d: [2, 6], type: 'blunt', anim: 'tax', fx: 'coins', text: '傷害是 2d6，再加上你們這回合用掉的骰子點數的三分之一，打用掉最多點數的人',
         aim(C, f) { const P = f.mem.paid || {}, L = C.up(); return L.length ? [L.reduce((a, b) => (P[b.uid] || 0) > (P[a.uid] || 0) ? b : a).uid] : []; } }
     },
     hooks: {
