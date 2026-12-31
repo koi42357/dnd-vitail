@@ -21,8 +21,8 @@
     reason(C, x) {
       const L = [after(C, x, 0), after(C, x, 1)], now = threat(C), id = B.dieOf(x); if (!L.every(Boolean)) return ''; if (id && x.follow) return this.dice(C, x, id, L);
       const N = L.map(threat), t = x.t === 'act' && x.tid && C.get(x.tid), r = t && look(C, x), gone = (c, u) => c.phase === 'over' || c.get(u).dead;
-      /* 預覽的最低傷害會把額外骰子算成平均，所以「能打倒」要多擲幾次確認 */
-      if (t && t.side === 'foe' && both(L, c => gone(c, t.uid))) { let n = 2; for (; n < 48; n++) { const c = after(C, x, n); if (!c || !gone(c, t.uid)) break; } if (n >= 48) return `這一擊能打倒${t.name}`; }
+      /* 「能打倒」要多擲幾次都倒，預覽寫的最低傷害也要夠 */
+      if (t && t.side === 'foe' && both(L, c => gone(c, t.uid))) { let n = 2; for (; n < 48; n++) { const c = after(C, x, n); if (!c || !gone(c, t.uid)) break; } if (n >= 48 && !(r && r.min < t.hp + t.block)) return `這一擊能打倒${t.name}`; }
       const saved = now.down.find(u => L.every((c, i) => !c.get(u).down && !N[i].down.includes(u))); if (saved) return `不然${C.get(saved).name}撐不過這回合`;
       if (t && t.st.charge && both(L, c => !c.get(t.uid).st.charge)) return `打斷${t.name}的蓄力`;
       /* 色之律法：手上有會犯規的骰子，選的這顆沒有 */
