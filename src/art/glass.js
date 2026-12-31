@@ -238,6 +238,7 @@
     for (const y of list) { const off = (Math.round((y - b[1]) / (h * .72)) & 1) ? w / 2 : 0; for (let px = b[0] - w; px < b[2] + w; px += w) { const cx = px + off + w / 2, ny = (y - (b[1] + b[3]) / 2) / Math.max(8, (b[3] - b[1]) / 2), nx = (cx - (b[0] + b[2]) / 2) / Math.max(8, (b[2] - b[0]) / 2); const t = G.clamp(o.scale.t + (-nx * .22 - ny * .3) * o.scale.vol + R.range(-.15, .15), .05, .95); x.beginPath(); x.moveTo(cx - w / 2, y - h * .2); x.lineTo(cx + w / 2, y - h * .2); x.quadraticCurveTo(cx + w / 2, y + h * .55, cx, y + h); x.quadraticCurveTo(cx - w / 2, y + h * .55, cx - w / 2, y - h * .2); const g = x.createLinearGradient(cx, y - h * .2, cx, y + h); g.addColorStop(0, css(ramp(o.scale.hex, Math.max(0, t - .22)))); g.addColorStop(1, css(ramp(o.scale.hex, Math.min(1, t + .14)))); x.fillStyle = g; x.fill(); if (o.inner > 0) { x.lineWidth = o.inner; x.strokeStyle = LEAD; } else { x.lineWidth = 1; x.strokeStyle = css(ramp(o.scale.hex, Math.max(0, t - .3)), .8); } x.stroke(); k++; } }
     x.restore();
   }
+  Art.paint = paint;
   /* 部件完成後疊上手工玻璃紋理 */
   function texture(c, S) {
     const x = c.getContext('2d'), t = glassTex(); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop';

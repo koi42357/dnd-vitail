@@ -39,12 +39,12 @@
       this.ents = new Map(); this.tw = []; this.cam = { x: 0, z: 0, yaw: 0, back: BACK, y: EYE, pitch: -.035, sx: 0, sy: 0, zoom: 1 }; this.bob = 0; this.busy = false; this.focused = null; this.lampK = 1;
     }
     /* ---------- 建場景 ---------- */
-    figs(run) { const L = new Set(['p_chest_open', 'p_chest_empty', 'p_lamp', 'p_lamp_off', 'p_shard', 'p_stairs', 'p_bones', 'p_barrels', 'p_merchant', 'p_camp', 'mimic']); for (const e of run.map.ents) { for (const f of this.figOf(e, run)) L.add(f); if (e.no) L.add('p_no' + e.no); } { const w = { briar: 'p_thorns', moth: 'p_moth', jail: 'p_bars' }[run.woe]; if (w) L.add(w); } const H = (G.HALLS || {})[run.biome]; if (H) for (const f of H.low.concat(H.tall)) L.add(f); if (run.biome === 'crypt') L.add('p_vigil'); /* 守夜、躺好的骨兵 */ return [...L].filter(f => G.art.figures[f]); }
+    figs(run) { const L = new Set(['p_chest_open', 'p_chest_empty', 'p_lamp', 'p_lamp_off', 'p_shard', 'p_stairs', 'p_bones', 'p_barrels', 'p_merchant', 'p_camp', 'mimic']); for (const e of run.map.ents) { for (const f of this.figOf(e, run)) L.add(f); if (e.no) L.add('p_no' + e.no); } { const w = { briar: 'p_thorns', moth: 'p_moth', jail: 'p_bars' }[run.woe]; if (w) L.add(w); } const H = (G.HALLS || {})[run.biome]; if (H) for (const f of H.low.concat(H.tall)) L.add(f); if (run.biome === 'crypt') L.add('p_vigil'); /* 守夜、躺好的骨兵 */ if (run.biome === 'fungal' && G.bedFig) L.add(G.bedFig(run)); /* 睡在菌床上的人 */ return [...L].filter(f => G.art.figures[f]); }
     figOf(e, run) {
       const mem = g => G.get('group', g).m.slice(0, 3).map(id => G.get('monster', id).art || id);
       if (e.k === 'mob' || e.k === 'elite') return mem(e.g); if (e.k === 'seal') return e.guard === 'fight' ? mem(e.g) : [G.get('event', e.ev).art || 'p_altar'];
       if (e.k === 'chest') return [e.st === 'mimic' ? 'mimic' : G.CHEST.art(e.kind)]; if (e.k === 'event') { const d = G.get('event', e.ev), n = e.node && d.nodes && d.nodes[e.node]; return [(n && n.art) || d.art || 'p_statue']; } if (e.k === 'trap') return [G.get('trap', e.kind).art];
-      if (e.k === 'camp') return ['p_camp']; if (e.k === 'shop') return ['p_merchant']; if (e.k === 'candle') return ['p_lamp_off']; if (e.k === 'gate') return ['p_gate_' + (run || this.run).biome]; if (e.k === 'secret') return [G.SECRET[e.kind].art]; return [];
+      if (e.k === 'camp') return [e.cold ? 'p_camp_cold' : 'p_camp']; if (e.k === 'shop') return ['p_merchant']; if (e.k === 'candle') return ['p_lamp_off']; if (e.k === 'gate') return ['p_gate_' + (run || this.run).biome]; if (e.k === 'secret') return [G.SECRET[e.kind].art]; return [];
     }
     load(run) {
       const m = this.m = run.map, st = this.st, th = G.get('biome', run.biome); this.run = run; this.th = th; this.plain = PLAIN[run.biome]; this.tw = []; this.focused = null; this.busy = false;
@@ -90,7 +90,6 @@
       const el = e.k === 'elite'; const pos = foe ? [[0, 0], [-1.05, -.55], [1.05, -.6]] : [[0, 0]];
       F.forEach((f, i) => { if (!G.art.figures[f]) return; const a = new G.Actor(f, { bill: true, x: 0, z: 0, scale: (e.k === 'gate' && !e.done ? GATE : SCALE[f] || 1) * (i === 0 && boss(e) ? 1.28 : foe ? .95 : e.k === 'trap' ? 1.15 : 1), S: G.gfx.quality < .7 ? .6 : 1, flip: foe && i === 1 ? 1 : foe ? -1 : 1 }); a.px = pos[i][0] * (F.length === 2 ? .75 : 1); a.pz = pos[i][1]; if (e.ai === 'sleep' && e.k === 'mob') { a.idleAmp = .25; a.back = .55; } if (e.done && e.k !== 'gate' && e.k !== 'candle') { a.back = .42; a.idleAmp = .15; } o.a.push(a); st.actors.push(a); });
       if (el || (e.k === 'seal' && !e.done && F[0] !== 'p_shard')) { const h = Math.max(...o.a.map(a => a.height)); const s = new G.Actor(e.no ? 'p_no' + e.no : 'p_shard', { bill: true, scale: e.no ? .62 : .34, S: .6 }); s.px = 0; s.pz = .1; s.py = Math.min(3.1, h + .18); s.noShadow = true; o.shard = s; o.a.push(s); st.actors.push(s); }
-      if (e.k === 'camp' && e.cold) { const a = o.a[0]; a.mute = new Set(['fire', 'sparks']); a.em = .04; a.tint = [.42, .52, .72]; a.idleAmp = 0; }
       if (e.k === 'shop' && !e.done && D.ent(this.m, e.x, e.y) !== e) { const b = new G.Actor('p_bars', { bill: true, scale: 1.05, S: 1 }); b.px = 0; b.pz = .25; b.noShadow = true; o.a.push(b); st.actors.push(b); o.bars = 1; }
       if (this.plain && site(e)) this.lean(o);
       if (o.shard && F[0] === 'p_fourglass') { /* 聖印在四塊玻璃後面，不浮在上面 */ const k = o.a[0].scale; o.shard.scale = .68 * k; o.shard.pz = -.12; o.shard.py = .86 * k; }
@@ -123,17 +122,24 @@
       for (const m of rims) { const F = m.T.a.fig, u = G.PX * m.scale, n = m.T.sw, g = 1.01, w = (F.w / 2 + n) * u * g * m.flip, y0 = m.y + ((F.gy || F.h) - F.h - n) * u, y1 = m.y + ((F.gy || F.h) + n) * u * g, x = m.x - f[0] * .1, z = m.z - f[2] * .1; st.shades.push({ tex: G.outline(m.T), q: [[x - r[0] * w, y1, z - r[2] * w], [x + r[0] * w, y1, z + r[2] * w], [x + r[0] * w, y0, z + r[2] * w], [x - r[0] * w, y0, z - r[2] * w]], c: this.plain.rim.map(v => v * (big ? 1.25 : 1)), a: .85 * dark * m.alpha }); }
       const w = W * .5 + (big ? 2.1 : 1.3); st.shades.push({ tex, q: [[a.x - w, .02, a.z - w], [a.x + w, .02, a.z - w], [a.x + w, .02, a.z + w], [a.x - w, .02, a.z + w]], c: [0, 0, 0], a: big ? 1 : .8 });
     }
-    /* 替他們守夜：營火旁邊躺下兩個骨兵，中間那盞燈最後亮起來。o.vig 是演到哪裡（秒）；守完之後再回來看，他們還睡在那裡 */
-    vigil(o, t) { if (o.vig == null) o.vig = t; const a = new G.Actor('p_vigil', { bill: true, scale: .66, S: G.gfx.quality < .7 ? .6 : 1, back: .85 }); a.pz = .3; a.vig = 1; a.em = .12; o.a.push(a); this.st.actors.push(a); return a; }
+    /* 營火旁邊躺著誰：守過夜是兩個骨兵，睡過菌床是隊伍裡的一個人。o.vig 是演到哪裡（秒）；之後再回來看，他們還睡在那裡 */
+    sleeper(o) { const R = G.Run, f = R.vigil(this.run) ? 'p_vigil' : R.bed && R.bed(this.run) && G.bedFig ? o.bedFig || (o.bedFig = G.bedFig(this.run)) : null; return f && G.art.figures[f] ? f : null; }
+    vigil(o, t, fig) { if (o.vig == null) o.vig = t; const a = new G.Actor(fig, { bill: true, scale: .66, S: G.gfx.quality < .7 ? .6 : 1, back: .85 }); a.pz = .3; a.vig = 1; a.em = .12; o.a.push(a); this.st.actors.push(a); return a; }
     /* 火和兩個骨兵並排。旁邊是牆就整組往另一邊挪，兩邊都是牆就靠緊一點，誰都不會插進牆裡。從另一頭走來左右會對調，所以轉向後重算 */
     bunk(o, a, now) {
       const r = this.st.right || [1, 0, 0], d = [0, 1, 2, 3].reduce((m, k) => DX[k] * r[0] + DY[k] * r[2] > DX[m] * r[0] + DY[m] * r[2] ? k : m, 0), c = o.a[0]; if (a.dir !== d) { a.dir = d; const f = o.off[0] * r[0] + o.off[1] * r[2], lim = k => this.open(o.e.x, o.e.y, k) ? 3.6 : 1.72, hi = lim(d) - f, lo = -lim(opp(d)) - f, L = c.width * .47; a.scale = .66; const v = a.width, x = 1.76, over = Math.max(0, x + v / 2 - hi), go = Math.min(over, Math.max(0, -L - lo)), k = G.clamp(1 - (over - go) * .5 / v, .74, 1); a.scale *= k; c.bx = -go; a.bx = over > go ? hi - v * k / 2 : x - go; a.px = a.bx; if (now) c.px = c.bx; a.from = c.px || 0; }
       if (c.px !== c.bx) { c.px = G.lerp(a.from, c.bx, G.clamp(o.vig / .6, 0, 1)); } this.put(o);
     }
     /* 這個結果由場景自己演，不用派人上前：先把要入鏡的東西放好，取景才會算進去 */
-    acts(o) { if (o.e.k !== 'camp' || !G.Run.vigil(this.run)) return false; this.vigilTick(o, 0); return o.a.some(a => a.vig); }
+    acts(o) { if (o.e.k !== 'camp' || !this.sleeper(o)) return false; this.vigilTick(o, 0); return o.a.some(a => a.vig); }
     vigilTick(o, dt) {
-      if (!G.Run.vigil(this.run) || !G.art.figures.p_vigil) return; let a = o.a.find(x => x.vig); if (!a) { if (!o.a.length) return; a = this.vigil(o, this.focused === o ? 0 : 9); } this.bunk(o, a, o.vig > 2); o.vig += dt * (calm() ? 4 : 1); const t = o.vig, on = (s, d) => out3(G.clamp((t - s) / d, 0, 1)), set = (id, x, y) => { const q = a.pose[id]; if (q) { q[3] *= Math.max(.001, x); q[4] *= Math.max(.001, y); } };
+      const fig = this.sleeper(o); if (!fig) return; let a = o.a.find(x => x.vig); if (!a) { if (!o.a.length) return; a = this.vigil(o, this.focused === o ? 0 : 9, fig); } this.bunk(o, a, o.vig > 2); o.vig += dt * (calm() ? 4 : 1); const t = o.vig, on = (s, d) => out3(G.clamp((t - s) / d, 0, 1)), set = (id, x, y) => { const q = a.pose[id]; if (q) { q[3] *= Math.max(.001, x); q[4] *= Math.max(.001, y); } };
+      if (fig !== 'p_vigil') { /* 菌床：大菇先冒出來，床攤開，人蓋著毯子躺好，最後頭上啵一聲長出一朵小菇 */
+        const pop = (s, d) => { const u = G.clamp((t - s) / d, 0, 1), q = u - 1; return u ? 1 + 2.7 * q * q * q + 1.7 * q * q : 0; }, big = pop(.1, .6), bed = on(.4, .6), small = pop(.75, .45), who = on(.9, .5), sp = pop(1.65, .4);
+        set('glow', bed, bed); set('big', big, big); set('bed', bed, bed); set('small', small, small); set('body', who, who); set('head', who, who); set('spore', sp, sp);
+        if (t >= 1.7 && !a.lit) { a.lit = 1; if (t < 2.4) { const p = this.spot(a, 'spore'); this.st.fx.ring(p, '#ffb070', { s: .1, s1: .9, life: .5 }); for (let i = 0; i < 7; i++) this.st.fx.add({ t: 'glow', p: [p[0], p[1] + .1, p[2]], v: [(Math.random() - .5) * .9, .3 + Math.random() * .6, (Math.random() - .5) * .3], c: i % 2 ? '#8ff0dc' : '#ffb070', s: .07, s1: .02, life: 1.1, a: .9 }); } }
+        return;
+      }
       const k1 = on(.1, .7), k2 = on(.55, .7), lamp = on(1.25, .35), fire = on(1.6, .45); set('back', k1 && 1, k1); set('front', k2 && 1, k2); set('kit', k1, k1); set('helm', k2, k2); set('stone', lamp, lamp); set('lamp', lamp, lamp); set('flame', fire, fire); set('glow', fire, fire);
       if (t >= 1.6 && !a.lit) { a.lit = 1; if (t < 2.4) { const p = this.spot(a, 'flame'); this.st.fx.flash(p, '#ffd890', .9, .3); this.st.fx.ring(p, '#ffe0a0', { s: .2, s1: 1.8, life: .6 }); snd('candle_light'); } }
     }

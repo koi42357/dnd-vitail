@@ -127,17 +127,17 @@ const mk=(party,foes,o)=>{ const run=T.run(Object.assign({party,seed:'t3',floor:
 { const go=(light,foes,pre)=>{ const run=T.run({party:'warlock,rogue,cleric',seed:'soul',floor:1,biome:'crypt',lvl:3}); run.light=light; if(pre) pre(run); const C=new G.Combat(run,(foes||['ghoul','ghoul']).map(id=>({id})),{rng:new G.RNG('soul'),tier:1,pow:1,dark:G.Run.darkAt(light)}); C.start(); for(const u of C.heroes.concat(C.foes)) u.hp=u.max=300; return C; };
   const cast=(C,id,t)=>{ const h=C.heroes.find(x=>x.cls==='warlock'),i=h.skills.findIndex(s=>s.id===id); h.acts=9; h.skills[i].cd=0; const d=C.free()[0]; d.face=11; return C.act(h,i,d.id,(t||C.live()[0]).uid); }, me=C=>C.heroes.find(x=>x.cls==='warlock');
   const eat=(C,f,id)=>{ f.dead=false; f.hp=1; f.st={}; C.heroes.find(x=>x.cls==='warlock').hp=300; return cast(C,id||'k_drain',f); }, hits=C=>C.take().filter(x=>x.t==='atk').length;
-  { const C=go(90); C.take(); const ok1=cast(C,'k_burst'), L=C.take(), e=L.find(x=>x.t==='light'); ok('萬魂齊發：燒 10 點燈火，掉過 85 當場變暗',ok1&&C.lightLoss===10&&C.light()===80&&C.dark===1&&me(C).res===80&&e.n===-10&&e.u===me(C).uid&&!C.dimmed,e); ok('燈火還亮的時候打 3 下',L.filter(x=>x.t==='atk').length===3); }
-  { const C=go(71); C.take(); cast(C,'k_burst'); ok('燒完還有 61：照樣 3 下',hits(C)===3); cast(C,'k_burst'); ok('燒過 60 的那一下就開始多打 2 下',hits(C)===5,C.light()); }
-  { const C=go(10), h=me(C), s=h.skills.find(s=>s.id==='k_burst'); ok('燈火不夠就不能放，不會把燈燒熄',C.why(h,s)==='燈火不足',C.why(h,s)); C.run.light=11; ok('剩 11 點還能放，放完留 1 點',C.why(h,s)===null&&cast(C,'k_burst')&&C.light()===1&&C.dark===3,C.light()); }
+  { const C=go(90); C.take(); const ok1=cast(C,'k_burst'), L=C.take(), e=L.find(x=>x.t==='light'); ok('萬魂齊發：燒 8 點燈火，掉過 85 當場變暗',ok1&&C.lightLoss===8&&C.light()===82&&C.dark===1&&me(C).res===82&&e.n===-8&&e.u===me(C).uid&&!C.dimmed,e); ok('燈火還亮的時候打 3 下',L.filter(x=>x.t==='atk').length===3); }
+  { const C=go(69); C.take(); cast(C,'k_burst'); ok('燒完還有 61：照樣 3 下',hits(C)===3); cast(C,'k_burst'); ok('燒過 60 的那一下就開始多打 3 下',hits(C)===6,C.light()); }
+  { const C=go(8), h=me(C), s=h.skills.find(s=>s.id==='k_burst'); ok('燈火不夠就不能放，不會把燈燒熄',C.why(h,s)==='燈火不足',C.why(h,s)); C.run.light=9; ok('剩 9 點還能放，放完留 1 點',C.why(h,s)===null&&cast(C,'k_burst')&&C.light()===1&&C.dark===3,C.light()); }
   { const C=go(50), f=C.live()[0]; C.kill(f,C.heroes.find(x=>x.cls==='rogue')); ok('隊友打倒的，靈魂收不到',C.light()===50,C.light()); }
   { const C=go(50), f=C.live()[0]; C.take(); eat(C,f); const e=C.take().find(x=>x.t==='light'); ok('用噬魂打倒：燈火 +15，跨過 60 全隊當場變強，事件寫得出是誰的靈魂',C.light()===65&&C.dark===1&&e.n===15&&e.soul===f.uid,e); eat(C,f); ok('同一隻站起來再倒下，只收一次',f.dead&&C.light()===65,C.light()); }
-  { const C=go(90), f=C.live()[0]; eat(C,f,'k_burst'); ok('萬魂齊發打倒一個，收回來的比燒掉的多',f.dead&&C.light()===95,C.light()); }
+  { const C=go(90), f=C.live()[0]; eat(C,f,'k_burst'); ok('萬魂齊發打倒一個，收回來的比燒掉的多',f.dead&&C.light()===97,C.light()); }
   { const C=go(50), f=C.summon('ghoul'); eat(C,f); ok('叫出來的沒有靈魂',f.dead&&C.light()===50,C.light()); }
   { const C=go(98); eat(C,C.live()[0]); ok('收回來不會超過燈籠的上限',C.light()===100,C.light()); }
   { const C=go(50,null,r=>r.party[0].talents.push('tk_soul')); eat(C,C.live()[0]); ok('貪魂：多收 5 點',C.light()===70,C.light()); }
-  { const C=go(50); C.dim(20,C.heroes[1]); cast(C,'k_burst'); ok('敵人吹掉的和莫倫燒掉的分開算',C.dimmed===20&&C.light()===20,C.light()); C.phase='over'; C.win=true; G.Run.endBattle(C.run,C); ok('打完帶回走廊的燈火一樣多',C.run.light===20,C.run.light); }
-  { const C=go(50,null,r=>{ r.relics=[{id:'shellecho'}]; }); cast(C,'k_burst'); ok('回音貝殼：第一次不用燒燈火',C.light()===50,C.light()); cast(C,'k_burst'); ok('第二次照樣要燒',C.light()===40,C.light()); }
+  { const C=go(50); C.dim(20,C.heroes[1]); cast(C,'k_burst'); ok('敵人吹掉的和莫倫燒掉的分開算',C.dimmed===20&&C.light()===22,C.light()); C.phase='over'; C.win=true; G.Run.endBattle(C.run,C); ok('打完帶回走廊的燈火一樣多',C.run.light===22,C.run.light); }
+  { const C=go(50,null,r=>{ r.relics=[{id:'shellecho'}]; }); cast(C,'k_burst'); ok('回音貝殼：第一次不用燒燈火',C.light()===50,C.light()); cast(C,'k_burst'); ok('第二次照樣要燒',C.light()===42,C.light()); }
 }
 /* 換位置：花行動點走一格，敵人瞄準的是位置 */
 { const go=(party,L,s)=>{ const C=mk(party,L||['skeleton'],{s:s||'mv'}); for(const h of C.heroes){ h.hp=h.max=200; h.st={}; h.block=0; h.acts=2; } C.take(); return C; }, set=(C,f,m,tg)=>{ f.intent={id:'x',m,face:15,plus:0,tg}; C.fixDmg(f.intent); }, ord=C=>C.heroes.map(h=>h.uid).join();
