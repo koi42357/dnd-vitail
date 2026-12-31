@@ -119,13 +119,13 @@
   function source(d) {
     if (d.src) return d.src; const F = Art.figures[d.fig]; d.gy = F.gy || F.h;
     /* 玻璃的起伏壓小一點：形狀每一格都在變，起伏太大反光會一直跳 */
-    return d.src = Art.record(F).slice().sort((a, b) => a.z - b.z).map(p => { const seen = new Map(), dn = q => { if (!seen.has(q)) seen.set(q, dense(q)); return seen.get(q); }; return { id: p.id, ops: p.ops.map(o => Object.assign({}, o, { poly: dn(o.poly), clip: o.clip && dn(o.clip), cells: o.cells && o.cells.map(c => Object.assign({}, c, { q: dense(c.q), nx: c.nx * .4, ny: c.ny * .4 })), scale: null, sc: o.scale && scales(o) })) }; });
+    return d.src = Art.record(F).filter(p => !p.id.startsWith('lantern')) /* 小燈籠由 reel.js 另外掛 */.sort((a, b) => a.z - b.z).map(p => { const seen = new Map(), dn = q => { if (!seen.has(q)) seen.set(q, dense(q)); return seen.get(q); }; return { id: p.id, ops: p.ops.map(o => Object.assign({}, o, { poly: dn(o.poly), clip: o.clip && dn(o.clip), cells: o.cells && o.cells.map(c => Object.assign({}, c, { q: dense(c.q), nx: c.nx * .4, ny: c.ny * .4 })), scale: null, sc: o.scale && scales(o) })) }; });
   }
   const bb = Art.geo.bbox;
   /* 這一格的所有形狀 */
   function shapes(d, f) {
     const s = d.S[f], O = [0, 0]; O[0] = d.o[0]; O[1] = d.gy; const Z = d.Z, out = [], mk = fn => q => { const r = fn(q); return [(r[0] - O[0]) * Z, (r[1] - O[1]) * Z]; }, W = {}, get = n => W[n] || (W[n] = mk(s.W[n]));
-    let P = source(d); if (d.order) { const L = d.order(f, P.map(p => p.id)); P = L.map(id => P.find(p => p.id === id)); }
+    let P = source(d); if (d.order) { const L = d.order(f, P.map(p => p.id)); P = L.map(id => P.find(p => p.id === id)).filter(Boolean); }
     for (const p of P) {
       const B0 = d.bind[p.id], B = typeof B0 === 'function' ? B0(f) : B0, sf = s.soft[p.id], at = sf ? mk(mls(sf)) : null, spec = B && typeof B === 'object' ? B : null, side = spec && spec.at.slice(-1), has = (L, i) => L && (Array.isArray(L) ? L.includes(i) : i >= L), clips = new Map(), L = [];
       p.ops.forEach((o, i) => {
@@ -169,6 +169,7 @@
     const state = f => { const i = Math.round(f); return d.S ? d.S[clamp(i, 0, d.S.length - 1)] : pose(d, at(f)); };
     return G.reel(id, Object.assign(d, { tall: (gy - (F.top || 60)) * Z, prep() { d.S = d.S || simulate(d, at); }, paint: (x, f) => paint(d, x, f), data: (x, f) => paint(d, x, f, true),
       box(f) { let b = [1e9, 1e9, -1e9, -1e9]; for (const p of d.shape(f)) for (const o of p.ops) if (!o.clip) b = [Math.min(b[0], o.bb[0]), Math.min(b[1], o.bb[1]), Math.max(b[2], o.bb[2]), Math.max(b[3], o.bb[3])]; const e = d.more && d.more(d.S[f], f, loc); if (e) b = [Math.min(b[0], e[0]), Math.min(b[1], e[1]), Math.max(b[2], e[2]), Math.max(b[3], e[3])]; return [Math.floor(b[0] - 6), Math.floor(b[1] - 6), Math.ceil(b[2] + 6), Math.ceil(b[3] + 6)]; },
-      blade(f) { const s = pose(d, at(f)), w = wrist(s); return [loc(w(d.tip)), loc(w(d.base))]; }, hand: d.palm && (f => { const s = pose(d, at(f)); return loc(s.W[d.palm[0]](d.palm[1])); }), state }));
+      blade(f) { const s = pose(d, at(f)), w = wrist(s); return [loc(w(d.tip)), loc(w(d.base))]; }, hand: d.palm && (f => { const s = pose(d, at(f)); return loc(s.W[d.palm[0]](d.palm[1])); }), state,
+      lamp(f) { const L = F.parts.find(p => p.id === 'lantern'), s = pose(d, at(f)); return loc(s.W[L.par === 'armB' ? 'handB' : L.par](L.pv)); } }));
   };
 })(globalThis.G);

@@ -93,6 +93,7 @@
         /* 披風扣帶與胸飾 */
         g.ink('262,268 300,292 340,290 372,262', 5.5, { taper: 'none' }); g.ink('262,268 300,292 340,290 372,262', 2.8, { taper: 'none', c: 'gold', a: 1 }); g.circle('gold', 322, 293, 11, { n: 8, cut: 'r6@322,293', lead: 2.8 }); g.gem('eye', 322, 293, 7, { lead: 1.8 });
       } },
+      ...G.art.lamp(248, 446, .72, 2),
       { id: 'hair', pv: [326, 214], par: 'head', tf: TF, draw(g) {
         const A = sun(70, 158, ['m2', 'm3', 'm4', 'm5']), B = sun(56, 128, ['m1', 'm2', 'm3', 'm4']), at = (a, r) => [CX + Math.cos(a * D) * r, CY + Math.sin(a * D) * r];
         /* 外圈：長焰 */
