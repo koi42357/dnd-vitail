@@ -29,7 +29,7 @@
   }
 
   A.scr.delve = async function (o) {
-    const run = o.run; D.hunter(run, run.map, run.pos); /* 舊存檔走到一半的那一層也補上 */ const rng = A.rng(run), dg = A.d3 || (A.d3 = new G.Dungeon3D()); if (A.d3run !== run || A.d3floor !== run.floor) { dg.load(run); A.d3run = run; A.d3floor = run.floor; } else { dg.saved = null; dg.place(); dg.sync(true); } dg.rate = 1;
+    const run = o.run, rng = A.rng(run), dg = A.d3 || (A.d3 = new G.Dungeon3D()); if (A.d3run !== run || A.d3floor !== run.floor) { dg.load(run); A.d3run = run; A.d3floor = run.floor; } else { dg.saved = null; dg.place(); dg.sync(true); } dg.rate = 1;
     const V = { run, dg, dead: 0, lock: 1, el: null }, IN = info(V), biome = run.biome; let held = null, stop = 0;
 
     /* ---------- 畫面 ---------- */

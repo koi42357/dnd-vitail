@@ -79,12 +79,11 @@
       }
       D.teach(run, m); D.hunter(run, m);
     },
-    /* 異界刻度 4：每層多一隻菁英，一路追著玩家。位置一直標在地圖上（known），離玩家至少 HUNT 步才放。用自己的亂數，其他內容的順序不變。
-       舊存檔走到一半的那一層也會補上一隻 */
+    /* 異界刻度 4：每層多一隻菁英，一路追著玩家。位置一直標在地圖上（known），離起點至少 HUNT 步才放。用自己的亂數，其他內容的順序不變。 舊存檔走到一半的那一層不補，從下一層開始有 */
     HUNT: 9,
-    hunter(run, m, p) {
-      if (!(run.asc >= 4) || m.hunted) return null; m.hunted = 1; p = p || m.start; const from = D.dist(m, p.x, p.y), rng = new G.RNG(run.seed + ':hunt' + run.floor), L = D.walk(m).filter(q => q.c.r !== 0 && q.c.r !== -2 && from[q.k] > 0 && !D.ent(m, q.x, q.y)), max = Math.max(...L.map(q => from[q.k])), F = L.filter(q => from[q.k] >= Math.min(max, Math.max(D.HUNT, max * .6))); if (!F.length) return null;
-      const q = rng.pick(F), g = G.Run.pickGroup(run, rng, { elite: 1 }), e = { id: 'hunt', k: 'mob', ai: 'hunt', hunter: 1, known: 1, x: q.x, y: q.y, d: rng.int(0, 3), g: g.id, fig: G.get('monster', g.m[0]).art || g.m[0] }; run.seen.groups.push(g.id); m.ents.push(e); return e;
+    hunter(run, m) {
+      if (!(run.asc >= 4)) return; const from = D.dist(m, m.start.x, m.start.y), rng = new G.RNG(run.seed + ':hunt' + run.floor), L = D.walk(m).filter(q => q.c.r !== 0 && q.c.r !== -2 && from[q.k] > 0 && !D.ent(m, q.x, q.y)), max = Math.max(...L.map(q => from[q.k])), F = L.filter(q => from[q.k] >= Math.min(max, Math.max(D.HUNT, max * .6))); if (!F.length) return;
+      const q = rng.pick(F), g = G.Run.pickGroup(run, rng, { elite: 1 }), e = { id: 'hunt', k: 'mob', ai: 'hunt', hunter: 1, known: 1, x: q.x, y: q.y, d: rng.int(0, 3), g: g.id, fig: G.get('monster', g.m[0]).art || g.m[0] }; run.seen.groups.push(g.id); m.ents.push(e);
     },
     /* 首領的招式先讓小怪教一次（biome 的 teach）。三塊聖印才開得了首領的門，所以守聖印的菁英和守衛一定會打到；兩組都沒有牠時，把守衛換成有牠的編隊。
        用自己的亂數，其他內容的順序不變 */
