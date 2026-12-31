@@ -6,7 +6,7 @@
   /* 每一下多少：一樣就 5×2，不一樣就 7+5 */
   const each = L => L.length < 2 ? String(L[0]) : new Set(L).size > 1 ? L.join('+') : L[0] + '×' + L.length;
   const KIND = { attack: ['battle', '#ff8a70'], guard: ['shield', '#8fc0ff'], buff: ['up', '#ffd35a'], summon: ['summon', '#c78aff'], debuff: ['curse', '#d070d8'], curse: ['curse', '#d070d8'], charge: ['flame', '#ffb03a'], heal: ['heart', '#8fe0a0'] };
-  const OMEN = ['levy']; /* 這個狀態說的是下一回合的事：連名字一起掛在頭上 */
+  const OMEN = []; /* 這個狀態說的是下一回合的事：連名字一起掛在頭上 */
   /* 打得到哪一排：前面那個人、後面那個人，打得到的亮著 */ const BUST = 'M8 1.5a4 4 0 0 1 2.4 7.2C13.6 9.8 15 12.6 15 17H1c0-4.4 1.4-7.2 4.6-8.3A4 4 0 0 1 8 1.5Z', RANK = `<svg viewBox="0 0 32 19"><path class="b" d="${BUST}" transform="translate(15.5 1)"/><path class="f" d="${BUST}" transform="translate(.5 1)"/></svg>`, /* 敵人的近戰：打不到站最後面（最左邊）的那一位 */ CLOSE = `<svg viewBox="0 0 40 19"><path class="b" d="${BUST}" transform="translate(.5 1)"/><path class="f" d="${BUST}" transform="translate(12 1)"/><path class="f" d="${BUST}" transform="translate(23.5 1)"/></svg>`;
   const SK = { attack: 'ruby', spell: 'viol', support: 'emer', trick: 'gold' };
   const mini = new Map(), face = id => { if (!mini.has(id)) mini.set(id, U.face(id)); const c = U.copy(mini.get(id)); c.className = 'face'; return c; }; U.mini = face;

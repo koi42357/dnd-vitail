@@ -20,7 +20,7 @@
   const TILT = { 4: [.2, .24], 6: [.42, -.5], 8: [.3, -.24], 10: [.24, -.2], 12: [.2, .18], 20: [.16, .13] }, LIT = nrm([-.45, .8, .75]);
   const css = (c, k, w) => `rgb(${c.map(v => Math.round(255 * Math.min(1, v * k + (w || 0)))).join()})`;
   U.poly = function (n, o) {
-    o = o || {}; const sh = shape(n), T = TILT[n], X = 132, cv = U.h('canvas.pdie', { width: X, height: X, 'aria-hidden': 'true' }), x = cv.getContext('2d'), rgb = G.art.color.hex2rgb(o.c || '#9fc4ff'), ink = o.ink || '#fff6dc', tilt = mul(rot([1, 0, 0], T[0]), rot([0, 1, 0], T[1]));
+    o = o || {}; const sh = shape(n), T = TILT[n], X = 240, cv = U.h('canvas.pdie', { width: X, height: X, 'aria-hidden': 'true' }), x = cv.getContext('2d'), rgb = G.art.color.hex2rgb(o.c || '#9fc4ff'), ink = o.ink || '#fff6dc', tilt = mul(rot([1, 0, 0], T[0]), rot([0, 1, 0], T[1]));
     const rest = v => { const f = sh.F[sh.num.indexOf(v)]; return mul(tilt, [f.rt, f.up, f.n]); };
     const draw = M => {
       const K = X * (n === 4 ? .5 : .43), ox = X / 2, oy = X / 2 + (n === 4 ? X * .02 : 0); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, X, X); x.lineJoin = 'round';
