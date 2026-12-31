@@ -106,17 +106,19 @@
     /* 決定意圖目標 */
     aim(f) {
       const m = f.intent.m, H = this.up(); if (!H.length) return; const vis = H.filter(h => !h.st.hidden), P = vis.length ? vis : H, tg = m.tg || 'one';
-      if (tg === 'self' || tg === 'allies' || tg === 'ally') { f.intent.tg = []; return; } if (tg === 'all') { f.intent.tg = H.map(h => h.uid); return; }
+      if (tg === 'self' || tg === 'allies' || tg === 'ally') { f.intent.tg = []; return; } if (tg === 'all') { f.intent.tg = H.map(h => h.uid); return; } if (tg === 'spored') { f.intent.tg = this.ripe().map(h => h.uid); return; }
       const guard = P.filter(h => h.st.taunt); const w = h => { if (guard.length) return guard.includes(h) ? 1 : 0; if (tg === 'weak') return h === P.reduce((a, b) => a.hp < b.hp ? a : b) ? 1 : 0; if (tg === 'back') return h === P[P.length - 1] ? 1 : 0; return m.ranged ? 3 : [5, 3, 1.6][Math.min(2, H.indexOf(h))]; };
       if (tg === 'two') { f.intent.tg = this.rng.shuffle(P).slice(0, 2).map(h => h.uid); if (guard.length && !f.intent.tg.includes(guard[0].uid)) f.intent.tg[0] = guard[0].uid; return; }
       f.intent.tg = [this.rng.weighted(P, w).uid];
     }
-    retarget() { for (const f of this.live()) { if (!f.intent) continue; const m = f.intent.m; if (['self', 'allies', 'ally', 'all'].includes(m.tg)) { if (m.tg === 'all') f.intent.tg = this.up().map(h => h.uid); continue; } const t = f.intent.tg.map(id => this.get(id)); const guard = this.up().find(h => h.st.taunt); if (t.some(h => !h || h.down || (h.st.hidden && this.up().some(x => !x.st.hidden))) || (guard && !t.includes(guard))) this.aim(f); } this.ev('intents', {}); }
+    retarget() { for (const f of this.live()) { if (!f.intent) continue; const m = f.intent.m; if (['self', 'allies', 'ally', 'all', 'spored'].includes(m.tg)) { if (m.tg === 'all' || m.tg === 'spored') this.aim(f); continue; } const t = f.intent.tg.map(id => this.get(id)); const guard = this.up().find(h => h.st.taunt); if (t.some(h => !h || h.down || (h.st.hidden && this.up().some(x => !x.st.hidden))) || (guard && !t.includes(guard))) this.aim(f); } this.ev('intents', {}); }
     /* 攤開的敵方攻擊結果 */
     foeRoll(f) { const it = f.intent; return G.clamp(it.face + it.plus + this.q(f, 'die', 0), 1, 40); }
     intentInfo(f) {
       const it = f.intent; if (!it) return null; const m = it.m, r = { name: m.name, kind: m.kind || (m.d ? 'attack' : 'buff'), face: it.face, roll: this.foeRoll(f), atk: this.atkBonus(f), vs: m.vs || (m.d ? 'ac' : null), stunned: !!f.st.stun, adds: this.addsOf(m, f), tg: [] };
       if (m.d) for (const id of it.tg) { const h0 = this.get(id); if (!h0 || h0.down) continue; const h = this.fire('foeTarget', { u: f, t: h0, m }).t, o = this.outcome(f, h, m, r.roll, it.face); const base = this.avg(m.d) * f.dk, N = m.hits || 1, est = n => Math.round([...Array(N).keys()].reduce((s, i) => s + this.dmgCalc(f, h, n, m.type, { move: m, again: i > 0 }), 0) / N); r.tg.push({ id: h.uid, def: o.def, hit: o.hit, crit: o.crit, dmg: o.hit ? est(base * (o.crit ? 1.5 : 1)) : m.half && !h.st.evade ? est(base * .5) : 0, hits: N }); } else for (const id of it.tg) { const h = this.get(id); if (!h || h.down) continue; const o = this.outcome(f, h, m, r.roll, it.face); r.tg.push({ id, def: o.def, hit: m.vs ? o.hit : true, dmg: 0 }); }
+      /* shut：這個人現在擋得住附加的狀態（例如有護盾就種不進孢子）。reap：照現在的樣子會拔走幾層菇 */
+      if (m.addIf) for (const t of r.tg) if (!m.addIf(this, this.get(t.id))) t.shut = 1; if (m.tg === 'spored') r.reap = G.sum(r.tg.map(t => t.shut ? 0 : this.get(t.id).st.spore || 0));
       return r;
     }
     outcome(f, h, m, roll, face) { const def = this.defense(h, m.vs || 'ac'), crit = face >= this.q(f, 'crit', 20), tot = roll + this.atkBonus(f); return { def, crit: crit && !h.st.evade, hit: !h.st.evade && (crit || (face > 1 && tot >= def)) }; }
@@ -242,9 +244,9 @@
     /* ---------- 狀態 ---------- */
     stack(t, id, n, u) {
       if (!t || t.dead || t.down || t.def.prop) return false; const S = G.get('status', id); if (n > 0) { const e = this.fire('applyStatus', { t, id, n, u, S }); n = e.n; if (n <= 0) return false; if (S.bad && t.def.immune && t.def.immune.includes(id)) { this.ev('text', { u: t.uid, s: '免疫' }); return false; } if (t.boss && S.boss != null) { if (S.boss === 0) { if (id === 'stun') { this.foeDie(t, -8); } return false; } n = Math.max(1, Math.round(n * S.boss)); } }
-      const o = t.st[id] || 0; let v = S.max ? Math.min(S.max, o + n) : o + n; if (S.dur && n > 0) v = Math.max(o, n); if (v <= 0) delete t.st[id]; else { t.st[id] = v; if (n > 0 && this.phase === 'enemy') (t.fresh = t.fresh || {})[id] = 1; } if ((t.st[id] || 0) !== o) { this.ev('status', { tg: t.uid, id, n: (t.st[id] || 0) - o, v: t.st[id] || 0 }); if (id === 'taunt' || id === 'hidden') this.retarget(); if (S.on && n > 0) S.on(this, t, v, n); if (['taunt', 'hidden', 'fear', 'chill', 'weak', 'shielded'].includes(id)) this.ev('intents', {}); } return true;
+      const o = t.st[id] || 0; let v = S.max ? Math.min(S.max, o + n) : o + n; if (S.dur && n > 0) v = Math.max(o, n); if (v <= 0) delete t.st[id]; else { t.st[id] = v; if (n > 0 && this.phase === 'enemy') (t.fresh = t.fresh || {})[id] = 1; } if ((t.st[id] || 0) !== o) { this.ev('status', { tg: t.uid, id, n: (t.st[id] || 0) - o, v: t.st[id] || 0 }); if (id === 'taunt' || id === 'hidden' || id === 'spore') this.retarget(); if (S.on && n > 0) S.on(this, t, v, n); if (['taunt', 'hidden', 'fear', 'chill', 'weak', 'shielded'].includes(id)) this.ev('intents', {}); } return true;
     }
-    clear(t, id) { if (t.st[id]) { delete t.st[id]; this.ev('status', { tg: t.uid, id, n: 0, v: 0 }); if (id === 'taunt' || id === 'hidden') this.retarget(); } }
+    clear(t, id) { const n = t.st[id]; if (n) { delete t.st[id]; this.ev('status', { tg: t.uid, id, n: 0, v: 0 }); if (id === 'taunt' || id === 'hidden' || id === 'spore') this.retarget(); const S = G.get('status', id); if (S.off) S.off(this, t, n); } }
     cleanse(t, k) { const L = Object.keys(t.st).filter(s => G.get('status', s).bad); for (const s of L.slice(0, k || 99)) this.clear(t, s); return L.length; }
 
     /* ---------- 敵方回合 ---------- */

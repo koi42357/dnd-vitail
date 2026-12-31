@@ -3,6 +3,8 @@
   'use strict';
   const M = (id, d) => G.def('mod', id, d);
   /* ---- 只影響下一場戰鬥的暫時效果 ---- */
+  /* 在菌床上睡過，或在宴席吃壞了：種得比較深（mem.deep），種菇的怪物全倒了也不會枯，會一直長到打完 */
+  M('n_spore', { name: '身上的菇', icon: 'mushroom', bad: 1, desc: '每個人種著 1 層孢子開戰', hooks: { battleStart(C) { for (const h of C.up()) { C.stack(h, 'spore', 1); h.mem.deep = 1; } } } });
   M('n_poison', { name: '餘毒', icon: 'drop', bad: 1, desc: '全隊帶著 3 層中毒開戰', hooks: { battleStart(C) { for (const h of C.up()) C.stack(h, 'poison', 3); } } });
   M('n_web', { name: '蛛絲纏身', icon: 'web', bad: 1, desc: '第一回合有 2 顆骰子被黏住', hooks: { roundStart(C) { if (C.round === 1) C.hexDice(2, 'web'); } } });
   M('n_bleed', { name: '割傷', icon: 'claw', bad: 1, desc: '全隊帶著 3 層流血開戰', hooks: { battleStart(C) { for (const h of C.up()) C.stack(h, 'bleed', 3); } } });
