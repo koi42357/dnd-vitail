@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
   const G = root.G = root.G || {};
-  G.version = '1.1.0';
+  G.version = '1.20';
 
   /* ---------- 內容註冊表：G.def('monster','goblin',{...}) ---------- */
   const reg = G.reg = {};
