@@ -3,7 +3,7 @@
   'use strict';
   const T = (id, d) => G.def('trait', id, d), mine = G.H.mine;
   T('hardy', { name: '硬骨頭', desc: '最大生命 +9。', maxHp: 9 });
-  T('nightowl', { name: '夜行者', desc: '燈火 60 以下時，攻擊檢定 +2、傷害 +1。', hooks: { q_atk: mine((C, e) => { if (C.dark > 1) e.v += 2; }), dmg: mine((C, e) => { if (C.dark > 1 && !e.o.dot) e.add += 1; }) } });
+  T('nightowl', { name: '夜行者', desc: '燈火 60 以下時，更容易命中（+2），傷害 +1。', hooks: { q_atk: mine((C, e) => { if (C.dark > 1) e.v += 2; }), dmg: mine((C, e) => { if (C.dark > 1 && !e.o.dot) e.add += 1; }) } });
   T('lampboy', { name: '守燈童', desc: '每 5 步有 1 步不消耗燈火。', on: { lightLoss(run, e) { if (e.step && run.steps % 5 === 0) e.v = 0; } } });
   T('gambler', { name: '賭徒', desc: '使用 20 點的骰子時，獲得 6 金幣。', hooks: { dieUsed: mine((C, e) => { if (e.die.face === 20) { C.gold += 6; C.ev('gold', { n: 6 }); } }) } });
   T('sapper', { name: '拆線手', desc: '陷阱與開鎖檢定 +3。', check: { tag: { trap: 3, lock: 3 } } });
@@ -32,7 +32,7 @@
   K('thirst', { name: '渴光', desc: '踏入新的格子時，約每 3 步多消耗 2 點燈火。', on: { lightLoss(run, e) { if (e.step && run.steps % 3 === 0) e.v -= 2; } } });
   K('omen', { name: '厄兆', desc: '每場戰鬥第一回合，你最高的骰子變成 7 點。', hooks: { roundStart(C) { if (C.round === 1) { const d = C.dice.filter(x => C.usable(x) && !G.get('die', x.type).solid).sort((a, b) => b.face - a.face)[0]; if (d && d.face > 7) C.setFace(d, 7); } } } });
   K('greedeye', { name: '貪婪之眼', desc: '獲得的金幣 -30%。', on: { goldGain(run, e) { e.v *= .7; } } });
-  K('prey', { name: '獵物的氣味', desc: '每場戰鬥第一回合，敵人骰值 +2；更容易遭到伏擊。', hooks: { foePlan(C, e) { if (C.round === 1) e.it.plus += 2; } }, on: { ambush(run, e) { e.v += .15; } } });
+  K('prey', { name: '獵物的氣味', desc: '每場戰鬥第一回合，敵人的骰子 +2，更容易打中你們；也更容易遭到伏擊。', hooks: { foePlan(C, e) { if (C.round === 1) e.it.plus += 2; } }, on: { ambush(run, e) { e.v += .15; } } });
   K('hush', { name: '失語', desc: '每場戰鬥開始時，全隊沉默一回合。', hooks: { roundStart(C) { if (C.round === 1) for (const h of C.up()) C.stack(h, 'silence', 1); } } });
   K('heavy', { name: '石化的手', desc: '每場戰鬥第一回合，1 顆骰子石化。', hooks: { roundStart(C) { if (C.round === 1) C.hexDice(1, 'stone'); } } });
 })(globalThis.G);

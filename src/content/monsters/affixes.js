@@ -7,7 +7,7 @@
   const E = (o, n) => o.elite ? Math.round(n * 1.5) : n;
   /* 每打中一下附加的狀態寫在 adds，意圖上的圖示讀同一份 */
   const ADD = f => ({ adds: f, hooks: { foeHit(C, e, o) { if (e.u !== o) return; const a = f(C, o); for (const k in a) C.stack(e.t, k, a[k]); } } });
-  A('swift', { name: '迅捷', c: '#8affe0', desc: '骰值 +3。', hooks: { q_die(C, e, o) { if (e.u === o) e.v += 3; } } });
+  A('swift', { name: '迅捷', c: '#8affe0', desc: '骰子 +3，更容易打中你們。', hooks: { q_die(C, e, o) { if (e.u === o) e.v += 3; } } });
   A('plated', { name: '鐵壁', c: '#a8b8c8', desc: '每回合開始獲得護盾。', hooks: { roundStart(C, e, o) { C.block(o, E(o, 4 + 4 * T(C))); } } });
   A('thorny', { name: '荊刺', c: '#8ab85a', desc: '近戰打中牠的人會受傷。', hooks: { battleStart(C, e, o) { C.stack(o, 'thorns', E(o, 1 + 2 * T(C))); } } });
   A('vampire', { name: '嗜血', c: '#d02040', desc: '恢復造成傷害的六成。', hooks: { foeHit(C, e, o) { if (e.u === o && e.n > 0) C.heal(o, e.n * .6, o); } } });

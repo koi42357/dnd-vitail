@@ -2,7 +2,7 @@
    改了內容的編號、存檔欄位、或拿掉東西時，這裡會先失敗。之後每次上線，可以再加一份那一版的存檔 */
 await T.rdy; WARP.play(); const A = G.app, M = G.Meta, L = [], ok = (c, n, x) => L.push((c ? 'OK ' : 'NG ') + n + (c ? '' : '　' + JSON.stringify(x))), J = JSON.parse, S = JSON.stringify;
 /* 這一趟的進度、聖堂的進度 */
-const run = r => S([r.seed, r.asc, r.daily, r.floor, r.biome, r.steps, r.pos, r.gold, r.insp, r.light, r.lvl, r.xp, r.items, r.relics, r.dice, r.curses, r.mods, r.packs, r.keys, r.shards, r.seals, r.flags.next || [], r.map && r.map.ents.map(e => [e.id, e.k, e.ev, e.g, e.done, e.gone]), r.party.map(h => [h.cls, /* 更新後生命上限變低的，收到新的上限才算對 */ Math.min(h.hp, G.heroMaxHp(r, h)), h.scars, h.sub, h.trait, h.items, h.skills, h.talents, h.stats])]);
+const run = r => S([r.seed, r.asc, r.daily, r.floor, r.biome, r.steps, r.pos, r.gold, r.insp, r.light, r.lvl, r.xp, r.items, r.relics, r.dice, r.curses, r.mods, r.packs, r.keys, r.shards, r.seals, r.flags.next || [], r.map && r.map.ents.map(e => [e.id, e.k, e.ev, e.g, e.done, e.gone]), r.party.map(h => [h.cls, h.hp, h.scars, h.sub, h.trait, h.items, h.skills, h.talents, h.stats])]);
 const home = d => S([d.shards, d.total, d.nodes, d.asc, d.runs, d.wins, d.feats, d.codex, d.letters, d.recent, d.classes, d.daily]);
 const title = async () => { if (A.name !== 'title') await A.go('title', {}, { cut: 1 }); await T.until(() => A.name === 'title' && !A.going); }, clean = () => { errs.length = 0; A.errs.length = 0; }, wrong = () => errs.concat(A.errs), odd = () => (document.body.innerText.match(/.{0,40}(undefined|NaN|\[object|Infinity|null).{0,30}/) || [])[0];
 const settled = r => !A.going && (A.name === 'battle' ? A.bt && A.bt.run === r && !A.bt.busy : A.name === 'delve' ? A.dv && A.dv.run === r && (!A.dv.lock || G.ui.modals.length || document.querySelector('.evp')) : A.name === 'route');
@@ -13,7 +13,7 @@ window.UP = {
   async open() {
     for (const o of __old) {
       const was = J(o.r), d = J(o.m); await load(o); const r = M.loadRun(); if (!r) { ok(0, o.n + '：這一趟不能繼續', M.missing(was)); continue; }
-      const bad = []; if (home(M.d) !== home(d)) bad.push('聖堂的進度變了'); clean(); G.places.resume(r); await T.until(() => settled(r), 20000); await T.wait(500);
+      for (const h of was.party) h.hp = Math.min(h.hp, G.heroMaxHp(was, h)); /* 改過數值的英雄，生命不能超過新的上限 */ const bad = []; if (home(M.d) !== home(d)) bad.push('聖堂的進度變了'); clean(); G.places.resume(r); await T.until(() => settled(r), 20000); await T.wait(500);
       /* 等著領的經驗一打開就會入帳，其他的都要等玩家動手 */ if (!(was.tasks[0] && was.tasks[0].t === 'xp') && run(r) !== run(was)) bad.push('這一趟的進度變了', run(was), run(r)); if (r.xp < was.xp && r.lvl === was.lvl) bad.push('經驗變少');
       for (const h of r.party) { if (!(h.hp > 0 && h.hp <= G.heroMaxHp(r, h))) bad.push(`${h.name} 生命 ${h.hp}`); for (const s of h.skills) if (/undefined|NaN/.test(G.ui.skillDesc(r, h, s.id, s.lv))) bad.push('招式說明 ' + s.id); } if (odd()) bad.push('空值 ' + odd()); bad.push(...wrong()); ok(!bad.length, o.n, bad);
     } return L.splice(0).join('\n');

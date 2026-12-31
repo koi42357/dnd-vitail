@@ -33,7 +33,7 @@
   N('r3_insp', 3, 5, 150, '不眠之眼', 'star', '#fff0a0', '靈感上限 +1，起始靈感 +1。', { apply(run) { run.inspMax++; run.insp++; } });
   N('r3_light', 3, 6, 130, '永晝', 'sun', '#ffd35a', '進入新樓層時，燈火 +20。', { on: { floor(run) { if (run.floor > 1) R().light(run, 20); } } });
   N('r3_relic2', 3, 7, 160, '無光遺物', 'void', '#8a5ae0', '解鎖聖物包「無光遺物」：10 件危險的新聖物。', { pack: 'relic2' });
-  N('r3_boss', 3, 8, 170, '最後的光', 'target', '#ff8a5a', '首領戰開始時，獲得 1 顆 20 點的臨時骰。', { hooks: { roundStart(C) { if (C.round === 1 && C.foes.some(f => f.boss)) C.addDie({ face: 20 }); } } });
+  N('r3_boss', 3, 8, 170, '最後的光', 'target', '#ff8a5a', '首領戰的第一回合，多 1 顆 20 點的骰子。', { hooks: { roundStart(C) { if (C.round === 1 && C.foes.some(f => f.boss)) C.addDie({ face: 20 }); } } });
   N('r3_scar', 3, 9, 150, '金繕', 'broken', '#f0c040', '每層開始時，全隊癒合 1 道傷痕並恢復 5% 生命。', { on: { floor(run) { for (const h of run.party) h.scars = Math.max(0, h.scars - 1); R().healAll(run, .05); } } });
   N('r3_card', 3, 10, 190, '第四扇窗', 'cards', '#c0a0ff', '升級時多 1 個選項。', { apply(run) { run.flags.card4 = 1; } });
   N('r3_elite', 3, 11, 160, '獵人的眼光', 'skull', '#e0a060', '菁英戰利品多 1 件聖物可選。', { apply(run) { run.flags.elite3 = 1; } });
