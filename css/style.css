@@ -552,6 +552,8 @@ html{font-size:calc(clamp(11.5px,3.25vh,13px)*var(--ts))}
 .spl{position:absolute;aspect-ratio:1;pointer-events:none;z-index:40}.spl .ic{width:100%;height:100%;filter:brightness(1.6) drop-shadow(0 0 .4rem #7cc4e8)}
 .oap.pop{animation:oapp .5s cubic-bezier(.1,.8,.3,1)}@keyframes oapp{25%{transform:scale(1.6);filter:brightness(2.2) drop-shadow(0 0 .8rem #ffe08a)}}
 .skb.held .wb{opacity:1;clip-path:circle(75% at 50% 42%)}.skb .tri.pt{right:4%;display:flex;align-items:center;color:#ffd9a0;text-shadow:var(--ol),0 0 .5em #ff7a1a}.skb .tri.pt .ic{width:1.1em;height:1.1em}
+.mk[hidden]{display:none}.mk.hn{z-index:3;animation:hn 1.1s ease-in-out infinite}@keyframes hn{50%{scale:1.35;filter:drop-shadow(0 0 .35rem #ff3a2a)}}
+.wisp{position:absolute;width:3rem;height:3rem;margin:-1.5rem;border-radius:50%;background:radial-gradient(#ffe0d0,#ff6a4a 32%,#a0102088 58%,#a0102000 72%);z-index:30;pointer-events:none}
 .ember{position:absolute;width:2.6rem;height:2.6rem;margin:-1.3rem;border-radius:50%;background:radial-gradient(#fff3c8,#ffb04a 35%,#ff5a1a88 60%,#ff5a1a00 72%);z-index:30;pointer-events:none}
 /* 對調位置：腳邊兩個人中間的鈕，和拖人是同一件事 */
 .swp{position:absolute;left:-1.25rem;top:-1.25rem;width:2.5rem;height:2.5rem;padding:0;border:0;background:radial-gradient(closest-side,#120c1cd9 60%,#c9973f 64% 72%,#0a0a14 78% 94%,#0000);border-radius:50%;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .2s,scale .15s;z-index:14}.swp .ic{width:1.35rem;height:1.35rem}.swp .pip{position:absolute;right:-.35rem;bottom:-.35rem;width:1.15rem;height:1.15rem}.swp.free .pip{display:none}.swp.show{opacity:.72;pointer-events:auto}.swp.show:hover{opacity:1;scale:1.18;filter:drop-shadow(0 0 .6rem #ffc24a)}

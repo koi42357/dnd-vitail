@@ -49,6 +49,6 @@
     name: '鏡中客', tier: 2, cr: 1.35, hp: 42, ac: 14, fort: 12, ref: 14, will: 14, atk: 8, weak: ['blunt', 'bolt'], resist: ['arcane', 'holy', 'shadow'], immune: ['bleed', 'charm'], tags: ['construct', 'spirit'], voice: ['glass_crack', .8],
     desc: '牠和你一模一樣，只是笑得早一點。', trait: ['交換倒影', '每隔一回合，把自己的骰子和你最高的骰子對調。鏡面時反彈法術。'], tip: '壓低牠換到的骰子；鏡面時用武器打。',
     moves: { slash: { name: '倒影斬', w: 3, d: [1, 10, 2], type: 'slash', fx: 'slash' }, reflect: { name: '鏡面', w: 2, cd: 3, tg: 'self', kind: 'guard', anim: 'buff', fx: 'mirror', use(C, f) { C.stack(f, 'reflect', 1); C.block(f, 5 + 2 * C.tier); }, text: '獲得護盾，並反彈一半法術傷害' }, shards: { name: '碎鏡', w: 1.8, cd: 2, tg: 'all', d: [1, 6, 1], vs: 'ref', half: 1, type: 'pierce', anim: 'cast', fx: 'glass', adds: { bleed: 2 }, text: '附加流血' } },
-    hooks: { roundStart(C, e, o) { if (C.round % 2 === 0 && o.intent) { const d = C.top(); if (d && d.face > o.intent.face && !d.st.frozen && !G.get('die', d.type).solid) { const x = d.face; C.setFace(d, o.intent.face); o.intent.face = x; C.ev('text', { u: o.uid, s: '交換倒影', c: '#c8d8f0' }); } } } }
+    hooks: { roundStart(C, e, o) { if (C.round % 2 === 0 && o.intent) { const d = C.top(); if (d && G.seen(d) > o.intent.face && !d.st.frozen && !G.get('die', d.type).solid) { const x = d.face; C.setFace(d, o.intent.face); o.intent.face = x; C.ev('text', { u: o.uid, s: '交換倒影', c: '#c8d8f0' }); } } } }
   });
 })(globalThis.G);
