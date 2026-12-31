@@ -37,7 +37,7 @@
   B.reach = function (n) { const h = H(n), f = h.f.slice(); return this.tween(.4, t => { h.dip = -24 * t; h.roll = 4 * t; h.f = f.map(v => G.lerp(v, -.45, t)); }); };
   /* 抓緊：手指一下子扣住，整隻手連骰子往地面壓，再慢慢鬆回來 */
   B.clutch = async function (n) {
-    const h = H(n), f = h.f.slice(), a = n.a; await this.tween(.07, t => { h.f = f.map(v => G.lerp(v, 1.22, t)); }, inn); const p = pt(n, 314, 214); h.held = 1; h.t = 0; this.shake(.34); this.fx.ring(p, PALE, { s: .5, s1: 1.7, life: .26, a: .8 }); this.fx.burst(p, [PALE, COLD, '#eadfbd'], { n: 12, sp: 3, t: 'star', s: .15 }); this.hitstop(.1, 60);
+    const h = H(n), f = h.f.slice(), a = n.a; SND('hand_grab', { pan: this.pan(a) }); await this.tween(.07, t => { h.f = f.map(v => G.lerp(v, 1.22, t)); }, inn); const p = pt(n, 314, 214); h.held = 1; h.t = 0; this.shake(.34); this.fx.ring(p, PALE, { s: .5, s1: 1.7, life: .26, a: .8 }); this.fx.burst(p, [PALE, COLD, '#eadfbd'], { n: 12, sp: 3, t: 'star', s: .15 }); this.hitstop(.1, 60);
     await this.tween(.08, t => { h.dip = G.lerp(-24, 34, t); h.roll = G.lerp(4, 0, t); }, out); this.grit(n, .4); await this.tween(.3, t => { h.dip = 34 * (1 - t); h.f = h.f.map(() => G.lerp(1.22, 1, t)); });
   };
   /* 石板合起來，拿掉這隻手 */
