@@ -29,7 +29,7 @@
   S('frenzy', { name: '狂暴', icon: 'fist', c: '#ff5a3a', dur: 1, text: n => `傷害 +4，受到的傷害 -25%。剩 ${n} 回合。`, hooks: { dmg(C, e, u) { if (e.u === u && !e.o.dot) e.add += 4; if (e.t === u && !e.o.dot) e.mul *= .75; } } });
   S('ward', { name: '結界', icon: 'orb', c: '#8fb8ff', dur: 1, text: n => `所有防禦 +4。剩 ${n} 回合。`, hooks: { q_def(C, e, u) { if (e.u === u) e.v += 4; } } });
   S('aura', { name: '守護光環', icon: 'sun', c: '#ffd35a', dur: 1, text: n => `所有防禦 +2。剩 ${n} 回合。`, hooks: { q_def(C, e, u) { if (e.u === u) e.v += 2; } } });
-  S('riposte', { name: '反擊架勢', icon: 'sword', c: '#ffb04a', dur: 1, text: () => '敵人每打一下，不管有沒有打中，都會被反擊。' });
+  S('riposte', { name: '反擊架勢', icon: 'sword', c: '#ffb04a', dur: 1, text: () => '敵人每打一下就會被反擊，沒打中也算。' });
   S('fortify', { name: '石化皮膚', icon: 'shield', c: '#a8b8c8', dur: 1, text: () => '護盾不會在回合開始時消失，受到的傷害 -50%。', hooks: { dmg(C, e, u) { if (e.t === u && !e.o.dot) e.mul *= .5; } } });
   S('phased', { name: '虛化', icon: 'mask', c: '#9ad8e8', dur: 1, text: () => '受到的非神聖、非奧術傷害 -60%。', hooks: { dmg(C, e, u) { if (e.t === u && !['holy', 'arcane'].includes(e.type)) e.mul *= .4; } } });
   G.indexStatuses();
