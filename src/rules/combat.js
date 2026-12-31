@@ -109,12 +109,12 @@
     /* 決定意圖目標 */
     aim(f) {
       const m = f.intent.m, H = this.up(); if (!H.length) return; const vis = H.filter(h => !h.st.hidden), P = vis.length ? vis : H, tg = m.tg || 'one';
-      if (tg === 'self' || tg === 'allies' || tg === 'ally') { f.intent.tg = []; return; } if (tg === 'all') { f.intent.tg = H.map(h => h.uid); return; } if (tg === 'spored') { f.intent.tg = this.ripe().map(h => h.uid); return; }
+      if (tg === 'self' || tg === 'allies' || tg === 'ally') { f.intent.tg = []; return; } if (tg === 'all') { f.intent.tg = H.map(h => h.uid); return; } if (m.aim) { /* 自己有一套挑人的辦法 */ f.intent.tg = m.aim(this, f); return; } if (tg === 'spored') { f.intent.tg = this.ripe().map(h => h.uid); return; }
       const guard = P.filter(h => h.st.taunt); const w = h => { if (guard.length) return guard.includes(h) ? 1 : 0; if (tg === 'weak') return h === P.reduce((a, b) => a.hp < b.hp ? a : b) ? 1 : 0; if (tg === 'back') return h === P[P.length - 1] ? 1 : 0; return m.ranged ? 3 : /* 近戰打不到最後一個人，要前面剩不到兩個人站著才打得到 */ [5, 3, vis.length > 2 || !vis.length ? 0 : 1][Math.min(2, H.indexOf(h))]; };
       if (tg === 'two') { f.intent.tg = this.rng.shuffle(P).slice(0, 2).map(h => h.uid); if (guard.length && !f.intent.tg.includes(guard[0].uid)) f.intent.tg[0] = guard[0].uid; return; }
       f.intent.tg = [this.rng.weighted(P, w).uid];
     }
-    retarget() { for (const f of this.live()) { if (!f.intent) continue; const m = f.intent.m; if (['self', 'allies', 'ally', 'all', 'spored'].includes(m.tg)) { if (m.tg === 'all' || m.tg === 'spored') this.aim(f); continue; } const t = f.intent.tg.map(id => this.get(id)); const guard = this.up().find(h => h.st.taunt); if (t.some(h => !h || h.down || (h.st.hidden && this.up().some(x => !x.st.hidden))) || (guard && !t.includes(guard))) this.aim(f); } this.ev('intents', {}); }
+    retarget() { for (const f of this.live()) { if (!f.intent) continue; const m = f.intent.m; if (m.aim) { this.aim(f); continue; } if (['self', 'allies', 'ally', 'all', 'spored'].includes(m.tg)) { if (m.tg === 'all' || m.tg === 'spored') this.aim(f); continue; } const t = f.intent.tg.map(id => this.get(id)); const guard = this.up().find(h => h.st.taunt); if (t.some(h => !h || h.down || (h.st.hidden && this.up().some(x => !x.st.hidden))) || (guard && !t.includes(guard))) this.aim(f); } this.ev('intents', {}); }
     /* ---------- 換位置 ----------
        英雄的 i 就是站位，0 是最前面；C.heroes 一直照站位排。敵人瞄準的是位置：換了人，就改打站到那裡的人（盯著「最虛弱」「身上有孢子」「正在嘲諷」的例外，那是認人的）。
        花 1 個行動點走一格，敏捷 17 以上一次可以走兩格。還沒做別的事之前可以反悔：走回原本的位置就退點數，所以花多少是看離原本的位置多遠 */
@@ -152,10 +152,10 @@
       /* shut：這個人現在擋得住附加的狀態（例如有護盾就種不進孢子）。reap：照現在的樣子會拔走幾層菇 */
       if (m.addIf) for (const t of r.tg) { const h = this.get(t.id); if (!m.addIf(this, h, Math.max(0, t.dmg - h.block))) t.shut = 1; } if (m.tg === 'spored') r.reap = G.sum(r.tg.map(t => t.shut ? 0 : this.get(t.id).st.spore || 0));
       /* chase：認人，換位置甩不掉。near：近戰，打不到站最後面的人 */
-      const one = !m.tg || m.tg === 'one'; if (m.tg === 'weak' || m.tg === 'spored' || r.tg.some(t => this.get(t.id).st.taunt)) r.chase = 1; if (one && !m.ranged && m.d) r.near = 1;
+      const one = !m.tg || m.tg === 'one'; if (m.tg === 'weak' || m.tg === 'spored' || m.aim || r.tg.some(t => this.get(t.id).st.taunt)) r.chase = 1; if (one && !m.ranged && m.d) r.near = 1;
       return r;
     }
-    outcome(f, h, m, roll, face) { const def = this.defense(h, m.vs || 'ac'), crit = face >= this.q(f, 'crit', 20), tot = roll + this.atkBonus(f); return { def, crit: crit && !h.st.evade, hit: !h.st.evade && (crit || (face > 1 && tot >= def)) }; }
+    outcome(f, h, m, roll, face) { const def = this.defense(h, m.vs || 'ac'), crit = face >= this.q(f, 'crit', 20), tot = roll + this.atkBonus(f); /* sure：不擲命中，一定打到，也不會重擊 */ if (m.sure) return { def, crit: false, hit: !h.st.evade }; return { def, crit: crit && !h.st.evade, hit: !h.st.evade && (crit || (face > 1 && tot >= def)) }; }
 
     /* ---------- 骰子操作 ---------- */
     val(d, u) { return G.clamp(d.face + d.plus + (u ? this.q(u, 'val', 0) : 0), 1, 40); }
