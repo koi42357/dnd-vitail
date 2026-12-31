@@ -65,6 +65,12 @@ def judge(s):
     return (0, [json.dumps(a + b, ensure_ascii=False)[:260]]) if a + b else (1, [])
 
 
+# 換視窗大小：等瀏覽器的 resize 通知真的到了，再讓遊戲重排一次才開始量。
+# 分頁多、電腦忙的時候通知會晚到，模擬時鐘又跑得比真實時間快很多，不等的話會量到「視窗是新的、鏡頭還是舊的」的畫面
+HEAR = "window.__turn = new Promise(r => addEventListener('resize', r, { once: true })); 0"
+TURN = "await Promise.race([window.__turn, window.WARP && WARP.sleep ? WARP.sleep(5000) : new Promise(r => setTimeout(r, 5000))]); if (window.G && G.app && G.app.resize && G.app.cur) G.app.resize(); 0"
+
+
 async def one(sem, B, name, steps, limit):
     import websockets
     async with sem:
@@ -77,7 +83,10 @@ async def one(sem, B, name, steps, limit):
                     nonlocal good, size
                     for s in steps:
                         sz = (s.get('w', 1280), s.get('h', 720), bool(s.get('touch')))
+                        turn = size and sz[:2] != size[:2] and not s.get('page')
+                        if turn: await p.js(HEAR, limit)
                         if sz != size: await p.send('Emulation.setDeviceMetricsOverride', width=sz[0], height=sz[1], deviceScaleFactor=1, mobile=sz[2]); await p.send('Emulation.setTouchEmulationEnabled', enabled=sz[2], maxTouchPoints=5 if sz[2] else 1); size = sz
+                        if turn: await p.js(TURN, limit)
                         if 'calm' in s: await p.calm(s['calm'])
                         if s.get('page'):
                             p.loaded.clear(); await p.send('Page.navigate', url=cdp.to_url(s['page']))
