@@ -31,7 +31,7 @@
     mirror: [['head', 274, 228, 18], ['head', 358, 230, 14], '#ff64cc'], gargoyle: [['head', 509, 253, 17], '#66fff0'], frostmonk: [['head', 345, 209, 15], ['head', 394, 207, 11], '#e8f8ff'], frostspirit: [['head', 320, 168, 12], ['head', 359, 167, 9], '#7df4ff'], chorister: [['jaw', 352, 242, 13], '#ff8a26'],
     goldknight: [['head', 403, 224, 13], ['head', 452, 220, 10], '#b878ff'], seraph: [['core', 399, 319, 17], '#ffc233'], roseeye: [['wheel', 385, 334, 20], '#ffb030'], raven: [['head', 536, 235, 18], '#ffb21e'], thorndancer: [['head', 367, 176, 11], ['head', 400, 175, 7], '#ff3b55'], maneater: [['tongue', 450, 388, 22], '#ffc23a'],
     medusa: [['head', 447, 267, 17], ['head', 488, 266, 11], '#d9ff4a'], mimic: [['core', 238, 292, 20], ['core', 306, 264, 13], ['core', 186, 318, 11], '#b6f02c'] };
-  const foeOf = e => e.k === 'mob' || e.k === 'elite' || (e.k === 'seal' && e.guard === 'fight'), boss = e => foeOf(e) && (e.k !== 'mob' || !!e.hunter), lin = h => G.art.color.hex2rgb(h).map(v => Math.pow(v, 1.6));
+  const foeOf = e => e.k === 'mob' || e.k === 'elite' || (e.k === 'seal' && e.guard === 'fight'), boss = e => foeOf(e) && (e.k !== 'mob' || !!e.big), lin = h => G.art.color.hex2rgb(h).map(v => Math.pow(v, 1.6));
 
   class Dungeon3D {
     constructor() {
@@ -39,7 +39,7 @@
       this.ents = new Map(); this.tw = []; this.cam = { x: 0, z: 0, yaw: 0, back: BACK, y: EYE, pitch: -.035, sx: 0, sy: 0, zoom: 1 }; this.bob = 0; this.busy = false; this.focused = null; this.lampK = 1;
     }
     /* ---------- 建場景 ---------- */
-    figs(run) { const L = new Set(['p_chest_open', 'p_chest_empty', 'p_lamp', 'p_lamp_off', 'p_shard', 'p_stairs', 'p_bones', 'p_barrels', 'p_merchant', 'p_camp', 'mimic']); for (const e of run.map.ents) for (const f of this.figOf(e, run)) L.add(f); const H = (G.HALLS || {})[run.biome]; if (H) for (const f of H.low.concat(H.tall)) L.add(f); if (run.biome === 'crypt') L.add('p_vigil'); /* 守夜、躺好的骨兵 */ return [...L].filter(f => G.art.figures[f]); }
+    figs(run) { const L = new Set(['p_chest_open', 'p_chest_empty', 'p_lamp', 'p_lamp_off', 'p_shard', 'p_stairs', 'p_bones', 'p_barrels', 'p_merchant', 'p_camp', 'mimic']); for (const e of run.map.ents) { for (const f of this.figOf(e, run)) L.add(f); if (e.no) L.add('p_no' + e.no); } { const w = { briar: 'p_thorns', moth: 'p_moth', jail: 'p_bars' }[run.woe]; if (w) L.add(w); } const H = (G.HALLS || {})[run.biome]; if (H) for (const f of H.low.concat(H.tall)) L.add(f); if (run.biome === 'crypt') L.add('p_vigil'); /* 守夜、躺好的骨兵 */ return [...L].filter(f => G.art.figures[f]); }
     figOf(e, run) {
       const mem = g => G.get('group', g).m.slice(0, 3).map(id => G.get('monster', id).art || id);
       if (e.k === 'mob' || e.k === 'elite') return mem(e.g); if (e.k === 'seal') return e.guard === 'fight' ? mem(e.g) : [G.get('event', e.ev).art || 'p_altar'];
@@ -49,8 +49,16 @@
     load(run) {
       const m = this.m = run.map, st = this.st, th = G.get('biome', run.biome); this.run = run; this.th = th; this.plain = PLAIN[run.biome]; this.tw = []; this.focused = null; this.busy = false;
       const sb = this.theme = Object.assign({}, th, { fog: { c: th.fog.c, d: th.fog.d } }); st.setTheme(sb); this.build(); st.actors = []; st.lights = []; this.ents.clear(); st.fx = new G.FX();
-      for (const e of m.ents) this.addEnt(e); this.decor(); this.place(); this.sync();
+      for (const e of m.ents) this.addEnt(e); this.decor(); this.weeds = new Map(); this.thorns(1); this.moths(); this.place(); this.sync();
     }
+    /* 荊棘：走過、還沒再踩過的格子長出一叢。踩爛就碎掉 */
+    thorns(now) {
+      if (this.run.woe !== 'briar') return; const st = this.st, p = this.run.pos, R = new G.RNG('weed' + this.run.floor); for (const q of D.walk(this.m)) {
+        const on = q.c.v && !q.c.b && !(q.x === p.x && q.y === p.y), a = this.weeds.get(q.k), f = R.chance(.5) ? 1 : -1; if (on && !a) { const a = new G.Actor('p_thorns', { bill: true, scale: 1.05, S: G.gfx.quality < .7 ? .6 : 1, x: q.x * S, z: q.y * S, flip: f }); a.noShadow = true; this.weeds.set(q.k, a); st.actors.push(a); if (!now) this.tween(.5, t => { a.k[4] = a.k[3] = Math.max(.02, t); }, sm); }
+        else if (!on && a) { this.weeds.delete(q.k); st.remove(a); if (q.c.b) st.fx.burst([a.x, .5, a.z], ['#ff6a80', '#7e3454'], { n: 18 }); } }
+    }
+    /* 飛蛾：繞著提燈飛，一直在畫面右下角 */
+    moths() { this.flies = []; if (this.run.woe !== 'moth') return; for (let i = 0; i < 7; i++) { const a = new G.Actor('p_moth', { bill: true, scale: .13 + i % 3 * .04, S: .6 }); a.noShadow = true; a.fly = i * 2.4; this.flies.push(a); this.st.actors.push(a); } }
     has(x, y) { const c = D.at(this.m, x, y); return !!c && c.r !== 0; }
     open(x, y, d) { return D.open(this.m, x, y, d) && this.has(x + DX[d], y + DY[d]); }
     build() {
@@ -81,7 +89,9 @@
       const side = ['chest', 'candle', 'camp', 'shop', 'secret'].includes(e.k) || (e.done && e.k !== 'gate') ? this.wallSide(e) : null; o.off = side ? side.map(v => v * 1.05) : e.done && e.k !== 'gate' ? [1.3, 1.3] : [0, 0]; o.wall = null; o.near = o.lean = 0;
       const el = e.k === 'elite'; const pos = foe ? [[0, 0], [-1.05, -.55], [1.05, -.6]] : [[0, 0]];
       F.forEach((f, i) => { if (!G.art.figures[f]) return; const a = new G.Actor(f, { bill: true, x: 0, z: 0, scale: (e.k === 'gate' && !e.done ? GATE : SCALE[f] || 1) * (i === 0 && boss(e) ? 1.28 : foe ? .95 : e.k === 'trap' ? 1.15 : 1), S: G.gfx.quality < .7 ? .6 : 1, flip: foe && i === 1 ? 1 : foe ? -1 : 1 }); a.px = pos[i][0] * (F.length === 2 ? .75 : 1); a.pz = pos[i][1]; if (e.ai === 'sleep' && e.k === 'mob') { a.idleAmp = .25; a.back = .55; } if (e.done && e.k !== 'gate' && e.k !== 'candle') { a.back = .42; a.idleAmp = .15; } o.a.push(a); st.actors.push(a); });
-      if (el || (e.k === 'seal' && !e.done && F[0] !== 'p_shard')) { const h = Math.max(...o.a.map(a => a.height)); const s = new G.Actor('p_shard', { bill: true, scale: .34, S: .6 }); s.px = 0; s.pz = .1; s.py = Math.min(3.1, h + .18); s.noShadow = true; o.shard = s; o.a.push(s); st.actors.push(s); }
+      if (el || (e.k === 'seal' && !e.done && F[0] !== 'p_shard')) { const h = Math.max(...o.a.map(a => a.height)); const s = new G.Actor(e.no ? 'p_no' + e.no : 'p_shard', { bill: true, scale: e.no ? .62 : .34, S: .6 }); s.px = 0; s.pz = .1; s.py = Math.min(3.1, h + .18); s.noShadow = true; o.shard = s; o.a.push(s); st.actors.push(s); }
+      if (e.k === 'camp' && e.cold) { const a = o.a[0]; a.mute = new Set(['fire', 'sparks']); a.em = .04; a.tint = [.42, .52, .72]; a.idleAmp = 0; }
+      if (e.k === 'shop' && !e.done && D.ent(this.m, e.x, e.y) !== e) { const b = new G.Actor('p_bars', { bill: true, scale: 1.05, S: 1 }); b.px = 0; b.pz = .25; b.noShadow = true; o.a.push(b); st.actors.push(b); o.bars = 1; }
       if (this.plain && site(e)) this.lean(o);
       if (o.shard && F[0] === 'p_fourglass') { /* 聖印在四塊玻璃後面，不浮在上面 */ const k = o.a[0].scale; o.shard.scale = .68 * k; o.shard.pz = -.12; o.shard.py = .86 * k; }
       const c = foe && this.plain ? null : el ? [1.7, .5, .9] : e.done && !['candle', 'gate'].includes(e.k) ? null : LIGHT[F[0]] || (e.k === 'gate' && G.HALLS.light[F[0]]) || (this.plain && site(e) && SITE); if (c) { o.light = st.light([0, 1.3, 0], c, el ? 5 : e.k === 'gate' ? 6 : 4.6); } this.put(o);
@@ -144,7 +154,7 @@
     refresh(e) { const o = this.ents.get(e.id); if (o) this.dress(o); else this.addEnt(e); }
     /* 讓立牌跟上規則層的位置與狀態 */
     sync(instant) {
-      for (const e of this.m.ents) { if (!this.ents.has(e.id)) this.addEnt(e); const o = this.ents.get(e.id); if (!o) continue; if (e.k === 'mob' && !e.done) { if (o.vx == null || instant) { o.vx = e.x; o.vz = e.y; } else if (o.vx !== e.x || o.vz !== e.y) { const x0 = o.vx, z0 = o.vz, x1 = e.x, z1 = e.y; this.tween(.42, t => { o.vx = G.lerp(x0, x1, t); o.vz = G.lerp(z0, z1, t); for (const a of o.a) a.lift = Math.abs(Math.sin(t * Math.PI * 2)) * .06; }, sm); } } if ((e.done || e.gone) && !o.fin && !(this.focused === o && this.isGate(o)) /* 正要推的門留著，打贏才換成階梯 */) { o.fin = 1; this.dress(o); } }
+      for (const e of this.m.ents) { if (!this.ents.has(e.id)) this.addEnt(e); const o = this.ents.get(e.id); if (!o) continue; if (e.k === 'mob' && !e.done) { if (o.vx == null || instant) { o.vx = e.x; o.vz = e.y; } else if (o.vx !== e.x || o.vz !== e.y) { const x0 = o.vx, z0 = o.vz, x1 = e.x, z1 = e.y; this.tween(.42, t => { o.vx = G.lerp(x0, x1, t); o.vz = G.lerp(z0, z1, t); for (const a of o.a) a.lift = Math.abs(Math.sin(t * Math.PI * 2)) * .06; }, sm); } } if (o.bars && D.ent(this.m, e.x, e.y) === e) { o.bars = 0; this.dress(o); } if ((e.done || e.gone) && !o.fin && !(this.focused === o && this.isGate(o)) /* 正要推的門留著，打贏才換成階梯 */) { o.fin = 1; this.dress(o); } }
     }
     /* 首領擊破後，門變成往下的光之階梯 */
     openGate() { const g = this.m.ents.find(e => e.k === 'gate'); if (g) { g.done = 1; const o = this.ents.get(g.id); if (o) { o.fin = 1; this.dress(o); } } }
@@ -213,6 +223,7 @@
       for (const o of this.ents.values()) { this.put(o); if (o.e.k === 'gate') this.gateTick(o, dt); if (o.e.k === 'camp') this.vigilTick(o, dt); if (o.shard) { o.shard.y += Math.sin(st.time * 1.7) * .06; } }
       for (const a of st.actors) { const dx = a.x - st.cam.p[0], dz = a.z - st.cam.p[2], d = Math.hypot(dx, dz); a.hidden = d > 25 || dx * f[0] + dz * f[1] < -.6; if (a.deco || this.focused) { /* 太近的裝飾物淡出，避免擋住視線 */ const own = this.focused && this.focused.a.includes(a); a.alpha = own ? 1 : G.clamp((d - .9) / 1.1, 0, 1) * (this.focused && !a.deco ? 1 - .88 * (this.fk || 0) : 1); } else a.alpha = G.clamp((d - .55) / .6, 0, 1); }
       /* 有人上前時，附近的怪和雜物整個讓開 */ const own = this.focused, gk = this.gk = G.clamp((this.gk || 0) + (this.guests(own).length ? dt : -dt) * 4, 0, 1); if (gk && own) for (const a of st.actors) if (!own.a.includes(a)) a.alpha *= 1 - gk;
+      for (const a of this.flies) { const t = st.time * (1.1 + a.fly % 1 * .5) + a.fly, u = Math.sin(t * 1.7) * .34 + .62, v = Math.cos(t * 1.3 + a.fly) * .3 + 1.18, w = 1.5 + Math.sin(t) * .3; a.x = st.cam.p[0] + f[0] * w + r[0] * u; a.z = st.cam.p[2] + f[1] * w + r[1] * u; a.y = v + Math.sin(t * 5) * .03; a.hidden = !!this.focused; a.em = 1; }
       this.marks(); const p = st.cam.p; st.fx.ambient(st, DUST[run.biome] || 'dust', [p[0] - 5, .1, p[2] - 5, p[0] + 5, 3.6, p[2] + 5], .5);
       for (const o of this.ents.values()) if (o.e.ai === 'sleep' && o.e.k === 'mob' && o.a.length && !o.e.done && Math.random() < dt * 1.1) st.fx.add({ t: 'glow', p: [o.a[0].x, o.a[0].height * .9, o.a[0].z], v: [.12, .32, 0], c: [.42, .44, .5], s: .08, s1: .18, life: 1.8, a: .3 });
       if (this.plain && !calm() && !this.focused) for (const o of this.ents.values()) { const b = o.a[0]; if (!b || o.e.done || !boss(o.e) || b.hidden || Math.random() > dt * 9) continue; const w = b.width, k = Math.random() - .5; st.fx.add({ t: 'smoke', p: [b.x + r[0] * k * w * 1.4, .1, b.z + r[1] * k * w * 1.4], v: [k * .5, .2 + Math.random() * .45, 0], c: '#07060c', s: .9, s1: 2.1, life: 2.6, a: .6, add: false, drag: .3 }); }

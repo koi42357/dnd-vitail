@@ -45,6 +45,7 @@ def jobs():
     J['tribute'] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('tribute.js') + warp), dict(js='await VIGIL()')] + [dict(js=f"await TRIBUTE('{w}x{h}', {i % 2})", w=w, h=h, touch=t) for i, (w, h, t) in enumerate([(1280, 720, 0), (1280, 720, 0), (1920, 1080, 0), (844, 390, 1), (390, 844, 1)])]   # 墓王的骨手、替骨兵守夜
     go = "await T.rdy;G.Meta.d.tips={battle:1};await T.battle({party:'fighter,wizard,cleric',seed:'s3',lvl:3});await CALM(%d)"  # 系統開了「減少動態」時，數字與橫幅照樣看得到
     J['calm'] = [dict(page='tools/ui.html', js=rd('calm.js') + go % c, w=844, h=390, touch=True, calm=bool(c)) for c in (1, 0)]
+    J['woes'] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('woes.js') + f"await WOES('{w}x{h}')", w=w, h=h, touch=t) for w, h, t in [(1280, 720, 0), (844, 390, 1), (390, 844, 1), (667, 375, 1)]]   # 異界刻度 4：每下一層之前挑一種麻煩
     J['held'] = [dict(page='tools/ui.html?rs=a&draw=0', js=rd('held.js'))]   # 擲骰、抽卡後重新整理，不能免費再來一次
     old = 'window.__old = ' + gzip.decompress((HERE / 'saves/1.1.0.json.gz').read_bytes()).decode() + ';\n' + rd('upgrade.js'); up = lambda *L: [dict(page='tools/ui.html?rs=a&draw=0', js=old)] + [dict(js=f'await UP.{x}') for x in L]
     J['upgrade'] = up('open()', 'code()', 'cloud()'); J['upgrade-play'] = up("play('墓王戰，舊的沒有衛兵')", "play('最後首領')")   # 舊玩家更新：1.1.0 的存檔打得開、進度沒少、接得下去
