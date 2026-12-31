@@ -1,5 +1,5 @@
 /* 戰鬥的操作：選角、選技能、選骰、出手、解開被困的骰子，以及鍵盤、滾輪與右鍵。
-   鍵盤配置：Q／E 換左邊、右邊的人，1～6 技能，Z X C V… 道具，A／D 選骰，滑鼠放在敵人身上點一下（或再按一次同一個數字）出手。
+   鍵盤配置：Q／E 換左邊、右邊的人，數字鍵選技能（子職業的招式是第 7 個），Z X C V… 道具，A／D 選骰，滑鼠放在敵人身上點一下（或再按一次同一個數字）出手。
    規則：第一次按是「選取並預覽」，第二次才會真的花掉行動點，按再快也不會誤花。 */
 (function (G) {
   'use strict';
@@ -81,8 +81,8 @@
     /* ---------- 鍵盤 ---------- */
     key(e) {
       if (U.modals.length || e.ctrlKey || e.metaKey || e.altKey) return; const c = e.code || '', k = (e.key || '').toLowerCase(), D = /^(?:Digit|Numpad)(\d)$/.exec(c), n = D ? +D[1] : /^\d$/.test(k) ? +k : 0, l = /^Key[A-Z]$/.test(c) ? c[3].toLowerCase() : k; /* 看實體按鍵位置，開著注音輸入法也能用 */
-      if (this.busy) { if (k === ' ' || k === 'enter') { this.ff(); return true; } /* 演出還沒結束就先按好下一步：只記住「選取」，不會自動出手 */ if (!e.repeat && !this.foeTurn && (l === 'q' || l === 'e' || (n && n < 7))) { this.buf.push({ k: n || l, t: now() }); if (this.buf.length > 3) this.buf.shift(); return true; } return; }
-      if (n) { if (!e.repeat && n <= G.MAX_SKILLS) this.tapSkill(n - 1, 1); return true; } const it = l.length === 1 ? KEYS.indexOf(l) : -1; if (it >= 0 && it < this.run.itemMax) { if (!e.repeat) this.tapItem(it, 1); return true; }
+      if (this.busy) { if (k === ' ' || k === 'enter') { this.ff(); return true; } /* 演出還沒結束就先按好下一步：只記住「選取」，不會自動出手 */ if (!e.repeat && !this.foeTurn && (l === 'q' || l === 'e' || (n))) { this.buf.push({ k: n || l, t: now() }); if (this.buf.length > 3) this.buf.shift(); return true; } return; }
+      if (n) { if (!e.repeat) this.tapSkill(n - 1, 1); return true; } const it = l.length === 1 ? KEYS.indexOf(l) : -1; if (it >= 0 && it < this.run.itemMax) { if (!e.repeat) this.tapItem(it, 1); return true; }
       switch (l) {
         case 'q': case 'e': { const v = l === 'q' ? -1 : 1; this.ul ? this.payStep(v) : this.goHero(v); return true; }
         case 'a': this.stepDie(-1); return true; case 'd': this.stepDie(1); return true;

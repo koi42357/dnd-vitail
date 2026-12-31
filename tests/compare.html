@@ -12,10 +12,10 @@ const DROP = new Set(['K', 'paid', 'acts', 'fx', 'anim', 'c', 'name']);   /* 只
 const clean = e => JSON.stringify(e, (k, v) => DROP.has(k) ? undefined : v && typeof v === 'object' && v.uid && k ? v.uid : v);
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 /* 跑第 part、part+parts、part+2×parts… 趟。每場記下：事件數、事件指紋、勝負、回合數、剩餘生命、亂數狀態 */
-window.go = async (total, part, parts) => {
+window.go = async (total, part, parts, skip) => {
   await ready; const out = [], cl = G.all('class').map(c => c.id);
   for (let i = part; i < total; i += parts) {
-    sd = 1 + i; const p = new G.RNG('cmp' + i).sample(cl, 3), L = [];
+    sd = 1 + i; const p = new G.RNG('cmp' + i).sample(cl, 3), L = []; if (skip && p.includes(skip)) continue;
     Sim.fight = (run, x, o) => { const C = G.Run.startBattle(run, x, { silent: false }); G.Bot.battle(C, o); const E = C.take().filter(e => e.t !== 'dieFree').map(clean); L.push([E.length, hash(E.join('\n')), C.win ? 1 : 0, C.round, C.heroes.map(h => h.hp).join('/'), C.rng.s]); return C; };
     let r; try { r = Sim.campaign(p, 'x' + i, { asc: i % 11 }); } catch (e) { r = { err: e.stack.slice(0, 300) }; }
     out.push([i, p.join(), r.err || (r.win ? 'win' : 'f' + r.f + '.' + r.i), L]);
