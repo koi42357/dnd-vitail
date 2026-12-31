@@ -9,7 +9,7 @@
   /* 觸發陷阱：每位英雄各自豁免，成功則傷害減半 */
   P.spring = function (k) {
     const t = G.get('trap', this.ent.kind), run = this.run, st = { dex: 'dex', con: 'con', str: 'str', will: 'wis' }[t.save] || 'dex', dc = 10 + 2 * this.f, L = []; let bad = 0;
-    run.party.forEach((h, i) => { if (h.hp <= 0) return; const c = G.get('class', h.cls), key = { dex: 'ref', con: 'fort', str: 'fort', will: 'will' }[t.save]; const v = this.rng.die(20) + G.mod5e(h.stats[st]) + ((c.saves || []).includes(key) || c.main === st ? 2 : 0); const ok = v >= dc; if (!ok) bad++; const s = h.scars, n = R.hurt(run, h, G.heroMaxHp(run, h) * t.dmg * (k || 1) * (ok ? .5 : 1), 'trap'); L.push(`${h.name} -${n}${ok ? '（閃開）' : ''}${h.scars > s ? '＋傷痕' : ''}`); });
+    run.party.forEach((h, i) => { if (h.hp <= 0) return; const c = G.get('class', h.cls), key = { dex: 'ref', con: 'fort', str: 'fort', will: 'will' }[t.save]; const v = this.rng.die(20) + G.mod5e(h.stats[st]) + ((c.saves || []).includes(key) || c.main === st ? 2 : 0); const ok = v >= dc; if (!ok) bad++; const s = h.scars, n = R.hurt(run, h, G.heroMaxHp(run, h) * t.dmg * (k || 1) * (run.woe === 'traps' ? G.BAL.woe.trapDmg : 1) * (ok ? .5 : 1), 'trap'); L.push(`${h.name} -${n}${ok ? '（閃開）' : ''}${h.scars > s ? '＋傷痕' : ''}`); });
     this.sprung = 1; run.stats.traps++; this.out('trap', L.join('、'), false); if (t.after && bad) this.next1(t.after); return t.hit;
   };
 
@@ -45,10 +45,10 @@
       let b; if (t.boss) b = R.makeBattle(run, rng, { boss: t.boss }); else if (t.mimic) { b = R.makeBattle(run, rng, { g: { id: 'mimic', m: ['mimic'], name: '寶箱怪', text: '箱子舔了舔嘴唇。' } }); b.pow = 1.35 * (1 + .62 * ((run.floor || 1) - 1)); } else if (t.gid) b = R.makeBattle(run, rng, { g: G.get('group', t.gid) }); else b = R.makeBattle(run, rng, { elite: !!t.elite, biome: t.biome });
       if (t.elite && !b.elite) { b.elite = 1; b.pow *= 1.1; } b.ambush = t.ambush || null; b.then = t.then || null; b.reward = t.reward || null; if (t.note) b.name = t.note; return b; /* note：事件引發的戰鬥用自己的標題 */
     },
-    mobBattle(run, e, by, rng) { const b = X.battleFor(run, { gid: e.g }, rng); b.ambush = G.Dungeon.contact(run, e, by, rng); b.mob = e.id; return b; },
+    mobBattle(run, e, by, rng) { const b = X.battleFor(run, { gid: e.g }, rng); b.ambush = G.Dungeon.contact(run, e, by, rng); b.mob = e.id; if (e.xp != null) b.xp = e.xp; return b; },
     /* 勝利後的戰利品與後續；回傳 {loot, after} */
     settle(run, b, rng) {
-      const L = R.loot(run, rng, { boss: b.boss, elite: b.elite }), after = []; const E = X.ev(run, null, rng); if (b.then === 'seal') E.seal(); if (b.then === 'mimic') G.CHEST.loot.mimic(E); if (b.reward === 'escort') { E.relic(2, { luck: 1 }); run.flags.friend = 1; E.out('coin', '商店價格下降', true); } return { loot: L, log: E.log, after: E.after };
+      const L = R.loot(run, rng, { boss: b.boss, elite: b.elite }), after = []; /* 麻煩多出來的那一戰：只有金幣和一部分經驗 */ if (b.xp != null) { L.xp = Math.round(L.xp * b.xp); L.items = []; L.dice = L.relics = null; } const E = X.ev(run, null, rng); if (b.then === 'seal') E.seal(); if (b.then === 'mimic') G.CHEST.loot.mimic(E); if (b.reward === 'escort') { E.relic(2, { luck: 1 }); run.flags.friend = 1; E.out('coin', '商店價格下降', true); } return { loot: L, log: E.log, after: E.after };
     },
     /* 100% 探索獎勵 */
     fullOps: run => [{ t: '聖物', d: '罕見以上的聖物 3 選 1', go: E => { E.relic(3, { min: 2 }); return '三隻石獸同時睜開眼睛。'; } }, { t: '骰子', d: '特殊骰 3 選 1', go: E => { E.dice(3, { luck: 2 }); return '石獸吐出三顆骰子。'; } }, { t: '恢復', d: '全隊恢復 45% 生命、燈火 +40', go: E => { E.heal(.45); E.light(40); return '石獸低下頭，暖光流過每個人。'; } }],
@@ -66,7 +66,7 @@
   const SP = G.Shop = {
     RP: [0, 78, 118, 170, 180], DP: [0, 36, 60, 95],
     make(run, e, rng) { const rel = R.pickRelics(run, rng, 1, {}), gear = R.pickRelics(run, rng, 1, { slot: 'hero' }); const items = []; let g = 0; while (items.length < 4 && g++ < 40) { const i = R.pickItem(run, rng); if (!items.includes(i)) items.push(i); } if (!items.includes('potion')) items[0] = 'potion'; const v = () => rng.range(.9, 1.12); e.stock = { relics: rel.concat(gear.filter(x => !rel.includes(x))).map(id => ({ id, p: SP.RP[G.get('relic', id).rar] * v() })), dice: R.pickDice(run, rng, 3, { luck: .4 }).map(id => ({ id, p: SP.DP[G.get('die', id).rar] * v() })), items: items.map(id => ({ id, p: G.get('item', id).price * v() })), haggle: 0, healed: 0 }; return e.stock; },
-    mul(run, e) { return R.num(run, 'price', 1) * (run.flags.friend ? .8 : 1) * (e.stock.haggle === 1 ? .8 : e.stock.haggle === -1 ? 1.1 : 1) * (run.asc >= 6 ? 1.15 : 1) * (1 + .12 * ((run.floor || 1) - 1)); },
+    mul(run, e) { return R.num(run, 'price', 1) * (run.flags.friend ? .8 : 1) * (e.stock.haggle === 1 ? .8 : e.stock.haggle === -1 ? 1.1 : 1) * (run.asc >= 6 ? 1 + G.BAL.asc.price : 1) * (1 + .12 * ((run.floor || 1) - 1)); },
     price(run, e, p) { return Math.max(1, Math.round(p * SP.mul(run, e))); },
     services(run, e) { const S = e.stock; return [{ id: 'cut', name: '敲碎骰子', icon: 'broken', d: '永久移除一顆骰子', p: 30 + 18 * (run.flags.cuts || 0), off: run.dice.length <= 4 }, { id: 'heal', name: '熱湯與繃帶', icon: 'heart', d: '全隊恢復 30% 生命', p: 34, off: S.healed }, { id: 'uncurse', name: '驅咒', icon: 'sun', d: '解除一個詛咒', p: 34, off: !run.curses.length }, { id: 'key', name: '無主的鑰匙', icon: 'key', d: '打開上鎖的寶箱', p: 20, off: S.key }]; },
     /* 購買：kind relics/dice/items；回傳 null 成功或原因 */
@@ -78,7 +78,7 @@
   /* ---------- 營地：每處營火可以做一件事 ---------- */
   G.Camp = {
     ops(run) {
-      const k = Math.max(0, R.fire(run, 'rest', { v: .35 * (run.asc >= 10 ? .75 : 1) }).v), L = [
+      const k = Math.max(0, R.fire(run, 'rest', { v: .35 * (run.asc >= 10 ? G.BAL.asc.rest : 1) }).v), L = [
         { id: 'rest', t: '圍火休息', icon: 'heart', d: `全隊恢復 ${Math.round(k * 100)}% 生命，燈火 +30，每人癒合一道傷痕`, go: E => { E.heal(Math.min(1, k)); E.light(30); run.party.forEach((h, i) => { if (h.scars) E.scar(-1, i); }); return '難得地，沒有人作惡夢。'; } },
         { id: 'train', t: '磨練技藝', icon: 'anvil', d: '技能 3 選 1 強化', go: E => { E.card('up'); return '一遍又一遍，直到不需要思考。'; } },
         { id: 'dice', t: '打磨骰子', icon: 'dice', d: '把一顆素骰變成隨機特殊骰', req: { test: r => r.dice.some(d => d.type === 'plain'), text: '沒有素骰' }, go: E => { const i = run.dice.findIndex(d => d.type === 'plain'); run.dice.splice(i, 1); E.out('dice', '一顆素骰被重新打磨', true); E.dice(3, { luck: .5 }); return '渾濁的玻璃底下，藏著別的顏色。'; } },

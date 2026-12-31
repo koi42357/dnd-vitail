@@ -14,7 +14,11 @@
   G.bal = (k, f) => { const a = G.BAL[k]; return a[f] != null ? a[f] : a[a.length - 1] * Math.pow(1.12, f - a.length + 1); };
   G.BAL = { /* 種菇的怪物每拔走一層，傷害多多少 */ reap: .1, budget: [0, 2.2, 2.5, 2.85], ramp: .2, rampMax: 4, burst: [0, 3, 4, 5], elite: [0, 1.4, 1.45, 1.45], eliteDmg: [0, 1.5, 1.38, 1.42], hp: [0, 2.1, 2.2, 2.2], dmg: [0, 2.69, 3.2, 4.05], atk: [0, 4, 4, 4], bossHp: [0, 1.05, 1.66, 1.92], bossDmg: [0, 1.89, 2.75, 3.65],
     /* 燈火四段（Run.dark：0 旺盛 1 明亮 2 昏黃 3 將熄）：英雄傷害、敵人傷害、敵人骰值、獎勵、怪物撞上來時變成伏擊的機率 */
-    lamp: { hero: [1.15, 1, .85, .75], foe: [1, 1, 1, 1.15], die: [0, 0, 0, 2], loot: [1, 1, 1.1, 1.35], ambush: [0, 0, .06, .35] } };
+    lamp: { hero: [1.15, 1, .85, .75], foe: [1, 1, 1, 1.15], die: [0, 0, 0, 2], loot: [1, 1, 1.1, 1.35], ambush: [0, 0, .06, .35] },
+    /* 異界刻度每一級的數字（名字後面的數字是第幾級）：light 進新樓層補多少燈火（平常 20）、gold 起始金幣剩幾成、price 商店多貴、cracked 幾顆裂紋骰、rest 營地恢復剩幾成、phase 首領提早多少血換階段 */
+    asc: { light: 0, hp2: .07, dmg3: .1, atk: 1, affix: .1, gold: .5, price: .25, hp7: .07, cracked: 1, dmg9: .07, rest: .75, phase: .15 },
+    /* 刻度 4 的麻煩：traps 幾個陷阱、trapDmg 這一層踩到多痛幾倍；keeper、jail 多打的那一戰給幾成經驗（不給聖物、骰子和道具） */
+    woe: { traps: 6, trapDmg: 2, keeper: .5, jail: .3 } };
   let UID = 1;
 
   class Combat {
@@ -67,8 +71,8 @@
 
     /* ---------- 怪物 ---------- */
     spawn(g, i) {
-      const d = G.get('monster', g.id), t = this.tier, asc = this.run.asc || 0; const pw = this.pow * (g.pow || 1), hpK = pw * (g.elite ? 1.55 : 1) * (1 + (asc >= 2 ? .16 : 0) + (asc >= 7 ? .14 : 0)); const max = d.prop ? 1 : Math.round(d.hp * hpK * G.bal(d.boss ? 'bossHp' : 'hp', t));
-      const f = { uid: 'f' + (UID++), side: 'foe', def: d, fig: d.art || d.id, name: (g.elite && g.affix ? G.get('affix', g.affix).name + '・' : '') + d.name, hp: max, max, block: 0, st: {}, row: d.row || 0, elite: !!g.elite, boss: !!d.boss, atk: d.atk + Math.round(G.bal('atk', t)) + (asc >= 5 ? 1 : 0), dk: G.bal(d.boss ? 'bossDmg' : 'dmg', t) * (1 + (pw - 1) * .75) * (g.elite ? G.bal('eliteDmg', t) : 1) * (1 + (asc >= 3 ? .16 : 0) + (asc >= 9 ? .14 : 0)), ac: d.ac, fort: d.fort, ref: d.ref, will: d.will, mem: {}, cds: {}, slot: i, phase: 0 };
+      const d = G.get('monster', g.id), t = this.tier, asc = this.run.asc || 0, A = G.BAL.asc; const pw = this.pow * (g.pow || 1), hpK = pw * (g.elite ? 1.55 : 1) * (1 + (asc >= 2 ? A.hp2 : 0) + (asc >= 7 ? A.hp7 : 0)); const max = d.prop ? 1 : Math.round(d.hp * hpK * G.bal(d.boss ? 'bossHp' : 'hp', t));
+      const f = { uid: 'f' + (UID++), side: 'foe', def: d, fig: d.art || d.id, name: (g.elite && g.affix ? G.get('affix', g.affix).name + '・' : '') + d.name, hp: max, max, block: 0, st: {}, row: d.row || 0, elite: !!g.elite, boss: !!d.boss, atk: d.atk + Math.round(G.bal('atk', t)) + (asc >= 5 ? A.atk : 0), dk: G.bal(d.boss ? 'bossDmg' : 'dmg', t) * (1 + (pw - 1) * .75) * (g.elite ? G.bal('eliteDmg', t) : 1) * (1 + (asc >= 3 ? A.dmg3 : 0) + (asc >= 9 ? A.dmg9 : 0)), ac: d.ac, fort: d.fort, ref: d.ref, will: d.will, mem: {}, cds: {}, slot: i, phase: 0 };
       if (g.hp) f.hp = Math.round(max * g.hp); this.foes.push(f); this.addSrc(d, f); if (g.elite) { this.addSrc(G.eliteRules, f); f.st.shard = 1; } if (g.affix) { f.affix = g.affix; this.addSrc(G.get('affix', g.affix), f); } return f;
     }
     summon(id, o) { if (this.live().length >= 5) return null; const used = this.live().map(f => f.slot); let s = 0; while (used.includes(s)) s++; const f = this.spawn(Object.assign({ id }, o), s); f.summoned = true; this.ev('summon', { u: f.uid }); this.fire('summon', { u: f }); if (this.phase === 'player' && this.round) { this.plan(f); this.ev('intents', {}); } return f; }
