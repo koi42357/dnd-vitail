@@ -77,6 +77,13 @@
         else if (e.k === 'seal') { if (e.guard === 'puzzle') { const L = G.all('event').filter(x => x.special === 'seal'); e.ev = (rng.weighted(L, x => (run.seen.events.includes(x.id) ? 1e-9 : 1) * (old[rec[x.id] || 0] || 1)) || {}).id; } if (e.ev) run.seen.events.push(e.ev); }
         if (e.k === 'mob' || e.k === 'elite' || (e.k === 'seal' && e.guard === 'fight')) { const g = G.Run.pickGroup(run, rng, { elite: e.k === 'elite' }); run.seen.groups.push(g.id); e.g = g.id; const lead = g.m[0]; e.fig = G.get('monster', lead).art || lead; if (e.ai === 'patrol') D.patrol(m, e, rng); }
       }
+      D.teach(run, m);
+    },
+    /* 首領的招式先讓小怪教一次（biome 的 teach）。三塊聖印才開得了首領的門，所以守聖印的菁英和守衛一定會打到；兩組都沒有牠時，把守衛換成有牠的編隊。
+       用自己的亂數，其他內容的順序不變 */
+    teach(run, m) {
+      const id = G.get('biome', run.biome).teach, has = g => G.get('group', g).m.includes(id), L = m.ents.filter(e => e.k === 'elite' || (e.k === 'seal' && e.guard === 'fight')), e = L.find(e => e.k === 'seal'); if (!id || !e || L.some(e => has(e.g))) return;
+      const S = run.seen.groups, k = S.lastIndexOf(e.g); if (k >= 0) S.splice(k, 1); const g = G.Run.pickGroup(run, new G.RNG(run.seed + ':teach' + run.floor), { with: id }); S.push(g.id); e.g = g.id; e.fig = G.get('monster', g.m[0]).art || g.m[0];
     },
     /* 巡邏路線：從所在格往外走最多 4 格的來回路徑 */
     patrol(m, e, rng) { const P = [{ x: e.x, y: e.y }]; let x = e.x, y = e.y, ld = -1; for (let i = 0; i < 4; i++) { const ds = [0, 1, 2, 3].filter(d => D.open(m, x, y, d) && d !== opp(ld === -1 ? 9 : ld)).filter(d => { const nx = x + DX[d], ny = y + DY[d]; const t = D.ent(m, nx, ny); return (!t || t.k === 'trap' || t.k === 'candle') && !P.some(p => p.x === nx && p.y === ny) && D.at(m, nx, ny).r !== 0 && !(m.start.x === nx && m.start.y === ny); }); if (!ds.length) break; const d = rng.pick(ds); x += DX[d]; y += DY[d]; ld = d; P.push({ x, y }); } if (P.length < 2) e.ai = 'guard'; else { e.path = P; e.pi = 0; e.pd = 1; } },

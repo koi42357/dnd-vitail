@@ -1,11 +1,17 @@
 /* 第三層怪物：無光聖堂、血薔薇園 */
 (function (G) {
   'use strict';
-  const { monster } = G.M;
+  const { monster } = G.M, judge = C => C.live().some(f => f.boss) ? null : C.live().find(f => f.def.id === 'seraph'), decree = (C, o) => { if (C.flags.law || judge(C) !== o) return; C.flags.law = C.rng.pick(Object.keys(G.LAWS)); C.ev('law', { id: C.flags.law }); };
   monster('seraph', {
     name: '折翼天使', tier: 3, cr: 1.6, hp: 72, ac: 16, fort: 15, ref: 16, will: 18, atk: 10, row: 1, weak: ['shadow'], resist: ['holy', 'fire'], immune: ['charm', 'fear'], tags: ['celestial'], voice: ['foe_chant', 1.3],
-    desc: '翅膀斷了的天使，似乎還在執行一個早就沒有人記得的命令。', trait: ['審判', '在一名英雄身上留下光痕，下一次打中他的攻擊更準、更痛。'], tip: '替被標記的人上護盾，或讓別人嘲諷。',
-    moves: { beam: { name: '聖光束', w: 3, d: [2, 9, 3], type: 'holy', vs: 'ref', ranged: 1, anim: 'cast', fx: 'beam' }, judge: { name: '宣判', w: 2.2, cd: 2, tg: 'one', ranged: 1, kind: 'curse', anim: 'cast', fx: 'mark', adds: { marked: 1, exposed: 2 }, text: '光痕與破綻' }, wings: { name: '羽翼屏障', w: 1.6, cd: 3, tg: 'allies', kind: 'guard', anim: 'buff', fx: 'holy', use(C, f) { for (const x of C.live()) { C.stack(x, 'aura', 1); C.block(x, 12); } }, text: '全體防禦提升與護盾' } },
+    desc: '翅膀斷了的天使，似乎還在執行一個早就沒有人記得的命令。', trait: ['律法', '一進場就公布一條骰子律法，整場不換，用了犯規的骰子會受傷。牠倒下，律法就失效。牠也會留下光痕，下一次打中那個人的攻擊更準、更痛。'], tip: '先看律法再選骰子。被標記的人上好護盾。',
+    moves: { beam: { name: '聖光束', w: 3, d: [2, 9, 2], type: 'holy', vs: 'ref', ranged: 1, anim: 'cast', fx: 'beam' }, judge: { name: '宣判', w: 2.2, cd: 2, tg: 'one', ranged: 1, kind: 'curse', anim: 'cast', fx: 'mark', adds: { marked: 1, exposed: 2 }, text: '光痕與破綻' }, wings: { name: '羽翼屏障', w: 1.6, cd: 3, tg: 'allies', kind: 'guard', anim: 'buff', fx: 'holy', use(C, f) { for (const x of C.live()) { C.stack(x, 'aura', 1); C.block(x, 12); } }, text: '全體防禦提升與護盾' } },
+    /* 碎光之龍「色之律法」的練習：一條用到底，罰一半，沒有守律的獎勵。同場有兩隻時由前面那隻執法，罰一次 */
+    hooks: {
+      whenDown: 1, battleStart(C, e, o) { decree(C, o); }, summon(C, e, o) { if (e.u === o) decree(C, o); },
+      dieUsed(C, e, o) { const L = G.LAWS[C.flags.law]; if (L && judge(C) === o && !e.u.down && L.bad(e.die.face)) C.damage(o, e.u, G.LAW_DMG / 2, L.type, { dot: 1, law: 1 }); },
+      death(C, e, o) { if (e.t === o && C.flags.law && !judge(C) && !C.live().some(f => f.boss)) { C.flags.law = null; C.ev('law', { id: null }); } }
+    }
   });
   monster('chorister', {
     name: '無面唱詩者', tier: 3, cr: 1.25, hp: 50, ac: 13, fort: 12, ref: 13, will: 17, atk: 10, row: 1, weak: ['slash', 'bolt'], resist: ['mind', 'holy'], immune: ['silence', 'charm'], tags: ['humanoid'], voice: ['foe_chant', 1.1],

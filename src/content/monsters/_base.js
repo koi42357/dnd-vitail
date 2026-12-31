@@ -21,15 +21,20 @@
   /* 沒有人顧，菇就枯了；在菌床上睡過一晚的（mem.deep）種得比較深，要到打完才掉 */
   P.wither = function () { if (this.live().some(f => f.def.sower)) return; const L = this.ripe().filter(h => !h.mem.deep); if (!L.length) return; this.ev('wither', { tg: L.map(h => h.uid) }); for (const h of L) this.unspore(h); };
   P.flee = function (f) { if (f.dead) return; f.dead = true; f.fled = true; for (const d of this.dice) if (d.stolenBy === f.uid) d.stolenBy = null; this.ev('flee', { u: f.uid }); this.src = this.src.filter(s => s.owner !== f); this.idx = null; };
-  G.DIE_ST = { web: ['蛛網', '#d8e0e8', '不能用。選一位英雄花 1 行動點扯開。', '扯開蛛網'], stone: ['石化', '#c8bca0', '不能用。選一位英雄花 1 行動點敲開。', '敲開石殼'], frozen: ['凍結', '#8fd8ff', '點數無法改變；使用者受到 3 點寒冰傷害。'], veil: ['遮蔽', '#8a80a0', '使用時才看得到點數。'], molten: ['熔融', '#ff7a2a', '點數 +4，但使用者受到 5 點火焰傷害。'] };
+  G.DIE_ST = { web: ['蛛網', '#d8e0e8', '不能用。選一位英雄花 1 行動點扯開。', '扯開蛛網'], stone: ['石化', '#c8bca0', '不能用。選一位英雄花 1 行動點敲開。', '敲開石殼'], frozen: ['凍結', '#8fd8ff', '點數無法改變；使用者受到 3 點寒冰傷害。'], veil: ['遮蔽', '#8a80a0', '使用時才看得到點數。'], molten: ['熔融', '#ff7a2a', '點數 +4，但使用者受到 5 點火焰傷害。'], hot: ['發燙', '#ff9a4a', '點數 +2，但使用者受到 2 點火焰傷害。'] };
+  /* 燒熱的骰子多幾點：熔融 4、發燙 2。發燙是熔渣魔像先教一次的輕量版 */
+  G.dieHeat = d => d.st.molten ? 4 : d.st.hot ? 2 : 0;
   G.baseRules = { name: '燈火', icon: 'lantern', c: '#ffc46a', hooks: {
-    dieUse(C, e) { if (e.die.st.molten) e.a.val += 4; if (e.die.st.veil) { delete e.die.st.veil; C.ev('dieFace', { id: e.die.id, face: e.die.face }); } },
-    dieUsed(C, e) { const k = C.tier; if (e.die.st.molten && !e.u.down) C.damage(null, e.u, 3 + k, 'fire', { dot: 1 }); if (e.die.st.frozen && !e.u.down) C.damage(null, e.u, 1 + k, 'cold', { dot: 1 }); },
+    attack(C, e) { if (e.pre && e.a.die) e.plus += G.dieHeat(e.a.die); },
+    dieUse(C, e) { e.a.val += G.dieHeat(e.die); if (e.die.st.veil) { delete e.die.st.veil; C.ev('dieFace', { id: e.die.id, face: e.die.face }); } },
+    dieUsed(C, e) { const k = C.tier; if (e.die.st.molten && !e.u.down) C.damage(null, e.u, 3 + k, 'fire', { dot: 1 }); else if (e.die.st.hot && !e.u.down) C.damage(null, e.u, 2, 'fire', { dot: 1 }); if (e.die.st.frozen && !e.u.down) C.damage(null, e.u, 1 + k, 'cold', { dot: 1 }); },
     /* 燈亮時英雄變強，暗了變弱；快熄時敵人也變強（獎勵也越好，見 run.js） */
     q_die(C, e) { if (e.u && e.u.side === 'foe') e.v += G.BAL.lamp.die[C.dark]; },
     dmg(C, e) { if (e.u && !e.o.dot && !(e.u.side === 'hero' && C.dark > 1 && C.nodim)) e.mul *= G.BAL.lamp[e.u.side === 'foe' ? 'foe' : 'hero'][C.dark]; }
   } };
   const S = (id, d) => G.def('status', id, d);
+  /* 蓄力被打斷：烤熱的骰子跟著涼掉。事件 dieSt 帶 off: 1 */
+  const cool = (C, u) => { C.clear(u, 'charge'); for (const d of C.dice) if (d.st.hot === u.uid && !d.used) { delete d.st.hot; C.ev('dieSt', { id: d.id, st: 'hot', off: 1 }); } };
   S('numb', { name: '麻痺', icon: 'spiral', c: '#c8c060', bad: 1, dur: 1, ai: 6, text: () => '下回合少 1 個行動點。', hooks: { q_acts(C, e, u) { if (e.u === u) e.v = Math.max(0, e.v - 1); } } });
   /* 靈魂之火：燒的是人，也是燈。治療那個人，火就熄了（滿血時治療也算） */
   S('soulfire', { name: '靈魂之火', icon: 'soulfire', c: '#7ff0d0', bad: 1, max: 5, decay: .01, ai: 1, text: n => `回合結束時受到 ${n} 點暗影傷害，燈火也減少 ${n}，之後減 1 層。只要受到治療，火就會熄滅。`, on(C, u, v, n) { C.dim(n, u); }, tick(C, u, n) { C.damage(null, u, n, 'shadow', { dot: 1 }); C.dim(n, u); }, hooks: { healed(C, e, u) { if (e.t === u) C.clear(u, 'soulfire'); } } });
@@ -37,7 +42,7 @@
   S('spore', { name: '孢子', icon: 'mushroom', c: '#ffb45a', bad: 1, max: 5, ai: 1, text: n => `身上長了菇：回合結束時失去 ${n} 點生命（無視護盾），菇再長大 1 層，最多 5 層。被怪物拔走的話，怪物會變強。`, tick(C, u, n) { C.damage(null, u, n, 'poison', { dot: 1, pierce: 1 }); if (!u.down && u.st.spore === n && n < 5) { u.st.spore = n + 1; C.ev('status', { tg: u.uid, id: 'spore', n: 1, v: n + 1, grow: 1 }); } }, off(C, u, n) { u.mem.deep = 0; C.ev('sporeCut', { u: u.uid, n }); } });
   S('grown', { name: '收成', icon: 'mushroom', c: '#ff7a5a', text: n => `拔走了 ${n} 層菇，傷害 +${n * 25}%，整場戰鬥都不會退。`, hooks: { dmg(C, e, u, n) { if (e.u === u && !e.o.dot) e.mul *= 1 + n * .25; } } });
   S('doze', { name: '打瞌睡', icon: 'moon', c: '#b8ccff', text: () => '有人替他守過夜，他站著就睡著了。不會出手，倒下後也不會再站起來。' });
-  S('charge', { name: '蓄力', icon: 'flame', c: '#ff7a2a', text: () => '下一擊傷害大增。寒冰傷害（護盾擋下也算）或暈眩會打斷。', hooks: { damaged(C, e, u) { if (e.t === u && e.type === 'cold' && e.n > 0) { C.clear(u, 'charge'); C.ev('text', { u: u.uid, s: '冷卻！', c: '#8fd8ff' }); C.ev('intents', {}); } }, applyStatus(C, e, u) { if (e.t === u && e.id === 'stun') { C.clear(u, 'charge'); C.ev('intents', {}); } } } });
+  S('charge', { name: '蓄力', icon: 'flame', c: '#ff7a2a', text: () => '下一擊傷害大增。寒冰傷害（護盾擋下也算）或暈眩會打斷。', hooks: { damaged(C, e, u) { if (e.t === u && e.type === 'cold' && e.n > 0) { cool(C, u); C.ev('text', { u: u.uid, s: '冷卻！', c: '#8fd8ff' }); C.ev('intents', {}); } }, applyStatus(C, e, u) { if (e.t === u && e.id === 'stun') { cool(C, u); C.ev('intents', {}); } } } });
   S('reflect', { name: '鏡面', icon: 'mirror', c: '#c8d8f0', dur: 1, text: () => '法術造成的生命損失，一半反彈給施法者。', hooks: { hurt(C, e, u) { if (e.t === u && e.u && e.u.side === 'hero' && e.o.a && e.o.a.skill && e.o.a.skill.kind === 'spell') C.damage(u, e.u, e.n * .5, e.type, { dot: 1 }); } } });
   S('doom', { name: '處刑點名', icon: 'axe', c: '#ff3a5a', bad: 1, text: () => '渡鴉的下一斧會落在這裡。嘲諷或隱匿可避開。' });
   S('shielded', { name: '王權', icon: 'crown', c: '#ffd35a', text: () => '有僕從存活時，受到的傷害 -30%。', hooks: { dmg(C, e, u) { if (e.t === u && C.army().length > 1 && !e.o.dot) e.mul *= .7; } } });
@@ -47,7 +52,7 @@
   /* 種孢子與拔菇的招式：打到掉血才種得進去；拔的那一刻有護盾就拔不走，盾被這一下打破也算有（mem.shut 記著出手前有沒有盾）。dread 給機器人估這一招有多可怕 */
   const open = (C, h) => h.mem.shut == null ? !h.block : !h.mem.shut;
   const sow = o => Object.assign({ kind: 'attack', anim: 'cast', fx: 'poison', type: 'poison', vs: 'fort', tg: 'weak', adds: { spore: 2 }, addIf: (C, h, d) => d > 0, dread: (C, f, I) => I.tg.reduce((a, t) => a + (t.hit && !t.shut ? 7 : 0), 0), text: '打到掉血就種下 2 層孢子' }, o);
-  const reap = o => Object.assign({ kind: 'attack', anim: 'cast', fx: 'drain', type: 'blunt', vs: 'fort', half: 1, tg: 'spored', adds: { weak: 1 }, addIf: open, dread: (C, f, I) => I.reap * 3, use(C, f, a) { let n = 0; for (const x of a.reap) { const h = C.get(x.u); if (!x.shut) n += h.down ? x.n : C.unspore(h, f); } C.ev('reap', { u: f.uid, n, v: (f.st.grown || 0) + n }); if (n) C.stack(f, 'grown', n, f); }, text: '拔走全隊身上的菇，每拔 1 層，傷害 +25%。有護盾的人拔不走' }, o);
+  const reap = o => Object.assign({ kind: 'attack', anim: 'cast', fx: 'drain', type: 'blunt', vs: 'fort', half: 1, tg: 'spored', adds: { weak: 1 }, addIf: open, dread: (C, f, I) => I.reap * 3, use(C, f, a) { let n = 0; for (const x of a.reap) { const h = C.get(x.u); if (x.shut) continue; if (h.down) C.ev('pluck', { u: h.uid, by: f.uid, n: x.n }); n += h.down ? x.n : C.unspore(h, f); } C.ev('reap', { u: f.uid, n, v: (f.st.grown || 0) + n }); if (n) C.stack(f, 'grown', n, f); }, text: '拔走全隊身上的菇，每拔 1 層，傷害 +25%。有護盾的人拔不走' }, o);
   /* 出手前先記下誰有護盾、每個人有幾層 */
   const farm = { whenDown: 1, foeAct(C, e, o) { if (e.u !== o) return; for (const h of e.a.tg) h.mem.shut = h.block > 0 ? 1 : 0; if (e.a.skill.tg === 'spored') e.a.reap = e.a.tg.filter(h => h.st.spore).map(h => ({ u: h.uid, n: h.st.spore, shut: h.mem.shut })); }, foeActed(C, e, o) { if (e.u === o) for (const h of C.heroes) delete h.mem.shut; }, death(C, e, o) { if (e.t === o) C.wither(); } };
   G.M = { sow, reap, farm, mine: G.H.mine, /* 渡鴉收回自己的點名（別隻渡鴉點的不動） */ unname(C, f) { const id = f.mem.name; f.mem.name = null; if (id && C.get(id) && !C.live().some(x => x !== f && x.mem.name === id)) C.clear(C.get(id), 'doom'); }, alive: C => C.live().length, hurtAlly: (C, f) => C.live().filter(x => x !== f && x.hp < x.max * .75).sort((a, b) => a.hp / a.max - b.hp / b.max)[0], monster: (id, d) => G.def('monster', id, Object.assign({ tags: [], weak: [], resist: [], immune: [], row: 0, cr: 1 }, d)) };
