@@ -19,7 +19,7 @@ VCSL = 'https://www.dropbox.com/s/t9i75ur4i0x0n1j/VCSL-1.2.2-RC.zip?dl=1'
 
 # 樂器：(替身, 起音秒, 收音秒)。RING：短音敲完後幾秒開始收，沒列的整段放完
 RING = dict(xDum=.45, xTai=.8, xTimp=.6, xBrs=.5, xOst=.3, xMar=.5, xAnv=.9)
-ALT = dict(xPad=('str', .12, .5), xVln=('viol', .03, .25), xVc=('viol', .05, .3), xFl=('flute', .03, .18), xHn=('choirO', .05, .45), xGls=('glass', .12, .8), xHarp=('lute', 0, .4), xGlk=('gbell', 0, .5), xBell=('bell', 0, 1.5),
+ALT = dict(xPad=('str', .12, .5), xVln=('viol', .03, .25), xVc=('viol', .05, .3), xFl=('flute', .03, .18), xHn=('brass', .05, .45), xGls=('glass', .12, .8), xHarp=('lute', 0, .4), xGlk=('gbell', 0, .5), xBell=('bell', 0, 1.5),
            xBass=('bass', 0, .2), xOst=('strS', 0, .16), xBrs=('brS', 0, .25), xDum=('dum', 0, .3), xTak=('tak', 0, .2), xKah=('kah', 0, .15), xTai=('taiko', 0, .5), xShk=('shaker', 0, .1), xRise=('rise', 0, .1),
            xHps=('hpsi', 0, .2), xOrgS=('organS', .06, .4), xOrgF=('organF', .03, .3), xTimp=('timp', 0, .5), xAnv=('anvil', 0, .3),
            xLow=('str', .15, .5), xTrem=('strT', .1, .4), xPiz=('pizz', 0, .25), xBra=('brass', .04, .25), xLut=('lute', 0, .35), xMar=('bub', 0, .2), xKal=('kali', 0, .4), xWood=('wood', 0, .1), xStk=('stick', 0, .1), xTam=('tamb', 0, .15), xCym=('cym', 0, .8))

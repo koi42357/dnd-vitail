@@ -22,10 +22,10 @@
       if (G.statusN !== G.all('status').length) G.indexStatuses(); o = o || {}; this.run = run; this.rng = o.rng || new G.RNG(run.seed + ':c' + (run.fights || 0)); this.o = o; this.round = 0; this.phase = 'start'; this.ev_ = []; this.silent = !!o.silent; this.heroes = []; this.foes = []; this.dice = []; this.src = []; this.flags = {}; this.kills = 0; this.gold = 0; this.stats = { dealt: 0, taken: 0, healed: 0, crits: 0, nat20: 0, falls: 0 };
       this.dark = o.dark == null ? 1 : o.dark; this.lvl = run.lvl; this.tier = o.tier || 1; this.pow = o.pow || 1;
       run.party.forEach((h, i) => { const c = G.get('class', h.cls); const u = { uid: 'h' + i, side: 'hero', i, ref: h, name: h.name, cls: h.cls, def: c, fig: h.cls, hp: h.hp, max: G.heroMaxHp(run, h), block: 0, st: {}, res: 0, resMax: 0, res2: 0, resMax2: 0, acts: 0, down: h.hp <= 0, stats: h.stats, skills: h.skills.map(s => ({ id: s.id, lv: s.lv, cd: 0, uses: 0, def: G.get('skill', s.id) })), mem: {}, used: 0 }; this.heroes.push(u); });
-      this.addSrc(G.diceRules, null); this.addSrc(G.baseRules, null); if (run.asc >= 7) this.addSrc(G.ascRules, null);
+      this.addSrc(G.diceRules, null); this.addSrc(G.baseRules, null);
       for (const h of this.heroes) { const c = h.def; this.addSrc(c, h); if (h.ref.sub) this.addSrc(G.get('subclass', h.ref.sub), h); for (const t of h.ref.talents || []) this.addSrc(G.get('talent', t), h); for (const t of h.ref.items || []) this.addSrc(G.get('relic', t), h); if (h.ref.trait && G.has('trait', h.ref.trait)) this.addSrc(G.get('trait', h.ref.trait), h); }
       for (const r of run.relics) this.addSrc(G.get('relic', r.id || r), null, r); for (const m of run.mods || []) if (G.has('mod', m)) this.addSrc(G.get('mod', m), null); for (const m of o.extra || []) this.addSrc(G.get('mod', m), null); for (const c of run.curses || []) this.addSrc(G.get('curse', c), null);
-      for (const h of this.heroes) { h.resMax = this.q(h, 'resMax', h.def.res.max); h.res = Math.min(h.resMax, this.q(h, 'resStart', h.def.res.start || 0)); /* 第二種資源：職業寫了 res2 才有 */ const R = h.def.res2; if (R) { h.resMax2 = this.q(h, 'res2Max', R.max); h.res2 = Math.min(h.resMax2, this.q(h, 'res2Start', R.start || 0)); } }
+      for (const h of this.heroes) { if (this.lampy(h)) { this.lit(); this.glow(this.q(h, 'resStart', 0), h); continue; } h.resMax = this.q(h, 'resMax', h.def.res.max); h.res = Math.min(h.resMax, this.q(h, 'resStart', h.def.res.start || 0)); /* 第二種資源：職業寫了 res2 才有 */ const R = h.def.res2; if (R) { h.resMax2 = this.q(h, 'res2Max', R.max); h.res2 = Math.min(h.resMax2, this.q(h, 'res2Start', R.start || 0)); } }
       group.forEach((g, i) => this.spawn(g, i)); this.bag = []; this.disc = run.dice.map((d, i) => ({ type: d.type || d, idx: i }));
       this.fire('battleStart', {});
     }
@@ -67,8 +67,8 @@
 
     /* ---------- 怪物 ---------- */
     spawn(g, i) {
-      const d = G.get('monster', g.id), t = this.tier, asc = this.run.asc || 0; const pw = this.pow * (g.pow || 1), hpK = pw * (g.elite ? 1.55 : 1) * (asc >= 2 ? 1.16 : 1); const max = d.prop ? 1 : Math.round(d.hp * hpK * G.bal(d.boss ? 'bossHp' : 'hp', t));
-      const f = { uid: 'f' + (UID++), side: 'foe', def: d, fig: d.art || d.id, name: (g.elite && g.affix ? G.get('affix', g.affix).name + '・' : '') + d.name, hp: max, max, block: 0, st: {}, row: d.row || 0, elite: !!g.elite, boss: !!d.boss, atk: d.atk + Math.round(G.bal('atk', t)) + (asc >= 5 ? 1 : 0), dk: G.bal(d.boss ? 'bossDmg' : 'dmg', t) * (1 + (pw - 1) * .75) * (g.elite ? G.bal('eliteDmg', t) : 1) * (asc >= 3 ? 1.16 : 1), ac: d.ac, fort: d.fort, ref: d.ref, will: d.will, mem: {}, cds: {}, slot: i, phase: 0 };
+      const d = G.get('monster', g.id), t = this.tier, asc = this.run.asc || 0; const pw = this.pow * (g.pow || 1), hpK = pw * (g.elite ? 1.55 : 1) * (1 + (asc >= 2 ? .16 : 0) + (asc >= 7 ? .14 : 0)); const max = d.prop ? 1 : Math.round(d.hp * hpK * G.bal(d.boss ? 'bossHp' : 'hp', t));
+      const f = { uid: 'f' + (UID++), side: 'foe', def: d, fig: d.art || d.id, name: (g.elite && g.affix ? G.get('affix', g.affix).name + '・' : '') + d.name, hp: max, max, block: 0, st: {}, row: d.row || 0, elite: !!g.elite, boss: !!d.boss, atk: d.atk + Math.round(G.bal('atk', t)) + (asc >= 5 ? 1 : 0), dk: G.bal(d.boss ? 'bossDmg' : 'dmg', t) * (1 + (pw - 1) * .75) * (g.elite ? G.bal('eliteDmg', t) : 1) * (1 + (asc >= 3 ? .16 : 0) + (asc >= 9 ? .14 : 0)), ac: d.ac, fort: d.fort, ref: d.ref, will: d.will, mem: {}, cds: {}, slot: i, phase: 0 };
       if (g.hp) f.hp = Math.round(max * g.hp); this.foes.push(f); this.addSrc(d, f); if (g.elite) { this.addSrc(G.eliteRules, f); f.st.shard = 1; } if (g.affix) { f.affix = g.affix; this.addSrc(G.get('affix', g.affix), f); } return f;
     }
     summon(id, o) { if (this.live().length >= 5) return null; const used = this.live().map(f => f.slot); let s = 0; while (used.includes(s)) s++; const f = this.spawn(Object.assign({ id }, o), s); f.summoned = true; this.ev('summon', { u: f.uid }); this.fire('summon', { u: f }); if (this.phase === 'player' && this.round) { this.plan(f); this.ev('intents', {}); } return f; }
@@ -199,7 +199,7 @@
     saves(h, s, c, left, dmg, later) { if (!s.def.heavy) return false; let a = left - c, b = left; for (const x of later) { a = Math.min(h.resMax2, a + 1); b = Math.min(h.resMax2, b + 1); if (x.dmg > dmg * 1.15 && b >= c && a < c) return true; } return false; }
     /* 應對：點一下選好，再點一次取消，不花行動點也不用骰子。敵人打過來時由職業自己觸發。事件 stance { u, id }，id 空的就是取消 */
     stance(h, s) { h.mem.rea = h.mem.rea === s.id ? '' : s.id; this.ev('stance', { u: h.uid, id: h.mem.rea }); return true; }
-    why(h, s) { if (h.down) return '倒下了'; if (s.def.react) return null; if (h.st.stun) return '暈眩中'; for (const k in h.st) { const L = G.get('status', k).lock; if (L) return L; } const c = this.cost(h, s), d = s.def, us = this.lf(s, 'uses', 0), pt = this.lf(s, 'perTurn', 0); if (s.cd > 0) return '冷卻 ' + s.cd + ' 回合'; if (us && s.uses >= this.q(h, 'uses', us)) return '本場已用盡'; if (pt && s.turn >= this.q(h, 'perTurn_' + d.id, pt)) return '本回合已用過'; if (c.acts > h.acts) return '沒有行動點'; if (c.res > h.res) return h.def.res.name + '不足'; if (c.res2 > h.res2) return h.def.res2.name + '不足'; if (c.hp && h.hp <= c.hp) return '生命不足'; if (d.can && !d.can(this, h, s)) return d.canText || '條件不足'; if (h.st.silence && d.kind === 'spell') return '被沉默'; if ((d.die !== 0 || d.target === 'die') && !this.dice.some(x => this.dieOk(h, s, x))) return '沒有合適的骰子'; return null; }
+    why(h, s) { if (h.down) return '倒下了'; if (s.def.react) return null; if (h.st.stun) return '暈眩中'; for (const k in h.st) { const L = G.get('status', k).lock; if (L) return L; } const c = this.cost(h, s), d = s.def, us = this.lf(s, 'uses', 0), pt = this.lf(s, 'perTurn', 0); if (s.cd > 0) return '冷卻 ' + s.cd + ' 回合'; if (us && s.uses >= this.q(h, 'uses', us)) return '本場已用盡'; if (pt && s.turn >= this.q(h, 'perTurn_' + d.id, pt)) return '本回合已用過'; if (c.acts > h.acts) return '沒有行動點'; if (this.lampy(h) ? c.res && c.res >= this.light() : c.res > h.res) return h.def.res.name + '不足'; if (c.res2 > h.res2) return h.def.res2.name + '不足'; if (c.hp && h.hp <= c.hp) return '生命不足'; if (d.can && !d.can(this, h, s)) return d.canText || '條件不足'; if (h.st.silence && d.kind === 'spell') return '被沉默'; if ((d.die !== 0 || d.target === 'die') && !this.dice.some(x => this.dieOk(h, s, x))) return '沒有合適的骰子'; return null; }
     dieOk(h, s, d) { if (!this.usable(d)) return false; const n = s.def.need, v = this.val(d, h); if (s.def.target === 'die' && d.st.frozen && s.def.changesDie) return false; if (d.st.veil && (n || s.def.dieOk)) return false; /* 蓋著的不知道點數，挑點數的招式用不了 */ if (n) { if (n.min && v < n.min) return false; if (n.max && d.face > n.max) return false; if (n.odd && !(d.face & 1)) return false; if (n.even && d.face & 1) return false; } return !(s.def.dieOk && !s.def.dieOk(this, h, d)); }
     targets(h, s) {
       const t = s.def.target || 'foe'; if (t === 'foe') { const L = this.live(); const front = L.some(f => f.row === 0 && !f.st.phased); const taunt = L.filter(f => f.st.taunt); let R = L.filter(f => !(this.melee(s) && f.row === 1 && front && !this.q(h, 'reach', 0))); const tt = R.filter(f => taunt.includes(f)); return tt.length ? tt : R; }
@@ -265,7 +265,19 @@
        事件 light { n 扣多少（負數）, left 剩多少, dark 現在第幾段, was 原本第幾段, u 從誰身上燒掉的 } */
     dim(n, u) {
       const now = this.run.light - (this.lightLoss || 0); n = Math.min(Math.round(n), 20 - (this.dimmed || 0), now - 11); if (!(n > 0)) return 0;
-      this.dimmed = (this.dimmed || 0) + n; this.lightLoss = (this.lightLoss || 0) + n; const was = this.dark; this.dark = Math.max(was, G.Run.darkAt(now - n)); this.ev('light', { n: -n, left: now - n, dark: this.dark, was, u: u && u.uid }); if (this.dark !== was) this.ev('intents', {}); return n;
+      this.dimmed = (this.dimmed || 0) + n; this.lightLoss = (this.lightLoss || 0) + n; const was = this.dark; this.dark = Math.max(was, G.Run.darkAt(now - n)); this.lit(); this.ev('light', { n: -n, left: now - n, dark: this.dark, was, u: u && u.uid }); if (this.dark !== was) this.ev('intents', {}); return n;
+    }
+    /* 拿燈火當職業資源的人（class 的 res 寫 lamp: 1）。他沒有自己的一條資源，h.res 只是照抄現在的燈火，介面和機器人才讀得到 */
+    lampy(h) { return !!(h.def.res && h.def.res.lamp); }
+    light() { return this.run.light - (this.lightLoss || 0); }
+    lit() { for (const h of this.heroes) if (this.lampy(h)) { h.res = Math.max(0, this.light()); h.resMax = this.run.lightMax || 100; } }
+    /* 他自己燒掉或收回來的燈火。和 dim 分開算：不佔敵人一場最多吹掉 20 的額度，但至少留 1，燈不會被他燒熄。
+       收回來的不會超過燈籠的上限。跨過 85、60、10 時，全隊的傷害馬上跟著變，變亮也算。
+       事件 light：n 是負的時候 u 是燒燈的人；n 是正的時候 by 是收的人、soul 是被收走靈魂的怪物（沒有就是空的） */
+    glow(n, h, soul) {
+      const now = this.light(), was = this.dark, max = Math.max(now, this.run.lightMax || 100); n = Math.round(G.clamp(n, Math.min(0, 1 - now), max - now)); if (!n) return 0;
+      this.lightLoss = (this.lightLoss || 0) - n; this.dark = G.Run.darkAt(now + n); this.lit(); this.ev('light', n < 0 ? { n, left: now + n, dark: this.dark, was, u: h.uid } : { n, left: now + n, dark: this.dark, was, by: h.uid, soul: soul && soul.uid });
+      if (this.dark !== was) this.ev('intents', {}); if (n > 0) this.fire('gainRes', { u: h, n }); return n;
     }
     /* 手沒了：不算擊殺，不觸發倒下的效果 */
     drop(f, why, by) { f.dead = true; f.hp = 0; const d = this.dice.find(x => x.stolenBy === f.uid); this.ev(why, { u: f.uid, id: d && d.id, next: this.late ? 1 : 0, by: by && by.uid }); this.unhand(f); this.ev('die', { u: f.uid, hand: 1 }); this.src = this.src.filter(s => s.owner !== f); this.idx = null; }
@@ -277,7 +289,7 @@
     revive(t, n) { if (!t.down) return; t.down = false; t.hp = Math.max(1, Math.round(n)); t.st = {}; t.acts = 0; t.mem.turn = {}; for (const s of t.skills) s.turn = 0; this.ev('revive', { u: t.uid, hp: t.hp }); }
     block(t, n, u) { if (!t || t.down || t.dead || t.def.prop) return; const e = this.fire('gainBlock', { t, u, n }); n = Math.round(e.n); if (n <= 0) return; t.block += n; this.ev('block', { tg: t.uid, n, block: t.block }); }
     /* k 是 2 就是第二種資源，事件也會帶 k: 2 */
-    gain(u, n, k) { if (k === 2) { if (!u.def.res2) return; const o = u.res2; u.res2 = G.clamp(o + n, 0, u.resMax2); if (u.res2 !== o) this.ev('res', { u: u.uid, k: 2, n: u.res2 - o, v: u.res2 }); return; } if (!u.def.res) return; const o = u.res; u.res = G.clamp(u.res + n, 0, u.resMax); if (u.res !== o) { this.ev('res', { u: u.uid, n: u.res - o, v: u.res }); if (n > 0) this.fire('gainRes', { u, n: u.res - o }); } }
+    gain(u, n, k) { if (k === 2) { if (!u.def.res2) return; const o = u.res2; u.res2 = G.clamp(o + n, 0, u.resMax2); if (u.res2 !== o) this.ev('res', { u: u.uid, k: 2, n: u.res2 - o, v: u.res2 }); return; } if (!u.def.res) return; if (this.lampy(u)) return this.glow(n, u); const o = u.res; u.res = G.clamp(u.res + n, 0, u.resMax); if (u.res !== o) { this.ev('res', { u: u.uid, n: u.res - o, v: u.res }); if (n > 0) this.fire('gainRes', { u, n: u.res - o }); } }
     /* ---------- 狀態 ---------- */
     stack(t, id, n, u) {
       if (!t || t.dead || t.down || t.def.prop) return false; const S = G.get('status', id); if (n > 0) { const e = this.fire('applyStatus', { t, id, n, u, S }); n = e.n; if (n <= 0) return false; if (S.bad && t.def.immune && t.def.immune.includes(id)) { this.ev('text', { u: t.uid, s: '免疫' }); return false; } if (t.boss && S.boss != null) { if (S.boss === 0) { if (id === 'stun') { this.foeDie(t, -8); } return false; } n = Math.max(1, Math.round(n * S.boss)); } }

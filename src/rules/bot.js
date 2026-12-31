@@ -2,14 +2,15 @@
    用途：1. 大量模擬以調整平衡  2. 遊戲內的「守窗人的建議」 3. 自動檢查新增內容會不會出錯 */
 (function (G) {
   'use strict';
-  const FOE = { burn: n => n * .9, poison: n => Math.min(n * (n + 1) / 2, n * 3) * .55, bleed: n => n * .8, exposed: n => n * 1.5, weak: () => 1, stun: () => 3.5, fear: () => .6, chill: n => n * .7, charm: () => 7, silence: () => .5, hex: n => n * 2.2, marked: () => 3, sunder: n => n * 1.5, might: n => -n * 1.4, grown: n => -n * 24 * G.BAL.reap, wrath: n => -n * 1.5, thorns: n => -n * .8, reflect: () => -2, evade: n => -n * 5, fortify: () => -4 };
+  const FOE = { burn: n => n * .9, poison: n => Math.min(n * (n + 1) / 2, n * 3) * .55, bleed: n => n * .8, exposed: n => n * 1.5, weak: () => 1, stun: () => 3.5, fear: () => .6, chill: n => n * .7, charm: () => 7, silence: () => .5, hex: n => n * 2.2, marked: () => 3, sunder: n => n * 1.5, might: n => -n * 1.4, grown: n => -n * 24 * G.BAL.reap, thorns: n => -n * .8, reflect: () => -2, evade: n => -n * 5, fortify: () => -4 };
   const HERO = { regen: n => n * (n + 1) * .4, might: n => n * 2.6, haste: n => n * 5, hidden: () => 3, thorns: n => n * 1.1, evade: n => n * 4, pent: n => n * .5, frenzy: n => n * 4.5, hymn: (n, h) => n * .55 * h.acts, spirits: (n, h, C) => n * 2.5 * C.live().length, bless: (n, h) => 1.2 * h.acts + (n - 1) * 3, ward: n => (n - 1) * 3, aura: n => (n - 1) * 2, taunt: () => .2, poison: n => -Math.min(n * (n + 1) / 2, n * 3), spore: n => -n * 2.4 - 2, burn: n => -n * 1.7, soulfire: n => -n * (n + 1) / 2 * 1.4, bleed: n => -n * 1.3, numb: () => -6, silence: () => -4, stun: () => -12, jinx: n => -n * 2, engulf: () => -13, exposed: n => -n, weak: n => -n * 1.5, fear: n => -n * 2, chill: n => -n, marked: () => -3, doom: () => -6 };
   const B = G.Bot = {
     W: { HERO, FOE },
     value(C) {
-      if (C.phase === 'over') { let v = C.win ? 1000 : -1000; for (const h of C.heroes) v += h.down ? -45 : h.hp; return v; }
-      let v = 0; const hp = {}, inc = {}, naive = B.naive; const k = .5 + .06 * C.tier;
-      for (const h of C.heroes) { if (h.down) { v -= 50; continue; } hp[h.uid] = h.hp; inc[h.uid] = 0; v += h.hp + (h.res + (h.res2 || 0)) * .9 + Math.min(4, h.acts) * .15; for (const s in h.st) if (HERO[s]) v += HERO[s](h.st[s], h, C); }
+      const lamp = C.heroes.some(h => C.lampy(h)) ? B.lamp(C) : 0;
+      if (C.phase === 'over') { let v = (C.win ? 1000 : -1000) + lamp; for (const h of C.heroes) v += h.down ? -45 : h.hp; return v; }
+      let v = lamp; const hp = {}, inc = {}, naive = B.naive; const k = .5 + .06 * C.tier;
+      for (const h of C.heroes) { if (h.down) { v -= 50; continue; } hp[h.uid] = h.hp; inc[h.uid] = 0; v += h.hp + ((C.lampy(h) ? 0 : h.res) + (h.res2 || 0)) * .9 + Math.min(4, h.acts) * .15; for (const s in h.st) if (HERO[s]) v += HERO[s](h.st[s], h, C); }
       /* 打進下一階段是進展：沒有這一項，只看眼前盤面的試算會因為「怕觸發第二階段」而停手 */
       for (const f of C.foes) if (f.boss) v += (f.dead ? 3 : f.phase || 0) * 70;
       for (const f of C.army()) {
@@ -21,6 +22,8 @@
       if (C.phase === 'player') { const acts = C.up().reduce((n, h) => n + h.acts, 0), n = C.free().length; for (const d of C.dice) if (d.stolenBy && !d.used) v -= 1.5 + d.face * (acts > n && (C.get(d.stolenBy) || { def: {} }).def.prop ? .4 : .15); }
       v += (C.gold || 0) * .1; for (const d of C.dice) if (d.held) v += (d.face + d.plus - 10) * .5; for (const d of C.free()) if (d.temp) v += 1.5; v += C.run.insp * 2.2; return v;
     },
+    /* 有人拿燈火出招時，燈火值多少分。越暗越貴：掉過 85、60 全隊都會變弱，之後的路也要用；首領戰打完這一層就結束，可以大方一點 */
+    lamp(C) { const n = C.light(), b = C.bt || {}; return (Math.min(n, 100) * .8 + Math.min(n, 60) * .6 + Math.min(n, 25)) * (b.boss ? .5 : 1); },
     /* 每個技能只試最低、中間、最高與剛好命中的骰子，避免組合爆炸 */
     dice(C, h, s) { const L = C.dice.filter(d => C.dieOk(h, s, d)).sort((a, b) => G.seen(a) + a.plus - G.seen(b) - b.plus); if (L.length <= 4) return L; return [L[0], L[Math.floor(L.length / 3)], L[Math.floor(L.length * 2 / 3)], L[L.length - 1]]; },
     options(C) {

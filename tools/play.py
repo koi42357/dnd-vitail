@@ -8,6 +8,7 @@
   --seed 種子      同一個種子，結果（連對白與演出）每次都一樣
   --party 職業,職業,職業    fast 不寫就每趟隨機抽三人
   --asc 刻度       難度刻度
+  --woe 編號       每一層都帶這種麻煩（content/woes.js），刻度 4 以上才有
   --mods 名稱      加上 mods/ 裡的模組
   --jobs 分頁數    同時跑幾個，只影響快慢，不影響結果（預設 4）
 fast
@@ -88,7 +89,7 @@ def page(o, seed, draw): return f"tools/ui.html?rs={urllib.request.quote(seed)}"
 
 def jump(o, seed):
     # auto 和 shot 的準備動作必須一模一樣（連畫質也是，自動降畫質會重排版面、改變時間），重播才對得上
-    a = {k: v for k, v in dict(at=o['at'], seed=seed, party=o['party'], biome=o['biome'], asc=o['asc']).items() if v}
+    a = {k: v for k, v in dict(at=o['at'], seed=seed, party=o['party'], biome=o['biome'], asc=o['asc'], woe=o['woe']).items() if v}
     return "await T.rdy;G.Meta.d.set.quality='high';G.app.apply();G.app.resize();" + (f'await T.jump({J(a)});' if o['at'] else '')
 
 
@@ -142,7 +143,7 @@ def main():
     sys.stdout.reconfigure(encoding='utf-8'); a = sys.argv[1:]; mode = a.pop(0) if a else ''
     if mode not in ('fast', 'auto', 'shot'): print(__doc__); return 0
     g = lambda k, d='': cdp.opt(a, '--' + k, d); on = lambda k: ('--' + k in a) and (a.remove('--' + k) or True)
-    o = dict(seed=g('seed', 'a'), party=g('party'), asc=int(g('asc', 0)), mods=g('mods'), jobs=int(g('jobs', 4)), n=int(g('n', 40 if mode == 'fast' else 1)), json=g('json'), at=g('at'), biome=g('biome'), size=[tuple(map(int, s.split('x'))) for s in g('size', '1280x720').split(',')], opt=g('opt', '{}'), sec=float(g('sec', 1500)), trace=g('trace'), t=g('t'), vt=g('vt'), js=g('js'), out=g('out', str(cdp.ROOT / 'out/play')), v=on('v'), touch=on('touch'), twice=on('twice'), auto=on('auto'))
+    o = dict(seed=g('seed', 'a'), party=g('party'), asc=int(g('asc', 0)), mods=g('mods'), woe=g('woe'), jobs=int(g('jobs', 4)), n=int(g('n', 40 if mode == 'fast' else 1)), json=g('json'), at=g('at'), biome=g('biome'), size=[tuple(map(int, s.split('x'))) for s in g('size', '1280x720').split(',')], opt=g('opt', '{}'), sec=float(g('sec', 1500)), trace=g('trace'), t=g('t'), vt=g('vt'), js=g('js'), out=g('out', str(cdp.ROOT / 'out/play')), v=on('v'), touch=on('touch'), twice=on('twice'), auto=on('auto'))
     if a: print('看不懂的選項：', *a); return 2
     cdp.start()
     try: return int(asyncio.run({'fast': fast, 'auto': auto, 'shot': shot}[mode](o)))
