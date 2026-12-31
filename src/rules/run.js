@@ -42,7 +42,7 @@
     light(run, n, step) { const o = run.light; if (n < 0) n = R.fire(run, 'lightLoss', { v: n, step: step ? 1 : 0 }).v; run.light = G.clamp(run.light + n, 0, run.lightMax || 100); /* 這一趟最暗的時候，守窗人會問起 */ if (!(run.dim <= run.light)) run.dim = run.light; return run.light - o; },
     /* 燈火四段：85 以上英雄變強，60 以下變弱，10 以下更弱而且怪物變強。各段多少在 G.BAL.lamp */
     darkAt: n => n >= 85 ? 0 : n > 60 ? 1 : n > 10 ? 2 : 3, dark: run => R.darkAt(run.light),
-    DARK: [['旺盛', 0], ['明亮', 1], ['昏黃', 2], ['將熄', 3]].map(([name, i]) => ({ name, get desc() { const L = G.BAL.lamp, p = v => (v > 1 ? '+' : '-') + Math.round(Math.abs(v - 1) * 100) + '%', o = [L.hero[i] !== 1 && '英雄傷害 ' + p(L.hero[i]), L.die[i] && '敵人骰值 +' + L.die[i], L.foe[i] !== 1 && '敵人傷害 ' + p(L.foe[i]), L.ambush[i] > .2 && '容易遭到伏擊', L.loot[i] !== 1 && '獎勵 ' + p(L.loot[i])].filter(Boolean); return o.length ? o.join('，') + '。' : '傷害沒有增減。'; } })),
+    DARK: [['旺盛', 0], ['明亮', 1], ['昏黃', 2], ['將熄', 3]].map(([name, i]) => ({ name, get desc() { const L = G.BAL.lamp, p = v => (v > 1 ? '+' : '-') + Math.round(Math.abs(v - 1) * 100) + '%', o = [L.hero[i] !== 1 && '英雄傷害 ' + p(L.hero[i]), L.die[i] && '敵人的骰子 +' + L.die[i], L.foe[i] !== 1 && '敵人傷害 ' + p(L.foe[i]), L.ambush[i] > .2 && '容易遭到伏擊', L.loot[i] !== 1 && '獎勵 ' + p(L.loot[i])].filter(Boolean); return o.length ? o.join('，') + '。' : '傷害沒有增減。'; } })),
     lootMul: run => R.num(run, 'loot', G.BAL.lamp.loot[R.dark(run)]),
     insp(run, n) { const o = run.insp; run.insp = G.clamp(run.insp + n, 0, run.inspMax); return run.insp - o; },
     addItem(run, id) { if (run.items.length >= run.itemMax) return false; run.items.push(id); return true; },

@@ -11,17 +11,17 @@
   D('choir', 'dice1', { name: '合唱骰', c: '#ffc0e8', rar: 2, desc: '從本回合使用的第三顆骰子起，點數 +6。', late: 6 });
   /* ---- 骰子包・星落 ---- */
   D('nova', 'dice2', { name: '新星骰', c: '#fff0c0', rar: 3, desc: '用它每打出一次重擊，就依樓層對所有敵人造成 12／18／24 點神聖傷害。', hit(C, a, d, t, x) { if (x.r.crit) for (const f of C.live()) C.damage(a.src, f, 6 + 6 * T(C), 'holy', { dot: 1 }); } });
-  D('comet', 'dice2', { name: '彗星骰', c: '#80c8ff', rar: 2, desc: '用它攻擊時，傷害增加點數的三分之一，沒命中就不加。', pure: 1, hit(C, a, d, t, x) { x.once += Math.ceil(d.face / 3); } });
+  D('comet', 'dice2', { name: '彗星骰', c: '#80c8ff', rar: 2, desc: '用它攻擊時，點數越高傷害越多：6 點 +2，18 點 +6。沒命中就不加。', pure: 1, hit(C, a, d, t, x) { x.once += Math.ceil(d.face / 3); } });
   D('moon', 'dice2', { name: '月相骰', c: '#d0d8ff', rar: 1, desc: '奇數回合 18 點，偶數回合 6 點。', roll: C => C.round & 1 ? 18 : 6 });
   D('gate', 'dice2', { name: '星門骰', c: '#7a5ae0', rar: 2, desc: '使用後，免費重擲你所有 8 點以下的骰子。', used(C, a, d) { for (const x of C.dice.slice()) if (x !== d && C.usable(x) && x.face <= 8) C.reroll(x, true); } });
-  D('eclipse', 'dice2', { name: '日蝕骰', c: '#403060', rar: 2, desc: '用它攻擊時，每打中一下，目標本回合骰值 -4。', hit(C, a, d, t) { C.foeDie(t, -4); } });
+  D('eclipse', 'dice2', { name: '日蝕骰', c: '#403060', rar: 2, desc: '用它攻擊時，每打中一下，目標這回合的骰子 -4。', hit(C, a, d, t) { C.foeDie(t, -4); } });
   D('king', 'dice2', { name: '王者骰', c: '#ffc840', rar: 3, desc: '骰袋每有一種特殊骰，點數 +1（最多 +8）。', king: 1 });
   const add = (n, f) => { const o = G.diceRules.hooks[n]; G.diceRules.hooks[n] = function (C, e) { if (o) o(C, e); f(C, e); }; }; const plus = (C, d, order) => { const x = G.get('die', d.type); let v = 0; if (x.late && order >= 3) v += x.late; if (x.king) v += Math.min(8, new Set(C.run.dice.map(q => q.type).filter(q => q !== 'plain' && q !== 'king')).size); return v; };
   add('dieUse', (C, e) => { e.a.val += plus(C, e.die, e.a.order); }); add('attack', (C, e) => { if (e.pre && e.a.die) e.plus += plus(C, e.a.die, e.a.order); }); add('q_draw', (C, e) => { if (C.flags.debt) { e.v = Math.max(2, e.v - C.flags.debt); C.flags.debt = 0; } });
 
   const R = (id, lock, rar, name, icon, c, desc, d) => G.def('relic', id, Object.assign({ lock, name, icon, c, rar, desc }, d));
   /* ---- 聖物包・盟約遺產 ---- */
-  R('p1_whistle', 'relic1', 2, '狼族銀哨', 'horn', '#a8c0ff', '每回合首次施法後，獲得 1 顆點數減半的臨時骰。', { hooks: { afterAct(C, a) { if (a.skill.kind === 'spell' && C.flags.whis !== C.round && a.die) { C.flags.whis = C.round; C.addDie({ face: Math.max(1, Math.ceil(a.die.face / 2)) }); } } } });
+  R('p1_whistle', 'relic1', 2, '狼族銀哨', 'horn', '#a8c0ff', '每回合第一次施法後，多 1 顆骰子，點數是施法那顆的一半。', { hooks: { afterAct(C, a) { if (a.skill.kind === 'spell' && C.flags.whis !== C.round && a.die) { C.flags.whis = C.round; C.addDie({ face: Math.max(1, Math.ceil(a.die.face / 2)) }); } } } });
   R('p1_mane', 'relic1', 1, '獅族戰鼓', 'note', '#ff9a5a', '有英雄倒下時，其他人獲得 5 層激昂與 1 個行動點（敵方回合則延到下回合）。', { hooks: { heroDown(C) { const now = C.phase === 'player', r = C.round + 1; for (const h of C.up()) { C.stack(h, 'might', 5); if (now) h.acts++; else h.mem.mane = { r, n: (h.mem.mane && h.mem.mane.r === r ? h.mem.mane.n : 0) + 1 }; } }, q_acts(C, e) { const m = hero(e) && e.u.mem.mane; if (m && m.r === C.round && e.v > 0) e.v += m.n; } } });
   R('p1_antler', 'relic1', 2, '鹿角燭臺', 'candle', '#fff0b0', '燈火高於 60 時，每回合開始依樓層為傷勢最重的英雄恢復 5／7／9 點生命。', { hooks: { roundStart(C) { if (C.dark > 1) return; const t = C.up().sort((a, b) => a.hp / a.max - b.hp / b.max)[0]; if (t && t.hp < t.max) C.heal(t, 3 + 2 * T(C)); } } });
   R('p1_tail', 'relic1', 2, '狐尾護符', 'charm', '#ff8a4a', '沒命中時的傷害比例 +25%（原為 30%）。', { icon: 'amulet', hooks: { q_graze(C, e) { if (hero(e)) e.v += .25; } } });
