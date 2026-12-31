@@ -1,7 +1,7 @@
 /* 第一層怪物：沉眠地窖、螢光溶洞 */
 (function (G) {
   'use strict';
-  const { monster, hurtAlly } = G.M;
+  const { monster, sow, reap, farm } = G.M;
   monster('skeleton', {
     name: '鏽骨衛兵', reform: 1, tier: 1, cr: 1, hp: 24, ac: 14, fort: 11, ref: 11, will: 10, atk: 4, weak: ['blunt', 'holy'], resist: ['pierce', 'shadow'], immune: ['bleed', 'poison', 'fear'], tags: ['undead'], voice: 'foe_bone',
     desc: '守墓的骨骸，連「死」這件事都忘了。', trait: ['重組', '第一次被擊倒時以 40% 生命站起。用鈍擊或神聖傷害擊殺可阻止，替他們守過夜也不會再站起來。劍上的鏽會讓人中毒。'], tip: '最後一擊用鎚子或聖光。',
@@ -17,7 +17,7 @@
   monster('cube', {
     name: '凝膠方塊', tier: 1, cr: 1.5, hp: 44, ac: 9, fort: 14, ref: 7, will: 14, atk: 5, weak: ['cold', 'bolt'], resist: ['slash', 'pierce'], immune: ['bleed', 'fear', 'exposed'], tags: ['ooze'], voice: ['foe_squish', .8],
     desc: '一整格走廊都是牠。裡頭還漂著上一支隊伍。', trait: ['吞沒', '把一名英雄吞進體內：無法行動，每回合結束受到毒素傷害。依樓層對牠累積造成 14／18／22 點傷害，就能救出。'], tip: '多用寒冰與雷電，少用斬擊與穿刺。',
-    moves: { slam: { name: '酸液拍擊', w: 3, d: [1, 6, 2], type: 'poison', fx: 'acid' }, engulf: { name: '吞沒', w: 3, cd: 4, d: [1, 4], type: 'poison', vs: 'ref', fx: 'engulf', when: (C, f) => !f.mem.eng && C.up().filter(h => !h.st.engulf).length > 1, adds: { engulf: 1 }, addIf: (C, h) => C.up().some(x => x !== h && !x.st.engulf), /* 不吞最後一個還能動的人 */ on(C, f, h) { if (this.addIf(C, h)) { f.mem.eng = h.uid; f.mem.took = 0; } }, text: '命中時吞沒：無法行動並持續受傷' }, ooze: { name: '腐蝕', w: 1, cd: 3, tg: 'two', vs: 'fort', kind: 'curse', type: 'poison', anim: 'cast', fx: 'poison', d: [1, 4], adds: { poison: 2 }, text: '附加中毒' } },
+    moves: { slam: { name: '酸液拍擊', w: 3, d: [1, 6, 2], type: 'poison', fx: 'acid' }, engulf: { name: '吞沒', w: 3, cd: 4, d: [1, 4], type: 'poison', vs: 'ref', fx: 'engulf', when: (C, f) => !f.mem.eng && C.up().filter(h => !h.st.engulf).length > 1, adds: { engulf: 1 }, addIf: (C, h) => C.up().some(x => x !== h && !x.st.engulf), /* 不吞最後一個還能動的人 */ on(C, f, h) { if (this.addIf(C, h)) { f.mem.eng = h.uid; f.mem.took = 0; } }, text: '命中時吞沒：無法行動並持續受傷' }, ooze: { name: '腐蝕', w: 1, cd: 3, tg: 'two', vs: 'fort', kind: 'curse', type: 'poison', anim: 'cast', fx: 'poison', d: [1, 4], adds: { sunder: 2 }, text: '命中時破甲 2 層，盔甲被泡軟了' } },
     hooks: {
       whenDown: 1, hurt(C, e, o) { if (e.t !== o || !o.mem.eng) return; o.mem.took = (o.mem.took || 0) + e.n; if (o.mem.took >= 10 + 4 * C.tier) { const h = C.get(o.mem.eng); o.mem.eng = null; if (h) { C.clear(h, 'engulf'); C.ev('text', { u: h.uid, s: '脫困！', c: '#8affe0' }); } } },
       heroDown(C, e, o) { if (o.mem.eng && !C.up().some(h => !h.st.engulf)) { const h = C.get(o.mem.eng); o.mem.eng = null; if (h) { C.clear(h, 'engulf'); C.ev('text', { u: h.uid, s: '脫困！', c: '#8affe0' }); } } }, /* 只剩肚子裡的人：吐出來，不讓戰鬥變成死局 */
@@ -36,11 +36,13 @@
     moves: { stab: { name: '陰險短刀', w: 3, d: [1, 6, 1], type: 'pierce', anim: 'attack', fx: 'stab' }, steal: { name: '順手牽骰', w: 3, cd: 3, tg: 'one', kind: 'curse', fx: 'dark', when: (C, f) => !C.dice.some(d => d.stolenBy === f.uid) && C.live().filter(x => x.intent && x.intent.id === 'steal').length < 1, use(C, f) { f.mem.steal = 1; C.ev('text', { u: f.uid, s: '嘿嘿…', c: '#ffd35a' }); }, text: '下回合偷走你最高的骰子' }, sand: { name: '撒沙', w: 1.2, cd: 3, d: [1, 4], type: 'pierce', vs: 'ref', fx: 'dust', adds: { weak: 1 }, text: '命中時虛弱' } },
     hooks: { roundStart(C, e, o) { if (o.mem.steal) { o.mem.steal = 0; if (C.dice.filter(d => C.usable(d)).length > 3) C.steal(o, C.top(1)); } } }
   });
+  /* 菌靈：種孢子 → 拔菇 → 撞人，一直輪。同一回合只有一隻在拔；種不進去或拔過了就改撞人 */
   monster('myconid', {
-    name: '菌靈', tier: 1, cr: 1.15, hp: 26, ac: 11, fort: 13, ref: 9, will: 12, atk: 4, row: 1, weak: ['fire', 'slash'], immune: ['poison', 'bleed'], tags: ['plant'], voice: ['foe_squish', 1.2],
-    desc: '牠替孢子聖母種菇，種在睡著的人身上。', trait: ['孢子之身', '死亡時噴出毒孢子，全隊中毒。會治療同伴。'], tip: '最先打牠，或留到最後。',
-    moves: { spore: { name: '毒孢子', w: 3, tg: 'two', kind: 'curse', vs: 'fort', anim: 'cast', fx: 'poison', d: [1, 4], type: 'poison', adds: { poison: t => 2 + t }, text: '附加中毒' }, mend: { name: '菌絲縫補', w: 4, cd: 2, tg: 'ally', kind: 'heal', anim: 'cast', fx: 'heal', when: (C, f) => !!hurtAlly(C, f), use(C, f) { const t = hurtAlly(C, f) || f; C.heal(t, t.max * .3, f); }, text: '治療受傷的同伴' }, slam: { name: '傘蓋衝撞', w: 1.5, d: [1, 6, 1], type: 'blunt', fx: 'impact' } },
-    hooks: { whenDown: 1, death(C, e, o) { if (e.t === o) { C.ev('fx', { u: o.uid, fx: 'poison' }); for (const h of C.up()) C.stack(h, 'poison', 1 + C.tier); } } }
+    name: '菌靈', tier: 1, cr: 1.15, hp: 30, ac: 11, fort: 13, ref: 9, will: 12, atk: 4, row: 1, weak: ['fire', 'slash'], immune: ['poison', 'bleed'], tags: ['plant'], voice: ['foe_squish', 1.2], sower: 1,
+    desc: '牠替孢子聖母種菇，種在睡著的人身上。', trait: ['種菇', '打傷你就種下孢子，等菇長大再拔走，接到自己身上。每拔走 1 層，牠的傷害 +25%，整場戰鬥都不會退。拔的時候身上有護盾，牠就拔不走。會種菇的怪物全倒下，菇就會枯掉。'], tip: '先打倒牠。來不及的話，牠要種和要拔的時候舉盾，或用月桂草把菇清掉。',
+    ai(C, f) { const ripe = C.ripe().length && !C.live().some(x => x !== f && x.intent && x.intent.m.tg === 'spored'); return f.last === 'reap' ? 'slam' : ripe ? 'reap' : f.last === 'sow' ? 'slam' : 'sow'; },
+    moves: { sow: sow({ name: '種孢子', tg: 'two', d: [1, 4, 1] }), reap: reap({ name: '拔菇', d: [1, 6] }), slam: { name: '傘蓋衝撞', d: [1, 6, 1], type: 'blunt', fx: 'impact' } },
+    hooks: farm
   });
   monster('moth', {
     name: '食燈蛾', tier: 1, cr: .8, hp: 20, ac: 14, fort: 9, ref: 15, will: 10, atk: 5, weak: ['fire'], tags: ['beast'], voice: ['foe_skitter', 1.3],
@@ -50,9 +52,9 @@
   });
   monster('spider', {
     name: '織影蛛', tier: 1, cr: 1, hp: 27, ac: 13, fort: 11, ref: 13, will: 9, atk: 5, weak: ['fire', 'blunt'], tags: ['beast'], voice: 'foe_skitter',
-    desc: '牠把骰子黏在網子中間，自己縮在旁邊，等人伸手去拿。', trait: ['縛命蛛絲', '黏住你下回合的骰子，要花 1 行動點扯開。毒牙使人中毒。'], tip: '黏住的是爛骰子，就別理它。',
-    moves: { bite: { name: '毒牙', w: 3, d: [1, 6], type: 'pierce', fx: 'bite', adds: { poison: t => 1 + t }, text: '附加中毒' }, web: { name: '蛛網噴吐', w: 2.6, cd: 2, tg: 'one', ranged: 1, kind: 'curse', anim: 'cast', fx: 'web', use(C, f) { f.mem.web = 2; }, text: '下回合黏住 2 顆骰子' }, pounce: { name: '撲殺', w: 1.4, cd: 2, tg: 'weak', d: [1, 10], type: 'pierce', fx: 'bite' } },
-    hooks: { roundStart(C, e, o) { if (o.mem.web) { C.hexDice(o.mem.web, 'web'); o.mem.web = 0; } } }
+    desc: '牠把骰子黏在網子中間，自己縮在旁邊，等人伸手去拿。', trait: ['等你伸手', '黏住你下回合的骰子，要花 1 行動點扯開。誰去扯，牠這回合就改咬誰。毒牙使人中毒。'], tip: '黏住的是爛骰子就別理它。要拿，就叫有護盾的人去拿。',
+    moves: { bite: { name: '毒牙', w: 3, d: [1, 6], type: 'pierce', fx: 'bite', adds: { poison: t => 1 + t }, text: '附加中毒' }, web: { name: '黏骰子', w: 2.6, cd: 2, tg: 'one', ranged: 1, kind: 'curse', anim: 'cast', fx: 'web', use(C, f) { f.mem.web = 2; }, text: '下回合黏住 2 顆骰子' }, pounce: { name: '撲殺', w: 1.4, cd: 2, tg: 'weak', d: [1, 10], type: 'pierce', fx: 'bite' } },
+    hooks: { roundStart(C, e, o) { if (o.mem.web) { C.hexDice(o.mem.web, 'web', null, o.uid); o.mem.web = 0; } } }
   });
   monster('mimic', {
     name: '寶箱怪', tier: 1, cr: 1.9, hp: 46, ac: 12, fort: 13, ref: 9, will: 11, atk: 5, weak: ['fire'], immune: ['fear'], tags: ['aberration'], voice: ['foe_growl', 1.25],
