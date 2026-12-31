@@ -31,7 +31,7 @@
     { t: '搔搔它的鼻子', d: '伸出一根手指，找找鼻子在哪。希望那是鼻子。', check: { s: 'wis', dc: 0, tag: 'insight' }, ok: E => { E.insp(1); E.gold(40); return '「哈啾！」一個大噴嚏把繭撐破了。兔子商人爬出來，塞給你們一把金幣。'; }, bad: E => { E.hurt(.1, E.hi); return '那不是鼻子，是蜘蛛的嘴。'; } },
     { t: '點火', d: '把暖身酒潑到網上點火，順便叫裡面的人縮起來。', req: { item: 'oil', soft: 1 }, use: { item: 'oil' }, go: E => { E.gold(30); E.dice(3); return '網燒掉了，上面的骰子和金幣掉了一地。兔子商人從繭裡滾出來，拍著尾巴上的火跑了。'; } }] });
   V('spore_feast', { name: '菌靈的宴席', art: 'p_feast', biome: ['fungal'], text: '菌靈煮了一桌熱騰騰的菜，替你們空出三張椅子。先來的客人頭上都長了菇，還在吃。', ops: [
-    { t: '入座', d: '挑張椅子坐下，吃了恢復生命。失敗：中毒進下一戰', check: { s: 'con', dc: 0, tag: 'endure' }, ok: E => { E.heal(.35); E.maxHp(3); return '真的很好吃，傷口也不痛了。菌靈一直替你們夾菜，一直看你們的頭頂。'; }, bad: E => { E.heal(.2); E.next1('n_poison'); return '吃到第三道菜，肚子痛了起來。菌靈又替你盛了一碗。'; } },
+    { t: '入座', d: '挑張椅子坐下，吃了恢復生命。失敗：每個人身上長著孢子進下一戰', check: { s: 'con', dc: 0, tag: 'endure' }, ok: E => { E.heal(.35); E.maxHp(3); return '真的很好吃，傷口也不痛了。菌靈一直替你們夾菜，一直看你們的頭頂。'; }, bad: E => { E.heal(.2); E.next1('n_spore'); return '吃到第三道菜，每個人頭上都冒出一朵小菇。菌靈又替你們盛了一碗。'; } },
     { t: '帶菜來分享', d: '把你們的口糧擺上桌，也分給先來的客人。', req: { item: 'ration', soft: 1 }, use: { item: 'ration' }, go: E => { E.heal(.3); E.relic(2); return '有個客人吃了你們的口糧，停下來，把頭上的菇拔掉。他塞給你們一件東西，頭也不回地走了。'; } },
     { t: '打包帶走', d: '拿走桌上的兩件道具，但可能得罪牠們', go: E => { E.item('herb'); E.item('potion'); if (E.rng.chance(.5)) { E.fight({ gid: 'fungal_g23', note: '失禮的客人' }); return '你把桌上的藥草和藥水收進背包。菌靈白煮了一桌，全都站了起來。'; } return '你把桌上的藥草和藥水收進背包。菌靈忙著勸別人多吃一點，沒空理你們。'; } }] });
   V('glow_pool', { name: '螢光池', art: 'p_pool', biome: ['fungal'], text: '池水又暖又亮。水底有一隻眼睛，對你眨了一下。', ops: [
@@ -74,7 +74,7 @@
     { t: '用光暖開它', d: '燈火 -30', req: { test: r => r.light >= 30, text: '燈火不足' }, go: E => { E.light(-30); E.relic(2); return '「是我放那個人進來的。」掉出一樣東西。'; } },
     { t: '說出自己的', d: '對著冰牆，說出一件你一直沒說的事。', check: { s: 'cha', dc: 0, tag: 'insight' }, ok: E => { E.scar(-1); E.insp(2); return `${E.name}說完，冰也化了。`; }, bad: E => { E.insp(1); return '你沒說出口。冰似乎也懂。'; } },
     { t: '整塊搬走', d: '抱住整塊冰往外拖。祕密比看起來重。', check: { s: 'str', dc: 1, tag: 'force' }, ok: E => { E.item('holywater'); E.item('elixir'); return '融成水，祕密都不剩。'; }, bad: E => { E.hurt(.12, E.hi); return '凍傷了。祕密果然很沉。'; } }] });
-  V('ice_organ', { name: '冰管風琴', art: 'p_organ', biome: ['frost'], text: '冰音管裡凍著唱詩班。琴鍵很乾淨，像在等人。', ops: [
+  V('ice_organ', { name: '冰管風琴', art: 'p_iceorgan', biome: ['frost'], text: '冰音管裡凍著唱詩班。琴鍵很乾淨，像在等人。', ops: [
     { t: '彈首溫暖的歌', d: '哈口氣暖手，彈一首大家小時候都聽過的歌。', check: { s: 'cha', dc: 1, tag: 'music' }, ok: E => { E.heal(.3); E.relic(1); return '冰化了，唱詩班跟著琴聲把整首歌唱完，在琴鍵上留下一樣東西。'; }, bad: E => { E.hurt(.1, 'all'); return '不協和音震出了冰刀。'; } },
     { t: '彈奏戰歌', d: '挑最響的鍵，彈一首出征的曲子。失敗：引來戰鬥', check: { s: 'cha', dc: -1, tag: 'music' }, ok: E => { E.next1('n_might'); return '步伐自己踏上了拍子。'; }, bad: E => { E.fight({ biome: 'frost', note: '被吵醒的聽眾' }); return '有聽眾了。牠們不喜歡。'; } },
     { t: '敲下音管', d: '骰子 3 選 1，燈火 -5', go: E => { E.dice(3); E.light(-5); return '音管斷了，凍在裡面的骰子滾了出來。'; } }] });

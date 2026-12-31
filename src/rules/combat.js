@@ -95,7 +95,7 @@
     tumble(d) { const T = G.get('die', d.type); d.face = T.roll ? T.roll(this, this.rng) : this.rng.die(20); if (d.face === 20) this.stats.nat20++; return d.face; }
     addDie(o) { const d = this.mkDie((o && o.type) || 'plain', Object.assign({ temp: true }, o || {})); this.dice.push(d); this.ev('addDie', { id: d.id }); return d; }
     nextRound() {
-      this.round++; this.phase = 'player'; this.late = 0; this.acted = 0; this.flags.used = 0; this.flags.items = 0; this.flags.hitBy = {}; this.ev('round', { n: this.round });
+      this.round++; this.mv = null; this.phase = 'player'; this.late = 0; this.acted = 0; this.flags.used = 0; this.flags.items = 0; this.flags.hitBy = {}; this.ev('round', { n: this.round });
       for (const h of this.up()) { h.block = this.q(h, 'keepBlock', 0) ? Math.floor(h.block * this.q(h, 'keepBlock', 0)) : 0; h.acts = this.q(h, 'acts', h.def.acts || 2); h.mem.turn = {}; h.usedTurn = 0; for (const s of h.skills) if (s.cd > 0) s.cd--; for (const s of h.skills) s.turn = 0; }
       this.drawDice(); for (const f of this.live()) this.plan(f); this.fire('roundStart', {}); for (const h of this.heroes) if (h.st.stun && !h.down) { h.acts = 0; } this.ev('dice', {}); this.ev('intents', {}); this.checkEnd();
     }
@@ -104,17 +104,31 @@
       const m = d.moves[id]; f.last = id; if (m.cd) f.cds[id] = m.cd + 1; let face = this.rng.die(20); f.intent = { id, m, face, plus: this.round === 1 ? (this.o.ambush === 'hero' ? -4 : this.o.ambush === 'foe' ? 2 : 0) : 0, tg: [] }; this.aim(f); this.fixDmg(f.intent); this.fire('foePlan', { u: f, it: f.intent });
     }
     /* 決定招式的當下就把傷害骰擲好，頭上寫的和打下來的才會是同一個數字。每一下各擲一次；打好幾個人的，每個人各有自己的骰子（用站位 i 找，有人倒下也不會對錯人） */
-    fixDmg(it) { const m = it.m; if (m.d) it.rolls = Array.from({ length: m.hits || 1 }, () => (m.tg === 'all' || m.tg === 'two' ? this.heroes : [0]).map(() => this.roll(m.d))); }
+    fixDmg(it) { const m = it.m; if (m.d) it.rolls = Array.from({ length: m.hits || 1 }, () => (['all', 'two', 'spored'].includes(m.tg) ? this.heroes : [0]).map(() => this.roll(m.d))); }
     foeDmg(it, k, h) { const L = it.rolls && it.rolls[k]; return L ? L[L.length > 1 ? h.i : 0] : this.avg(it.m.d); }
     /* 決定意圖目標 */
     aim(f) {
       const m = f.intent.m, H = this.up(); if (!H.length) return; const vis = H.filter(h => !h.st.hidden), P = vis.length ? vis : H, tg = m.tg || 'one';
-      if (tg === 'self' || tg === 'allies' || tg === 'ally') { f.intent.tg = []; return; } if (tg === 'all') { f.intent.tg = H.map(h => h.uid); return; }
-      const guard = P.filter(h => h.st.taunt); const w = h => { if (guard.length) return guard.includes(h) ? 1 : 0; if (tg === 'weak') return h === P.reduce((a, b) => a.hp < b.hp ? a : b) ? 1 : 0; if (tg === 'back') return h === P[P.length - 1] ? 1 : 0; return m.ranged ? 3 : [5, 3, 1.6][Math.min(2, H.indexOf(h))]; };
+      if (tg === 'self' || tg === 'allies' || tg === 'ally') { f.intent.tg = []; return; } if (tg === 'all') { f.intent.tg = H.map(h => h.uid); return; } if (tg === 'spored') { f.intent.tg = this.ripe().map(h => h.uid); return; }
+      const guard = P.filter(h => h.st.taunt); const w = h => { if (guard.length) return guard.includes(h) ? 1 : 0; if (tg === 'weak') return h === P.reduce((a, b) => a.hp < b.hp ? a : b) ? 1 : 0; if (tg === 'back') return h === P[P.length - 1] ? 1 : 0; return m.ranged ? 3 : /* 近戰打不到最後一個人，要前面剩不到兩個人站著才打得到 */ [5, 3, vis.length > 2 || !vis.length ? 0 : 1][Math.min(2, H.indexOf(h))]; };
       if (tg === 'two') { f.intent.tg = this.rng.shuffle(P).slice(0, 2).map(h => h.uid); if (guard.length && !f.intent.tg.includes(guard[0].uid)) f.intent.tg[0] = guard[0].uid; return; }
       f.intent.tg = [this.rng.weighted(P, w).uid];
     }
-    retarget() { for (const f of this.live()) { if (!f.intent) continue; const m = f.intent.m; if (['self', 'allies', 'ally', 'all'].includes(m.tg)) { if (m.tg === 'all') f.intent.tg = this.up().map(h => h.uid); continue; } const t = f.intent.tg.map(id => this.get(id)); const guard = this.up().find(h => h.st.taunt); if (t.some(h => !h || h.down || (h.st.hidden && this.up().some(x => !x.st.hidden))) || (guard && !t.includes(guard))) this.aim(f); } this.ev('intents', {}); }
+    retarget() { for (const f of this.live()) { if (!f.intent) continue; const m = f.intent.m; if (['self', 'allies', 'ally', 'all', 'spored'].includes(m.tg)) { if (m.tg === 'all' || m.tg === 'spored') this.aim(f); continue; } const t = f.intent.tg.map(id => this.get(id)); const guard = this.up().find(h => h.st.taunt); if (t.some(h => !h || h.down || (h.st.hidden && this.up().some(x => !x.st.hidden))) || (guard && !t.includes(guard))) this.aim(f); } this.ev('intents', {}); }
+    /* ---------- 換位置 ----------
+       英雄的 i 就是站位，0 是最前面；C.heroes 一直照站位排。敵人瞄準的是位置：換了人，就改打站到那裡的人（盯著「最虛弱」「身上有孢子」「正在嘲諷」的例外，那是認人的）。
+       花 1 個行動點走一格，敏捷 17 以上一次可以走兩格。還沒做別的事之前可以反悔：走回原本的位置就退點數，所以花多少是看離原本的位置多遠 */
+    steps(u) { return this.q(u, 'steps', u.stats.dex >= 17 ? 2 : 1); }
+    moveCost(u, to) { const v = this.mv && this.mv.u === u.uid ? this.mv : { at: u.i, paid: 0 }; return Math.ceil(Math.abs(to - v.at) / this.steps(u)) - v.paid; }
+    moveWhy(u, to) { if (this.phase !== 'player') return '還沒輪到你'; if (!u || u.side !== 'hero' || !(to >= 0 && to < this.heroes.length) || to !== Math.floor(to)) return '不能站在那裡'; if (u.down) return '倒下了'; if (to === u.i) return '已經站在這裡了'; if (u.st.stun) return '暈眩中'; for (const k in u.st) { const L = G.get('status', k).lock; if (L) return L; } return this.moveCost(u, to) > u.acts ? '沒有行動點' : ''; }
+    /* 不動 rng。事件 move { u, from, to, order 從前到後的 uid, back 是走回原位退了點數, acts 剩下的行動點 } */
+    move(u, to) {
+      if (this.moveWhy(u, to)) return false; const n = this.moveCost(u, to), from = u.i, old = this.heroes; if (!this.mv || this.mv.u !== u.uid) this.mv = { u: u.uid, at: from, paid: 0 }; u.acts -= n; this.mv = { u: u.uid, at: this.mv.at, paid: this.mv.paid + n };
+      const L = old.filter(h => h !== u); L.splice(to, 0, u); this.heroes = L; L.forEach((h, i) => { h.i = i; });
+      const hid = this.up().some(h => !h.st.hidden), ok = h => !h.down && !(hid && h.st.hidden);
+      for (const f of this.live()) { const it = f.intent, k = it && (it.m.tg || 'one'); if (!['one', 'two', 'back'].includes(k)) continue; const T = []; for (const id of it.tg) { const p = old.findIndex(h => h.uid === id), o = old[p], h = L[p]; T.push(!o || o.st.taunt || !ok(h) || T.includes(h.uid) ? id : h.uid); } it.tg = T.filter((id, i) => T.indexOf(id) === i); }
+      this.ev('move', { u: u.uid, from, to, order: L.map(h => h.uid), back: n < 0 ? 1 : 0, acts: u.acts }); this.ev('intents', {}); return true;
+    }
     /* 攤開的敵方攻擊結果 */
     foeRoll(f) { const it = f.intent; return G.clamp(it.face + it.plus + this.q(f, 'die', 0), 1, 40); }
     /* 如果現在就結束回合，敵人每一下會打出多少：在複製的戰局裡真的走一遍敵方回合，前一個敵人造成的狀態、每回合只算一次的減傷都會算進去。
@@ -135,6 +149,10 @@
         if (L.length) { list = L.map(x => x.n); o.hit = L.some(x => x.hit); o.crit = L.some(x => x.crit); } else { const k = o.hit ? (o.crit ? 1.5 : 1) : m.half && !h.st.evade ? .5 : 0; list = Array.from({ length: m.hits || 1 }, (_, i) => k ? Math.round(this.dmgCalc(f, h, this.foeDmg(it, i, h0) * f.dk * k, m.type || 'blunt', { move: m, again: i > 0 })) : 0); }
         r.tg.push({ id: h.uid, def: o.def, hit: o.hit, crit: o.crit, dmg: G.sum(list), hits: list.length, list });
       } else for (const id of it.tg) { const h = this.get(id); if (!h || h.down) continue; const o = this.outcome(f, h, m, r.roll, it.face); r.tg.push({ id, def: o.def, hit: m.vs ? o.hit : true, dmg: 0 }); }
+      /* shut：這個人現在擋得住附加的狀態（例如有護盾就種不進孢子）。reap：照現在的樣子會拔走幾層菇 */
+      if (m.addIf) for (const t of r.tg) { const h = this.get(t.id); if (!m.addIf(this, h, Math.max(0, t.dmg - h.block))) t.shut = 1; } if (m.tg === 'spored') r.reap = G.sum(r.tg.map(t => t.shut ? 0 : this.get(t.id).st.spore || 0));
+      /* chase：認人，換位置甩不掉。near：近戰，打不到站最後面的人 */
+      const one = !m.tg || m.tg === 'one'; if (m.tg === 'weak' || m.tg === 'spored' || r.tg.some(t => this.get(t.id).st.taunt)) r.chase = 1; if (one && !m.ranged && m.d) r.near = 1;
       return r;
     }
     outcome(f, h, m, roll, face) { const def = this.defense(h, m.vs || 'ac'), crit = face >= this.q(f, 'crit', 20), tot = roll + this.atkBonus(f); return { def, crit: crit && !h.st.evade, hit: !h.st.evade && (crit || (face > 1 && tot >= def)) }; }
@@ -148,7 +166,7 @@
     boost(d, n) { if (!n) return; if (d.st.frozen) return void this.ev('text', { die: d.id, s: '凍結' }); d.plus += n; this.ev('dieFace', { id: d.id, face: d.face, plus: d.plus }); }
     /* 重擲這顆骰子要花多少靈感；pre 表示只是詢問，不消耗免費次數 */
     rerollCost(d, pre) { if (G.get('die', d.type).free && this.flags.lucky !== this.round) { if (!pre) this.flags.lucky = this.round; return 0; } return this.fire('rerollCost', { n: 1, die: d, pre: !!pre }).n; }
-    reroll(d, free) { if (!d || !this.usable(d) || d.st.frozen) return false; if (!free) { if (this.run.insp < this.rerollCost(d, true)) return false; this.run.insp -= this.rerollCost(d); } const o = d.face; this.tumble(d); this.fire('dieRoll', { die: d, re: true }); this.fire('reroll', { die: d, from: o }); this.ev('reroll', { id: d.id, face: d.face }); return true; }
+    reroll(d, free) { if (!d || !this.usable(d) || d.st.frozen) return false; this.mv = null; if (!free) { if (this.run.insp < this.rerollCost(d, true)) return false; this.run.insp -= this.rerollCost(d); } const o = d.face; this.tumble(d); this.fire('dieRoll', { die: d, re: true }); this.fire('reroll', { die: d, from: o }); this.ev('reroll', { id: d.id, face: d.face }); return true; }
     /* 敵人對我方骰子的干擾：web 沾黏、stone 石化、frozen 凍結（定石骰免疫） */
     dieSt(d, id, v) { if (!d || d.used || G.get('die', d.type).solid) return false; const e = this.fire('dieHex', { die: d, id, v: v == null ? 1 : v, stop: false }); if (e.stop) return false; d.st[id] = e.v; this.ev('dieSt', { id: d.id, st: id }); return true; }
     fresh(d) { return !!d.back && d.back === this.round && !d.used && !d.stolenBy; }
@@ -191,7 +209,7 @@
     act(h, si, dieId, tid, x) {
       const s = h.skills[si], d = s.def; if (this.phase !== 'player' || this.why(h, s)) return false; if (d.react) return this.stance(h, s); const die = d.die === 0 && d.target !== 'die' ? null : this.dice.find(q => q.id === dieId); if (d.die !== 0 || d.target === 'die') { if (!die || !this.dieOk(h, s, die)) return false; }
       let tg = null; if (d.target === 'foe' || d.target === 'ally' || d.target === 'other') { tg = this.get(tid); if (!tg || !this.targets(h, s).includes(tg)) return false; }
-      const c = this.cost(h, s); h.acts -= c.acts; if (c.res) this.gain(h, -c.res); if (c.res2) this.gain(h, -c.res2, 2); const cd = this.lf(s, 'cd', 0); if (cd) s.cd = Math.max(0, this.q(h, 'cd', cd)) + 1; s.uses++; s.turn = (s.turn || 0) + 1; const p = this.skillP(s);
+      this.mv = null; const c = this.cost(h, s); h.acts -= c.acts; if (c.res) this.gain(h, -c.res); if (c.res2) this.gain(h, -c.res2, 2); const cd = this.lf(s, 'cd', 0); if (cd) s.cd = Math.max(0, this.q(h, 'cd', cd)) + 1; s.uses++; s.turn = (s.turn || 0) + 1; const p = this.skillP(s);
       const a = { src: h, u: h, s, skill: d, p, die, face: die ? die.face : 0, tgt: tg, x, cost: c, paid: c.res, paid2: c.res2 }; a.val = die ? this.val(die, h) : 0; if (die && d.invert) { a.face = 21 - die.face; a.val = a.face + die.plus + this.q(h, 'val', 0); }
       const uses = die && d.die !== 0 && !d.keepDie; if (uses) { this.flags.used++; h.usedTurn++; a.order = this.flags.used; this.fire('dieUse', { u: h, die, a }); die.used = true; }
       this.ev('act', { src: h.uid, skill: d.id, anim: d.anim || 'attack', fx: d.fx, tg: tg ? [tg.uid] : d.target === 'foes' ? this.targets(h, s).map(f => f.uid) : d.target === 'allies' ? this.up().map(f => f.uid) : [h.uid], die: die && die.id, uses, val: a.val, name: d.name, paid: { acts: c.acts, res: c.res, res2: c.res2 }, acts: h.acts }); if (c.hp) this.lose(h, c.hp, '代價');
@@ -201,7 +219,7 @@
     itemWhy(id) { const d = G.get('item', id); if (!d.battle) return '戰鬥中無法使用'; if (this.phase !== 'player') return '還沒輪到你'; if ((this.flags.items || 0) >= this.q(null, 'itemsPerRound', 1)) return '本回合已用過道具'; if (d.can && !d.can(this)) return d.canText || '現在用不到'; return null; }
     itemTargets(id) { const t = G.get('item', id).target; return t === 'foe' ? this.live() : t === 'ally' ? this.up() : t === 'down' ? this.heroes.filter(h => h.down) : t === 'die' ? this.dice.filter(d => this.usable(d)) : []; }
     useItem(i, tid) {
-      const id = this.run.items[i]; if (!id || this.itemWhy(id)) return false; const d = G.get('item', id); let t = null; if (['foe', 'ally', 'down', 'die'].includes(d.target)) { t = this.itemTargets(id).find(x => (x.uid || x.id) === tid); if (!t) return false; } this.run.items.splice(i, 1); this.flags.items = (this.flags.items || 0) + 1; this.ev('item', { id, tg: d.target === 'foes' ? this.live().map(f => f.uid) : d.target === 'allies' ? this.up().map(h => h.uid) : t && t.uid ? [t.uid] : [], die: d.target === 'die' ? tid : null, fx: d.fx });
+      const id = this.run.items[i]; if (!id || this.itemWhy(id)) return false; const d = G.get('item', id); let t = null; if (['foe', 'ally', 'down', 'die'].includes(d.target)) { t = this.itemTargets(id).find(x => (x.uid || x.id) === tid); if (!t) return false; } this.mv = null; this.run.items.splice(i, 1); this.flags.items = (this.flags.items || 0) + 1; this.ev('item', { id, tg: d.target === 'foes' ? this.live().map(f => f.uid) : d.target === 'allies' ? this.up().map(h => h.uid) : t && t.uid ? [t.uid] : [], die: d.target === 'die' ? tid : null, fx: d.fx });
       d.battle(this, t); this.fire('itemUsed', { id, t }); this.cleanup(); this.checkEnd(); return true;
     }
     /* 攻擊檢定＋傷害。o:{d,type,vs,stat,mul,noGraze} */
@@ -260,9 +278,9 @@
     /* ---------- 狀態 ---------- */
     stack(t, id, n, u) {
       if (!t || t.dead || t.down || t.def.prop) return false; const S = G.get('status', id); if (n > 0) { const e = this.fire('applyStatus', { t, id, n, u, S }); n = e.n; if (n <= 0) return false; if (S.bad && t.def.immune && t.def.immune.includes(id)) { this.ev('text', { u: t.uid, s: '免疫' }); return false; } if (t.boss && S.boss != null) { if (S.boss === 0) { if (id === 'stun') { this.foeDie(t, -8); } return false; } n = Math.max(1, Math.round(n * S.boss)); } }
-      const o = t.st[id] || 0; let v = S.max ? Math.min(S.max, o + n) : o + n; if (S.dur && n > 0) v = Math.max(o, n); if (v <= 0) delete t.st[id]; else { t.st[id] = v; if (n > 0 && this.phase === 'enemy') (t.fresh = t.fresh || {})[id] = 1; } if ((t.st[id] || 0) !== o) { this.ev('status', { tg: t.uid, id, n: (t.st[id] || 0) - o, v: t.st[id] || 0 }); if (id === 'taunt' || id === 'hidden') this.retarget(); if (S.on && n > 0) S.on(this, t, v, n); if (['taunt', 'hidden', 'fear', 'chill', 'weak', 'shielded'].includes(id)) this.ev('intents', {}); } return true;
+      const o = t.st[id] || 0; let v = S.max ? Math.min(S.max, o + n) : o + n; if (S.dur && n > 0) v = Math.max(o, n); if (v <= 0) delete t.st[id]; else { t.st[id] = v; if (n > 0 && this.phase === 'enemy') (t.fresh = t.fresh || {})[id] = 1; } if ((t.st[id] || 0) !== o) { this.ev('status', { tg: t.uid, id, n: (t.st[id] || 0) - o, v: t.st[id] || 0 }); if (id === 'taunt' || id === 'hidden' || id === 'spore') this.retarget(); if (S.on && n > 0) S.on(this, t, v, n); if (['taunt', 'hidden', 'fear', 'chill', 'weak', 'shielded'].includes(id)) this.ev('intents', {}); } return true;
     }
-    clear(t, id) { if (t.st[id]) { delete t.st[id]; this.ev('status', { tg: t.uid, id, n: 0, v: 0 }); if (id === 'taunt' || id === 'hidden') this.retarget(); } }
+    clear(t, id) { const n = t.st[id]; if (n) { delete t.st[id]; this.ev('status', { tg: t.uid, id, n: 0, v: 0 }); if (id === 'taunt' || id === 'hidden' || id === 'spore') this.retarget(); const S = G.get('status', id); if (S.off) S.off(this, t, n); } }
     cleanse(t, k) { const L = Object.keys(t.st).filter(s => G.get('status', s).bad); for (const s of L.slice(0, k || 99)) this.clear(t, s); return L.length; }
 
     /* ---------- 敵方回合 ---------- */
@@ -277,13 +295,13 @@
       if (f.st.charm && this.live().length > 1) { this.stack(f, 'charm', -1); const o = this.rng.pick(this.live().filter(x => x !== f)); this.ev('text', { u: f.uid, s: '受魅惑' }); if (m.d) { this.damage(f, o, this.foeDmg(it, 0, this.heroes[0]) * f.dk, m.type || 'blunt', { a }); } return; }
       this.fire('foeAct', { u: f, a }); if (m.d) { for (let k = 0; k < (m.hits || 1); k++) for (const h of a.tg) { if (f.dead) break; if (!h.down) this.foeHit(a, h, m, k); } } else if (m.adds) for (const h of a.tg) if (!m.vs || this.outcome(f, h, m, a.val, a.face).hit) this.afflict(f, h, m); if (m.use && !f.dead) m.use(this, f, a, m); this.fire('foeActed', { u: f, a });
     }
-    /* 招式附加在英雄身上的狀態一律寫在 adds，由這裡套用，意圖上的圖示也讀同一份，所以不會標錯。值可以是數字，或依樓層算的 t => 1 + t；addIf(C, h) 回傳 false 就不附加。
+    /* 招式附加在英雄身上的狀態一律寫在 adds，由這裡套用，意圖上的圖示也讀同一份，所以不會標錯。值可以是數字，或依樓層算的 t => 1 + t；addIf(C, h, d) 回傳 false 就不附加，d 是這一下掉了多少血。
        有傷害的招式命中時附加；沒有傷害的，有寫 vs 就要過得了防禦，沒寫就一定中。不要在 on、use 裡另外對英雄 C.stack（rules3 會檢查） */
     addsOf(m, f) { const r = {}; for (const k in m.adds) { const v = m.adds[k]; r[k] = typeof v === 'function' ? v(this.tier) : v; } /* 傳入 f 就連詞綴每一下附加的一起算 */ const x = f && m.d && f.affix && G.get('affix', f.affix); if (x && x.adds) { const a = x.adds(this, f); for (const k in a) r[k] = (r[k] || 0) + a[k]; } return r; }
-    afflict(f, h, m) { if (!m.adds || (m.addIf && !m.addIf(this, h))) return; const A = this.addsOf(m); for (const k in A) this.stack(h, k, A[k], f); }
+    afflict(f, h, m, d) { if (!m.adds || (m.addIf && !m.addIf(this, h, d))) return; const A = this.addsOf(m); for (const k in A) this.stack(h, k, A[k], f); }
     foeHit(a, h, m, k) {
       const f = a.src, h0 = h, out = this.tap ? {} : null, h1 = this.fire('foeTarget', { u: f, t: h, m }).t; if (h1 !== h) { this.ev('text', { u: h1.uid, s: '代受！', c: '#ffd35a' }); h = h1; } const o = this.outcome(f, h, m, a.val, a.face), pre = this.fire('foeStrike', { u: f, t: h, a, m, hit: o.hit, crit: o.crit }), ev = h.st.evade; let hit = pre.hit, crit = pre.crit && hit; if (ev) { this.stack(h, 'evade', -1); hit = crit = false; } const half = m.half && !ev; const K = this.silent ? null : this.led(f, h, m.vs || 'ac'), bon = this.atkBonus(f), res = crit ? 'crit' : hit ? 'hit' : half ? 'half' : 'miss'; if (K) { K.foe = 1; if (crit) K.mul.push({ n: '重擊', i: 'star', c: '#ffd35a', v: 1.5 }); if (!hit && half) K.mul.push({ n: '半傷', c: '#b8b0a8', v: .5 }); Object.assign(K, { D: m.d, type: m.type || 'blunt', face: a.face, val: a.val, bon, total: a.val + bon, def: o.def, res, dodge: !!ev, half, crit: 20 }); } this.ev('atk', { src: f.uid, tg: h.uid, res, dodge: !!ev, total: a.val + bon, def: o.def, vs: m.vs || 'ac', foe: true, K });
-      if (hit || half) { const rv = this.foeDmg(f.intent, k, h0) * f.dk, n = rv * (crit ? 1.5 : 1) * (hit ? 1 : .5); if (K) K.roll = Math.round(rv * 10) / 10; const d = this.damage(f, h, n, m.type || 'blunt', { a, crit, move: m, K, out }); if (out) this.tap.push({ u: f.uid, o: h0.uid, id: h.uid, n: out.n || 0, hit, crit }); if (hit) { if (m.on && !h.down) m.on(this, f, h, d, m); this.afflict(f, h, m); this.fire('foeHit', { u: f, t: h, n: d, a, m, crit }); } } else if (out) this.tap.push({ u: f.uid, o: h0.uid, id: h.uid, n: 0, hit, crit }); if (!hit) this.fire('foeMiss', { u: f, t: h, a, m });
+      if (hit || half) { const rv = this.foeDmg(f.intent, k, h0) * f.dk, n = rv * (crit ? 1.5 : 1) * (hit ? 1 : .5); if (K) K.roll = Math.round(rv * 10) / 10; const d = this.damage(f, h, n, m.type || 'blunt', { a, crit, move: m, K, out }); if (out) this.tap.push({ u: f.uid, o: h0.uid, id: h.uid, n: out.n || 0, hit, crit }); if (hit) { if (m.on && !h.down) m.on(this, f, h, d, m); this.afflict(f, h, m, d); this.fire('foeHit', { u: f, t: h, n: d, a, m, crit }); } } else if (out) this.tap.push({ u: f.uid, o: h0.uid, id: h.uid, n: 0, hit, crit }); if (!hit) this.fire('foeMiss', { u: f, t: h, a, m });
     }
     endRound() {
       for (const u of this.units()) { for (const id of Object.keys(u.st)) { const S = G.get('status', id); if (S.tick && u.st[id]) /* 前一種傷害可能引發治療，把後面這種清掉了 */ S.tick(this, u, u.st[id]); if (u.dead || u.down) break; } } if (this.checkEnd()) return; for (const u of this.units()) for (const id of Object.keys(u.st)) { const S = G.get('status', id); if (u.fresh && u.fresh[id]) { delete u.fresh[id]; if (S.dur) continue; } if (id === 'stun' && u.side === 'foe') continue; if (S.dur) this.stack(u, id, -1); else if (S.decay) this.stack(u, id, -Math.max(1, Math.ceil(u.st[id] * S.decay))); }
@@ -308,7 +326,7 @@
   }
   G.Combat = Combat; G.statusHooks = {};
   /* 帳本上要寫的名字：職業寫被動的名稱、怪物寫特性的名稱，其餘寫自己的名稱 */
-  G.srcName = (s, e) => { const d = s.def, o = s.owner; if (d === G.diceRules) { const T = e.a && e.a.die && G.get('die', e.a.die.type); return { n: T ? T.name : '骰子', c: T && T.c }; } if (o && o.def === d) return o.side === 'hero' ? { n: d.passive[0], i: d.res.icon, c: d.res.c } : { n: d.trait ? d.trait[0] : d.name, i: 'skull', c: '#ff9a80' }; return { n: d.name || '其他', i: d.icon, c: d.c }; };
+  G.srcName = (s, e) => { const d = s.def, o = s.owner; if (d === G.baseRules && e.a && e.a.die && G.dieHeat(e.a.die)) { const S = G.DIE_ST[e.a.die.st.molten ? 'molten' : 'hot']; return { n: S[0], i: 'flame', c: S[1] }; } if (d === G.diceRules) { const T = e.a && e.a.die && G.get('die', e.a.die.type); return { n: T ? T.name : '骰子', c: T && T.c }; } if (o && o.def === d) return o.side === 'hero' ? { n: d.passive[0], i: d.res.icon, c: d.res.c } : { n: d.trait ? d.trait[0] : d.name, i: 'skull', c: '#ff9a80' }; return { n: d.name || '其他', i: d.icon, c: d.c }; };
   /* 每場戰鬥開始前會檢查狀態數量，新增狀態時不必自己呼叫 */
   G.indexStatuses = function () { G.statusHooks = {}; G.statusN = G.all('status').length; for (const s of G.all('status')) for (const k in s.hooks || {}) (G.statusHooks[k] = G.statusHooks[k] || []).push(s.id); };
 })(globalThis.G);

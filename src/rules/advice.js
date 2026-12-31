@@ -24,7 +24,10 @@
       /* 預覽的最低傷害會把額外骰子算成平均，所以「能打倒」要多擲幾次確認 */
       if (t && t.side === 'foe' && both(L, c => gone(c, t.uid))) { let n = 2; for (; n < 48; n++) { const c = after(C, x, n); if (!c || !gone(c, t.uid)) break; } if (n >= 48) return `這一擊能打倒${t.name}`; }
       const saved = now.down.find(u => L.every((c, i) => !c.get(u).down && !N[i].down.includes(u))); if (saved) return `不然${C.get(saved).name}撐不過這回合`;
-      if (r && r.max != null) { if (r.crit) return '這顆骰子會重擊'; if (r.hit) return (t.def.weak || []).includes(skill(C, x).def.type) ? '打在弱點上' : '這顆骰子打得中'; }
+      if (t && t.st.charge && both(L, c => !c.get(t.uid).st.charge)) return `打斷${t.name}的蓄力`;
+      /* 色之律法：手上有會犯規的骰子，選的這顆沒有 */
+      const law = G.LAWS && G.LAWS[C.flags.law], d = x.die && die(C, x.die), safe = law && d && !law.bad(d.face) && C.free().some(q => q !== d && !q.st.veil && law.bad(q.face)) ? `，也不觸犯${law.name}` : '';
+      if (r && r.max != null) { if (r.crit) return '這顆骰子會重擊' + safe; if (r.hit && safe) return '這顆骰子打得中' + safe; if (r.hit && d && G.dieHeat(d) && r.total - G.dieHeat(d) < r.def) return `骰子${G.DIE_ST[d.st.molten ? 'molten' : 'hot'][0]}，多 ${G.dieHeat(d)} 點剛好打得中`; if (r.hit) return (t.def.weak || []).includes(skill(C, x).def.type) ? '打在弱點上' : '這顆骰子打得中'; }
       if (x.follow && L[0].dice.length > C.dice.length) return `多一顆骰子，給${C.get(x.follow.h).name}的${skill(C, x.follow).def.name}用`;
       const hurt = c => C.live().filter(f => c.phase === 'over' || c.get(f.uid).dead || c.get(f.uid).hp < f.hp).length; if (both(L, c => hurt(c) > 1)) return `一次打中 ${Math.min(...L.map(hurt))} 個敵人`;
       if (N.every(n => n.hits < now.hits)) return '敵人會少打中一下';
