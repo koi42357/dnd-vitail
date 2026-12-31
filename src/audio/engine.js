@@ -231,10 +231,10 @@
   const DOT = { fire: 'dot_fire', poison: 'dot_poison', slash: 'dot_bleed', cold: 'dot_cold' };
   G.ST_SOUND = { burn: 'dot_fire', poison: 'dot_poison', bleed: 'dot_bleed', chill: 'dot_cold', stun: 'stun', soulfire: 'soul_light' };
   const CHOP_PEAK = .14;   // chop_swing 最響的地方在開頭後幾秒：提早這麼多播，風聲最大時剛好砍到
-  /* 戰鬥事件本身就該有聲音的（骨手、起身、靈魂之火熄掉、燈火被扣）：事件 → [音效, 選項] */
+  /* 戰鬥事件本身就該有聲音的（骨手、靈魂之火熄掉、燈火被扣；抓住骰子和起來由 bonehand.js 在動作那一刻叫）：事件 → [音效, 選項] */
   const EVENT = {
-    summon: e => e.hand && ['hand_rise'], handRise: () => ['hand_grab'], handBreak: () => ['hand_break'], handOpen: () => ['hand_open'], handFall: () => ['hand_break', { rate: .82, vol: .7 }],
-    riseAll: e => [e.laid ? 'rise_laid' : 'rise_all'], light: e => e.n < 0 && ['lamp_drain'], status: e => e.id === 'soulfire' && !e.n && !e.v && ['soul_out']   // 被治療熄掉是 n:0；自己燒完是 n:-1，不出聲
+    summon: e => e.hand && ['hand_rise'], handBreak: () => ['hand_break'], handOpen: () => ['hand_open'], handFall: () => ['hand_break', { rate: .82, vol: .7 }],
+    light: e => e.n < 0 && ['lamp_drain'], status: e => e.id === 'soulfire' && !e.n && !e.v && ['soul_out']   // 被治療熄掉是 n:0；自己燒完是 n:-1，不出聲
   };
 
   /* ---------- 別名：畫面程式用的簡稱與招式特效名（fx_…）→ [音效, 播放速度] ---------- */
