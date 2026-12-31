@@ -48,7 +48,7 @@
       lo.style.left = Math.min(was, this.lit) / this.litM * 100 + '%'; lo.style.width = Math.abs(was - this.lit) / this.litM * 100 + '%'; this.glim(); L.classList.remove('dim', 'step'); void L.offsetWidth; L.classList.add('dim'); if (z2 !== z) L.classList.add('step'); L.querySelectorAll('.dln').forEach(x => x.remove()); L.append(h('b.dln', U.sign(this.lit - was))); clearTimeout(this.litT); this.litT = setTimeout(() => { L.classList.remove('dim', 'step'); L.querySelectorAll('.dln').forEach(x => x.remove()); }, 2600);
       this.line(`　燈火 ${U.sign(this.lit - was)}，剩 ${this.lit}`); if (z2 > z) { U.sfx('light_low'); this.banner('燈火變暗了', z2 === 1 ? '英雄的傷害加成沒了。' : G.Run.DARK[z2].desc, 'r'); }
     }
-    /* 一位英雄：立像、圍著頭的職業資源、腳邊的行動點，沒上場時只寫資源的數字 */
+    /* 一位英雄：立像、頭上的職業資源、腳邊的行動點；沒上場時資源疊成一顆，旁邊寫數字 */
     tab(hr) {
       const g = G.art.figures[hr.cls], c = g.crop || [g.w * .3, 0, g.w * .4, g.w * .4], R = hr.def.res; /* --b*：頭在立繪裡的位置，用來把臉放大到想要的大小 */
       return h('button.ht', { 'aria-label': hr.name, style: { '--hc': hr.def.color, '--rc': R.c, '--bw': g.w / c[2], '--bx': (c[0] + c[2] / 2) / c[2], '--by': (c[1] + c[3] / 2) / c[2] }, tip: () => this.unitTip(hr.uid), onclick: () => this.tapHero(hr.uid) }, h('i.dead', U.icon('skull_small', '#ff8a80')), h('div.bst', U.fig(hr.cls, 900)), h('div.hal'), h('div.oap'), h('div.onm'));
@@ -177,7 +177,9 @@
       const C = this.C, t = this['tab_' + hr.uid], i = look != null ? look : this.sel.s, sk = hr.uid === this.sel.h && i != null ? hr.skills[i] : null, c = sk ? C.cost(hr, sk) : { acts: 0, res: 0 }, acts = c.acts + (this.ul && this.ul.uid === hr.uid ? 1 : 0), P = U.pools(hr.def, hr, c).map(q => Object.assign(q, { n: Math.max(1, q.top, q.use) })), n = G.sum(P.map(q => q.n)), m = Math.max(hr.acts, hr.def.acts || 2, acts), [hal, oap, onm] = [...t.children].slice(-3);
       const st = (i, have, use) => (i < have ? '.on' : '') + (use && i < have && i >= have - use ? '.use' : '') + (i >= have && i < use ? '.lack' : ''), row = (n, f) => Array.from({ length: n }, (_, i) => f(i)); t.style.setProperty('--n', n); t.style.setProperty('--m', m);
       /* 一種資源圍著頭排成一圈；兩種就左右各半圈，都從下往上長，左邊攻、右邊守 */ const two = P.length > 1, W = Math.min(236, 30 * (n - 1)), ang = (q, i, s) => two ? s * (13 + Math.min(q.n > 5 ? 118 : 103, 26 * (q.n - 1)) * (q.n > 1 ? 1 - i / (q.n - 1) : 0)) : (n > 1 ? i / (n - 1) - .5 : 0) * W;
-      U.put(U.clear(hal), P.flatMap((q, j) => row(q.n, i => h('span.r' + (j + 1) + st(i, q.have, q.use), { style: { '--a': ang(q, i, j ? 1 : -1) + 'deg', '--rc': q.R.c } }, U.icon(q.R.icon, i < q.have || i < q.use ? q.R.c : '#6a6080'))))); U.put(U.clear(oap), row(m, i => h('i.pip' + st(i, hr.acts, acts)))); U.put(U.clear(onm), P.flatMap(q => [U.icon(q.R.icon, q.R.c), h('b', String(q.have))]));
+/* 圖示和光球留著同一顆，只改亮不亮：換人的時候才會一路移過去，不是換一批新的 */ const key = P.map(q => q.k + q.n).join() + '|' + m, sx = j => two ? [-2, .3][j] : -.55; t.style.setProperty('--tw', two ? 1 : 0);
+      if (t._k !== key) { t._k = key; U.put(U.clear(hal), P.flatMap((q, j) => row(q.n, i => h('span', { style: { '--a': ang(q, i, j ? 1 : -1) + 'deg', '--rc': q.R.c, '--sx': sx(j) } })))); U.put(U.clear(oap), row(m, () => h('i'))); U.put(U.clear(onm), P.map((q, j) => h('b', { style: { '--sx': sx(j) } }))); }
+      let z = 0; P.forEach((q, j) => { onm.children[j].textContent = q.have; row(q.n, i => { const e = hal.children[z++], c = i < q.have || i < q.use ? q.R.c : '#6a6080'; e.className = ['r' + (j + 1), i ? '' : 'z', ...st(i, q.have, q.use).split('.')].filter(Boolean).join(' '); if (e._c !== c) { e._c = c; U.put(U.clear(e), U.icon(q.R.icon, c)); } }); }); row(m, i => { oap.children[i].className = 'pip' + st(i, hr.acts, acts).replaceAll('.', ' '); });
     }
     /* 應對：現在擺的是哪一種（指著另一種時先看那一種），遇到眼前的敵人會觸發幾次 */
     rea(hr) { const id = hr.mem && hr.mem.rea; return id && hr.skills.find(k => k.id === id) || null; }
