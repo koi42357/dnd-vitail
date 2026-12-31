@@ -64,8 +64,8 @@ SFX = {
     'trap_spikes': (-17.15, [('443/443806_5701973', 0, 0.23), ('766/766480_11227086', 0.08, 0.6)]),
     'page': (-20.0, [('397/397548_6142149', 0.04, 0.42), ('346/346835_2816123', 0.06, 0.35)]),
 }
-def L(n, a, b, at=0, db=0, rate=1, lp=0, flutter=0, hp=0):   # 素材的一段：起秒、迄秒、幾秒後進來、音量 dB、播放速度（負的＝倒放）、低通 Hz、抖幾下／秒（邊抖邊縮小）、高通 Hz（拿掉手機放不出來的悶響）
-    return (n, a, b, at, db, rate, lp, flutter, hp)
+def L(n, a, b, at=0, db=0, rate=1, lp=0, flutter=0, hp=0, fade=0):   # 素材的一段：起秒、迄秒、幾秒後進來、音量 dB、播放速度（負的＝倒放）、低通 Hz、抖幾下／秒（邊抖邊縮小）、高通 Hz（拿掉手機放不出來的悶響）
+    return (n, a, b, at, db, rate, lp, flutter, hp, fade)
 
 
 def N(inst, midi, at=0, db=0, dur=.9):   # audio/ 裡的樂器錄音彈一個音（和曲子用的是同一套）
@@ -74,6 +74,19 @@ def N(inst, midi, at=0, db=0, dur=.9):   # audio/ 裡的樂器錄音彈一個音
 
 # 素材（名稱 → freesound 預覽檔）
 SRC = {
+    'icecrk3': '342/342546_3562222',
+    'chord': '274/274121_285997',
+    'oldbell': '76/76405_1020096',
+    'icegrind': '452/452645_612689',
+    'sarco': '457/457529_9159316',
+    'stonemove': '530/530988_5911297',
+    'hgate': '336/336888_5817955',
+    'irongate': '682/682776_14662423',
+    'bush': '106/106114_367313',
+    'bigdoor': '273/273466_3417777',
+    'leatherst': '501/501015_3544425',
+    'mcut': '360/360795_6606253',
+    'toll': '73/73678_796067',
     'gtap': '262/262958_4932087',
     'wtick': '321/321083_1196020',
     'gclink': '104/104815_1657980',
@@ -229,7 +242,13 @@ MIX = {
     'light_low': (-17.0, [[L('sizzle', 0, 0.5, db=-6), L('blow', 0.26, 0.42, at=0.18)]]),
     'shard_get': (-15.73, [[N('xGls', 84, 0, 0, 0.9), N('xGls', 91, 0.11, 0, 0.9), L('sparkle', 0, 0.9, at=0.05, db=-9)]]),
     'seal_get': (-17.24, [[L('cbell', 0.12, 2.2), N('xGls', 72, 0.1, -5, 1.6), N('xGls', 79, 0.26, -5, 1.6), N('xGls', 84, 0.42, -5, 1.6)]]),
-    'gate_open': (-17.03, [[L('sdoor', 0, 1.6, rate=0.8), L('chain', 0.86, 1.5, at=0.15, db=-4, rate=0.8), L('boom2', 0.04, 0.88, at=0.1, db=-8)]]),
+    'gate_open': (-17.0, [[L('bigdoor', 1.0, 2.9, fade=.7), L('winglass', .7, 2.3, at=.12, db=-11, fade=.6), L('sparkle', 0, 1, at=.55, db=-15)]]),
+    'gate_crypt': (-17.0, [[L('sarco', 5.78, 6.72, rate=.85), L('sarco', 2.9, 3.8, at=.55, rate=.8, db=-3, fade=.4), L('rattleb', .95, 1.7, at=.2, db=-10), L('boom2', 0, 1.0, db=-9, lp=500, fade=.6)]]),
+    'gate_fungal': (-17.6, [[L('leatherst', .46, 1.2, rate=.6, db=-3), L('mcut', 1.04, 1.45, at=.05, rate=.65), L('sticky', .5, 1.1, at=.2, rate=.8, db=-4), L('mcut', 4.2, 4.55, at=.55, rate=.6, db=-3), L('slime', .15, .45, at=.85, db=-7)]]),
+    'gate_foundry': (-16.8, [[L('hgate', 5.5, 6.7, fade=.5), L('hgate', 1.0, 2.2, at=.22, db=-5, fade=.3), L('fwhoosh2', .2, 2.1, at=.35, db=-6, fade=.9)]]),
+    'gate_frost': (-17.0, [[L('icecrk', .1, .4, db=-3), L('icegrind', 3.82, 5.4, at=.08, rate=.85, db=-2, fade=.5), L('toll', 0, 2.4, at=.15, rate=.85, db=-4, fade=1.3)]]),
+    'gate_cathedral': (-17.0, [[L('stonemove', .04, 1.4, rate=.85, db=-2), L('winglass', .7, 2.1, at=.18, db=-6, fade=.5), N('xGls', 62, .25, -9, 1.6), N('xGls', 69, .55, -10, 1.3), L('boom2', 0, 1.2, db=-10, lp=600, fade=.7)]]),
+    'gate_garden': (-17.4, [[L('latch', 0, .3, db=-7), L('irongate', .4, 2.0, at=.08, fade=.5), L('bush', .02, 1.6, at=.2, db=-8, fade=.6)]]),
     'stairs': (-17.13, [[L('stairs', 0.04, 1.7)]]),
     'map': (-20.91, [[L('paper', 0.38, 1.08)]]),
     'chest_locked': (-17.57, [[L('locked', 0, 0.44)]]),
@@ -245,7 +264,7 @@ MIX = {
     'disarm': (-18.99, [[L('latch', 0, 0.1), L('key', 0.25, 0.65, at=0.12), L('gclink2', 0.2, 0.44, at=0.42, db=-9)]]),
     'item': (-17.94, [[L('bag', 0, 0.5), L('ding2', 0, 0.5, at=0.18, db=-9)]]),
     'relic': (-17.3, [[L('bowl2', 0, 2), N('xGls', 79, 0.08, -6, 1.5), N('xGls', 86, 0.26, -6, 1.5)]]),
-    'levelup': (-15.23, [[L('harpg', 0, 1.54, db=-2), N('xGlk', 72, 0.12, -4, 0.9), N('xGlk', 76, 0.21, -4, 0.9), N('xGlk', 79, 0.3, -4, 0.9), N('xGlk', 84, 0.39, -4, 0.9)]]),
+    'levelup': (-15.3, [[L('cym', 2.25, 2.8, db=-11, fade=.16), L('boom2', 0, 1.3, at=.42, db=-4, lp=900, fade=.7), N('xTimp', 38, .42, -5, 1.2), N('xHn', 50, .42, -1, 1.7), N('xHn', 57, .46, -3, 1.7), N('xHn', 66, .52, -6, 1.6), L('oldbell', 0, 2.0, at=.44, db=-10, fade=1.2)]]),
     'reward': (-17.0, [[N('xGlk', 76, 0, 0, 0.9), N('xGlk', 80, 0.085, 0, 0.9), N('xGlk', 83, 0.17, 0, 0.9), N('xGlk', 88, 0.255, 0, 0.9), L('sbell', 0, 0.36, at=0.34, db=-6)]]),
     'card_pick': (-18.23, [[L('page', 0.06, 0.35), L('gtap', 0, 0.16, at=0.09, db=-6)]]),
     'buy': (-18.39, [[L('money', 0.3, 1.2)]]),
@@ -258,7 +277,7 @@ MIX = {
     'die_flip': (-19.94, [[L('latch2', 0.06, 0.28, rate=1.15)]]),
     'die_swap': (-20.13, [[L('swoosh', 0.04, 0.18), L('wtick', 0, 0.08, at=0.09, db=-3), L('wtick', 0, 0.08, at=0.16, db=-3, rate=1.2)]]),
     'reroll': (-19.16, [[L('dshake', 0.02, 0.62)]]),
-    'nat20': (-15.45, [[N('xGlk', 84, 0, 0, 0.9), N('xGlk', 88, 0.075, 0, 0.9), N('xGlk', 91, 0.15, 0, 0.9), N('xGlk', 96, 0.225, 0, 0.9), L('sparkle', 0, 1, at=0.2, db=-6), L('cym', 1.16, 2.28, db=-12)]]),
+    'nat20': (-15.45, [[L('cbell', .1, 1.9, fade=1.1), N('xGlk', 91, 0.09, -9, 0.9), N('xGlk', 96, 0.17, -9, 0.9), L('sparkle', 0, 1, at=0.2, db=-8), L('cym', 1.16, 2.28, db=-13, fade=.45)]]),
     'nat1': (-17.17, [[N('xVc', 50, 0, 0, 0.35), N('xVc', 44, 0.22, 0, 0.8), L('wblock', 0, 0.12, db=-6, rate=0.6)]]),
     'success': (-17.29, [[N('xGls', 81, 0, 0, 0.6), N('xGls', 88, 0.09, 0, 0.8)]]),
     'fail': (-16.15, [[N('xVc', 52, 0, 0, 0.25), N('xVc', 47, 0.15, 0, 0.55)]]),
@@ -272,7 +291,7 @@ MIX = {
     'throw': (-19.69, [[L('kthrow', 0.2, 0.48), L('flyby', 0.1, 0.48, at=0.04, db=-8, rate=1.2)], [L('flyby', 0.1, 0.48, rate=1.2)]]),
     'arrow': (-18.34, [[L('bowrel', 0.035, 0.2), L('flyby', 0.1, 0.4, at=0.06, db=-5, rate=1.3)]]),
     'miss': (-19.5, [[L('swoosh', 0.02, 0.2, rate=0.82)]]),
-    'guard': (-17.0, [[L('shield2', 0, 0.21, rate=0.9), L('gclink', 0.22, 0.7, at=0.02, db=-7)]]),
+    'guard': (-17.0, [[L('cloth2', 0, .62, db=-7), L('leatherst', .46, .84, at=.02, db=-7), L('woodthud', 0, .39, at=.13, rate=.85), L('anvil', .38, .75, at=.14, db=-11, rate=.7, lp=2200)]]),
     'crit': (-14.18, [[L('impact', 0, 0.6), L('gcrack', 0, 0.18, at=0.01, db=-3), L('boom2', 0.04, 0.7, db=-6)]]),
     'counter': (-16.75, [[L('swoosh', 0.02, 0.18, db=-6), L('clash', 0.02, 0.42, at=0.08)]]),
     'sw_wide': (-18.88, [[L('lowsw', 0.12, 0.45, rate=0.9)]]),
@@ -338,11 +357,12 @@ MIX = {
     'drain': (-17.15, [[L('fwhoosh', 0.06, 0.9, rate=-1), L('exhale', 0.22, 0.8, at=0.4, db=-4)]]),
     'bless': (-18.14, [[N('xHarp', 72, 0, 0, 1.2), N('xHarp', 76, 0.07, 0, 1.2), N('xHarp', 79, 0.14, 0, 1.2), L('sbell', 0, 0.36, at=0.2, db=-7)]]),
     'curse': (-18.39, [[L('drone', 0, 1.5), L('whisp', 0, 1.2, db=-4, rate=0.7)]]),
-    'heal': (-18.21, [[N('xHarp', 67, 0, 0, 1.3), N('xHarp', 71, 0.08, 0, 1.3), N('xHarp', 74, 0.16, 0, 1.3), N('xHarp', 79, 0.24, 0, 1.3), L('chimes', 0.08, 1.5, db=-10)]]),
+    'heal': (-18.2, [[L('chord', .26, 2.3, fade=.9, lp=5500), L('oldbell', 0, 1.9, at=.04, db=-13, fade=1.1)]]),
+    'heal_bard': (-18.21, [[N('xHarp', 67, 0, 0, 1.3), N('xHarp', 71, 0.08, 0, 1.3), N('xHarp', 74, 0.16, 0, 1.3), N('xHarp', 79, 0.24, 0, 1.3), L('chimes', 0.08, 1.5, db=-10)]]),   # 原本的治療聲（豎琴和風鈴），留給以後吟遊詩人的治療
     'buff': (-16.3, [[N('xGlk', 72, 0, 0, 0.9), N('xGlk', 79, 0.09, 0, 0.9), L('wwhoosh', 0.08, 0.46, db=-11, rate=1.3)]]),
     'debuff': (-17.8, [[N('xVc', 55, 0, 0, 0.25), N('xVc', 50, 0.13, 0, 0.5), L('sizzle', 0, 0.35, db=-12, rate=0.8)]]),
     'stun': (-16.34, [[L('sbell', 0, 0.36, rate=1.2), L('ding2', 0, 0.3, at=0.12, db=-4, rate=1.35), L('ding2', 0, 0.3, at=0.24, db=-6, rate=1.2)]]),
-    'freeze': (-16.63, [[L('freeze', 0.1, 1.6), L('icecrk2', 0.78, 1.14, at=0.3, db=-3)]]),
+    'freeze': (-16.6, [[L('chill', 0, .55, db=-9), L('icegrind', .1, .95, db=-1, rate=1.25, fade=.2), L('icecrk3', 3.92, 4.4, at=.5, db=1, fade=.25), L('icecrk3', 1.3, 1.72, at=.52, db=-6, rate=.8, fade=.25)]]),
     'summon': (-17.48, [[L('gong2', 0, 1.2, db=-6, rate=-1), L('chimes2', 0, 0.8, at=0.7, db=-5), L('boom', 0, 1.4, at=1.05)]]),
     'glass_crack': (-18.34, [[L('gcrack', 0, 0.18)], [L('gcrack2', 0.5, 0.68)]]),
     'glass_shatter_big': (-15.43, [[L('gbig', 0, 2.2), L('gfall', 0, 2, at=0.05, db=-3), L('boom', 0.95, 2.15, db=-6)]]),
@@ -444,13 +464,13 @@ def speed(x, rate):   # 變速（音高跟著變）；負的＝倒放
     return x if rate == 1 else np.interp(np.arange(0, len(x) - 1, rate), np.arange(len(x)), x)
 
 
-def layer(n, a, b, at, db, rate, lp=0, flutter=0, hp=0):
+def layer(n, a, b, at, db, rate, lp=0, flutter=0, hp=0, fade=0):
     if n.startswith('x'):
         x = note(n, a, b); fo = int(len(x) * .5)
     else:
         x = speed(sosfilt(butter(2, 50, 'hp', fs=SR, output='sos'), load(SRC[n])[int(a * SR):int(b * SR)]), rate)
         if rate > 0: x = x[max(0, int(np.argmax(np.abs(x) > np.abs(x).max() * .1)) - int(.004 * SR)):]   # 裁掉開頭的空白，才對得上畫面
-        fo = min(int(.08 * SR), len(x) // 3)
+        fo = min(int((fade or .08) * SR), len(x) // (1 if fade else 3))
         if lp: x = sosfilt(butter(4, lp, 'lp', fs=SR, output='sos'), x)
         if hp: x = sosfilt(butter(4, hp, 'hp', fs=SR, output='sos'), x)
         if flutter:
