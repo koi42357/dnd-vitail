@@ -2,7 +2,7 @@
    用途：1. 大量模擬以調整平衡  2. 遊戲內的「守窗人的建議」 3. 自動檢查新增內容會不會出錯 */
 (function (G) {
   'use strict';
-  const FOE = { burn: n => n * .9, poison: n => Math.min(n * (n + 1) / 2, n * 3) * .55, bleed: n => n * .8, exposed: n => n * 1.5, weak: () => 1, stun: () => 3.5, fear: () => .6, chill: n => n * .7, charm: () => 7, silence: () => .5, hex: n => n * 2.2, marked: () => 3, sunder: n => n * 1.5, might: n => -n * 1.4, grown: n => -n * 2.4, thorns: n => -n * .8, reflect: () => -2, evade: n => -n * 5, fortify: () => -4 };
+  const FOE = { burn: n => n * .9, poison: n => Math.min(n * (n + 1) / 2, n * 3) * .55, bleed: n => n * .8, exposed: n => n * 1.5, weak: () => 1, stun: () => 3.5, fear: () => .6, chill: n => n * .7, charm: () => 7, silence: () => .5, hex: n => n * 2.2, marked: () => 3, sunder: n => n * 1.5, might: n => -n * 1.4, grown: n => -n * 2.4, wrath: n => -n * 1.5, thorns: n => -n * .8, reflect: () => -2, evade: n => -n * 5, fortify: () => -4 };
   const HERO = { regen: n => n * (n + 1) * .4, might: n => n * 2.6, haste: n => n * 5, hidden: () => 3, thorns: n => n * 1.1, evade: n => n * 4, pent: n => n * .5, frenzy: n => n * 4.5, hymn: (n, h) => n * .55 * h.acts, spirits: (n, h, C) => n * 2.5 * C.live().length, bless: (n, h) => 1.2 * h.acts + (n - 1) * 3, ward: n => (n - 1) * 3, aura: n => (n - 1) * 2, taunt: () => .2, poison: n => -Math.min(n * (n + 1) / 2, n * 3), spore: n => -n * 2.4 - 2, burn: n => -n * 1.7, soulfire: n => -n * (n + 1) / 2 * 1.4, bleed: n => -n * 1.3, numb: () => -6, silence: () => -4, stun: () => -12, jinx: n => -n * 2, engulf: () => -13, exposed: n => -n, weak: n => -n * 1.5, fear: n => -n * 2, chill: n => -n, marked: () => -3, doom: () => -6 };
   const B = G.Bot = {
     W: { HERO, FOE },
@@ -22,7 +22,7 @@
       v += (C.gold || 0) * .1; for (const d of C.dice) if (d.held) v += (d.face + d.plus - 10) * .5; for (const d of C.free()) if (d.temp) v += 1.5; v += C.run.insp * 2.2; return v;
     },
     /* 每個技能只試最低、中間、最高與剛好命中的骰子，避免組合爆炸 */
-    dice(C, h, s) { const L = C.dice.filter(d => C.dieOk(h, s, d)).sort((a, b) => a.face + a.plus - b.face - b.plus); if (L.length <= 4) return L; return [L[0], L[Math.floor(L.length / 3)], L[Math.floor(L.length * 2 / 3)], L[L.length - 1]]; },
+    dice(C, h, s) { const L = C.dice.filter(d => C.dieOk(h, s, d)).sort((a, b) => G.seen(a) + a.plus - G.seen(b) - b.plus); if (L.length <= 4) return L; return [L[0], L[Math.floor(L.length / 3)], L[Math.floor(L.length * 2 / 3)], L[L.length - 1]]; },
     options(C) {
       const O = []; for (const h of C.up()) h.skills.forEach((s, si) => { if (C.why(h, s)) return; const d = s.def, t = d.target || 'foe'; const DL = d.die === 0 && t !== 'die' ? [null] : B.dice(C, h, s); const TL = ['foe', 'ally', 'other'].includes(t) ? C.targets(h, s) : [null]; for (const x of DL) for (const y of TL) O.push({ t: 'act', h: h.uid, si, die: x && x.id, tid: y && y.uid, id: d.id }); });
       C.run.items.forEach((id, i) => { if (C.run.items.indexOf(id) !== i || C.itemWhy(id)) return; const d = G.get('item', id); const TL = ['foe', 'ally', 'down', 'die'].includes(d.target) ? C.itemTargets(id) : [null]; for (const y of TL.slice(0, 5)) O.push({ t: 'item', i, tid: y && (y.uid || y.id), id }); }); return O;
@@ -33,12 +33,12 @@
        寫成產生器，每試一種就停一下：模擬用 best 一口氣跑完，介面用 G.Advice.think 分段算，手機才不會卡住。
        回傳的那一步帶著 follow（改完要接的那一步），給守窗人說理由用 */
     *think(C, o) {
-      o = o || {}; const opts = B.options(C); if (!opts.length) return null; const base = B.value(C), reps = o.reps || 1, was = new Set(C.dice.map(d => d.id)), plain = {}, later = []; let best = null, bv = base + (o.min == null ? .4 : o.min);
+      o = o || {}; C = B.blind(C); const opts = B.options(C); if (!opts.length) return null; const base = B.value(C), reps = o.reps || 1, was = new Set(C.dice.map(d => d.id)), plain = {}, later = []; let best = null, bv = base + (o.min == null ? .4 : o.min);
       const put = (x, v) => { if (x.t === 'item') v -= C.bt && (C.bt.boss || C.bt.elite) ? 3 : 9; if (o.noise) v += (Math.random() - .5) * o.noise; x.v = v - base; if (v > bv) { bv = v; best = x; } };   // 道具用掉就沒了，所以要多扣一點
       for (const x of opts) {
-        const id = B.dieOf(x), L = []; let v = 0;
-        for (let r = 0; r < reps; r++) { const c = C.clone(); c.rng.s = (c.rng.s + r * 7919) >>> 0; if (!B.do(c, x)) break; L.push(c); v += B.value(c); }
-        yield; if (L.length < reps) continue; v /= reps;
+        const id = B.dieOf(x), L = [], cov = !id && x.die && C.dice.find(q => q.id === x.die).st.veil ? B.FACES : [0]; let v = 0;
+        for (let r = 0; r < reps * cov.length; r++) { const c = C.clone(), f = cov[r % cov.length]; c.rng.s = (c.rng.s + r * 7919) >>> 0; if (f) c.dice.find(q => q.id === x.die).face = f; if (!B.do(c, x)) break; L.push(c); v += B.value(c); }
+        yield; if (L.length < reps * cov.length) continue; v /= L.length;
         const c = L[0], d = id && c.dice.find(q => q.id === id), more = c.phase === 'player' && (id ? d && !d.held && !d.used : c.dice.some(q => !was.has(q.id)));
         if (more) later.push([x, L, v, id]); else { if (x.die && !(plain[x.die] > v)) plain[x.die] = v; put(x, v); }
       }
@@ -52,6 +52,9 @@
       }
       return best;
     },
+    /* 蓋著的骰子不能偷看：想的時候換成一份假的戰局，它的點數先當 11，真的要用它時再拿 FACES 各試一次平均。亂數的位置照舊，沒有蓋著的骰子時就是原本的戰局 */
+    FACES: [3, 8, 13, 18],
+    blind(C) { if (!C.dice.some(d => d.st.veil && !d.used)) return C; const c = C.clone(); c.rng.s = C.rng.s; c.silent = C.silent; for (const d of c.dice) if (d.st.veil && !d.used) d.face = 11; return c; },
     /* 改的是哪顆骰子；不是改骰子的招式就是 null */
     dieOf(x) { return x.t === 'item' ? G.get('item', x.id).target === 'die' ? x.tid : null : G.get('skill', x.id).target === 'die' ? x.die : null; },
     /* 用指定的骰子出手，最好的一步是什麼 */
