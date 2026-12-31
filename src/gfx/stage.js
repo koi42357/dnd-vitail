@@ -86,8 +86,8 @@
     /* 將各部件頂點推入批次 */
     emit(b, right, up, fwd) {
       const a = this.T.a, F = a.fig, cx = F.w / 2, gy = F.gy || F.h, s = PX * this.scale, mat = this.mats();
-      const T = [...this.tint, this.alpha], f = [this.flash, this.crack, this.boost, this.dissolve]; let zi = 0;
-      for (const p of a.parts) { if (this.mute && this.mute.has(p.id)) continue; const m = mat(p.id), q = (x, y, u, v) => { const X0 = m[0] * x + m[2] * y + m[4], Y0 = m[1] * x + m[3] * y + m[5], lx = (X0 - cx) * s * this.flip, ly = (gy - Y0) * s + this.lift; b.push(this.x + right[0] * lx + up[0] * ly + fwd[0] * zi, this.y + right[1] * lx + up[1] * ly + fwd[1] * zi, this.z + right[2] * lx + up[2] * ly + fwd[2] * zi, u, v, T[0], T[1], T[2], T[3], f[0], f[1], f[2], f[3], x / F.w, y / F.h); }; q(p.x0, p.y0, p.u0, p.v0); q(p.x1, p.y0, p.u1, p.v0); q(p.x1, p.y1, p.u1, p.v1); q(p.x0, p.y0, p.u0, p.v0); q(p.x1, p.y1, p.u1, p.v1); q(p.x0, p.y1, p.u0, p.v1); zi += .003; }
+      const T0 = [...this.tint, this.alpha], PA = this.partA /* 單一部件的濃淡，例如燈籠亮起來的那一層 */, f = [this.flash, this.crack, this.boost, this.dissolve]; let zi = 0;
+      for (const p of a.parts) { if (this.mute && this.mute.has(p.id)) continue; const ka = PA && PA[p.id] != null ? PA[p.id] : 1; if (ka < .01) { zi += .003; continue; } const T = ka < 1 ? [T0[0], T0[1], T0[2], T0[3] * ka] : T0, m = mat(p.id), q = (x, y, u, v) => { const X0 = m[0] * x + m[2] * y + m[4], Y0 = m[1] * x + m[3] * y + m[5], lx = (X0 - cx) * s * this.flip, ly = (gy - Y0) * s + this.lift; b.push(this.x + right[0] * lx + up[0] * ly + fwd[0] * zi, this.y + right[1] * lx + up[1] * ly + fwd[1] * zi, this.z + right[2] * lx + up[2] * ly + fwd[2] * zi, u, v, T[0], T[1], T[2], T[3], f[0], f[1], f[2], f[3], x / F.w, y / F.h); }; q(p.x0, p.y0, p.u0, p.v0); q(p.x1, p.y0, p.u1, p.v0); q(p.x1, p.y1, p.u1, p.v1); q(p.x0, p.y0, p.u0, p.v0); q(p.x1, p.y1, p.u1, p.v1); q(p.x0, p.y1, p.u0, p.v1); zi += .003; }
     }
   }
   G.Actor = Actor; G.xf = xf; G.mulA = mulA;
