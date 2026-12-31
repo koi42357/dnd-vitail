@@ -258,7 +258,7 @@
   const preload = (id, pri = 2) => { if (!T()[id]) return; getBank().load(T()[id]); const m = mem[id]; new G.audioMusic.Player(dry(getBank(), pri), id, { seed, pass: m ? m.pass : 0, sec: m ? m.sec : 0 }); };
 
   /* 遊戲還沒呼叫過 intensity() 之前，各曲先用自己的建議強度 */
-  const X0 = { title: .6, battle1: .6, battle2: .65, battle3: .7, cryptBattle: .6, fungalBattle: .6, mother: .8, elite: .75, boss: .8, finalboss: .9, victory: .7, victory2: .7, victory3: .7, victoryBoss: .8 }, level = id => X == null ? X0[id] || .45 : X;
+  const X0 = { title: .6, battle1: .6, battle2: .65, battle3: .7, cryptBattle: .6, fungalBattle: .6, king: .8, mother: .8, elite: .75, boss: .8, finalboss: .9, victory: .7, victory2: .7, victory3: .7, victoryBoss: .8 }, level = id => X == null ? X0[id] || .45 : X;
   function startTrack(id, fade) {
     const D = T()[id], m = mem[id], o = { seed, intensity: level(id), pass: 0, sec: 0 };
     if (m && D.loop !== false) { if (D.fresh) o.pass = m.pass + 1; else { o.pass = m.pass; o.sec = m.sec; } }                       // 戰鬥曲每次換一種編曲；探索曲從上次的段落接續
@@ -267,7 +267,7 @@
     if (NEXT[id] && RAM > 4) setTimeout(() => { if (cur && cur.id === p.id) preload(NEXT[id] === 'victory' ? G.audioMusic.win() : NEXT[id]); }, 5000);
   }
   /* 接下來多半會用到的曲子：播放中先在背景把樂器算好，切換時就不必等 */
-  const NEXT = { title: 'sanctum', crypt: 'cryptBattle', fungal: 'fungalBattle', foundry: 'battle2', frost: 'battle2', cathedral: 'battle3', garden: 'battle3', battle1: 'victory', battle2: 'victory', battle3: 'victory', cryptBattle: 'victory', fungalBattle: 'victory', mother: 'victoryBoss', elite: 'victory', boss: 'victoryBoss', finalboss: 'victoryBoss' };
+  const NEXT = { title: 'sanctum', crypt: 'cryptBattle', fungal: 'fungalBattle', foundry: 'battle2', frost: 'battle2', cathedral: 'battle3', garden: 'battle3', battle1: 'victory', battle2: 'victory', battle3: 'victory', cryptBattle: 'victory', fungalBattle: 'victory', king: 'victoryBoss', mother: 'victoryBoss', elite: 'victory', boss: 'victoryBoss', finalboss: 'victoryBoss' };
   /* 換曲時舊曲會先撐著，等新曲的樂器備妥（最多 1.5 秒）才開始交叉淡化，中間不會空掉 */
   const letGo = fade => { for (const p of old) if (p.out == null) p.fadeOut(now(), fade || p.fd); };
   function tick() {
@@ -335,8 +335,8 @@
       if (cur) { mem[cur.id] = cur.where(); if (cur.t0 == null) cur.dispose(); else { cur.hold = performance.now(); cur.fd = fade; old.push(cur); } cur = null; }
       if (!track) letGo(fade); else startTrack(track, fade); if (timer) tick();
     },
-    /* 正在播的曲子變身（首領剩一半血）；沒有寫後半的曲子不會有反應 */
-    turn() { if (cur) { cur.turn(now()); if (timer) tick(); } },
+    /* 正在播的曲子變身（首領剩一半血）；hint＝快到一半，先鋪路。沒有寫後半的曲子不會有反應 */
+    turn(hint) { if (cur) { cur[hint ? 'hint' : 'turn'](now()); if (timer) tick(); } },
     intensity(x) { X = Math.max(0, Math.min(1, +x || 0)); if (cur) cur.intensity(X, now()); },
     ambience(name) {
       name = name || null; if (name && !AMB[name]) { warn('a' + name, '沒有這個環境音：' + name); return; }
@@ -353,7 +353,7 @@
     names() { return { sfx: Object.keys(getBank().X).filter(k => k[0] !== '_'), music: Object.keys(T()), ambience: Object.keys(AMB), alias: Object.keys(ALIAS) }; },
     state() { return ctx ? { state: ctx.state, time: ctx.currentTime, track: cur && cur.id, section: cur && (cur.secs[cur.secI] || {}).name, bars: cur && cur.bars, intensity: cur ? cur.x : X, music: rig.count('m', now()), sfx: rig.count('s', now()), miss: rig.miss, drop: rig.drop, cache: bank.m.size, mb: +(bank.bytes / 1e6).toFixed(1), rec: Object.keys(bank.R).filter(i => bank.R[i].st === 2), recMb: +(Object.values(bank.R).reduce((n, r) => n + r.b, 0) / 1e6).toFixed(1), foley: Object.keys(bank.F).length, ambReal: !!(amb && amb.real), pending: bank.wait.size, worker: !!bank.w } : { state: 'off', track: wantM }; },
     tap(node) { if (rig) rig.outNode.connect(node); },
-    /* 離線渲染成 AudioBuffer：{ sfx | music | ambience, secs, intensity, seed, pass, sec, xs:[[秒,強度]…], turn 第幾秒變身, vol, solo:[聲部] } */
+    /* 離線渲染成 AudioBuffer：{ sfx | music | ambience, secs, intensity, seed, pass, sec, xs:[[秒,強度]…], hint 第幾秒鋪路, turn 第幾秒變身, vol, solo:[聲部] } */
     async render(o) {
       const b = getBank(), sr = o.sr || 48000, n = Math.ceil(o.secs * sr), c = new OfflineAudioContext(2, n, sr), r = new Rig(c, c.destination, b, o.vol || A.vol), rnd = new G.RNG(G.hash('render' + (o.seed || 0))); r.r = () => rnd.next(); r.foley = !!o.real; if (o.real) await b.foley();   // 音效與環境聲的離線檢查預設用合成音；o.real＝用實錄
       r.setIR(await b.need(['r', sr], 0)); let p = null;
@@ -365,8 +365,8 @@
         p = new G.audioMusic.Player(r, o.music, { seed: o.seed || 1, pass: o.pass || 0, sec: o.sec || 0, intensity: o.intensity == null ? .5 : o.intensity, log: [] });
         if (o.solo) for (const k in p.ch) if (!o.solo.includes(k)) p.ch[k].lv = 0;
         while (!p.fin && p.T < o.secs + 7) p.compose(1); await b.settle(); p.begin(.25, 0);
-        const xs = (o.xs || []).slice(), go = (t, to) => { if (o.turn && t >= o.turn - .001) p.turn(t); while (xs.length && xs[0][0] <= t + .001) p.intensity(xs.shift()[1], t); p.advance(t, to); };
-        if (c.suspend) { const at = new Set(xs.map(x => x[0]).concat(o.turn || [])); for (let k = .5; k < o.secs; k += .5) at.add(k); go(0, LOOK); for (const t of [...at].sort((a, b) => a - b)) if (t > .01 && t < o.secs - .01) c.suspend(t).then(() => { try { go(t, t + LOOK); } finally { c.resume(); } }); }
+        const xs = (o.xs || []).slice(), go = (t, to) => { if (o.hint && t >= o.hint - .001) p.hint(t); if (o.turn && t >= o.turn - .001) p.turn(t); while (xs.length && xs[0][0] <= t + .001) p.intensity(xs.shift()[1], t); p.advance(t, to); };
+        if (c.suspend) { const at = new Set(xs.map(x => x[0]).concat(o.turn || [], o.hint || [])); for (let k = .5; k < o.secs; k += .5) at.add(k); go(0, LOOK); for (const t of [...at].sort((a, b) => a - b)) if (t > .01 && t < o.secs - .01) c.suspend(t).then(() => { try { go(t, t + LOOK); } finally { c.resume(); } }); }
         else { let t = 0; for (const [at, x] of xs.slice()) { p.advance(t, at); p.intensity(x, at); t = at; } p.advance(t, o.secs); }
       }
       const t0 = performance.now(), buf = await c.startRendering(); delete b.loaded; return { buf, ms: performance.now() - t0, log: p && p.log, top: r.top_, miss: r.miss, drop: r.drop, cuts: r.cuts, len: p && p.end };

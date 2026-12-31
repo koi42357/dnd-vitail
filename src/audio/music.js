@@ -199,7 +199,7 @@
         s.connect(n.pan); n.pan.connect(dry); dry.connect(this.dry); n.pan.connect(n.wet); n.wet.connect(this.wet); n.dry = dry; if (p.echo && this.eIn) { n.e = rig.gain(p.echo * p.g); n.pan.connect(n.e); n.e.connect(this.eIn); }
         n.lv = this.layer(p, this.x); n.in.gain.value = n.lv;
       }
-      this.newPass(); if (o.turned) this.enter(this.secs[0], 0); this.compose(3);
+      this.newPass(); if (o.turned) this.enter(this.secs[0]); this.compose(3);
     }
     layer(p, x) { const s = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); }; let g = p.lv ? s(p.lv - .1, p.lv + .12, x) : 1; if (p.hi != null) g *= 1 - (1 - (p.lo || 0)) * s(p.hi - .1, p.hi + .15, x); return g * (.7 + .3 * x); }
     intensity(x, now) { this.x = x; for (const k in this.ch) { const n = this.ch[k], v = this.layer(n.p, x); if (Math.abs(v - n.lv) < .004) continue; n.lv = v; n.in.gain.setTargetAtTime(v, now, .55); } }
@@ -209,23 +209,28 @@
       if (this.secI >= this.secs.length) this.secI = 0;
     }
     lay(form) { const d = this.def, n = {}; return form.map(k => { if (typeof k !== 'string') return Object.assign({ name: 'turn', n: 4, occ: 0 }, k, { sel: null }); const b = d.sec[k.replace(/\*/g, '')]; if (!b) throw new Error('沒有段落 ' + k); n[k] = (n[k] || 0) + 1; return Object.assign({ name: k, n: 8, occ: n[k] - 1 }, b, { sel: null }); }); }
-    /* 變身（首領剩一半血）：同一首歌換到另一半。等到下一個小節才接，過門沿用當時的調和速度，所以什麼時候喊都對得上拍。
-       曲譜寫 turn: { form 後半的曲式, enter(目前段落) → 過門與接著的段落, lift(b, 從第幾拍) 等小節線時先墊的滾奏 }；最慢 TURN 秒加一小節 */
-    turn(now) {
-      if (!this.def.turn || this.turned) return; this.ask = 1; if (this.t0 == null) return;                         // 還沒開播：開播後的第一格再接
-      const at = now - this.t0, g0 = () => this.grid.find(g => g.T >= at + TURN); while (!g0()) this.compose(1);
-      const g = g0(), p = this.grid[this.grid.indexOf(g) - 1] || g; this.q = this.q.filter(e => e.t < g.T); this.rig.unplay(this, this.t0 + g.T); this.enter(p.S, g.T);
-      if (this.def.turn.lift && p !== g) { const from = Math.max(0, Math.ceil((at + .08 - p.T) / p.spb * 2) / 2); if (from < p.m) this.def.turn.lift(new Bar(this, p.S, p.i, p.T, p.spb), from); this.q.sort((a, b) => a.t - b.t); }
+    /* 變身（首領剩一半血）：同一首歌換到另一半。等到下一個小節線才接，沿用當時的調和速度，所以什麼時候喊都對得上拍；最慢 TURN 秒加一小節。
+       hint 是快到一半血時先鋪路：還沒播的小節改寫成帶 hint 的版本，曲譜在底下先輕輕放進後半的節奏。
+       曲譜寫 turn: { form 後半的曲式, enter(目前段落) → 過門與接著的段落, lift(b, 從第幾拍) 等小節線時先墊的滾奏 } */
+    cut(now) {
+      const at = now - this.t0, f = () => this.grid.find(g => g.T >= at + TURN); while (!f()) this.compose(1); const g = f(), p = this.grid[this.grid.indexOf(g) - 1] || g;
+      this.q = this.q.filter(e => e.t < g.T); this.rig.unplay(this, this.t0 + g.T); this.T = g.T; this.fin = false; this.grid.length = 0; return { g, p, at };
     }
-    enter(S, T) { this.turned = true; this.ask = 0; this.fin = false; this.T = T; this.secs = this.lay(this.def.turn.enter(S)); this.secI = this.barI = 0; this.grid.length = 0; }
+    turn(now) {
+      const D = this.def.turn; if (!D || this.turned) return; this.ask = 1; if (this.t0 == null) return;                         // 還沒開播：開播後的第一格再接
+      const { g, p, at } = this.cut(now); this.enter(p.S);
+      if (D.lift && p !== g) { const from = Math.max(0, Math.ceil((at + .08 - p.T) / p.spb * 2) / 2); if (from < p.m) D.lift(new Bar(this, p.S, p.i, p.T, p.spb), from); this.q.sort((a, b) => a.t - b.t); }
+    }
+    hint(now) { if (!this.def.turn || this.turned || this.hinted || this.t0 == null) return; this.hinted = 1; const { g } = this.cut(now); this.secs = g.secs.slice(g.secI).map(S => ({ ...S, hint: 1 })); this.pass = g.pass; this.secI = 0; this.barI = g.i; }
+    enter(S) { this.turned = true; this.ask = 0; this.secs = this.lay(this.def.turn.enter(S)); this.secI = this.barI = 0; }
     emit(e) { if (e.d <= 0 || e.v <= 0) return; e.p0 = this.def.parts[e.p]; e.i = e.i || e.p0.i; const S = G.audioSamples, b = this.rig.bank; if (S && S[e.i]) { if (b && b.record) b.record(e.i, this.def); if (!(this.use && this.use[e.i])) e.i = S[e.i].alt; } /* 錄音還沒到就用替身的合成音 */ if (e.p0.oct) e.m += 12 * e.p0.oct; this.q.push(e); this.dirty = true; if (this.rig.bank) this.rig.bank.want(e.i, e.m); if (this.log) this.log.push(e); }
     /* 往前作曲到至少 n 小節 */
     compose(n) {
       for (let k = 0; k < n && !this.fin; k++) {
         if (this.barI === 0 && this.rig.bank && this.rig.bank.loaded) this.use = this.rig.bank.loaded(this.def) || this.use;   // 錄音只在段落開頭換上，不在樂句中間換音色
-        const S = this.secs[this.secI], bpm = (S.bpm || this.def.bpm), m = S.m || this.def.m, rit = S.rit ? 1 + S.rit * Math.pow(this.barI / Math.max(1, S.n - 1), 2) : 1, spb = 60 / bpm * rit, b = new Bar(this, S, this.barI, this.T, spb);
+        const S = this.secs[this.secI], bpm = S.bp ? S.bp(this.barI) : S.bpm || this.def.bpm, m = S.m || this.def.m, rit = S.rit ? 1 + S.rit * Math.pow(this.barI / Math.max(1, S.n - 1), 2) : 1, spb = 60 / bpm * rit, b = new Bar(this, S, this.barI, this.T, spb);
         if (this.barI === 0 && this.log) this.log.push({ sec: S.name, t: this.T, pass: this.pass });
-        this.grid.push({ T: this.T, S, i: this.barI, m, spb }); if (this.grid.length > 24) this.grid.shift(); this.def.bar(b); if (S.fn) S.fn(b);
+        this.grid.push({ T: this.T, S, i: this.barI, m, spb, secs: this.secs, secI: this.secI, pass: this.pass }); if (this.grid.length > 24) this.grid.shift(); this.def.bar(b); if (S.fn) S.fn(b);
         this.T += m * spb; this.bars++;
         if (++this.barI >= S.n) { this.barI = 0; if (++this.secI >= this.secs.length) { if (this.def.loop === false) { this.fin = true; this.end = this.T + (this.def.tail || 0); } else { this.secI = 0; this.pass++; this.newPass(); } } }
       }
