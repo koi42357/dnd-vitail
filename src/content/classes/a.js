@@ -15,7 +15,7 @@
 
   /* ============ 戰士 STR ============ */
   G.def('class', 'fighter', {
-    name: '戰士', beast: '嶺虎', hero: '赫崗', main: 'str', role: '前排・穩定輸出', ac: 16, saves: ['fort'], stats: { str: 17, dex: 12, con: 15, int: 9, wis: 11, cha: 10 }, hp: 46, hpLv: 4.3, color: '#ea7f22',
+    name: '戰士', beast: '嶺虎', hero: '赫崗', main: 'str', role: '前排・穩定輸出', ac: 16, saves: ['fort'], stats: { str: 17, dex: 12, con: 15, int: 9, wis: 11, cha: 10 }, hp: 49, hpLv: 4.7, color: '#ea7f22',
     res: { name: '鬥志', max: 5, start: 1, icon: 'fist', c: '#ff9a5a' }, res2: { name: '不屈', max: 5, start: 1, icon: 'grit', c: '#7cc4e8' }, likes: '高點、低點都能發揮', expert: ['force', 'guard', 'smith'],
     blurb: '嶺虎一族世代鎮守山道。他相信勝利不靠運氣，靠的是把每一次揮劍都做對。', passive: ['有攻有守', '攻擊每打中一下，獲得 1 點鬥志，花鬥志的招式不算。攻擊沒命中時仍有 50% 傷害（其他人是 30%）。敵人每打他一下，獲得 1 點不屈，沒打中也算。回合開始時不屈滿了，就用掉 3 點，多 1 個行動點和 1 顆臨時骰。'], start: ['f_slash', 'f_wall', 'f_return', 'f_surge'],
     /* mem.by：上一個敵人回合打過他的敵人，斬擊砍他們會多得鬥志 */
