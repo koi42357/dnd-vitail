@@ -32,7 +32,7 @@
   vec4 g=texture(T,U);float s=smoothstep(.36,.6,g.r),oL=smoothstep(.12,.5,g.g);r=mix(r,vec3(.015,.012,.025),oL*.82);r=mix(r,ink*(.92+.25*df),s);r+=ink*s*glow*.6+k*glow*(.35+.3*sin(t*5.))*bev;
   if(mode>.5&&mode<1.5){float q=vn(Q.xy*9.+n.xy*3.);r=mix(r,vec3(.75,.92,1.)*(.55+.5*df),.35+.4*smoothstep(.45,.7,q));}
   if(mode>1.5&&mode<2.5){float q=vn(Q.xy*6.);r=mix(vec3(.42,.4,.36)*(.4+.7*df)*(.7+.5*q),r,s*.55);}
-  if(mode>2.5&&mode<3.5){float q=vn(Q.xy*4.+vec2(0.,-t*1.6));r+=vec3(1.,.38,.06)*smoothstep(.42,.8,q)*.95;}
+  if(mode>2.5&&mode<3.5){float q=vn(Q.xy*4.+vec2(0.,-t*1.6));r+=vec3(1.,.38,.06)*smoothstep(.42,.8,q)*(mode>3.2?.6:.95);}
   if(mode>3.5){r=mix(r,k*.18+.02,.72);}
   r=mix(r,vec3(dot(r,vec3(.3,.6,.1)))*.45,dim);o=vec4(r*a,a);}`;
   function init() {
@@ -62,7 +62,7 @@
   }
   let last = 0, dirty = true; const Q = G.Dice = {
     faceOf, get(id, o) { init(); let d = dice.get(id); if (!d) { d = new Die(id, o); dice.set(id, d); } dirty = true; return d; }, has: id => dice.has(id), all: () => dice, drop(id) { dice.delete(id); dirty = true; }, clear(f) { for (const k of [...dice.keys()]) if (!f || f(k)) dice.delete(k); dirty = true; }, touch() { dirty = true; }, canvas: () => cv, layer(top) { init(); if (cv) cv.classList.toggle('top', !!top); },
-    update(dt) { if (!gl) return; let mv = false; for (const d of dice.values()) { d.step(dt); if (d.moving || d.glow > 0 || d.mode === 3) mv = true; } if (mv) dirty = true; },
+    update(dt) { if (!gl) return; let mv = false; for (const d of dice.values()) { d.step(dt); if (d.moving || d.glow > 0 || Math.floor(d.mode) === 3) mv = true; } if (mv) dirty = true; },
     draw(now) {
       if (!gl) return; const w = innerWidth, h = innerHeight, r = Math.min(2, devicePixelRatio || 1); if (w !== W || h !== H || r !== dpr) { W = w; H = h; dpr = r; cv.width = Math.round(w * r); cv.height = Math.round(h * r); dirty = true; } if (!dirty) return; dirty = false; if (!dice.size && last === 0) return; last = dice.size;
       gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); if (!dice.size) return; gl.useProgram(P); gl.bindVertexArray(vb.vao); gl.bindBuffer(gl.ARRAY_BUFFER, vb.buf); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(P.u.T, 0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.CULL_FACE); gl.uniform1f(P.u.k, .82); gl.uniform1f(P.u.t, now / 1000); let cur = null;

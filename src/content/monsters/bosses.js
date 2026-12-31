@@ -105,6 +105,7 @@
   });
 
   /* 維特拉爾的「色之律法」：每回合一條，觸犯就受罰；整回合守住，龍就會露出破綻。ban 是手機橫拿時的短版 */
+  G.LAW_DMG = 6; /* 觸犯一次的傷害；折翼天使罰一半 */
   G.LAWS = {
     red: { name: '赤之律', c: '#ff5a4a', type: 'fire', ban: '8 點以下', text: '用 8 點以下的骰子，會受火焰傷害', bad: f => f <= 8 },
     azure: { name: '蒼之律', c: '#6ab8ff', type: 'cold', ban: '14 點以上', text: '用 14 點以上的骰子，會受寒冰傷害', bad: f => f >= 14 },
@@ -125,7 +126,7 @@
     hooks: {
       hurt(C, e, o) { phase(.66, 1, (C, o) => { C.summon('mirror', { pow: .62 }); }).call(this, C, e, o); if (o.phase >= 1) phase(.33, 2, (C, o) => { C.stack(o, 'might', 4); o.mem.storm = 1; }).call(this, C, e, o); },
       roundStart(C, e, o) { if (o.mem.refract) { o.mem.refract = 0; for (const d of C.dice) if (C.usable(d) && !G.get('die', d.type).solid) C.setFace(d, 21 - d.face); C.ev('text', { u: o.uid, s: '折射！', c: '#c8d8f0' }); } const ks = Object.keys(G.LAWS).filter(k => k !== C.flags.law); C.flags.law = C.rng.pick(ks); C.flags.broke = 0; C.ev('law', { id: C.flags.law }); },
-      dieUsed(C, e, o) { const L = G.LAWS[C.flags.law]; if (!L || e.u.down) return; if (L.bad(e.die.face)) { C.flags.broke++; C.damage(o, e.u, 6, L.type, { dot: 1, law: 1 }); } },
+      dieUsed(C, e, o) { const L = G.LAWS[C.flags.law]; if (!L || e.u.down) return; if (L.bad(e.die.face)) { C.flags.broke++; C.damage(o, e.u, G.LAW_DMG, L.type, { dot: 1, law: 1 }); } },
       turnEnd(C, e, o) { if (C.flags.law && !C.flags.broke && C.flags.used >= 3) o.mem.awe = 1; },
       roundEnd(C, e, o) { if (o.mem.storm) for (const h of C.up()) C.damage(o, h, 4, 'arcane', { dot: 1 }); if (o.mem.awe) { o.mem.awe = 0; o.mem.open = 1; } },
       foePlan(C, e, o) { if (e.u === o && o.mem.open) { o.mem.open = 0; C.stack(o, 'exposed', 1); C.foeDie(o, -4); C.ev('text', { u: o.uid, s: '龍鱗鬆動！', c: '#ffe9a0' }); } }

@@ -1,5 +1,5 @@
 /* 生態域＝一種樓層。新增一種樓層只要再加一段 G.def('biome', …)，路線、地圖、首領、結局都會自動接上：
-   tier 第幾層會出現；boss 首領的怪物 id；step 腳步聲；line 進場旁白；hint 路線畫面的提示；ending 在這裡通關時的結局（最後一層才需要）
+   tier 第幾層會出現；boss 首領的怪物 id；teach 先教首領招式的小怪 id（守聖印的菁英或守衛一定有一組是牠，可不寫）；step 腳步聲；line 進場旁白；hint 路線畫面的提示；ending 在這裡通關時的結局（最後一層才需要）
    pane 花窗多亮、mid 戰場正中間那扇大窗多亮（不寫就是 1）、cast 窗光照進房間多少、prop 擺設發的光、setK 擺設本身多亮（都是 1＝原本）；窗要比角色暗，畫面才看得出重點。lines 戰場地上的線
    fog/amb/lamp… 光線；glass/win 彩繪玻璃的配色與圖樣；layers 六種表面材質（牆、地、頂、飾邊、房間牆、房間地） */
 (function (G) {
@@ -24,7 +24,7 @@
     layers: L({ pat: 'rough', a: '#5a5f7a', b: '#7a7391', joint: '#141226', grime: '#1f5a5c', gr: .8, bev: .07, warp: .16, seed: 13, bump: 1.4 }, { pat: 'rubble', a: '#4e5168', b: '#6a647c', joint: '#0f0e1c', grime: '#1d5a58', gr: .9, bev: .05, rough: .3, warp: .1, seed: 15 }, { pat: 'rough', a: '#474a63', b: '#5f5975', joint: '#100f1e', grime: '#3a2a66', gr: .6, bev: .08, warp: .2, seed: 17, bump: 1.4 }, { pat: 'rough', a: '#787a98', b: '#8f86a8', grime: '#27706c', gr: .7, bev: .09, warp: .2, seed: 19 }, { pat: 'rough', a: '#50617c', b: '#6f7f96', grime: '#2b8a80', gr: 1, bev: .07, warp: .16, seed: 14, bump: 1.4 }, { pat: 'rubble', a: '#42536a', b: '#5d6f80', grime: '#23807a', gr: 1, bev: .05, rough: .2, warp: .1, seed: 16 })
   });
   G.def('biome', 'foundry', {
-    name: '熔晶窯爐', en: 'The Ember Foundry', tier: 2, boss: 'glasssmith', step: 'step_metal',
+    name: '熔晶窯爐', en: 'The Ember Foundry', tier: 2, boss: 'glasssmith', teach: 'golem', step: 'step_metal',
     line: '很久沒人添柴了，爐火還在等誰回家。',
     hint: '爐火與玻璃傀儡。出手很重，但怕寒冰。',
     desc: '聖窗的玻璃在此誕生。爐火從未熄滅。',
@@ -42,7 +42,7 @@
     layers: L({ pat: 'ashlar', a: '#7c8ca0', b: '#9fb0c0', joint: '#1a2433', grime: '#cfe6f4', gr: .55, bev: .03, rough: .4, seed: 33 }, { pat: 'flag', a: '#7288a0', b: '#9ab4c8', joint: '#1c2b40', grime: '#d8f0fa', gr: .7, bev: .025, rough: .15, seed: 35 }, { pat: 'ashlar', a: '#66778e', b: '#8496aa', grime: '#c0dcf0', gr: .6, bev: .03, seed: 37 }, { pat: 'trim', a: '#a4b6c8', b: '#c0d0dc', grime: '#e4f6ff', gr: .6, rough: .3, seed: 39 }, { pat: 'rough', a: '#8cb0cc', b: '#b8d8ea', joint: '#2a4a70', grime: '#e4f8ff', gr: .6, bev: .08, rough: .1, seed: 34 }, { pat: 'tile', a: '#5f7690', b: '#a8c0d2', grime: '#d8f0fa', gr: .6, rough: .12, bev: .015, seed: 36 })
   });
   G.def('biome', 'cathedral', {
-    name: '無光聖堂', en: 'The Inverted Cathedral', tier: 3, boss: 'vitrail', step: 'step_marble',
+    name: '無光聖堂', en: 'The Inverted Cathedral', tier: 3, boss: 'vitrail', teach: 'seraph', step: 'step_marble',
     line: '曙光大教堂的倒影，連禱告都是反的。',
     hint: '倒懸的聖堂。碎光之龍每回合公布一條律法。',
     desc: '光往下照，祈禱往上墜落。',
