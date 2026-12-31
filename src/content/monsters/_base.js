@@ -3,12 +3,23 @@
   'use strict';
   const P = G.Combat.prototype;
   /* 讓 n 顆骰子陷入異常；一定會留下至少兩顆能用的骰子，不會把玩家鎖死 */
-  P.hexDice = function (n, id, sort) { let L = this.dice.filter(d => this.usable(d) && !d.st[id] && !G.get('die', d.type).solid); if (id === 'web' || id === 'stone') n = Math.min(n, this.dice.filter(d => this.usable(d)).length - 2); L = sort ? L.slice().sort(sort) : this.rng.shuffle(L); let k = 0; for (const d of L) { if (k >= n) break; if (this.dieSt(d, id)) k++; } return k; };
+  P.hexDice = function (n, id, sort, v) { let L = this.dice.filter(d => this.usable(d) && !d.st[id] && !G.get('die', d.type).solid); if (id === 'web' || id === 'stone') n = Math.min(n, this.dice.filter(d => this.usable(d)).length - 2); L = sort ? L.slice().sort(sort) : this.rng.shuffle(L); let k = 0; for (const d of L) { if (k >= n) break; if (this.dieSt(d, id, v)) k++; } return k; };
   /* grab：要拿來偷的，剛搶回來的那顆不算 */
   P.top = function (grab, ok) { return this.dice.filter(d => this.usable(d) && !(grab && this.fresh(d)) && (!ok || ok(d))).sort((a, b) => b.face - a.face)[0]; };
   /* 扯開蛛網／敲碎石殼：花 1 個行動點。uid 指定由誰支付；沒指定就由剩餘行動點最多的英雄支付 */
   P.locked = d => !!d && !d.used && !d.stolenBy && !!(d.st.web || d.st.stone);
-  P.freeDie = function (id, uid) { const d = this.dice.find(x => x.id === id); if (this.phase !== 'player' || !this.locked(d)) return false; const L = this.up().filter(x => x.acts > 0), h = uid ? L.find(x => x.uid === uid) : L.sort((a, b) => b.acts - a.acts)[0]; if (!h) return false; h.acts--; const st = d.st.stone ? 'stone' : 'web'; delete d.st.web; delete d.st.stone; this.ev('dieFree', { id, u: h.uid, st, acts: h.acts }); return true; };
+  P.freeDie = function (id, uid) { const d = this.dice.find(x => x.id === id); if (this.phase !== 'player' || !this.locked(d)) return false; const L = this.up().filter(x => x.acts > 0), h = uid ? L.find(x => x.uid === uid) : L.sort((a, b) => b.acts - a.acts)[0]; if (!h) return false; h.acts--; const st = d.st.stone ? 'stone' : 'web', by = this.get(d.st.web); delete d.st.web; delete d.st.stone; this.ev('dieFree', { id, u: h.uid, st, acts: h.acts }); if (by) this.lure(by, h, id); return true; };
+  /* 骰子是餌：織影蛛黏的骰子（st.web 記著牠的 uid），誰伸手去扯，牠這一回合就改咬誰。別人在嘲諷的話，照樣咬嘲諷的人。事件 lure { u 蜘蛛, tg 改咬誰, id 那顆骰子 } */
+  P.lure = function (f, h, id) { const it = f.intent, m = it && it.m; if (!m || f.dead || f.st.stun || this.up().some(x => x !== h && x.st.taunt)) return; if (!m.d || m.tg === 'all' || m.tg === 'two') { it.id = 'bite'; it.m = f.def.moves.bite; this.fixDmg(it); } it.tg = [h.uid]; this.ev('lure', { u: f.uid, tg: h.uid, id }); this.ev('intents', {}); };
+  /* ---------- 種菇（螢光溶洞） ----------
+     打到掉血才種得進去；有護盾就拔不走。招式是 sow、reap（見下面的 G.M），怪物定義寫 sower: 1 才算會種菇的。
+     事件：種到人是 status { id: 'spore', n: 2 }；每回合長大是 status { id: 'spore', n: 1, grow: 1 }；
+     拔菇是每個被拔的人 pluck { u, by, n }，再來 reap { u 怪物, n 這次共幾層, v 牠身上現在幾朵 }，n 是 0 代表全被擋下；怪物身上的朵數是狀態 grown；
+     聖母剩一半血抱住全隊是 hug { u, tg }；玩家自己清掉是 sporeCut { u, n }；會種菇的全倒了是 wither { tg } */
+  P.ripe = function () { return this.up().filter(h => h.st.spore); };
+  P.unspore = function (h, by) { const n = h.st.spore; if (!n) return 0; if (by) this.ev('pluck', { u: h.uid, by: by.uid, n }); delete h.st.spore; h.mem.deep = 0; this.ev('status', { tg: h.uid, id: 'spore', n: -n, v: 0 }); return n; };
+  /* 沒有人顧，菇就枯了；在菌床上睡過一晚的（mem.deep）種得比較深，要到打完才掉 */
+  P.wither = function () { if (this.live().some(f => f.def.sower)) return; const L = this.ripe().filter(h => !h.mem.deep); if (!L.length) return; this.ev('wither', { tg: L.map(h => h.uid) }); for (const h of L) this.unspore(h); };
   P.flee = function (f) { if (f.dead) return; f.dead = true; f.fled = true; for (const d of this.dice) if (d.stolenBy === f.uid) d.stolenBy = null; this.ev('flee', { u: f.uid }); this.src = this.src.filter(s => s.owner !== f); this.idx = null; };
   G.DIE_ST = { web: ['蛛網', '#d8e0e8', '不能用。選一位英雄花 1 行動點扯開。', '扯開蛛網'], stone: ['石化', '#c8bca0', '不能用。選一位英雄花 1 行動點敲開。', '敲開石殼'], frozen: ['凍結', '#8fd8ff', '點數無法改變；使用者受到 3 點寒冰傷害。'], veil: ['遮蔽', '#8a80a0', '使用時才看得到點數。'], molten: ['熔融', '#ff7a2a', '點數 +4，但使用者受到 5 點火焰傷害。'] };
   G.baseRules = { name: '燈火', icon: 'lantern', c: '#ffc46a', hooks: {
@@ -22,6 +33,9 @@
   S('numb', { name: '麻痺', icon: 'spiral', c: '#c8c060', bad: 1, dur: 1, ai: 6, text: () => '下回合少 1 個行動點。', hooks: { q_acts(C, e, u) { if (e.u === u) e.v = Math.max(0, e.v - 1); } } });
   /* 靈魂之火：燒的是人，也是燈。治療那個人，火就熄了（滿血時治療也算） */
   S('soulfire', { name: '靈魂之火', icon: 'soulfire', c: '#7ff0d0', bad: 1, max: 5, decay: .01, ai: 1, text: n => `回合結束時受到 ${n} 點暗影傷害，燈火也減少 ${n}，之後減 1 層。只要受到治療，火就會熄滅。`, on(C, u, v, n) { C.dim(n, u); }, tick(C, u, n) { C.damage(null, u, n, 'shadow', { dot: 1 }); C.dim(n, u); }, hooks: { healed(C, e, u) { if (e.t === u) C.clear(u, 'soulfire'); } } });
+  /* 孢子：吃人的血，越長越大。grown 是怪物拔走以後接在自己身上的 */
+  S('spore', { name: '孢子', icon: 'mushroom', c: '#ffb45a', bad: 1, max: 5, ai: 1, text: n => `回合結束時失去 ${n} 點生命（無視護盾），然後長大 1 層，最多 5 層。被怪物拔走的話，牠會變強。`, tick(C, u, n) { C.damage(null, u, n, 'poison', { dot: 1, pierce: 1 }); if (!u.down && u.st.spore === n && n < 5) { u.st.spore = n + 1; C.ev('status', { tg: u.uid, id: 'spore', n: 1, v: n + 1, grow: 1 }); } }, off(C, u, n) { u.mem.deep = 0; C.ev('sporeCut', { u: u.uid, n }); } });
+  S('grown', { name: '收成', icon: 'mushroom', c: '#ff7a5a', text: n => `身上接了 ${n} 朵菇，傷害 +${n * 25}%，整場戰鬥都不會退。`, hooks: { dmg(C, e, u, n) { if (e.u === u && !e.o.dot) e.mul *= 1 + n * .25; } } });
   S('doze', { name: '打瞌睡', icon: 'moon', c: '#b8ccff', text: () => '有人替他守過夜，他站著就睡著了。不會出手，倒下後也不會再站起來。' });
   S('charge', { name: '蓄力', icon: 'flame', c: '#ff7a2a', text: () => '下一擊傷害大增。寒冰傷害（護盾擋下也算）或暈眩會打斷。', hooks: { damaged(C, e, u) { if (e.t === u && e.type === 'cold' && e.n > 0) { C.clear(u, 'charge'); C.ev('text', { u: u.uid, s: '冷卻！', c: '#8fd8ff' }); C.ev('intents', {}); } }, applyStatus(C, e, u) { if (e.t === u && e.id === 'stun') { C.clear(u, 'charge'); C.ev('intents', {}); } } } });
   S('reflect', { name: '鏡面', icon: 'mirror', c: '#c8d8f0', dur: 1, text: () => '法術造成的生命損失，一半反彈給施法者。', hooks: { hurt(C, e, u) { if (e.t === u && e.u && e.u.side === 'hero' && e.o.a && e.o.a.skill && e.o.a.skill.kind === 'spell') C.damage(u, e.u, e.n * .5, e.type, { dot: 1 }); } } });
@@ -30,6 +44,12 @@
   S('shard', { name: '碎光', icon: 'gem', c: '#ffe08a', text: () => '生命低於一半時迸發：甩開所有負面狀態、獲得激昂，用過的招式立刻能再用。' });
   /* 菁英共通：胸口的聖印在生命過半時迸發，一場一次 */
   G.eliteRules = { name: '碎光', icon: 'gem', c: '#ffe08a', hooks: { hurt(C, e, o) { if (e.t !== o || !o.st.shard || o.hp <= 0 || o.hp >= o.max / 2) return; C.clear(o, 'shard'); C.cleanse(o); o.cds = {}; C.stack(o, 'might', G.bal('burst', C.tier)); C.ev('fx', { u: o.uid, fx: 'revive' }); C.ev('text', { u: o.uid, s: '碎光迸發！', c: '#ffe08a' }); C.ev('intents', {}); } } };
-  G.M = { mine: G.H.mine, /* 渡鴉收回自己的點名（別隻渡鴉點的不動） */ unname(C, f) { const id = f.mem.name; f.mem.name = null; if (id && C.get(id) && !C.live().some(x => x !== f && x.mem.name === id)) C.clear(C.get(id), 'doom'); }, alive: C => C.live().length, hurtAlly: (C, f) => C.live().filter(x => x !== f && x.hp < x.max * .75).sort((a, b) => a.hp / a.max - b.hp / b.max)[0], monster: (id, d) => G.def('monster', id, Object.assign({ tags: [], weak: [], resist: [], immune: [], row: 0, cr: 1 }, d)) };
+  /* 種孢子與拔菇的招式：打到掉血才種得進去；拔的那一刻有護盾就拔不走，盾被這一下打破也算有（mem.shut 記著出手前有沒有盾）。dread 給機器人估這一招有多可怕 */
+  const open = (C, h) => h.mem.shut == null ? !h.block : !h.mem.shut;
+  const sow = o => Object.assign({ kind: 'attack', anim: 'cast', fx: 'poison', type: 'poison', vs: 'fort', tg: 'weak', adds: { spore: 2 }, addIf: (C, h, d) => d > 0, dread: (C, f, I) => I.tg.reduce((a, t) => a + (t.hit && !t.shut ? 7 : 0), 0), text: '打到掉血，就種下孢子 2 層' }, o);
+  const reap = o => Object.assign({ kind: 'attack', anim: 'cast', fx: 'drain', type: 'blunt', vs: 'fort', half: 1, tg: 'spored', adds: { weak: 1 }, addIf: open, dread: (C, f, I) => I.reap * 3, use(C, f, a) { let n = 0; for (const x of a.reap) { const h = C.get(x.u); if (!x.shut) n += h.down ? x.n : C.unspore(h, f); } C.ev('reap', { u: f.uid, n, v: (f.st.grown || 0) + n }); if (n) C.stack(f, 'grown', n, f); }, text: '把身上的菇全部拔走，每拔 1 層，傷害 +25%。有護盾就拔不走' }, o);
+  /* 出手前先記下誰有護盾、每個人有幾層 */
+  const farm = { whenDown: 1, foeAct(C, e, o) { if (e.u !== o) return; for (const h of e.a.tg) h.mem.shut = h.block > 0 ? 1 : 0; if (e.a.skill.tg === 'spored') e.a.reap = e.a.tg.filter(h => h.st.spore).map(h => ({ u: h.uid, n: h.st.spore, shut: h.mem.shut })); }, foeActed(C, e, o) { if (e.u === o) for (const h of C.heroes) delete h.mem.shut; }, death(C, e, o) { if (e.t === o) C.wither(); } };
+  G.M = { sow, reap, farm, mine: G.H.mine, /* 渡鴉收回自己的點名（別隻渡鴉點的不動） */ unname(C, f) { const id = f.mem.name; f.mem.name = null; if (id && C.get(id) && !C.live().some(x => x !== f && x.mem.name === id)) C.clear(C.get(id), 'doom'); }, alive: C => C.live().length, hurtAlly: (C, f) => C.live().filter(x => x !== f && x.hp < x.max * .75).sort((a, b) => a.hp / a.max - b.hp / b.max)[0], monster: (id, d) => G.def('monster', id, Object.assign({ tags: [], weak: [], resist: [], immune: [], row: 0, cr: 1 }, d)) };
   G.indexStatuses();
 })(globalThis.G);
