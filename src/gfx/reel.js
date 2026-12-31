@@ -5,6 +5,7 @@
      hop [起, 落] 往前跳的那一段
      quick 同一回合第二次起用的時間（time、hit、ground、home、hop 都換掉，圖是同一批）
      prep() 畫之前要先算好的東西；paint(x, 影格) 畫一張；box(影格) 這一張的範圍 [x0,y0,x1,y1]；原點在兩腳之間的地面
+     lamp(影格) 小燈籠掛在腰上的哪一點（插圖座標），有寫才會掛
      blade(影格) 武器尖端和往柄方向的一點；tall 站直時頭頂的高度（插圖座標） })
    畫好的圖會留著，同一趟只畫一次；戰鬥開場時每一格畫面先畫一張，出招時就不用等。 */
 (function (G) {
@@ -42,6 +43,13 @@
     draw(st) {
       const a = this.a, t = this.t, p = pic(this.d, pick(this.d, t)), b = p.b, s = this.s, F = a.T.a.fig, k = t < IN ? sm(t / IN) : 1, out = t >= this.d.end, z = a.z + (out ? -.02 : .02), al = a.alpha * k, v = [a.tint[0], a.tint[1], a.tint[2], al, a.flash, a.crack, a.boost, a.dissolve]; X.bind(0, p.c); X.bind(1, p.d);
       const q = (i, j) => { const x = i ? b[2] : b[0], y = j ? b[3] : b[1]; st.sb.push(a.x + (x * s + a.k[0]) * a.flip, a.y + a.lift - y * s, z, i, j, ...v, (x * s / a.scale / PX + F.w / 2) / F.w, (F.gy + y * s / a.scale / PX) / F.h); }; q(0, 0); q(1, 0); q(1, 1); q(0, 0); q(1, 1); q(0, 1); st.sb.flush();
+      if (this.d.lamp) this.lamp(st, this.d.lamp(at(this.d, t)), z + .01, v);
+    }
+    /* 每一張裡沒有畫小燈籠，另外掛在腰上那一點，跟平常一樣會晃、會變暗 */
+    lamp(st, p, z, v) {
+      const a = this.a, T = a.T.a, L = a.pose.lantern; if (!L) return; X.bind(0, a.T.c); X.bind(1, a.T.d); const c = Math.cos(L[0] * Math.PI / 180), n = Math.sin(L[0] * Math.PI / 180), u = PX * a.scale;
+      for (const id of ['lantern', 'lanternL']) { const e = T.parts.find(q => q.id === id), k = a.partA && a.partA[id] != null ? a.partA[id] : 1, w = v.slice(); w[3] *= k; if (!e || w[3] < .01) continue; const o = T.parts.find(q => q.id === 'lantern').pv, q = (x, y, s, t) => { const dx = x - o[0], dy = y - o[1]; st.sb.push(a.x + (p[0] * this.s + (dx * c - dy * n) * u + a.k[0]) * a.flip, a.y + a.lift - p[1] * this.s - (dx * n + dy * c) * u, z, s, t, ...w, x / T.fig.w, y / T.fig.h); }; q(e.x0, e.y0, e.u0, e.v0); q(e.x1, e.y0, e.u1, e.v0); q(e.x1, e.y1, e.u1, e.v1); q(e.x0, e.y0, e.u0, e.v0); q(e.x1, e.y1, e.u1, e.v1); q(e.x0, e.y1, e.u0, e.v1); z += .003; }
+      st.sb.flush();
     }
   }
   G.Reel = Reel;

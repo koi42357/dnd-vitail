@@ -63,5 +63,13 @@
     if (a.add) for (const id in a.add) { const q = pose[id], w = a.add[id]; if (q) { q[0] += w[0] || 0; q[1] += w[1] || 0; q[2] += w[2] || 0; if (w[3] != null) q[3] *= w[3]; if (w[4] != null) q[4] *= w[4]; } }
     /* 整個人變大或壓低（收了菇的怪物、縮著等人的蜘蛛） */ if (a.grow) { root[3] *= a.grow[0]; root[4] *= a.grow[1]; }
     a.root = root;
+    /* 掛在身上的小燈籠：身體怎麼歪它都往下垂，往前衝、收回來的時候會甩 */
+    const L = pose.lantern; if (L) {
+      let w = root[2], p = a.T.a.parts.find(q => q.id === 'lantern').par; for (let i = 0; i < 6 && p && p !== 'root'; i++) { w += pose[p] ? pose[p][0] : 0; p = (a.T.a.parts.find(q => q.id === p) || {}).par; }
+      const S = a.swing || (a.swing = { a: -w, v: 0, r: root[0], x: a.x }), h = Math.min(.04, dt) / 2, to = G.clamp(-w * (n && n.name === 'down' ? .25 : 1), -60, 60); S.v += G.clamp((root[0] - S.r) * 3.2 + (a.x - S.x) * a.flip * 260, -90, 90); S.r = root[0]; S.x = a.x;
+      for (let i = 0; i < 2; i++) { S.v += ((to - S.a) * 90 - S.v * 5) * h; S.a = G.clamp(S.a + S.v * h, -75, 75); } L[0] = S.a + Math.sin(a.t * 1.7) * 2.4 * amp;
+    }
   };
+  /* 小燈籠亮多少：r 是剩下的生命（0～1）。狀態好的時候亮，快倒下的時候暗，而且一閃一閃 */
+  A.lamp = function (a, r, dt) { if (!a.pose.lanternL && !a.T.a.parts.some(p => p.id === 'lanternL')) return; const w = r <= 0 ? 0 : G.clamp((r - .08) / .45, .16, 1), q = a.lit == null || !dt ? w : a.lit + (w - a.lit) * Math.min(1, dt * 3); a.lit = q; a.partA = { lanternL: q * (r > 0 && r < .3 && !a.still ? .8 + .2 * Math.sin(a.t * 9) * Math.sin(a.t * 3.7) : 1) }; };
 })(globalThis.G);

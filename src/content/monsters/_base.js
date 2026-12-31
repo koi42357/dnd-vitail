@@ -35,13 +35,6 @@
     dmg(C, e) { if (e.u && !e.o.dot && !(e.u.side === 'hero' && C.dark > 1 && C.nodim)) e.mul *= G.BAL.lamp[e.u.side === 'foe' ? 'foe' : 'hero'][C.dark]; }
   } };
   const S = (id, d) => G.def('status', id, d);
-  /* 異界刻度帶進戰鬥的規則。7：每回合蓋住一顆骰子，玩家已經看過點數的（保留、搶回來的）不蓋。
-     9：有敵人倒下，剩下的每次傷害 +15%。召喚出來的、骨手這類東西倒下不算，同一隻也只算一次。事件 mourn { u 倒下的, tg 變強的 } */
-  G.ascRules = { name: '異界刻度', icon: 'eye', c: '#b46bff', hooks: {
-    roundStart(C) { if (C.run.asc < 7 || C.dice.some(d => d.st.veil && !d.used)) return; for (const d of C.rng.shuffle(C.dice.filter(d => C.usable(d) && !d.wasHeld && !C.fresh(d)))) if (C.dieSt(d, 'veil')) return; },
-    death(C, e) { const t = e.t, m = t.mem; if (C.run.asc < 9 || t.side !== 'foe' || t.summoned || t.def.prop || m.wept) return; m.wept = 1; const L = C.army().filter(f => f !== t); if (!L.length) return; C.ev('mourn', { u: t.uid, tg: L.map(f => f.uid) }); for (const f of L) C.stack(f, 'wrath', 1); C.ev('intents', {}); }
-  } };
-  S('wrath', { name: '同仇', icon: 'skull', c: '#ff8a70', show: n => `傷害 +${n * 15}%`, text: n => `同伴倒下了，傷害 +${n * 15}%，整場戰鬥都不會退。`, hooks: { dmg(C, e, u, n) { if (e.u === u && !e.o.dot) e.mul *= 1 + n * .15; } } });
   /* 蓄力被打斷：烤熱的骰子跟著涼掉。事件 dieSt 帶 off: 1 */
   const cool = (C, u) => { C.clear(u, 'charge'); for (const d of C.dice) if (d.st.hot === u.uid && !d.used) { delete d.st.hot; C.ev('dieSt', { id: d.id, st: 'hot', off: 1 }); } };
   S('numb', { name: '麻痺', icon: 'spiral', c: '#c8c060', bad: 1, dur: 1, ai: 6, text: () => '下回合少 1 個行動點。', hooks: { q_acts(C, e, u) { if (e.u === u) e.v = Math.max(0, e.v - 1); } } });

@@ -188,6 +188,10 @@ G.def('event', 'my_event', { name, art: 'p_altar', text: '場景描述', biome: 
 
 ### 新的樓層
 加一段 `G.def('biome', …)`（格式見 `src/content/biomes.js` 開頭），再替它寫幾組編隊與一位首領，路線選擇、地圖、材質、燈光、首領、結局就全部接上。
+
+### 新增麻煩（異界刻度 4 以上，每下一層之前二選一）
+
+在 `src/content/woes.js` 加一段 `G.def('woe', …)`，欄位說明在檔案開頭；卡片上的圖加在 `src/ui/places.js` 的 `P.woeArt`。`line` 只能有一句話。`w` 是輕重，兩種差太多不會放在一起，用 `Sim.walk(隊伍, 種子, { asc: 4, woe: '編號' })` 量通關率再決定。想看某一種在迷宮裡的樣子：`python tools/play.py shot --at 1 --asc 4 --woe 編號`。
 **把 `tier` 寫成 4，遊戲就會變成四層**，數值表會自動往上推算。最後一層的生態域需要 `ending`。
 
 ### 其他

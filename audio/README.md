@@ -47,7 +47,7 @@
 
 # 實錄音效
 
-打擊、受傷、叫聲、探索與環境聲的實錄，由 `tools/samples/foley.py` 從 [freesound.org](https://freesound.org) 的預覽檔做成：音效全部接在 `fx.mp3`，環境聲每個地點一個 `amb_<地點>.mp3`。每一個都在它的 freesound 頁面標示 CC0。介面、法術這類現實裡沒有的聲音，是幾段錄音疊起來的（`foley.py` 的 `MIX`），裡面的音符用上面的樂器錄音。介面、法術這類現實裡沒有的聲音，是幾段錄音疊起來的（`foley.py` 的 `MIX`），裡面的音符用上面的樂器錄音。介面、法術這類現實裡沒有的聲音，是幾段錄音疊起來的（`foley.py` 的 `MIX`），裡面的音符用上面的樂器錄音。介面、法術這類現實裡沒有的聲音，是幾段錄音疊起來的（`foley.py` 的 `MIX`），裡面的音符用上面的樂器錄音。介面、法術這類現實裡沒有的聲音，是幾段錄音疊起來的（`foley.py` 的 `MIX`），裡面的音符用上面的樂器錄音。
+打擊、受傷、叫聲、探索與環境聲的實錄，由 `tools/samples/foley.py` 從 [freesound.org](https://freesound.org) 的預覽檔做成：音效全部接在 `fx.mp3`，環境聲每個地點一個 `amb_<地點>.mp3`。每一個都在它的 freesound 頁面標示 CC0。介面、法術這類現實裡沒有的聲音，是幾段錄音疊起來的（`foley.py` 的 `MIX`），裡面的音符用上面的樂器錄音。介面、法術這類現實裡沒有的聲音，是幾段錄音疊起來的（`foley.py` 的 `MIX`），裡面的音符用上面的樂器錄音。介面、法術這類現實裡沒有的聲音，是幾段錄音疊起來的（`foley.py` 的 `MIX`），裡面的音符用上面的樂器錄音。介面、法術這類現實裡沒有的聲音，是幾段錄音疊起來的（`foley.py` 的 `MIX`），裡面的音符用上面的樂器錄音。介面、法術這類現實裡沒有的聲音，是幾段錄音疊起來的（`foley.py` 的 `MIX`），裡面的音符用上面的樂器錄音。介面、法術這類現實裡沒有的聲音，是幾段錄音疊起來的（`foley.py` 的 `MIX`），裡面的音符用上面的樂器錄音。
 
 | 來源 | 作者 | 原標題 | 用在 |
 |---|---|---|---|
@@ -65,7 +65,7 @@
 | <https://freesound.org/s/205938/> | Twisted_Euphoria | Arrow Impact | `fx_arrow`、`trap_arrow` |
 | <https://freesound.org/s/161098/> | braqoon | arrow_damage.wav | `fx_arrow`、`trap_arrow` |
 | <https://freesound.org/s/370203/> | nekoninja | shield guard | `block`、`fx_impact` |
-| <https://freesound.org/s/138487/> | JustInvoke | Shield Hit | `block`、`guard` |
+| <https://freesound.org/s/138487/> | JustInvoke | Shield Hit | `block` |
 | <https://freesound.org/s/515624/> | mrickey13 | PlayerHurt2 | `hurt` |
 | <https://freesound.org/s/416838/> | tonsil5 | Grunt2 - Death Pain.wav | `hurt_big` |
 | <https://freesound.org/s/13789/> | wingz | growl.wav | `foe_growl` |
@@ -76,7 +76,7 @@
 | <https://freesound.org/s/553374/> | xoiziox | Snake Hiss | `foe_hiss` |
 | <https://freesound.org/s/445968/> | Breviceps | So slimy! | `foe_squish` |
 | <https://freesound.org/s/445109/> | Breviceps | Mud Splat | `foe_squish` |
-| <https://freesound.org/s/202091/> | spookymodem | Falling Bones.wav | `foe_bone`、`hand_break`、`rise_all`、`rise_laid` |
+| <https://freesound.org/s/202091/> | spookymodem | Falling Bones.wav | `foe_bone`、`hand_break`、`rise_laid` |
 | <https://freesound.org/s/134025/> | danielrutterfilms | Necksnap_build.wav | `foe_bone` |
 | <https://freesound.org/s/85568/> | JoelAudio | DRAGON_ROAR.wav | `boss_dragon` |
 | <https://freesound.org/s/442964/> | qubodup | Dragon Roar | `boss_dragon` |
@@ -94,7 +94,7 @@
 | <https://freesound.org/s/392883/> | clif_creates | Hard Candy / Bone Crunch | `fx_bite` |
 | <https://freesound.org/s/332056/> | qubodup | Fast Collision | `fx_kick`、`heavy`、`blunt`、`fx_smash`、`song`、`turn_enemy`、`fx_chop` |
 | <https://freesound.org/s/348242/> | newagesoup | PUNCH-BOXING-03.wav | `fx_kick`、`punch`、`fx_palm`、`fx_flurry`、`bite`、`chop_leap` |
-| <https://freesound.org/s/270588/> | michorvath | Anvil Hit 2 | `fx_hammer`、`fx_wrath`、`fx_brand` |
+| <https://freesound.org/s/270588/> | michorvath | Anvil Hit 2 | `fx_hammer`、`fx_wrath`、`fx_brand`、`guard` |
 | <https://freesound.org/s/270589/> | michorvath | Anvil Hit 1 | `fx_hammer` |
 | <https://freesound.org/s/367182/> | GaussTheWizard | swing.mp3 | `sw_blade` |
 | <https://freesound.org/s/60024/> | qubodup | swosh swinging sword 37.flac | `sw_blade`、`slash` |
@@ -113,10 +113,10 @@
 | <https://freesound.org/s/175228/> | MinigunFiend | creatures-scuttle-01.wav | `foe_skitter` |
 | <https://freesound.org/s/125648/> | tec_studio | insect_noise_011.wav | `foe_skitter` |
 | <https://freesound.org/s/347149/> | Mediaman57 | Stone,Block,Drag,Wood,Grind.wav | `foe_rock`、`secret`、`fx_stone`、`hand_rise` |
-| <https://freesound.org/s/530987/> | patchytherat | stone door close.wav | `foe_rock`、`secret`、`gate_open` |
+| <https://freesound.org/s/530987/> | patchytherat | stone door close.wav | `foe_rock`、`secret` |
 | <https://freesound.org/s/533203/> | untamed12 | Deep voice_01.mp3 | `foe_chant` |
 | <https://freesound.org/s/559558/> | ChuckChuckGoof | Zombie Groan | `boss_bonelord` |
-| <https://freesound.org/s/188384/> | wubitog | Slime attack or movement | `boss_mother`、`fx_engulf` |
+| <https://freesound.org/s/188384/> | wubitog | Slime attack or movement | `boss_mother`、`fx_engulf`、`gate_fungal` |
 | <https://freesound.org/s/267240/> | zerokingfull | Monster roar.mp3 | `boss_smith` |
 | <https://freesound.org/s/643741/> | SnowFightStudios | Ghostly Moan.mp3 | `boss_abbot` |
 | <https://freesound.org/s/398278/> | DRFX | Female Scream 2 | `boss_queen` |
@@ -145,23 +145,23 @@
 | <https://freesound.org/s/553080/> | Nox_Sound | Ambiance_Atmosphere_Cave_Loop_Stereo.ogg | 環境聲 `fungal` |
 | <https://freesound.org/s/173991/> | iankath | Furnace.WAV | 環境聲 `foundry` |
 | <https://freesound.org/s/451924/> | kyles | room tone large room church basement heavy deep ventilation or furnace hum.flac | 環境聲 `cathedral` |
-| <https://freesound.org/s/262958/> | Unicornaphobist | Glass Tap.wav | `ui_hover`、`ui_click`、`ui_back`、`ui_confirm`、`card_pick`、`lamp_drain` |
+| <https://freesound.org/s/262958/> | Unicornaphobist | Glass Tap.wav | `ui_hover`、`ui_click`、`ui_back`、`ui_confirm`、`card_pick` |
 | <https://freesound.org/s/321083/> | BenjaminNelan | Wooden Click | `ui_click`、`die_land`、`die_pick`、`die_swap` |
-| <https://freesound.org/s/104815/> | TheWah | clinking glass.aiff | `ui_open`、`guard` |
+| <https://freesound.org/s/104815/> | TheWah | clinking glass.aiff | `ui_open` |
 | <https://freesound.org/s/426596/> | MootMcnoodles | clink.wav | `ui_close`、`ui_confirm`、`disarm`、`die_change` |
-| <https://freesound.org/s/218461/> | thomasjaunism | wood block | `ui_error`、`die_land`、`nat1`、`fx_axe`、`hand_grab` |
-| <https://freesound.org/s/320144/> | OwlStorm | Blanket Movement 6 | `turn`、`chop_leap` |
-| <https://freesound.org/s/334219/> | WasabiWielder | Clothes Rustling 1 | `turn`、`sw_fist`、`sw_leap`、`soul_out` |
+| <https://freesound.org/s/218461/> | thomasjaunism | wood block | `ui_error`、`die_land`、`nat1`、`fx_axe` |
+| <https://freesound.org/s/320144/> | OwlStorm | Blanket Movement 6 | `turn`、`chop_leap`、`guard` |
+| <https://freesound.org/s/334219/> | WasabiWielder | Clothes Rustling 1 | `turn`、`sw_fist`、`sw_leap` |
 | <https://freesound.org/s/457741/> | Osiruswaltz | Wall Bump 1.wav | `bump` |
-| <https://freesound.org/s/447922/> | Breviceps | Thud / Falling on wooden floor / Snapping, breaking neck | `bump`、`die_land`、`blunt`、`fx_stone` |
+| <https://freesound.org/s/447922/> | Breviceps | Thud / Falling on wooden floor / Snapping, breaking neck | `bump`、`die_land`、`blunt`、`fx_stone`、`guard` |
 | <https://freesound.org/s/376749/> | ZenithInfinitiveStudios | Fantasy_ui_Button_5.wav | `secret`、`fx_missile`、`fx_prism`、`cast`、`soul_out` |
 | <https://freesound.org/s/370362/> | devilqube | Match Lighting Candle | `candle_light`、`camp_fire` |
 | <https://freesound.org/s/155660/> | the_semen_incident | cig_extinguish.wav | `light_low`、`fx_brand`、`poison`、`debuff`、`dot_fire`、`soul_out`、`soul_burn` |
 | <https://freesound.org/s/242867/> | Reitanna | blowing out candle.wav | `light_low`、`soul_out` |
-| <https://freesound.org/s/878614/> | Qvantor | Gem Sparkle | `shard_get`、`nat20`、`arcane` |
-| <https://freesound.org/s/378799/> | kgeshev | BELL.wav | `seal_get`、`fx_wrath`、`bell`、`boss_die` |
-| <https://freesound.org/s/235960/> | mffm | Chains Rattling.wav | `gate_open`、`chop_raise` |
-| <https://freesound.org/s/512389/> | Kievinay | Bass Impact - Ki_01.mp3 | `gate_open`、`trap_rune`、`crit`、`fx_smash`、`fx_palm`、`fx_eldritch`、`fx_wave`、`fx_nova`、`boss_die`、`fx_chop`、`hand_break` |
+| <https://freesound.org/s/878614/> | Qvantor | Gem Sparkle | `shard_get`、`nat20`、`arcane`、`gate_open` |
+| <https://freesound.org/s/378799/> | kgeshev | BELL.wav | `seal_get`、`fx_wrath`、`bell`、`boss_die`、`nat20` |
+| <https://freesound.org/s/235960/> | mffm | Chains Rattling.wav | `chop_raise` |
+| <https://freesound.org/s/512389/> | Kievinay | Bass Impact - Ki_01.mp3 | `trap_rune`、`crit`、`fx_smash`、`fx_palm`、`fx_eldritch`、`fx_wave`、`fx_nova`、`boss_die`、`fx_chop`、`gate_crypt`、`gate_cathedral`、`levelup` |
 | <https://freesound.org/s/233065/> | LukeUPF | Stairs.wav | `stairs` |
 | <https://freesound.org/s/447931/> | Breviceps | Unfold a map | `map` |
 | <https://freesound.org/s/321087/> | BenjaminNelan | Door Locked | `chest_locked` |
@@ -177,14 +177,13 @@
 | <https://freesound.org/s/567249/> | iwanPlays | Bricks/Stones/Rocks/Gravel Falling | `trap_pit`、`fx_smash`、`quake`、`hand_rise`、`chop_ground`、`hand_break`、`rise_all` |
 | <https://freesound.org/s/449996/> | DJT4NN3R | whoosh_short_mid.wav | `trap_pit`、`sweep`、`sw_smoke`、`sw_leap`、`fx_nova`、`buff`、`chop_swing` |
 | <https://freesound.org/s/504626/> | leonelmail | BODY FALL - V HVY - DIRT | `trap_pit`、`fx_trip`、`hero_down`、`chop_ground` |
-| <https://freesound.org/s/842099/> | Benthran | Eating a Wet Food | `trap_web` |
+| <https://freesound.org/s/842099/> | Benthran | Eating a Wet Food | `trap_web`、`gate_fungal` |
 | <https://freesound.org/s/473583/> | Nox_Sound | Foley_Whoosh_Rope_Mono.wav | `trap_web`、`sw_whip` |
 | <https://freesound.org/s/536763/> | egomassive | Glass.ogg | `trap_glass`、`glass_shatter_big`、`boss_phase`、`boss_die` |
-| <https://freesound.org/s/278205/> | IanStarGem | Switch Flip #1 | `disarm`、`bite` |
+| <https://freesound.org/s/278205/> | IanStarGem | Switch Flip #1 | `disarm`、`bite`、`gate_garden` |
 | <https://freesound.org/s/71512/> | philberts | trash_fall.wav | `item` |
 | <https://freesound.org/s/434627/> | Dr.%20Macak | ding.wav | `item`、`stun` |
-| <https://freesound.org/s/271370/> | inoshirodesign | singing bowl strike sound | `relic`、`fx_beam`、`revive`、`soul_light` |
-| <https://freesound.org/s/878598/> | Qvantor | Level Up Magic Harp | `levelup` |
+| <https://freesound.org/s/271370/> | inoshirodesign | singing bowl strike sound | `relic`、`fx_beam`、`revive` |
 | <https://freesound.org/s/452379/> | steffcaffrey | Small Bell #2 | `reward`、`bless`、`stun` |
 | <https://freesound.org/s/163450/> | LeMudCrab | Money Drop | `buy` |
 | <https://freesound.org/s/506914/> | schoman3 | Dice_Roll.mp3 | `die_roll` |
@@ -192,7 +191,7 @@
 | <https://freesound.org/s/629982/> | Flem0527 | Dice Rolling on Table | `die_roll_multi` |
 | <https://freesound.org/s/529816/> | mackxd | dice_shake.wav | `die_roll_multi`、`reroll` |
 | <https://freesound.org/s/389590/> | Jofae | Swing Woosh | `die_swap`、`whoosh`、`miss`、`counter`、`sw_beast`、`sw_thrust`、`sw_fist`、`fx_trip` |
-| <https://freesound.org/s/877966/> | Qvantor | Reverse Swell 2.5s | `nat20`、`shadow`、`mind`、`boss_phase` |
+| <https://freesound.org/s/877966/> | Qvantor | Reverse Swell 2.5s | `nat20`、`shadow`、`mind`、`boss_phase`、`levelup` |
 | <https://freesound.org/s/522091/> | magnuswaker | Pound of Flesh 1 | `stab`、`fx_backstab`、`dot_bleed`、`claw` |
 | <https://freesound.org/s/196563/> | kylepyke | Knife throw 2.aif | `throw`、`fx_knife`、`fx_fan` |
 | <https://freesound.org/s/706676/> | Sadiquecat | Whoosh Bamboo 1 | `throw`、`arrow`、`fx_dive`、`fx_guide` |
@@ -209,7 +208,7 @@
 | <https://freesound.org/s/260554/> | LookIMadeAThing | Basic Fire whoosh | `fx_missile`、`fx_fireball`、`fire`、`drain`、`dot_fire`、`soul_light` |
 | <https://freesound.org/s/683096/> | florianreichelt | Woosh | `fx_wave`、`cast` |
 | <https://freesound.org/s/431174/> | Blankened | Fireball Explosion.wav | `fx_fireball`、`fire`、`soul_light` |
-| <https://freesound.org/s/244926/> | hnhnh | fire-whoosh.wav | `fx_breath`、`soul_burn`、`lamp_drain` |
+| <https://freesound.org/s/244926/> | hnhnh | fire-whoosh.wav | `fx_breath`、`soul_burn`、`lamp_drain`、`gate_foundry` |
 | <https://freesound.org/s/271634/> | carmsie | Shadows | `fx_souls`、`whisper` |
 | <https://freesound.org/s/82901/> | oworm | Klangschale2.wav | `fx_souls`、`holy`、`mystery` |
 | <https://freesound.org/s/326301/> | Wagna | sandfall3.wav | `fx_dust`、`hand_open` |
@@ -217,19 +216,18 @@
 | <https://freesound.org/s/361470/> | Jofae | Crow Caw | `fx_crow` |
 | <https://freesound.org/s/398032/> | swordofkings128 | Splash | `fx_acid` |
 | <https://freesound.org/s/609207/> | helloIJustWantSomeSounds | Blop sound | `fx_engulf` |
-| <https://freesound.org/s/262635/> | j_p_higgins | Ice Crack 1 | `ice`、`dot_cold` |
-| <https://freesound.org/s/396447/> | hz37 | Freezing HZA | `ice`、`freeze` |
+| <https://freesound.org/s/262635/> | j_p_higgins | Ice Crack 1 | `ice`、`dot_cold`、`gate_frost` |
+| <https://freesound.org/s/396447/> | hz37 | Freezing HZA | `ice` |
 | <https://freesound.org/s/188767/> | vonz | Thunder (Kraków, Poland, 20.05.2013) | `bolt` |
 | <https://freesound.org/s/51745/> | erkanozan | Bubbles.wav | `poison`、`dot_poison` |
-| <https://freesound.org/s/392172/> | random_intruder | AHHHH | `holy`、`boss_phase`、`boss_die`、`rise_all` |
+| <https://freesound.org/s/392172/> | random_intruder | AHHHH | `holy`、`boss_phase`、`boss_die` |
 | <https://freesound.org/s/539956/> | adharca | war horn.wav | `song` |
 | <https://freesound.org/s/521831/> | joelcarrsound | Middle Ages War Cry 3.wav | `song` |
 | <https://freesound.org/s/467762/> | SGAK | lion.wav | `roar`、`boss_roar` |
 | <https://freesound.org/s/420466/> | tahirahg1991 | Roar.m4a | `roar`、`boss_roar` |
 | <https://freesound.org/s/431859/> | cheetahzbrain | quake and break.wav | `quake` |
 | <https://freesound.org/s/65619/> | otherthings | Exhale_10115a.wav | `drain`、`rise_laid`、`soul_light` |
-| <https://freesound.org/s/419594/> | djlprojects | Mystical Wind Chimes Transition FX | `heal`、`revive` |
-| <https://freesound.org/s/422623/> | Aurelon | Crack and Crunch | `freeze` |
+| <https://freesound.org/s/419594/> | djlprojects | Mystical Wind Chimes Transition FX | `revive` |
 | <https://freesound.org/s/18654/> | nkuitse | gong.aiff | `summon`、`turn_enemy` |
 | <https://freesound.org/s/169855/> | GnoteSoundz | Wind Chime (G-003) +.wav | `summon` |
 | <https://freesound.org/s/856174/> | brktkrgll | Subterranean Deep Sub-Bass Rumble Drop | `summon`、`glass_shatter_big`、`boss_intro`、`boss_roar`、`boss_phase`、`boss_die`、`chop_ground` |
@@ -237,17 +235,30 @@
 | <https://freesound.org/s/336425/> | 221Beimesche | Glass Shattering and Falling | `glass_shatter_big`、`boss_die` |
 | <https://freesound.org/s/121800/> | BOSS%20MUSIC | gong.WAV | `boss_intro` |
 | <https://freesound.org/s/269583/> | deleted_user_3854053 | Bubble | `dot_poison` |
-| <https://freesound.org/s/138484/> | JustInvoke | Chill Hit | `dot_cold`、`soul_burn` |
+| <https://freesound.org/s/138484/> | JustInvoke | Chill Hit | `dot_cold`、`freeze` |
 | <https://freesound.org/s/170768/> | esperar | Hmm question.wav | `merchant_hi` |
 | <https://freesound.org/s/519112/> | trimono | approving hm.wav | `merchant_hi` |
 | <https://freesound.org/s/368817/> | mahakush | male_hum.wav | `keeper` |
 | <https://freesound.org/s/116642/> | Woodingp | HeartBeatNEW.aif | `dread`、`boss_phase` |
-| <https://freesound.org/s/215140/> | Firestorm002 | Bones Cracking | `hand_rise`、`hand_grab`、`hand_break`、`rise_all` |
-| <https://freesound.org/s/202102/> | spookymodem | Rattling Bones.wav | `hand_rise`、`hand_grab`、`hand_open`、`rise_all` |
+| <https://freesound.org/s/215140/> | Firestorm002 | Bones Cracking | `hand_rise`、`hand_break`、`rise_all` |
+| <https://freesound.org/s/202102/> | spookymodem | Rattling Bones.wav | `hand_rise`、`hand_open`、`rise_all`、`gate_crypt` |
 | <https://freesound.org/s/344004/> | Reitanna | heavy grunt.wav | `chop_leap` |
 | <https://freesound.org/s/452554/> | kyles | axe chop into wood little debris.wav | `fx_chop` |
 | <https://freesound.org/s/332058/> | qubodup | Collision | `chop_ground` |
 | <https://freesound.org/s/475965/> | borq1 | knuckles cracking | `hand_grab`、`rise_all` |
 | <https://freesound.org/s/217656/> | Reitanna | knuckles cracking.wav | `hand_grab`、`rise_all` |
 | <https://freesound.org/s/48980/> | Lunardrive | Metal Door Slam_SoundSmith.wav | `hand_break` |
-| <https://freesound.org/s/104347/> | RutgerMuller | Glass Windows Shaking.aif | `lamp_drain` |
+| <https://freesound.org/s/104347/> | RutgerMuller | Glass Windows Shaking.aif | `lamp_drain`、`gate_open`、`gate_cathedral` |
+| <https://freesound.org/s/273466/> | jemburyturner | Big door creak.wav | `gate_open` |
+| <https://freesound.org/s/457529/> | Breviceps | Opening the sarcophagus | `gate_crypt` |
+| <https://freesound.org/s/501015/> | Crinkem | Leather Stress 1 (Short) | `gate_fungal`、`guard` |
+| <https://freesound.org/s/360795/> | dutchlady | snijden_champignons_1.wav | `gate_fungal` |
+| <https://freesound.org/s/336888/> | Omnisis | Gate-Heavy-OpenClose-WAV.wav | `gate_foundry` |
+| <https://freesound.org/s/452645/> | kyles | ice grinding cracking freezing designed.wav | `gate_frost`、`freeze` |
+| <https://freesound.org/s/73678/> | daytripper | TollBell.wav | `gate_frost` |
+| <https://freesound.org/s/530988/> | patchytherat | moving stone platform.wav | `gate_cathedral` |
+| <https://freesound.org/s/682776/> | thomasanthony321 | Metal gate opening.WAV | `gate_garden` |
+| <https://freesound.org/s/106114/> | j1987 | bushmovement.wav | `gate_garden` |
+| <https://freesound.org/s/76405/> | dsp9000 | Old Church Bell.wav | `levelup`、`heal` |
+| <https://freesound.org/s/274121/> | bone666138 | Choir of Voices - Single Chord | `heal` |
+| <https://freesound.org/s/342546/> | timbreknight | Ice cracking | `freeze` |

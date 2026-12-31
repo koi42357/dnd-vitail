@@ -360,6 +360,8 @@ G.reel('chop',{fig:'barbarian',skills:['b_smash'],hit:1.08,ground:1.3,home:1.55,
   draw:[1,3,5,7,9,10,11,12,13,15,17,19,26,28,30,32,35,37,39,40,41,42,43,44,46,51,55,57,58,59,61,64,69,74,77,80,82,84,86,89,91,92],
   tall:492,prep(){S=S||simulate(poseAt)},paint(x,f){X=x;drawBear(S[f])},
   box(f){const s=S[f],q=[s.tip,s.pom,s.guard,s.hand,s.handL,s.head,s.pel,s.chest,s.aR.b,s.aL.b,s.SR,s.SL,s.lA.b,s.lB.b,s.lA.ball,s.lB.ball,...s.cape].map(P),x=q.map(p=>p[0]),y=q.map(p=>p[1]),m=36*K*SS;return[Math.min(...x)-m,Math.min(...y)-m,Math.max(...x)+m,Math.min(Math.max(...y)+m,14*K*SS)].map(Math.round)},
+  /* 小燈籠掛在皮帶前面靠鏡頭的那一側 */
+  lamp(f){const s=rig(poseAt(f));return P(at(s.pel,s.bp,9,2,16))},
   /* 武器光帶用的兩點：尖端、往柄的方向一段（插圖座標） */
   blade(f){const s=rig(poseAt(f));return[P(s.tip),P(add(s.guard,s.dir,BL*.45))]}});
 })(globalThis.G);

@@ -34,7 +34,7 @@
   Act.back = () => { const s = set(); if (s && s.a) home(s, 'go'); };
   Act.come = async (w, mode) => {
     const s = set(); if (!s || !G.art.figures[w]) return null; const { dg, o, st, p } = s; if (s.a) { if (s.a.fig === w) { home(s, mode); return s.a; } dg.leave(o, s.a); }
-    const a = new G.Actor(w, { bill: true, scale: .94, S: G.gfx.quality < .7 ? .6 : 1, flip: 1, dissolve: 1 }), sum = p.width + a.width, gap = G.clamp(3.9 - sum / 2, sum * (U.narrow() ? .27 : .3), sum * .42), all = gap + sum / 2; a.guest = 1; a.home = a.rest = (a.width - all) / 2; a.px = a.home - 1.9; a.pz = .16; o.a.push(a); st.actors.push(a); dg.slide(o, (all - p.width) / 2, .5); dg.face(p, -1); dg.put(o); shot(dg, .5, mode);
+    const a = new G.Actor(w, { bill: true, scale: .94, S: G.gfx.quality < .7 ? .6 : 1, flip: 1, dissolve: 1 }), sum = p.width + a.width, gap = G.clamp(3.9 - sum / 2, sum * (U.narrow() ? .27 : .3), sum * .42), all = gap + sum / 2; { const u = dg.run.party.find(q => q.cls === w); if (u) G.Anim.lamp(a, u.hp / G.heroMaxHp(dg.run, u)); /* 小燈籠跟著他剩下的生命亮或暗 */ } a.guest = 1; a.home = a.rest = (a.width - all) / 2; a.px = a.home - 1.9; a.pz = .16; o.a.push(a); st.actors.push(a); dg.slide(o, (all - p.width) / 2, .5); dg.face(p, -1); dg.put(o); shot(dg, .5, mode);
     await dg.tween(.55, t => { a.px = a.home - 1.9 * (1 - t); a.py = Math.abs(Math.sin(t * TAU)) * .09; a.dissolve = Math.max(0, 1 - t * 2.4); }, t => 1 - (1 - t) * (1 - t)); a.py = 0; return a;
   };
   /* 依檢定的屬性動手 */
