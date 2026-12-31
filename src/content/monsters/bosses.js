@@ -3,7 +3,7 @@
   'use strict';
   const boss = (id, d) => G.def('monster', id, Object.assign({ tags: [], weak: [], resist: [], immune: [], row: 0, cr: 5, boss: 1, nospawn: 1, marks: [.5] }, d)); /* marks：血條上標示的變身門檻，要與下面 phase() 的 k 一致；招式加 big:1 會在出手時出現招式特寫，每位首領留給一招就好 */
   /* 生命首次低於 k 時進入下一階段。跨過門檻的那一擊會停在門檻上，所以再強的爆發也看得到第二階段 */
-  const phase = (k, n, fn) => function (C, e, o) { const line = o.max * (k + (C.run.asc >= 10 ? .15 : 0)); if (e.t !== o || o.phase >= n || o.hp > line) return; o.phase = n; o.hp = Math.max(1, Math.floor(line)); for (const s of ['stun', 'fear', 'weak', 'exposed', 'chill']) C.clear(o, s); C.ev('phase', { u: o.uid, n, hp: o.hp }); fn.call(this, C, o); };
+  const phase = (k, n, fn) => function (C, e, o) { const line = o.max * (k + (C.run.asc >= 10 ? .15 : 0)); if (e.t !== o || C.keep === o.uid || o.phase >= n || o.hp > line) return; o.phase = n; o.hp = Math.max(1, Math.floor(line)); for (const s of ['stun', 'fear', 'weak', 'exposed', 'chill']) C.clear(o, s); C.ev('phase', { u: o.uid, n, hp: o.hp }); fn.call(this, C, o); };
   /* 召喚有次數上限，避免隊伍火力不足時陷入打不完的循環 */
   const few = n => (C, f) => C.army().length < 3 && (f.mem.sum || 0) < n;
   const called = f => { f.mem.sum = (f.mem.sum || 0) + 1; };

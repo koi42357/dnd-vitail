@@ -23,6 +23,8 @@
     for (const id of all.concat(o.die || [])) if (COND[id]) COND[id](C, C.heroes[0]); return C;
   };
   const snap = C => ({ f: C.foes.map(f => ({ hp: f.hp, st: Object.assign({}, f.st), die: f.intent ? f.intent.face + f.intent.plus : 0 })), h: C.heroes.map(h => ({ hp: h.hp, b: h.block, st: Object.assign({}, h.st), res: h.res, acts: h.acts })), n: C.dice.filter(d => !d.used).length, gold: C.gold });
+  /* 應對：擺好以後，被一名敵人打中一下 BLOW 點，看還了多少、少受多少 */
+  const BLOW = 20; T.struck = (C, h, s, a) => { h.max = h.hp = a.h[0].hp = 900; h.res2 = h.resMax2; h.mem.rea = s.id; C.damage(C.foes[0], h, BLOW, 'slash', { move: {} }); C.fire('foeHit', { u: C.foes[0], t: h }); };
   /* roll：'lo' 每顆傷害骰都最小、'hi' 都最大、0 取平均往下、1 取平均往上 */
   T.once = function (B, s, lv, face, foe, roll, odd) {
     const C = B.clone(), h = C.heroes[0]; if (roll === 'real') { delete C.roll; C.rng = new G.RNG(odd); } else C.roll = D => { if (roll === 'lo' || roll === 'hi') return (D[2] || 0) + D[0] * (roll === 'hi' ? D[1] : 1); const v = C.avg(D); if (v % 1 && odd) odd.x = 1; return roll ? Math.ceil(v) : Math.floor(v); }; const d = C.dice.find(x => C.usable(x)); d.face = face;
@@ -30,9 +32,9 @@
     let si = h.skills.findIndex(x => x.id === s.id); if (si < 0) { h.skills.push({ id: s.id, uses: 0, cd: 0 }); si = h.skills.length - 1; } Object.assign(h.skills[si], { def: s, lv, cd: 0, uses: 0, turn: 0 });
     if (s.dead) { C.heroes[1].down = true; C.heroes[1].hp = 0; } const need = C.cost(h, h.skills[si]).res; if (h.res < need) { h.resMax = Math.max(h.resMax, need); h.res = need; }
     let kind = ''; const mk = C.strike; C.strike = function (a, t, o) { const r = mk.call(this, a, t, o); if (a.src === h && !kind) kind = r.kind; return r; };
-    const tg = s.target === 'foe' ? C.foes[0].uid : s.target === 'ally' ? (s.dead ? C.heroes[1].uid : C.heroes[1].uid) : s.target === 'other' ? C.heroes[1].uid : null, a = snap(C); if (!C.act(h, si, d.id, tg)) return null; const b = snap(C), o = { k: kind, st: {}, hs: {}, die: s.target === 'die' ? G.clamp(d.face + d.plus, 1, 40) : 0 };
-    const foes = a.f.map((x, i) => x.hp - b.f[i].hp); const A = s.target === 'foes'; o.dmg = A ? foes.reduce((x, y) => x + y, 0) / 3 : foes[0]; o.oth = A ? 0 : foes[1] + foes[2]; o.sum = foes.reduce((x, y) => x + y, 0); o.heal = a.h.reduce((t, x, i) => t + Math.max(0, b.h[i].hp - x.hp), 0); o.lose = a.h.reduce((t, x, i) => t + Math.max(0, x.hp - b.h[i].hp), 0); o.block = a.h.reduce((t, x, i) => t + b.h[i].b - x.b, 0);
-    o.res = b.h[0].res - a.h[0].res + (need || 0); o.acts = b.h.reduce((t, x, i) => t + x.acts - a.h[i].acts, 0) + C.cost(h, { def: s, lv }).acts; o.dice = b.n - a.n + (s.die === 0 ? 0 : 1); o.gold = b.gold - a.gold; o.foeDie = Math.max(...a.f.map((x, i) => x.die - b.f[i].die));
+    const tg = s.target === 'foe' ? C.foes[0].uid : s.target === 'ally' ? (s.dead ? C.heroes[1].uid : C.heroes[1].uid) : s.target === 'other' ? C.heroes[1].uid : null, a = snap(C); if (s.react) T.struck(C, h, s, a); else if (!C.act(h, si, d.id, tg)) return null; const b = snap(C), o = { k: kind, st: {}, hs: {}, die: s.target === 'die' ? G.clamp(d.face + d.plus, 1, 40) : 0 };
+    if (s.react) o.less = BLOW - (a.h[0].hp - b.h[0].hp); const foes = a.f.map((x, i) => x.hp - b.f[i].hp); const A = s.target === 'foes'; o.dmg = A ? foes.reduce((x, y) => x + y, 0) / 3 : foes[0]; o.oth = A ? 0 : foes[1] + foes[2]; o.sum = foes.reduce((x, y) => x + y, 0); o.heal = a.h.reduce((t, x, i) => t + Math.max(0, b.h[i].hp - x.hp), 0); o.lose = s.react ? 0 : a.h.reduce((t, x, i) => t + Math.max(0, x.hp - b.h[i].hp), 0); o.block = a.h.reduce((t, x, i) => t + b.h[i].b - x.b, 0);
+    o.res = b.h[0].res - a.h[0].res + (s.react ? 0 : need || 0); o.acts = b.h.reduce((t, x, i) => t + x.acts - a.h[i].acts, 0) + C.cost(h, { def: s, lv }).acts; o.dice = b.n - a.n + (s.die === 0 ? 0 : 1); o.gold = b.gold - a.gold; o.foeDie = Math.max(...a.f.map((x, i) => x.die - b.f[i].die));
     b.f.forEach((x, i) => { for (const k in x.st) { const n = x.st[k] - (a.f[i].st[k] || 0); if (n > 0) o.st[k] = Math.max(o.st[k] || 0, n); } }); b.h.forEach((x, i) => { for (const k in x.st) { const n = x.st[k] - (a.h[i].st[k] || 0); if (n > 0) o.hs[k] = Math.max(o.hs[k] || 0, n); } }); return o;
   };
   /* 這種骰子（加上聖物的影響）擲出每個點數的機會 */
@@ -44,7 +46,7 @@
   T.extra = function (x, s, main) {
     const r = {}, st = id => G.get('status', id).name, res = G.get('class', s.cls).res.name; if (!x) return r;
     if (s.target !== 'foes' && x.oth) r[(s.target === 'foe' ? '其他敵人' : '敵人') + ' −'] = x.oth + (s.target === 'foe' ? 0 : x.dmg); for (const k in x.st) r[st(k)] = x.st[k]; if (x.foeDie > 0) r['敵人骰 −'] = x.foeDie; if (main !== 'heal' && x.heal) r['補血'] = x.heal; if (main !== 'block' && x.block) r['護盾'] = x.block;
-    for (const k in x.hs) r[st(k)] = (r[st(k)] || 0) + x.hs[k]; if (x.res > 0) r[res + ' +'] = x.res; if (x.acts > 0) r['行動 +'] = x.acts; if (x.dice > 0) r['骰子 +'] = x.dice; if (x.gold > 0) r['金幣 +'] = x.gold; if (x.lose > 0) r['失血'] = x.lose; return r;
+    for (const k in x.hs) r[st(k)] = (r[st(k)] || 0) + x.hs[k]; if (x.less > 0) r['少受'] = x.less; if (x.res > 0) r[res + ' +'] = x.res; if (x.acts > 0) r['行動 +'] = x.acts; if (x.dice > 0) r['骰子 +'] = x.dice; if (x.gold > 0) r['金幣 +'] = x.gold; if (x.lose > 0) r['失血'] = x.lose; return r;
   };
   T.main = (R, s) => { const x = R.slice(1).filter(Boolean); if (s.target === 'die') return 'die'; return ['dmg', 'heal', 'block'].find(k => x.some(y => y[k] > 0)) || ''; };
   /* 某一位英雄的全部招式：每一點的結果、平均和機會 */
