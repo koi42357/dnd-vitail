@@ -599,15 +599,15 @@ html{font-size:calc(clamp(11.5px,3.25vh,13px)*var(--ts))}
 .hud .tray>.its{grid-column:1;grid-row:1}.hud .tray>.tw{grid-column:2;grid-row:1}.hud .tray>.tls{grid-column:3;grid-row:1}
 .hud .insp{grid-column:3;grid-row:1;display:flex;align-items:center;gap:calc(.25*var(--q));margin-left:calc(4.6*var(--q));padding-bottom:calc(.95*var(--q));min-height:0}
 .hud .insp .spk{font-size:calc(2.3*var(--q));line-height:0;opacity:.6}.hud .insp .spk.on{opacity:1;filter:drop-shadow(0 0 calc(.35*var(--q)) #b04aff)}.hud .insp:has(.spk:nth-child(6)) .spk{font-size:calc(1.6*var(--q))}
-.hud .lgt.blt{position:relative;opacity:1;margin:0;pointer-events:auto;display:grid;grid-template-columns:auto auto auto;column-gap:calc(.4*var(--q));align-items:center}
+.hud .lgt.blt{position:relative;opacity:1;margin:0;pointer-events:auto;display:grid;grid-template-columns:auto calc(2.3*var(--q)) calc(1.7*var(--q));column-gap:calc(.35*var(--q));align-items:center}
 .hud .blt .ic{font-size:calc(3*var(--q));grid-row:1/3;filter:drop-shadow(0 0 calc(.4*var(--q)) #ff9a2a)}
 .hud .blt b.num{font-size:calc(1.6*var(--q));grid-column:2;grid-row:1;align-self:end;min-width:0}.hud .blt .lb{display:block;width:calc(3.6*var(--q));height:calc(.42*var(--q));grid-column:2;grid-row:2;align-self:start}
-.hud .blt .dln{position:absolute;left:0;bottom:100%}
+.hud .blt .dln{position:static;grid-column:3;grid-row:1;align-self:end;white-space:nowrap;margin-left:0;font-size:calc(1.05*var(--q))}
 
 /* A：每個人的東西全部在自己腳下 */
 .ha{--l:calc(9*var(--q))}
 .ha .bf{--l:calc(9*var(--q))}
-.ha .tray>.lgt{grid-column:1;grid-row:1;justify-self:start;margin-bottom:calc(.7*var(--q));margin-left:calc(-9.6*var(--q))}
+.ha .tray>.lgt{grid-column:1;grid-row:1;justify-self:start;margin-bottom:calc(.7*var(--q));margin-left:calc(-10*var(--q))}
 .ha .uplate.hero .hp{height:1.45rem}.ha .uplate.hero .hp .t{font-size:1.08rem}.ha .uplate.hero .hp.blk .bk{font-size:1.02rem;min-width:1.8rem}
 .ha .uplate.hero .unm{font-size:1rem}
 .ha .kit{padding-top:.1rem}
@@ -643,19 +643,20 @@ html{font-size:calc(clamp(11.5px,3.25vh,13px)*var(--ts))}
 .hb .hal>.z{display:block;font-size:calc(2.1*var(--q));line-height:0;order:1;filter:drop-shadow(0 0 calc(.3*var(--q)) var(--rc))}.hb .hal>.z:not(.on){opacity:.55;filter:none}
 .hb .onm>b{order:2;font:900 calc(2*var(--q))/1 var(--num);color:#fff;text-shadow:var(--ol)}.hb .hal>.z.r2{order:3;margin-left:calc(.35*var(--q))}.hb .onm>b:nth-child(2){order:4}
 .hb .onm>b:not([data-u=""]):after{content:'–' attr(data-u);font-size:.72em;color:#ffd35a;margin-left:.1em;animation:use .7s infinite}.hb .onm>b.lack:after{color:#ff7a6a}
-.hb .pty{position:absolute;right:calc(1.1*var(--q));bottom:calc(10.7*var(--q));width:calc(7.2*var(--q));display:grid;gap:calc(.35*var(--q));pointer-events:auto}
+.hb .pty{position:absolute;right:calc(.9*var(--q));bottom:calc(10.7*var(--q));width:calc(7.5*var(--q));display:grid;gap:calc(.35*var(--q));pointer-events:auto}
 .hb .pty .insp{margin:0;padding:0;order:-1;display:grid;grid-template-columns:calc(3*var(--q)) auto;justify-content:start;align-items:center;gap:calc(.4*var(--q))}
 .hb .pty .insp .ic{font-size:calc(2.5*var(--q));width:1em;height:1em;justify-self:center;filter:drop-shadow(0 0 calc(.35*var(--q)) #b04aff)}
-.hb .pty .insp .num{font:900 calc(2*var(--q))/1 var(--num);color:#fff;text-shadow:var(--ol)}.hb .pty .lgt.blt{grid-template-columns:calc(3*var(--q)) auto auto;justify-content:start}.hb .pty .blt b.num{color:#fff}
+.hb .pty .insp .num{font:900 calc(2*var(--q))/1 var(--num);color:#fff;text-shadow:var(--ol)}.hb .pty .lgt.blt{grid-template-columns:calc(3*var(--q)) calc(2.3*var(--q)) calc(1.7*var(--q));column-gap:calc(.25*var(--q));justify-content:start}.hb .pty .blt b.num{color:#fff}
 .hb .pty>*{grid-column:1!important;grid-row:auto!important}
 .hb .tray{grid-template-columns:minmax(0,1fr) auto auto;gap:calc(.4*var(--q))}
 .hb .kit:has(.r2){flex-wrap:wrap}.hb .kit:has(.r2) .z{font-size:calc(1.75*var(--q))}.hb .kit:has(.r2) .onm>b{font-size:calc(1.6*var(--q))}.hb .hal>.z.r2{margin-left:calc(.2*var(--q))}
-.hb .pty .blt .ic{font-size:calc(2.7*var(--q));justify-self:center}.hb .pty .blt b.num{font-size:calc(1.9*var(--q))}
+.hb .pty .blt .ic{font-size:calc(2.7*var(--q));justify-self:center}
 .hb .kit{height:calc(4.9*var(--q));align-content:flex-start}.hb .oap{height:calc(1.75*var(--q));align-items:center}.hb .hal>.z,.hb .onm>b{height:calc(2.1*var(--q));display:flex!important;align-items:center}
 /* 燒燈火：會少掉的那一段先亮起來，數字先寫剩多少 */
-.blt.plan,.blt.own{opacity:1}.blt.plan .lo,.lmp.plan .lo{opacity:1;background:#fff2b0;box-shadow:0 0 .5rem #ffb04a;animation:use .7s infinite}.blt.plan b.num{color:#ff9a5a}.blt.plan:not(.dim):after{content:attr(data-n);font:900 1.1rem/1 var(--num);color:#ffd35a;animation:use .7s infinite}
-.hud .blt.plan:not(.dim):after{grid-column:3;grid-row:1;align-self:end;white-space:nowrap;margin-left:calc(-.1*var(--q));font-size:calc(1.35*var(--q))}.hud .lgt.blt .lb{grid-column:2/4}.hud .blt.plan b.num{font-size:calc(1.6*var(--q))}
-.hud .blt.own:before{content:'';position:absolute;inset:-.35rem -.6rem;z-index:-1;border-radius:.4rem;background:color-mix(in srgb,var(--hc) 34%,#0a0812d0);box-shadow:0 0 0 .1rem color-mix(in srgb,var(--hc) 75%,#fff2),0 0 1rem color-mix(in srgb,var(--hc) 60%,#0000)}
+.blt.plan,.blt.own{opacity:1}.blt.plan .lo,.lmp.plan .lo{opacity:1;background:#fff2b0;box-shadow:0 0 .5rem #ffb04a;animation:use .7s infinite}.blt.plan b.num{color:#ff9a5a}.blt.plan:not(.dim):after{content:attr(data-n);font:900 1.1rem/1 var(--num);color:#ff9a5a;animation:use .7s infinite}
+.hud .blt.plan:not(.dim):after{grid-column:3;grid-row:1;align-self:end;white-space:nowrap;margin-left:0;font-size:calc(1.05*var(--q))}.hud .lgt.blt .lb{grid-column:2/4;width:100%}.hud .lgt.blt b.num{font-size:calc(1.45*var(--q))}
+.hud .blt.own:before{content:'';position:absolute;inset:calc(-.35*var(--q)) calc(-.35*var(--q)) calc(-.35*var(--q)) calc(-.5*var(--q));z-index:-1;border-radius:.4rem;background:color-mix(in srgb,var(--hc) 34%,#0a0812d0);box-shadow:0 0 0 .1rem color-mix(in srgb,var(--hc) 75%,#fff2),0 0 1rem color-mix(in srgb,var(--hc) 60%,#0000)}
 .lmp{display:flex;align-items:center;justify-content:center;gap:.4rem;order:1;flex:1;width:100%}.lmp .lb{position:relative;flex:1;height:.62rem;background:#000a;box-shadow:0 0 0 1px #6a4a20}.lmp .lb>i{position:absolute;top:0;bottom:0}.lmp .lf{left:0;background:linear-gradient(#fffbe8,#ffc04a 45%,#d07818)}.lmp .lo{opacity:0}
 .ha .lmp{height:1.5rem}.ha .lmp .ic{font-size:1.5rem}.hb .lmp .ic{font-size:calc(2.1*var(--q))}
 .blt.drop b.num,.blt.drop:not(.dim):after{color:#ff5a5a!important}.blt.drop>.ic{filter:brightness(.55) saturate(.7)!important;animation:use .7s infinite!important}
+/* 收回燈火是暖黃色，被吹掉或燒掉才是冷綠色 */.blt.gain.step b.num{color:#ffd860}.blt.gain .dln{color:#ffd860;text-shadow:0 0 .2em #000,0 0 .5em #c87a10}.blt.gain .lo{background:#fff2b0;box-shadow:0 0 .3rem #ffe08a,0 0 .9rem .1rem #ffa82a}
