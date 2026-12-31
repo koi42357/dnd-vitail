@@ -31,7 +31,7 @@
     { t: '搔搔它的鼻子', d: '伸出一根手指，找找鼻子在哪。希望那是鼻子。', check: { s: 'wis', dc: 0, tag: 'insight' }, ok: E => { E.insp(1); E.gold(40); return '「哈啾！」一個大噴嚏把繭撐破了。兔子商人爬出來，塞給你們一把金幣。'; }, bad: E => { E.hurt(.1, E.hi); return '那不是鼻子，是蜘蛛的嘴。'; } },
     { t: '點火', d: '把暖身酒潑到網上點火，順便叫裡面的人縮起來。', req: { item: 'oil', soft: 1 }, use: { item: 'oil' }, go: E => { E.gold(30); E.dice(3); return '網燒掉了，上面的骰子和金幣掉了一地。兔子商人從繭裡滾出來，拍著尾巴上的火跑了。'; } }] });
   V('spore_feast', { name: '菌靈的宴席', art: 'p_feast', biome: ['fungal'], text: '菌靈煮了一桌熱騰騰的菜，替你們空出三張椅子。先來的客人頭上都長了菇，還在吃。', ops: [
-    { t: '入座', d: '挑張椅子坐下，吃了恢復生命。失敗：種著孢子進下一戰', check: { s: 'con', dc: 0, tag: 'endure' }, ok: E => { E.heal(.35); E.maxHp(3); return '真的很好吃，傷口也不痛了。菌靈一直替你們夾菜，一直看你們的頭頂。'; }, bad: E => { E.heal(.2); E.next1('n_spore'); return '吃到第三道菜，有人頭上冒出一朵小菇。菌靈又替他盛了一碗。'; } },
+    { t: '入座', d: '挑張椅子坐下，吃了恢復生命。失敗：每個人身上長著孢子進下一戰', check: { s: 'con', dc: 0, tag: 'endure' }, ok: E => { E.heal(.35); E.maxHp(3); return '真的很好吃，傷口也不痛了。菌靈一直替你們夾菜，一直看你們的頭頂。'; }, bad: E => { E.heal(.2); E.next1('n_spore'); return '吃到第三道菜，每個人頭上都冒出一朵小菇。菌靈又替你們盛了一碗。'; } },
     { t: '帶菜來分享', d: '把你們的口糧擺上桌，也分給先來的客人。', req: { item: 'ration', soft: 1 }, use: { item: 'ration' }, go: E => { E.heal(.3); E.relic(2); return '有個客人吃了你們的口糧，停下來，把頭上的菇拔掉。他塞給你們一件東西，頭也不回地走了。'; } },
     { t: '打包帶走', d: '拿走桌上的兩件道具，但可能得罪牠們', go: E => { E.item('herb'); E.item('potion'); if (E.rng.chance(.5)) { E.fight({ gid: 'fungal_g23', note: '失禮的客人' }); return '你把桌上的藥草和藥水收進背包。菌靈白煮了一桌，全都站了起來。'; } return '你把桌上的藥草和藥水收進背包。菌靈忙著勸別人多吃一點，沒空理你們。'; } }] });
   V('glow_pool', { name: '螢光池', art: 'p_pool', biome: ['fungal'], text: '池水又暖又亮。水底有一隻眼睛，對你眨了一下。', ops: [

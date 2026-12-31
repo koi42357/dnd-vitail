@@ -5,7 +5,7 @@ import asyncio, json, pathlib, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parent.parent; OUT = ROOT / 'out/table'; sys.path.insert(0, str(HERE.parent)); import cdp
 CLS = 'fighter barbarian paladin monk rogue wizard cleric warlock bard'.split()
-ART = '''await T.rdy;const o={face:{},icon:{},col:{},nm:{},res:{},rc:{}};for(const id of CLS){const c=G.get("class",id),k=document.createElement("canvas");k.width=k.height=96;k.getContext("2d").drawImage(G.ui.face(id),0,0,96,96);o.face[id]=k.toDataURL("image/webp",.86);o.col[id]=c.color;o.nm[id]=c.name;o.res[id]=c.res.name;o.rc[id]=c.res.c}for(const i of ICO)o.icon[i]=G.ui.icon(i,"#e9ddc8").outerHTML;for(const id of REL){const r=G.get("relic",id);o.icon[r.icon+r.c]=G.ui.icon(r.icon,r.c).outerHTML}JSON.stringify(o)'''
+ART = '''await T.rdy;const o={face:{},icon:{},col:{},nm:{},res:{},rc:{},res2:{},rc2:{}};for(const id of CLS){const c=G.get("class",id),k=document.createElement("canvas");k.width=k.height=96;k.getContext("2d").drawImage(G.ui.face(id),0,0,96,96);o.face[id]=k.toDataURL("image/webp",.86);o.col[id]=c.color;o.nm[id]=c.name;o.res[id]=c.res.name;o.rc[id]=c.res.c;if(c.res2){o.res2[id]=c.res2.name;o.rc2[id]=c.res2.c}}for(const i of ICO)o.icon[i]=G.ui.icon(i,"#e9ddc8").outerHTML;for(const id of REL){const r=G.get("relic",id);o.icon[r.icon+r.c]=G.ui.icon(r.icon,r.c).outerHTML}JSON.stringify(o)'''
 
 
 def bundle():

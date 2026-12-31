@@ -25,9 +25,11 @@
     dice(C, h, s) { const L = C.dice.filter(d => C.dieOk(h, s, d)).sort((a, b) => G.seen(a) + a.plus - G.seen(b) - b.plus); if (L.length <= 4) return L; return [L[0], L[Math.floor(L.length / 3)], L[Math.floor(L.length * 2 / 3)], L[L.length - 1]]; },
     options(C) {
       const O = []; for (const h of C.up()) h.skills.forEach((s, si) => { if (C.why(h, s)) return; const d = s.def, t = d.target || 'foe'; const DL = d.die === 0 && t !== 'die' ? [null] : B.dice(C, h, s); const TL = ['foe', 'ally', 'other'].includes(t) ? C.targets(h, s) : [null]; for (const x of DL) for (const y of TL) O.push({ t: 'act', h: h.uid, si, die: x && x.id, tid: y && y.uid, id: d.id }); });
-      C.run.items.forEach((id, i) => { if (C.run.items.indexOf(id) !== i || C.itemWhy(id)) return; const d = G.get('item', id); const TL = ['foe', 'ally', 'down', 'die'].includes(d.target) ? C.itemTargets(id) : [null]; for (const y of TL.slice(0, 5)) O.push({ t: 'item', i, tid: y && (y.uid || y.id), id }); }); return O;
+      C.run.items.forEach((id, i) => { if (C.run.items.indexOf(id) !== i || C.itemWhy(id)) return; const d = G.get('item', id); const TL = ['foe', 'ally', 'down', 'die'].includes(d.target) ? C.itemTargets(id) : [null]; for (const y of TL.slice(0, 5)) O.push({ t: 'item', i, tid: y && (y.uid || y.id), id }); }); if (B.moves) for (const h of C.up()) for (let to = 0; to < C.heroes.length; to++) if (!C.moveWhy(h, to)) O.push({ t: 'move', h: h.uid, to, id: 'move' }); return O;
     },
-    do(C, o) { return o.t === 'act' ? C.act(C.get(o.h), o.si, o.die, o.tid) : C.useItem(o.i, o.tid); },
+    /* 會不會換位置。畫面還不能換之前先關著，模擬時用 G.Bot.moves = 1 打開 */
+    moves: 0,
+    do(C, o) { return o.t === 'move' ? C.move(C.get(o.h), o.to) :  o.t === 'act' ? C.act(C.get(o.h), o.si, o.die, o.tid) : C.useItem(o.i, o.tid); },
     /* 選出最好的一步。遇到改骰子、生出新骰子的招式與道具，會多想一步：改完接著出手能多拿多少分，
        再扣掉這顆骰子不改也能拿到的分數。改骰子本身不加分，只看一步的話永遠不會用千術、導氣。
        寫成產生器，每試一種就停一下：模擬用 best 一口氣跑完，介面用 G.Advice.think 分段算，手機才不會卡住。
@@ -56,7 +58,7 @@
     FACES: [3, 8, 13, 18],
     blind(C) { if (!C.dice.some(d => d.st.veil && !d.used)) return C; const c = C.clone(); c.rng.s = C.rng.s; c.silent = C.silent; for (const d of c.dice) if (d.st.veil && !d.used) d.face = 11; return c; },
     /* 改的是哪顆骰子；不是改骰子的招式就是 null */
-    dieOf(x) { return x.t === 'item' ? G.get('item', x.id).target === 'die' ? x.tid : null : G.get('skill', x.id).target === 'die' ? x.die : null; },
+    dieOf(x) { return x.t === 'move' ? null : x.t === 'item' ? G.get('item', x.id).target === 'die' ? x.tid : null : G.get('skill', x.id).target === 'die' ? x.die : null; },
     /* 用指定的骰子出手，最好的一步是什麼 */
     *next(C, ids) {
       let m = null; for (const h of C.up()) for (let si = 0; si < h.skills.length; si++) {
