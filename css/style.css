@@ -586,7 +586,7 @@ html{font-size:calc(clamp(11.5px,3.25vh,13px)*var(--ts))}
 @media (max-width:760px) and (max-aspect-ratio:13/10),(max-aspect-ratio:95/100),(max-height:560px){.utop .rch.nr{display:none}}
 /* 兩個好處加一個壞處：跟三個好處一樣，數字放在圖示下面 */.bnd.fre.fre.fre.fre.fre:has(.ok .hn+.hn):has(.no .hn):not(:has(.csts)){gap:calc(.04*var(--w))!important;align-items:flex-start;height:auto;bottom:4%}.bnd.fre.fre.fre.fre.fre:has(.ok .hn+.hn):has(.no .hn):not(:has(.csts))>:is(.ok,.no){font-size:max(.082*var(--w),9px)!important;gap:calc(.04*var(--w))!important}.bnd.fre.fre.fre.fre.fre:has(.ok .hn+.hn):has(.no .hn):not(:has(.csts)) .hn{flex-direction:column;gap:0}.bnd.fre.fre.fre.fre.fre:has(.ok .hn+.hn):has(.no .hn):not(:has(.csts)) .hn .ic{font-size:calc(.155*var(--w))!important}
 /* 敵人頭上預告下一回合的事：一塊亮牌，掛在這回合的招式旁邊 */.utop:not(.big):has(.omen){text-align:center}.utop:not(.big):has(.omen)>.in{display:inline-block}.utop:has(.omen)>.id{width:max-content;margin:0 auto}.utop .in.omen{margin:0 .5rem .15rem 0;padding:0 .4rem;color:var(--c);background:#0b0811d9;border:1px solid var(--c);border-radius:.2rem}.utop.big .in.omen{margin:0;order:1}
-/* ===== 資源的兩種排法（試排中，網址加 ?hud=a、?hud=b 或 ?hud=c 才會出現） ===== */
+/* ===== 資源的兩種排法（試排中，網址加 ?hud=a、?hud=b、?hud=c 或 ?hud=d 才會出現） ===== */
 .kit{display:none}
 .hud .kit{display:block}
 .hud .kit .hal,.hud .kit .oap,.hud .kit .onm{pointer-events:none}
@@ -675,6 +675,22 @@ html{font-size:calc(clamp(11.5px,3.25vh,13px)*var(--ts))}
 .ha .lmp{height:1.5rem}.ha .lmp .ic{font-size:1.5rem}.hb .lmp .ic{font-size:calc(2.1*var(--q))}
 .blt.drop b.num,.blt.drop:not(.dim):after{color:#ff5a5a!important}.blt.drop>.ic{filter:brightness(.55) saturate(.7)!important;animation:use .7s infinite!important}
 /* 收回燈火是暖黃色，被吹掉或燒掉才是冷綠色 */.blt.gain.step b.num{color:#ffd860}.blt.gain .dln{color:#ffd860;text-shadow:0 0 .2em #000,0 0 .5em #c87a10}.blt.gain .lo{background:#fff2b0;box-shadow:0 0 .3rem #ffe08a,0 0 .9rem .1rem #ffa82a}
+/* D（?hud=d）：C 的下一版。腳下只留生命；小窗放行動點和職業資源；燈火自己一扇窗，站在結束回合旁邊；道具有自己的架子 */
+.hd .uplate.hero .unm{justify-content:center!important}
+.hd .cw{height:calc(10.3*var(--q))}.hd .cwb{inset:.3rem .3rem 40%}.hd .cwb canvas{top:calc(3.35*var(--q) - var(--hz)*var(--by))}
+.hd .kit{height:calc(4.3*var(--q));bottom:calc(.35*var(--q));flex-wrap:wrap;align-content:flex-end;row-gap:calc(.15*var(--q))}
+.hd .oap{order:-1;flex:0 0 100%;height:calc(1.6*var(--q));align-items:center;gap:calc(.1*var(--q))!important}.hd .cw .oap .pip{width:calc(1.55*var(--q));height:calc(1.55*var(--q))}.hd .cw .oap:has(.pip:nth-child(4)) .pip{width:calc(1.1*var(--q));height:calc(1.1*var(--q))}
+.hd .hal>.z,.hd .onm>b{height:calc(2.45*var(--q));display:flex;align-items:center}
+.hd .onm>b:not([data-u=""]):after{bottom:calc(3.95*var(--q));right:.45rem;font-size:calc(1.5*var(--q))}.hd .kit:has(.big3) .z{font-size:calc(1.7*var(--q))}.hd .onm>b.big3{font-size:calc(1.75*var(--q))}
+.hd .pty{right:calc(8.5*var(--q));bottom:calc(.7*var(--q));width:calc(5.7*var(--q))}
+.hud.hd .pty .lgt.blt{display:block;width:100%;height:calc(10.3*var(--q));border-radius:calc(2.85*var(--q)) calc(2.85*var(--q)) .25rem .25rem;background:radial-gradient(circle at 50% 36%,#7a4210,#1c1018 62%,#0b0912 90%);box-shadow:inset 0 0 0 .14rem #0a0810,inset 0 0 0 .24rem #8a5a20,0 0 0 .1rem #0a0810}
+.hud.hd .lgt.blt .ic{position:absolute;left:50%;top:calc(1*var(--q));translate:-50% 0;font-size:calc(4*var(--q))}
+.hud.hd .lgt.blt b.num{position:absolute;left:0;right:0;bottom:calc(1.25*var(--q));text-align:center;font-size:calc(2.3*var(--q))}
+.hud.hd .lgt.blt .lb{position:absolute;left:calc(.7*var(--q));right:calc(.7*var(--q));bottom:calc(.55*var(--q));width:auto}
+.hud.hd .blt .dln,.hud.hd .blt.plan:not(.dim):after{position:absolute;right:calc(.45*var(--q));bottom:calc(3.5*var(--q));font-size:calc(1.5*var(--q));text-shadow:var(--ol)}
+.hud.hd .lgt.blt.own{box-shadow:inset 0 0 0 .14rem #0a0810,inset 0 0 0 .32rem color-mix(in srgb,var(--hc) 75%,#fff),0 0 1.3rem color-mix(in srgb,var(--hc) 80%,#0000)}.hud.hd .blt.own:before{display:none}
+/* 道具的架子 */
+.hd .its .itm{flex:none;width:calc(3.1*var(--q))}.hd .its:has(.itm:nth-child(6)) .itm{width:calc(2.8*var(--q))}.hd .its{position:relative;width:max-content;box-sizing:border-box;align-items:center;padding:calc(.15*var(--q)) calc(.5*var(--q));margin:0 calc(1.5*var(--q)) calc(.4*var(--q)) 0;border-radius:calc(1.9*var(--q));background:linear-gradient(#2a1a14d0,#120b10e0);box-shadow:inset 0 0 0 .1rem #6a4a2a90,0 .15rem .4rem #000a}
 /* 麻煩：迷宮左上角的圖示、小地圖上的聖印號碼、選麻煩的大卡 */
 .dsw{display:flex;align-items:center;gap:.7rem}.woe{display:grid;place-items:center;width:2.1rem;height:2.1rem;margin-top:.4rem;border-radius:50%;background:radial-gradient(closest-side,#160c20 62%,var(--c) 66% 76%,#0a0a14 80% 96%,#0000);cursor:help;pointer-events:auto}.woe .ic{font-size:1.2rem}
 .mk .no{font:900 1em/1 var(--serif);color:#ffe9a8;text-shadow:var(--ol)}
