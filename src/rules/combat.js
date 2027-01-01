@@ -5,7 +5,7 @@
   'use strict';
   const mod = v => Math.floor((v - 10) / 2);
   G.mod5e = mod;
-  G.STATS = { str: '力量', dex: '敏捷', con: '體質', int: '智力', wis: '感知', cha: '魅力' };
+  G.STATS = { str: '力量', con: '體質', dex: '敏捷', int: '智力', wis: '感知', cha: '魅力' };
   G.DEFS = { ac: '護甲', fort: '強韌', ref: '反射', will: '意志' };
   G.DTYPES = { slash: ['斬擊', '#ff9c92', 'sword'], pierce: ['穿刺', '#7fe6cc', 'dagger'], blunt: ['鈍擊', '#e6b074', 'hammer'], fire: ['火焰', '#ff8a3a', 'flame'], cold: ['寒冰', '#8fd8ff', 'snow'], bolt: ['雷電', '#ffe95a', 'bolt'], poison: ['劇毒', '#8fe04a', 'drop'], holy: ['神聖', '#ffe9a0', 'sun'], shadow: ['暗影', '#b46bff', 'skull'], arcane: ['奧術', '#9aa8ff', 'star'], mind: ['心靈', '#ff8ad0', 'eye'] };
   G.prof = lvl => 2 + Math.floor((lvl - 1) / 4);
