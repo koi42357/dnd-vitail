@@ -556,7 +556,7 @@ html{font-size:calc(clamp(11.5px,3.25vh,13px)*var(--ts))}
 /* 對調位置：腳邊兩個人中間的鈕，和拖人是同一件事 */
 .swp{position:absolute;left:-1.25rem;top:-1.25rem;width:2.5rem;height:2.5rem;padding:0;border:0;background:radial-gradient(closest-side,#120c1cd9 60%,#c9973f 64% 72%,#0a0a14 78% 94%,#0000);border-radius:50%;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .2s,scale .15s;z-index:14}.swp .ic{width:1.35rem;height:1.35rem}.swp .pip{position:absolute;right:-.35rem;bottom:-.35rem;width:1.15rem;height:1.15rem}.swp.free .pip,.swp:not(.two) .p2{display:none}.swp .p2{right:-1.1rem}.swp.show{opacity:.72;pointer-events:auto}.swp.show:hover{opacity:1;scale:1.18;filter:drop-shadow(0 0 .6rem #ffc24a)}
 .bt.drag,.bt.drag *{cursor:grabbing!important}.bt.drag :is(.ubody,.uplate,.utop){pointer-events:none}
-.skb .rch{position:absolute;left:8%;bottom:24%;width:calc(2.4*var(--q));z-index:2;pointer-events:none;filter:drop-shadow(0 0 calc(.12*var(--q)) #000)}.skb .rch svg{display:block;width:100%}.rch path{stroke:#0b0910;stroke-width:1.8;paint-order:stroke}.rch .f{fill:#ffd98a}.rch .b{fill:#51475f}.rch.far .b{fill:#ffd98a}
+.rch path{stroke:#0b0910;stroke-width:1.8;paint-order:stroke}.rch .f{fill:#ffd98a}.rch .b{fill:#51475f}
 .uplate{transition:opacity .3s,filter .15s}.uplate.out{filter:brightness(.4)}
 /* 排成一排的人（選角色、迷宮）：拖著走的那一位浮起來，其他人讓開；兩個人中間是對調鈕 */
 .lnp{position:relative;touch-action:none}.lnp>:not(.swp){transition:translate .2s cubic-bezier(.3,.9,.3,1);cursor:grab;touch-action:none}.lnp>.held{transition:none!important;z-index:5!important;filter:drop-shadow(0 .5rem .6rem #000) brightness(1.12)!important}.lnp.drag,.lnp.drag *{cursor:grabbing!important}
