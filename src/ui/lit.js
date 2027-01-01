@@ -85,6 +85,15 @@
       (q, e) => { if (e.m === 1) q.t = Math.min(.74, q.t + .1); else if (e.m === 2) q.t = Math.max(.06, q.t + .1); else if (e.m === 3) q.t = Math.min(.95, q.t + .18); }, { edge, glow: o.glow });
   };
 
+  /* 一扇六角窗：能力。band 是下面寫字那一格的高度 */
+  Lit.hex = (key, o) => {
+    if (grown['H' + key]) return grown['H' + key]; const { W = 240, H = 268, cy = H / 2, z = 3.2, band = 0, bw = 12, c, S = 1 } = o, m = W / 2, deep = mix(c, '#07050f', .7), dark = mix(c, '#0a0716', .5), body = mix(c, '#0c0a1a', .26), six = d => [[m, d * 1.15], [W - d, H * .25 + d * .58], [W - d, H * .75 - d * .58], [m, H - d * 1.15], [d, H * .75 - d * .58], [d, H * .25 + d * .58]].map(q => [q[0], q[1], 1]), by = H - band;
+    return grown['H' + key] = Lit.bake('H' + key, W, H, S, g => {
+      g.on(g.s(deep, six(bw), { cut: '0', lead: 0 }), g => { g.s(dark, [[0, 0, 1], [W, 0, 1], [W, H, 1], [0, H, 1]], { cut: `r12@${m},${cy}+x62`, lead: 0, inner: 2.8, jit: .14, hexFn: (x, y, q) => q.pick([body, dark, dark, deep]) }).m = 2; if (o.icon) Lit.motif(g, o.icon, o.ic, m, cy, z, { lead: 4.4 }); if (band) g.s(deep, [[0, by, 1], [W, by, 1], [W, H, 1], [0, H, 1]], { cut: '0', lead: 4.4, jit: .04, vol: .3, t: .3 }).m = 4; });
+      const A = six(2), B = six(bw + 2), at = (L, i, t) => { const p = L[i], q = L[(i + 1) % 6]; return [G.lerp(p[0], q[0], t), G.lerp(p[1], q[1], t), 1]; }, n = 4; for (let i = 0; i < 6; i++) for (let k = 0; k < n; k++) g.s((i * n + k) % 2 ? '#c9973f' : dark, [at(A, i, k / n), at(A, i, (k + 1) / n), at(B, i, (k + 1) / n), at(B, i, k / n)], { cut: '0', lead: 2.6, jit: .12 }).m = 5;
+    }, (q, e) => { if (e.m === 1) { q.hex = dull(q.hex, .7, .85); q.t *= .88; } else if (e.m === 5) q.hex = dull(q.hex, .75, .85); }, (q, e) => { if (e.m === 1) q.t = Math.min(.74, q.t + .1); else if (e.m === 2) q.t = Math.max(.06, q.t + .1); else if (e.m === 5) q.t = Math.min(.95, q.t + .14); }, { edge: six(1), glow: o.glow });
+  };
+
   /* 踏入異界：拱門裡一階一階往下，盡頭有光 */
   Lit.abyss = (g, x, y, z) => {
     const p = L => L.map(q => [x + q[0] * z, y + q[1] * z, 1]), arch = (w, top, b, n = 7) => { const L = [[-w, b], [-w, top + w * 1.5]]; for (let i = 1; i < n; i++) { const t = i / n * 1.047; L.push([-w + (1 - Math.cos(t)) * 2 * w, top + w * 1.732 - Math.sin(t) * 2 * w]); } L.push([0, top]); for (let i = n - 1; i > 0; i--) { const t = i / n * 1.047; L.push([w - (1 - Math.cos(t)) * 2 * w, top + w * 1.732 - Math.sin(t) * 2 * w]); } L.push([w, top + w * 1.5], [w, b]); return L; };
