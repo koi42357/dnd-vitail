@@ -697,12 +697,12 @@ html{font-size:calc(clamp(11.5px,3.25vh,13px)*var(--ts))}
 .hud.hd .lgt.blt.own{box-shadow:inset 0 0 0 .14rem #0a0810,inset 0 0 0 .32rem color-mix(in srgb,var(--hc) 75%,#fff),0 0 1.3rem color-mix(in srgb,var(--hc) 80%,#0000)}.hud.hd .blt.own:before{display:none}
 /* 道具的架子 */
 .hd .its .itm{flex:none;width:calc(3.1*var(--q))}.hd .its:has(.itm:nth-child(6)) .itm{width:calc(2.8*var(--q))}.hd .its{position:relative;width:max-content;box-sizing:border-box;align-items:center;padding:calc(.15*var(--q)) calc(.5*var(--q));margin:0 calc(1.5*var(--q)) calc(.4*var(--q)) 0;border-radius:calc(1.9*var(--q));background:linear-gradient(#2a1a14d0,#120b10e0);box-shadow:inset 0 0 0 .1rem #6a4a2a90,0 .15rem .4rem #000a}
-/* E（?hud=e）：C 再改。靈感平常縮在重擲的圓鈕旁邊，滑上去或用鍵盤移到才展開；燈火只有一顆燈籠，越少從上往下越暗 */
+/* E（?hud=e）：C 再改。靈感平常縮在重擲的圓鈕旁邊，滑上去，或按 R 正在挑要重擲的骰子時才展開；燈火只有一顆燈籠，越少從上往下越暗 */
 @property --lp{syntax:'<percentage>';inherits:true;initial-value:100%}@property --lq{syntax:'<percentage>';inherits:true;initial-value:100%}@property --lg{syntax:'<number>';inherits:true;initial-value:1}
 .hud.he .tls .tb .insp{display:block;left:50%;top:calc(1.55*var(--q));bottom:auto;width:0;height:0;translate:none}
 .hud.he .insp .spk{position:absolute;left:0;top:0;width:1em;height:1em;margin:-.5em;font-size:calc(2.5*var(--q))!important;translate:calc(var(--ax)*var(--q)) calc(var(--ay)*var(--q));scale:.5;transition:translate .2s cubic-bezier(.2,.9,.3,1),scale .2s;transition-delay:calc(var(--i)*12ms)}.hud.he .insp .spk .ic{display:block;width:1em;height:1em}
-.hud.he .tb:is(:hover,:focus-visible) .spk{translate:calc(var(--bx)*var(--q)) calc(var(--by)*var(--q));scale:1}
-.hud.he .insp .spk:not(.on){opacity:.85}.hud.he .insp:before{content:'';position:absolute;left:0;top:calc(-2*var(--q));width:calc(3.5*var(--q));height:calc(4*var(--q))}.hud.he .tb:is(:hover,:focus-visible) .insp:before{width:calc(12.4*var(--q))}
+.hud.he .tb:is(:hover,:focus-visible,.on) .spk{translate:calc(var(--bx)*var(--q)) calc(var(--by)*var(--q));scale:1}
+.hud.he .insp .spk:not(.on){opacity:.85}.hud.he .insp:before{content:'';position:absolute;left:0;top:calc(-2*var(--q));width:calc(3.5*var(--q));height:calc(4*var(--q))}.hud.he .tb:is(:hover,:focus-visible,.on) .insp:before{width:calc(12.4*var(--q))}
 .hud.he .pty .lgt.blt{display:block;width:max-content;margin:0 auto}.he .blt>:is(.ic,.lb,.num),.hud.he .blt:after{display:none!important}
 .lan{position:relative;width:1em;height:1em;font-size:calc(4.3*var(--q));filter:drop-shadow(0 0 calc((.15 + .5*var(--lg))*var(--q)) rgb(255 154 42/var(--lg)))}.lan span{position:absolute;inset:0}.hud.he .lan .ic{display:block;width:1em;height:1em;font-size:1em;filter:none;animation:none}
 .lan .off{filter:brightness(.3) saturate(.45)}.lan .on{--e:calc(106% - var(--lp)*1.12);-webkit-mask:linear-gradient(#0000 calc(var(--e) - 6%),#000 calc(var(--e) + 6%));mask:linear-gradient(#0000 calc(var(--e) - 6%),#000 calc(var(--e) + 6%))}
