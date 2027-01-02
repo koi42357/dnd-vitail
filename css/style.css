@@ -311,11 +311,11 @@ header.top{position:absolute;inset:0 0 auto 0;display:flex;align-items:center;ga
 .pcard:is(:hover,:focus-visible) .pi{translate:0 calc(-.7*var(--q));filter:drop-shadow(0 0 calc(1.1*var(--q)) color-mix(in srgb,var(--c) 70%,#ffd98a))}.pcard:is(:hover,:focus-visible) .pi::after{opacity:1}
 .four .pcard{flex-basis:calc(17*var(--q))}.four .pi{width:calc(12*var(--q)*var(--pk,1));height:calc(15*var(--q)*var(--pk,1))}.pb p{font-size:.98rem;line-height:1.55;margin:.5rem 0;text-wrap:balance}.prow:has(.pcard:hover) .pcard:not(:hover) .wb{opacity:0;clip-path:circle(8% at 50% 42%)}.prow:has(.pcard:hover) .pcard:not(:hover) .pi{translate:none;filter:none}
 .rt1 .rw{transition:transform .18s,translate .3s cubic-bezier(.3,.9,.3,1),filter .3s;transform:perspective(calc(60*var(--q))) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}.rt1:is(:hover,:focus-visible) .rw{translate:0 calc(-.8*var(--q))}
-/* 選卡的編號與種類（試做）：?up=c，窗下面一行有顏色的字 */
+/* 選卡的編號與種類：窗下面一行有顏色的字 */
 .pn{display:grid;place-items:center;position:absolute;left:50%;top:calc(-1.1*var(--q));translate:-50% 0;width:calc(3.6*var(--q));height:calc(2.8*var(--q));margin:0;padding:calc(.16*var(--q)) 0 0;border:0;border-radius:0;background:var(--kt) center/100% 100% no-repeat;font:900 max(1.35*var(--t),.92rem)/1 var(--num);color:#2a1503;text-shadow:0 .06em 0 #ffeebb99;z-index:3}
 .upn{margin-top:calc(1*var(--q))}.upn .pcard:is(:hover,:focus-visible) .pn{filter:drop-shadow(0 0 calc(.5*var(--q)) #ffc24a)}.upn:has(.pcard:hover) .pcard:not(:hover) .pn{filter:none}
 .kn{display:flex;align-items:baseline;justify-content:center;gap:.7em;font:700 1rem/1.3 var(--serif);color:color-mix(in srgb,var(--k) 55%,#fff);text-shadow:0 0 .4em #000,0 .08em .1em #000}.kn b{font-size:1.25rem;font-weight:900;letter-spacing:.08em;color:var(--k)}
-@media (hover:none){.pn{display:none!important}}
+@media (hover:none){.pn{display:none!important}}@media (max-width:760px) and (max-aspect-ratio:13/10),(max-aspect-ratio:95/100),(max-height:560px){.pn,.kn{display:none!important}}
 h5.pas{color:#8ff0b8;display:flex;align-items:baseline;gap:.9em}h5.pas span{font-size:.9em;color:#c8f4d8}.slist.pas .sk{background:linear-gradient(90deg,#1d4a36,#14202a);box-shadow:inset .18rem 0 #62dc96}.slist.pas .sk>.ic{border-radius:50%;padding:.28rem;width:2.5rem;height:2.5rem;flex:none;background:#0d1a1c;box-shadow:0 0 0 .1rem #0b0910,0 0 0 .22rem #62dc96,0 0 .6rem #62dc9688;margin:.15rem .3rem .15rem .2rem}
 /* 獎勵：窗在左、字在右 */
 @media (max-width:760px) and (max-aspect-ratio:13/10),(max-aspect-ratio:95/100){

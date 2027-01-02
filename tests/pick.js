@@ -22,6 +22,17 @@ window.PICK = async name => {
 
   await see('強化技能', () => K.pick(Object.assign({ cards: top(ups, 3) }, up, foot)));
   await see('四張卡', () => K.pick(Object.assign({ cards: top(ups, 4) }, up, foot)));
+  {
+    /* 四種各一張：寬畫面要寫對是哪一種、顏色各不相同、編號對得上，按數字鍵選到的就是那一張；窄畫面都不出現 */
+    const h = run.party[0], has = new Set(h.skills.map(s => s.id)), L = [ups[0], K.info(run, { t: 'skill', h: 0, id: G.all('skill').find(d => d.cls === h.cls && d.rar !== 9 && !has.has(d.id)).id }), K.info(run, { t: 'talent', h: 0, id: G.all('talent').find(d => d.cls === h.cls).id }), K.info(run, { t: 'stat', h: 0, id: 'con' })];
+    const WANT = [['升級技能', 'rgb(255, 194, 74)'], ['學新技能', 'rgb(79, 176, 255)'], ['被動技能', 'rgb(98, 220, 150)'], ['提升能力', 'rgb(197, 146, 255)']], wide = !G.ui.narrow() && innerHeight > 560, keyed = wide && matchMedia('(hover:hover)').matches, bad = [], off = [], shown = e => e && e.getClientRects().length > 0;
+    for (let i = 0; i < 4; i++) {
+      const p = K.pick(Object.assign({ cards: L }, up, foot)); await T.wait(60); settle();
+      if (!i) { const cards = $$('.pcard', $$('.modal').pop()); if (cards.length !== 4) bad.push(`只有 ${cards.length} 張`); cards.forEach((e, n) => { const b = e.querySelector('.kn b'), k = e.querySelector('.pn'), got = shown(b) ? b.textContent + ' ' + getComputedStyle(b).color : '', num = shown(k) ? k.textContent : ''; if (got !== (wide ? WANT[n].join(' ') : '')) bad.push(`第 ${n + 1} 張寫成「${got}」`); if (num !== (keyed ? String(n + 1) : '')) bad.push(`第 ${n + 1} 張的編號寫成「${num}」`); }); }
+      dispatchEvent(new KeyboardEvent('keydown', { key: String(i + 1), code: 'Digit' + (i + 1), bubbles: true })); const r = await Promise.race([p, T.wait(2500).then(() => '沒反應')]); if (r !== i) { off.push(`按 ${i + 1} 選到 ${r}`); if (r === '沒反應') { G.ui.modals[G.ui.modals.length - 1].close(null); await p; } } await T.wait(220);
+    }
+    ck('四種卡的字、顏色、編號都對', bad); ck('按數字鍵選到同一張', off);
+  }
   await see('子職業', () => K.pick({ title: '莫倫的子職業', sub: '這個選擇會一路跟著你到最後。', icon: 'star', ic: '#ffb04a', cards: subs, skip: '換一位英雄' }));
   await see('聖物', () => K.pick(Object.assign({}, foot, { title: '選擇一件聖物', icon: 'chalice', cards: relics.map(i => { const d = G.get('relic', i); return { icon: d.icon, c: '#ffd98a', rar: d.rar, tag: '傳說・聖物', name: d.name, desc: d.desc }; }) })));
   await see('選英雄', () => K.hero(run, { title: `誰來裝備「${gear.name}」？`, sub: gear.desc, icon: gear.icon, ic: gear.c, back: '返回', info: () => '力量 11　裝備 守護者徽章、不落羽' }));
