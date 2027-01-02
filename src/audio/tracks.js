@@ -15,7 +15,7 @@
   const SH = { x: ['xShk', .9], s: ['xShk', .42], T: ['xTam', .85], t: ['xTam', .42] };                                     // 沙鈴、鈴鼓
   const AN = { A: ['xAnv', .9], a: ['xAnv', .45], b: ['xAnv', .6, -5], c: ['xAnv', .4, 7], W: ['xWood', .9], w: ['xWood', .45] };        // 鐵砧、木魚
   /* 墊在底下的長音：弦樂在上、法國號在中低音，慢慢漲起來（原本是合成的合唱） */
-  const choir = (st, hn, o) => ({ cho: { i: 'xPad', g: st, wet: .8, dry: .55, a: .4, r: .8, lp: 2200, pan: .12, ...o }, chn: { i: 'xHn', g: hn, wet: .8, dry: .55, a: .3, r: .7, pan: -.18, ...o } });
+  const choir = (st, hn, o, lp = 2200, hl) => ({ cho: { i: 'xPad', g: st, wet: .8, dry: .55, a: .4, r: .8, lp, pan: .12, ...o }, chn: { i: 'xHn', g: hn, wet: .8, dry: .55, a: .3, r: .7, lp: hl, pan: -.18, ...o } });   // lp、hl＝弦樂、法國號的高音收到哪裡：鼓少的曲子要收低，不然會蓋掉鼓皮那一下
   const quire = (b, o) => { b.pad('cho', { ...o, n: 3, lo: o.lo + 6, hi: o.hi + 4 }); b.pad('chn', { ...o, n: 2, lo: o.lo, hi: o.hi - 7 }); };
   /* 哪個地方用哪一首戰鬥曲；沒列到的照樓層用 battle1～3 */
   M.fight = { crypt: 'cryptBattle', fungal: 'fungalBattle' };
@@ -101,9 +101,9 @@
   D('crypt', {
     bpm: 54, m: 4, key: 60, sc: 'minor', gain: .647, echo: [.833, .42, 2200],
     parts: {
-      dron: { i: 'xLow', g: .43, wet: .3, pr: 2, lp: 1100, a: 1.2, r: 1.8 }, ...choir(.25, .36, { lv: .2, pr: 2 }), viol: { i: 'xVln', g: .73, wet: .42, pr: 2, pan: -.1 },
+      dron: { i: 'xLow', g: .43, wet: .3, pr: 2, lp: 1100, a: 1.2, r: 1.8 }, ...choir(.25, .36, { lv: .2, pr: 2 }, 1000, 1100), viol: { i: 'xVln', g: .73, wet: .42, pr: 2, pan: -.1 },
       glass: { i: 'xGls', g: .50, dry: .6, wet: .9, pr: 2, pan: .2 }, bell: { i: 'xBell', g: .33, dry: .55, wet: .9, pr: 2 }, harp: { i: 'xHarp', g: .46, wet: .4, pan: .35, echo: .4, lv: .12 },
-      drum: { i: 'xDum', g: .66, wet: .35, lv: .38, kit: FD }, ost: { i: 'xPiz', g: .5, wet: .25, lv: .46, pan: -.2 }, tick: { i: 'xStk', g: .3, wet: .5, lv: .42, pan: .5, kit: TK }, low: { i: 'xTrem', g: .22, wet: .3, lv: .62, lp: 1500 }, shim: { i: 'xRise', g: .05, wet: .8, lv: .1 }
+      drum: { i: 'xDum', g: .74, wet: .35, lv: .38, kit: FD }, ost: { i: 'xPiz', g: .5, wet: .25, lv: .46, pan: -.2 }, tick: { i: 'xStk', g: .3, wet: .5, lv: .42, pan: .5, kit: TK }, low: { i: 'xTrem', g: .22, wet: .3, lv: .62, lp: 1500 }, shim: { i: 'xRise', g: .05, wet: .8, lv: .1 }
     },
     sec: {
       I: { n: 4, ch: 'Cm|Cm|Db/C|Cm', dyn: [.95, 1], bl: 1 },
@@ -123,7 +123,7 @@
       if (S.gl) b.mel('glass', S.gl, { orn: b.pass ? .15 : 0, v: .95 });
       if (S.hp === 1 || !S.hp && b.r.chance(.4)) b.arp('harp', b.pick('hh', ['. . 4 . . . 6 .', '. 5 . . 3 . . .', '. . . 7 . . 5 .']), { lo: 60, v: .65, ln: 2 });
       if (S.hp === 2) b.arp('harp', b.pick('h2', ['0 . 2 . 4 . 3 .', '0 . 3 . 2 . 5 .', '0 . . 2 . 4 . .']), { bass: 48, v: .7, ln: 2 });
-      b.hit('drum', b.pick('dr', ['D.....d.........', 'D.....d.....k...', 'D..d......k.....']), { v: .85 });
+      b.hit('drum', b.pick('dr', ['D.....d.......k.', 'D.....d.....k...', 'D..d......k.....']), { v: .85 });
       b.hit('tick', b.pick('tk', ['......r.....r.r.', '....r.......rr..', '..........r...r.'])); b.arp('ost', b.pick('os', ['0 . 0 2 . 0 1 .', '0 . 2 . 0 . 1 2', '0 0 . 2 . 1 . 0']), { bass: 36, v: .75, ln: .5 });
       if (b.last) b.rise('shim', .7);
     }
@@ -134,7 +134,7 @@
     bpm: 88, m: 4, key: 60, sc: 'whole', gain: .830, echo: [.511, .45, 3000], swing: .04,
     parts: {
       bub: { i: 'xMar', g: .42, wet: .25, echo: .4, pan: -.25, pr: 2 }, kal: { i: 'xKal', g: .58, wet: .3, echo: .25, pan: .3, lv: .16 }, pad: { i: 'xGls', g: .25, wet: .55, pr: 2 }, flute: { i: 'xFl', g: .69, wet: .45, pr: 2, pan: .08, echo: .12 },
-      ...choir(.145, .2, { lv: .38 }), bass: { i: 'xPiz', g: .62, wet: .16, lv: .28 }, drum: { i: 'xDum', g: .47, wet: .25, lv: .38, kit: FD }, wood: { i: 'xWood', g: .26, wet: .35, lv: .44, pan: .45, kit: AN }, shk: { i: 'xShk', g: .22, wet: .2, lv: .55, pan: -.4, kit: SH }, cel: { i: 'xGlk', g: .22, wet: .5, echo: .4, pan: .5, lv: .34 }
+      ...choir(.145, .2, { lv: .38 }, 1500), bass: { i: 'xPiz', g: .62, wet: .16, lv: .28 }, drum: { i: 'xDum', g: .47, wet: .25, lv: .38, kit: FD }, wood: { i: 'xWood', g: .26, wet: .35, lv: .44, pan: .45, kit: AN }, shk: { i: 'xShk', g: .22, wet: .2, lv: .55, pan: -.4, kit: SH }, cel: { i: 'xGlk', g: .22, wet: .5, echo: .4, pan: .5, lv: .34 }
     },
     sec: {
       I: { n: 4, ch: 'Cwt|Cwt|Bbwt|Dwt', dyn: [.65, .85], sp: 1 },
