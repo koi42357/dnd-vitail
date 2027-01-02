@@ -33,6 +33,12 @@ window.PICK = async name => {
     }
     ck('四種卡的字、顏色、編號都對', bad); ck('按數字鍵選到同一張', off);
   }
+  {
+    /* 隊伍頁和戰鬥說明要講一樣的話：都叫被動技能，同一招的星星一樣多 */
+    const h = run.party[0], sk = h.skills[0], was = sk.lv, tal = h.talents, bad = []; h.talents = [G.all('talent').find(d => d.cls === h.cls).id];
+    for (const lv of [1, 2, 3]) { sk.lv = lv; const el = G.ui.heroSheet(run, 0), a = el.querySelector('.sk .lv').textContent.length, b = (G.ui.skillTip(run, h, sk.id, lv).match(/★/g) || []).length; if (a !== lv || b !== lv) bad.push(`${lv} 級畫了 ${a} 顆和 ${b} 顆`); if (el.textContent.includes('天賦') || !el.textContent.includes('被動技能')) bad.push('還寫著天賦'); }
+    sk.lv = was; h.talents = tal; ck('隊伍頁和說明的名稱、星星一致', bad);
+  }
   await see('子職業', () => K.pick({ title: '莫倫的子職業', sub: '這個選擇會一路跟著你到最後。', icon: 'star', ic: '#ffb04a', cards: subs, skip: '換一位英雄' }));
   await see('聖物', () => K.pick(Object.assign({}, foot, { title: '選擇一件聖物', icon: 'chalice', cards: relics.map(i => { const d = G.get('relic', i); return { icon: d.icon, c: '#ffd98a', rar: d.rar, tag: '傳說・聖物', name: d.name, desc: d.desc }; }) })));
   await see('選英雄', () => K.hero(run, { title: `誰來裝備「${gear.name}」？`, sub: gear.desc, icon: gear.icon, ic: gear.c, back: '返回', info: () => '力量 11　裝備 守護者徽章、不落羽' }));
